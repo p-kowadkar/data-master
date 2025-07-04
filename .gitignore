@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+venv/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment
+.env
+
+# Generated Artifacts & Data
+# We commit the code, not the data or generated indexes
+raw_data/
+data_warehouse/
+faiss_index/
+observability_logs/
+chunks.pkl
+
+# IDE / OS specific
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
