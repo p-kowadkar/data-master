@@ -21,3 +21,6 @@ chunks.pkl
 .idea/
 .DS_Store
 Thumbs.db
+
+# Backup files
+*.bak
