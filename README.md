@@ -1,143 +1,94 @@
 # AI Atlas
 
-**An open-source deep encyclopedia for AI, ML, LLMs, and everything in between.**
+**An open-source, explorable world map of AI knowledge.**
 
-AI Atlas is what happens when you take a topic as fast-moving and technically demanding as modern AI and refuse to make a shallow version of it. Every concept lives at five depth levels on the same page -- a one-paragraph intuition and a from-scratch Python implementation coexist, so a first-year student and a senior researcher can both get what they need without leaving.
+AI Atlas turns the modern AI stack — math foundations through transformers, post-training, retrieval, multimodal, agents — into a fantasy world you *explore* rather than documentation you scroll. Every Part is a **territory**, every concept a **city**, and every concept is explained at **five depth levels** on the same page: a one-paragraph intuition and a from-scratch Python implementation coexist, so a curious beginner and a senior researcher can both get what they need without leaving.
 
-The content covers 150 nodes across the full AI stack: mathematical foundations, classical ML, deep learning, transformers, pretraining, post-training (RLHF, DPO, RLAIF, RLVR), inference and serving, efficiency and compression, retrieval-augmented generation, multimodal systems, evaluation, safety, and the open problems at the frontier.
-
----
-
-## The Depth System
-
-Every node has five layers. You pick where to stop.
-
-| Level | What you get | Typical length |
-|-------|-------------|----------------|
-| **L1** | One-paragraph intuition. No jargon, no math. | 150 words |
-| **L2** | Engineer's model. The actual mechanics, the key quantities, the things that matter in practice. | 400 words |
-| **L3** | Full mathematical treatment. Derivations, proofs, formal definitions. | 600 words |
-| **L4** | Research context. Key papers, open questions, design decisions and why they were made. | 400 words |
-| **L5** | Verified, runnable Python. From-scratch NumPy implementation with real output. | 50-150 lines |
-
-Every L5 block is verified -- extracted and executed by a code checker before the node ships. No dead code, no pseudocode dressed up as real code.
+> **Status (June 2026):** 115 content nodes are **complete and verified** (Parts 0-12 + Appendix A, every node L1-L5 with runnable, tested L5 code). The product has been redesigned from a docs site into the world-map experience described below. The build is planned in [`plan/BUILD_PLAN.md`](plan/BUILD_PLAN.md); Sprint 1 (the content pipeline) has started. A throwaway visual preview exists — see [Quick look](#quick-look).
 
 ---
 
-## Content Coverage
+## The depth system
+
+Every node has five layers, and each is a **different kind of content** — not just denser text:
+
+| Level | "Place" | What you get |
+|-------|---------|--------------|
+| **L1** | The Overlook | One-paragraph intuition. No jargon, no math. |
+| **L2** | The Workings | The mechanism, shown **visually** (a flowchart/diagram of how it works). |
+| **L3** | The Foundations | Full mathematics — derivations, proofs, tensor shapes (KaTeX). |
+| **L4** | The Archives | Research context — key papers, variants, design decisions and why. |
+| **L5** | The Forge | Verified, runnable Python — from-scratch NumPy, real output. |
+
+Every L5 block is executed and checked before it ships. No dead code.
+
+---
+
+## The experience (what's being built)
+
+- **World map** — the landing page is the concept graph as geography. Territories are procedurally laid out from the graph (no hand-drawn art); pan/zoom/drill World → Territory → Destination.
+- **Destination pages** — a node page per concept with the L1-L5 depth switcher, paper trail, neighbor graph, recommended next destinations, breadcrumbs.
+- **Guided journeys** — auto-generated learning paths from the prerequisite graph ("The Road to Self-Attention").
+- **Explorer Journal** — client-side progress: visited / completed / unlocked, journey history (localStorage, no account).
+- **Search** — categorized (Concepts / Destinations / Journeys) with depth badges and map highlight.
+- **Grounded chat** — a RAG tutor answering at the depth your question implies, citing the exact node + level.
+
+Everything is **data-driven from `atlas.json` + `graph.json` + `journeys.json`** and scales 115 → 500+ nodes with zero manual layout. See [`plan/DESIGN_NOTES.md`](plan/DESIGN_NOTES.md) for the full design rationale and [`references/`](references/) for the visual direction.
+
+---
+
+## Repo layout
 
 ```
-Part 0   -- Prerequisites & Tooling
-Part 1   -- Mathematical Foundations       (linear algebra, calculus, probability, information theory)
-Part 2   -- Machine Learning Foundations   (optimization, bias-variance, classical models)
-Part 3   -- Deep Learning Foundations      (backprop, CNNs, normalization, regularization)
-Part 4   -- Transformers & LLM Internals   (attention, positional encoding, the full architecture)
-Part 5   -- Language Modeling & Pretraining
-Part 6   -- Post-Training                  (SFT, RLHF, DPO, RLAIF, RLVR, alignment)
-Part 7   -- Inference, Decoding & Serving
-Part 8   -- Efficiency & Compression       (quantization, distillation, pruning, PEFT)
-Part 9   -- Retrieval, Tools & Knowledge
-Part 10  -- Multimodal Systems
-Part 11  -- Evaluation & Safety
-Part 12  -- Frontier & Open Problems
-Appendix -- Agent Layer                    (orchestration, tool use, memory, multi-agent patterns)
-```
-
-150 nodes total. Each node includes: L1-L5 content, common misconceptions, landmark papers, and bidirectional cross-references (prerequisites + what it unlocks).
-
----
-
-## What's Being Built
-
-The content is the foundation. The product is an interactive site on top of it.
-
-**Encyclopedia mode** -- a node page per concept, with a depth switcher. Default is L1. Click deeper. L5 code runs in the browser via Pyodide -- no Colab, no login. Math renders with KaTeX.
-
-**Graph mode** -- all 150 nodes as a force-directed concept graph. Edges are the prerequisite/builds-toward relationships encoded in the content. Hover for the L1 blurb. Use it to answer "what do I need to understand to get from linear algebra to RLHF?"
-
-**Chat mode** -- a RAG-powered assistant grounded strictly in Atlas content. Ask a question, get an answer at the depth your question implies, with a link to the specific node and level it came from. The API layer for this already exists in the repo.
-
----
-
-## Repo Structure
-
-```
-volumes/                  -- the 150-node content (Markdown, one file per Part)
-00_MASTER_PLAN.md         -- full project specification
-01_CONTENT_INDEX.md       -- canonical index of all 150 nodes
-app.py                    -- FastAPI RAG API (chat backend)
-1_ingest.py               -- document ingestion pipeline
-2_embed.py                -- embedding + indexing
-requirements.txt          -- Python dependencies
-_verify_code.py           -- L5 code block verification tool
+volumes/            115 content nodes (source of truth, one .md per Part + AppendixA)
+plan/               planning + documentation
+  BUILD_PLAN.md       the sprint-by-sprint build plan (start here)
+  DESIGN_NOTES.md     full design specs: map, destination page, journeys, design system
+  MASTER_PLAN.md      original project vision + content standard
+  CONTENT_INDEX.md    canonical 150-node index (= 115 nodes + 34 glossary terms)
+  KICKOFF_PROMPT.md   primer to paste into a fresh session
+references/         design-direction images + written manifest (README.md)
+pipeline/           Sprint 1 content pipeline (Python)
+  parse_nodes.py      volumes/*.md -> out/atlas.json (115 nodes)
+  build_preview.py    out/atlas.json -> atlas_preview.html (throwaway)
+app.py, 1_ingest.py, 2_embed.py   existing FAISS RAG backend (to be rewritten for OpenRouter)
+atlas_preview.html  self-contained, double-click visual preview (throwaway)
+web/                Astro 6 + Starlight site (not built yet — Sprints 2+)
 ```
 
 ---
 
-## Running the RAG API
+## Quick look
+
+A throwaway preview built from the real 115 nodes (territory → city → destination browsing with the depth switcher):
+
+```bash
+python pipeline/parse_nodes.py      # volumes/ -> pipeline/out/atlas.json (115 nodes)
+python pipeline/build_preview.py    # -> atlas_preview.html
+# then double-click atlas_preview.html, or:  start atlas_preview.html
+```
+
+This is **disposable** — it validates the look/feel before the real Astro build. No journeys, no map geometry, no Pyodide yet.
+
+## Running the RAG API (existing backend)
 
 ```bash
 pip install -r requirements.txt
-
-# Ingest and embed the content
-python 1_ingest.py
-python 2_embed.py
-
-# Start the API
-python app.py
+python 1_ingest.py && python 2_embed.py   # build the FAISS index
+python app.py                              # FastAPI on localhost
 ```
 
-The API uses a FAISS index for retrieval and OpenRouter for LLM calls. Set `OPENROUTER_API_KEY` in your environment before starting.
+Set `OPENROUTER_API_KEY` in your environment. (The current `app.py` still calls OpenAI directly — the planned rewrite switches it to OpenRouter, adds streaming and node+level citations.)
 
 ---
 
 ## Contributing
 
-The content lives in `volumes/`. Each Part is a single Markdown file. Node format:
-
-```markdown
-## X.Y Node Title
-
-**Tags:** ...
-**Prerequisites:** [[X.Y Node Name]]
-**Builds toward:** [[X.Y Node Name]]
-
-### L1
-...
-
-### L2
-...
-
-### L3
-...
-
-### L4
-...
-
-### L5
-```python
-# verified, runnable code
-```
-
-### Common misconceptions
-...
-
-### Papers
-...
-
-### Read next
-...
-```
-
-To verify your L5 code blocks before submitting:
+Content lives in `volumes/`, one Markdown file per Part. Node format and the verify-before-PR rule are documented in [`plan/MASTER_PLAN.md`](plan/MASTER_PLAN.md). Verify L5 code before submitting:
 
 ```bash
-python _verify_code.py volumes/PartX_YourPart.md
+python _verify_code.py volumes/PartX_YourPart.md   # all L5 blocks must pass
 ```
-
-All L5 blocks must pass before a PR is merged.
-
----
 
 ## License
 
