@@ -1,0 +1,2248 @@
+{
+  "nodes": [
+    {
+      "id": "A.1",
+      "title": "Prompting Techniques",
+      "territory_id": "agent-frontier",
+      "importance": 0.1122,
+      "x": 221.9,
+      "y": 648.4,
+      "glyph": "port"
+    },
+    {
+      "id": "A.2",
+      "title": "Context Engineering",
+      "territory_id": "agent-frontier",
+      "importance": 0.1122,
+      "x": 317.5,
+      "y": 551.4,
+      "glyph": "port"
+    },
+    {
+      "id": "A.3",
+      "title": "Agent Design",
+      "territory_id": "agent-frontier",
+      "importance": 0.1122,
+      "x": 287.5,
+      "y": 519.1,
+      "glyph": "port"
+    },
+    {
+      "id": "A.4",
+      "title": "Multi-Agent Orchestration",
+      "territory_id": "agent-frontier",
+      "importance": 0.1122,
+      "x": 205.1,
+      "y": 533.9,
+      "glyph": "port"
+    },
+    {
+      "id": "A.5",
+      "title": "Agent Frameworks",
+      "territory_id": "agent-frontier",
+      "importance": 0.1122,
+      "x": 190.7,
+      "y": 616.4,
+      "glyph": "port"
+    },
+    {
+      "id": "A.6",
+      "title": "Interoperability Protocols",
+      "territory_id": "agent-frontier",
+      "importance": 0.1122,
+      "x": 184.0,
+      "y": 572.4,
+      "glyph": "port"
+    },
+    {
+      "id": "A.7",
+      "title": "Tool & Function-Calling Standards",
+      "territory_id": "agent-frontier",
+      "importance": 0.1122,
+      "x": 305.8,
+      "y": 634.8,
+      "glyph": "port"
+    },
+    {
+      "id": "A.8",
+      "title": "Agent Ops & Observability",
+      "territory_id": "agent-frontier",
+      "importance": 0.1122,
+      "x": 325.7,
+      "y": 594.8,
+      "glyph": "port"
+    },
+    {
+      "id": "A.9",
+      "title": "Agent Evaluation",
+      "territory_id": "agent-frontier",
+      "importance": 0.1122,
+      "x": 266.0,
+      "y": 654.7,
+      "glyph": "port"
+    },
+    {
+      "id": "A.10",
+      "title": "Harness Engineering",
+      "territory_id": "agent-frontier",
+      "importance": 0.1122,
+      "x": 243.5,
+      "y": 513.0,
+      "glyph": "port"
+    },
+    {
+      "id": "0.1",
+      "title": "Python for ML",
+      "territory_id": "tooling-coast",
+      "importance": 0.144,
+      "x": 986.2,
+      "y": 687.4,
+      "glyph": "port"
+    },
+    {
+      "id": "0.2",
+      "title": "PyTorch Fundamentals",
+      "territory_id": "tooling-coast",
+      "importance": 0.1122,
+      "x": 1003.3,
+      "y": 677.1,
+      "glyph": "library"
+    },
+    {
+      "id": "0.3",
+      "title": "Tensor Manipulation",
+      "territory_id": "tooling-coast",
+      "importance": 0.1122,
+      "x": 969.1,
+      "y": 624.5,
+      "glyph": "port"
+    },
+    {
+      "id": "0.4",
+      "title": "The Research Ecosystem",
+      "territory_id": "tooling-coast",
+      "importance": 0.1122,
+      "x": 924.9,
+      "y": 678.3,
+      "glyph": "port"
+    },
+    {
+      "id": "0.5",
+      "title": "Experiment Tooling",
+      "territory_id": "tooling-coast",
+      "importance": 0.1122,
+      "x": 1034.7,
+      "y": 730.8,
+      "glyph": "port"
+    },
+    {
+      "id": "0.6",
+      "title": "Environment & Hardware",
+      "territory_id": "tooling-coast",
+      "importance": 0.1122,
+      "x": 952.1,
+      "y": 734.3,
+      "glyph": "port"
+    },
+    {
+      "id": "10.1",
+      "title": "Self-Supervised Learning",
+      "territory_id": "multimodal-expanse",
+      "importance": 0.1122,
+      "x": 998.6,
+      "y": 232.4,
+      "glyph": "port"
+    },
+    {
+      "id": "10.2",
+      "title": "Vision Transformers (ViT)",
+      "territory_id": "multimodal-expanse",
+      "importance": 0.1122,
+      "x": 917.1,
+      "y": 264.5,
+      "glyph": "port"
+    },
+    {
+      "id": "10.3",
+      "title": "CLIP & Contrastive Image-Text Learning",
+      "territory_id": "multimodal-expanse",
+      "importance": 0.1122,
+      "x": 908.8,
+      "y": 310.6,
+      "glyph": "port"
+    },
+    {
+      "id": "10.4",
+      "title": "Vision-Language Models (VLMs)",
+      "territory_id": "multimodal-expanse",
+      "importance": 0.1122,
+      "x": 932.0,
+      "y": 351.9,
+      "glyph": "port"
+    },
+    {
+      "id": "10.5",
+      "title": "Generative Vision: Diffusion Models",
+      "territory_id": "multimodal-expanse",
+      "importance": 0.1122,
+      "x": 1043.1,
+      "y": 308.9,
+      "glyph": "port"
+    },
+    {
+      "id": "10.6",
+      "title": "Audio & Speech",
+      "territory_id": "multimodal-expanse",
+      "importance": 0.1122,
+      "x": 976.6,
+      "y": 366.7,
+      "glyph": "port"
+    },
+    {
+      "id": "10.7",
+      "title": "Video Understanding",
+      "territory_id": "multimodal-expanse",
+      "importance": 0.1122,
+      "x": 952.2,
+      "y": 234.4,
+      "glyph": "port"
+    },
+    {
+      "id": "10.8",
+      "title": "Any-to-Any / Unified Multimodal Models",
+      "territory_id": "multimodal-expanse",
+      "importance": 0.1122,
+      "x": 1033.6,
+      "y": 263.2,
+      "glyph": "port"
+    },
+    {
+      "id": "10.9",
+      "title": "JEPA & World Models",
+      "territory_id": "multimodal-expanse",
+      "importance": 0.1122,
+      "x": 1020.5,
+      "y": 350.3,
+      "glyph": "port"
+    },
+    {
+      "id": "11.1",
+      "title": "Evaluation",
+      "territory_id": "evaluation-province",
+      "importance": 0.1122,
+      "x": 955.8,
+      "y": 516.5,
+      "glyph": "port"
+    },
+    {
+      "id": "11.2",
+      "title": "Interpretability",
+      "territory_id": "evaluation-province",
+      "importance": 0.1122,
+      "x": 856.0,
+      "y": 483.6,
+      "glyph": "port"
+    },
+    {
+      "id": "11.3",
+      "title": "Safety & Alignment Research",
+      "territory_id": "evaluation-province",
+      "importance": 0.1122,
+      "x": 893.6,
+      "y": 534.7,
+      "glyph": "port"
+    },
+    {
+      "id": "11.4",
+      "title": "Reliability",
+      "territory_id": "evaluation-province",
+      "importance": 0.1122,
+      "x": 956.1,
+      "y": 453.2,
+      "glyph": "port"
+    },
+    {
+      "id": "11.5",
+      "title": "Provenance",
+      "territory_id": "evaluation-province",
+      "importance": 0.1122,
+      "x": 895.1,
+      "y": 434.5,
+      "glyph": "port"
+    },
+    {
+      "id": "12.1",
+      "title": "Reasoning-RL Frontier",
+      "territory_id": "frontier-isles",
+      "importance": 0.1122,
+      "x": 888.6,
+      "y": 783.3,
+      "glyph": "port"
+    },
+    {
+      "id": "12.2",
+      "title": "Agentic RL",
+      "territory_id": "frontier-isles",
+      "importance": 0.1122,
+      "x": 816.5,
+      "y": 839.0,
+      "glyph": "port"
+    },
+    {
+      "id": "12.3",
+      "title": "Brain-Topology / Neuro-Inspired Models",
+      "territory_id": "frontier-isles",
+      "importance": 0.1122,
+      "x": 827.7,
+      "y": 888.4,
+      "glyph": "port"
+    },
+    {
+      "id": "12.4",
+      "title": "Neuromorphic Hardware",
+      "territory_id": "frontier-isles",
+      "importance": 0.1122,
+      "x": 943.3,
+      "y": 857.9,
+      "glyph": "port"
+    },
+    {
+      "id": "12.5",
+      "title": "Post-Transformer Architectures",
+      "territory_id": "frontier-isles",
+      "importance": 0.1122,
+      "x": 931.1,
+      "y": 808.6,
+      "glyph": "port"
+    },
+    {
+      "id": "12.6",
+      "title": "Continual / Lifelong Learning & Memory",
+      "territory_id": "frontier-isles",
+      "importance": 0.1122,
+      "x": 844.1,
+      "y": 799.6,
+      "glyph": "port"
+    },
+    {
+      "id": "12.7",
+      "title": "Multi-Agent Systems & Emergence",
+      "territory_id": "frontier-isles",
+      "importance": 0.1122,
+      "x": 870.8,
+      "y": 910.0,
+      "glyph": "port"
+    },
+    {
+      "id": "12.8",
+      "title": "The Meta-Skill: Tracking a Field That Moves Faster Than You",
+      "territory_id": "frontier-isles",
+      "importance": 0.1122,
+      "x": 918.3,
+      "y": 902.1,
+      "glyph": "port"
+    },
+    {
+      "id": "1.1",
+      "title": "Linear Algebra",
+      "territory_id": "math-plains",
+      "importance": 0.5098,
+      "x": 582.0,
+      "y": 491.1,
+      "glyph": "observatory"
+    },
+    {
+      "id": "1.2",
+      "title": "Calculus",
+      "territory_id": "math-plains",
+      "importance": 0.6983,
+      "x": 635.8,
+      "y": 463.9,
+      "glyph": "observatory"
+    },
+    {
+      "id": "1.3",
+      "title": "Probability & Statistics",
+      "territory_id": "math-plains",
+      "importance": 0.6419,
+      "x": 635.2,
+      "y": 573.7,
+      "glyph": "observatory"
+    },
+    {
+      "id": "1.4",
+      "title": "Information Theory",
+      "territory_id": "math-plains",
+      "importance": 0.4837,
+      "x": 690.9,
+      "y": 491.3,
+      "glyph": "observatory"
+    },
+    {
+      "id": "1.5",
+      "title": "Optimization",
+      "territory_id": "math-plains",
+      "importance": 0.6533,
+      "x": 581.1,
+      "y": 546.8,
+      "glyph": "observatory"
+    },
+    {
+      "id": "1.6",
+      "title": "Numerics & Floating Point",
+      "territory_id": "math-plains",
+      "importance": 0.1122,
+      "x": 689.4,
+      "y": 547.4,
+      "glyph": "port"
+    },
+    {
+      "id": "2.1",
+      "title": "The Learning Problem",
+      "territory_id": "ml-highlands",
+      "importance": 0.8369,
+      "x": 1188.6,
+      "y": 695.8,
+      "glyph": "observatory"
+    },
+    {
+      "id": "2.2",
+      "title": "Learning Paradigms",
+      "territory_id": "ml-highlands",
+      "importance": 0.1849,
+      "x": 1177.2,
+      "y": 759.7,
+      "glyph": "library"
+    },
+    {
+      "id": "2.3",
+      "title": "Bias-Variance Tradeoff",
+      "territory_id": "ml-highlands",
+      "importance": 0.2757,
+      "x": 1123.4,
+      "y": 739.3,
+      "glyph": "library"
+    },
+    {
+      "id": "2.4",
+      "title": "Regularization",
+      "territory_id": "ml-highlands",
+      "importance": 0.1589,
+      "x": 1109.9,
+      "y": 660.8,
+      "glyph": "library"
+    },
+    {
+      "id": "2.5",
+      "title": "Data Splits & Validation",
+      "territory_id": "ml-highlands",
+      "importance": 0.169,
+      "x": 1154.0,
+      "y": 676.5,
+      "glyph": "city"
+    },
+    {
+      "id": "2.6",
+      "title": "Evaluation Metrics",
+      "territory_id": "ml-highlands",
+      "importance": 0.2004,
+      "x": 1200.1,
+      "y": 638.6,
+      "glyph": "city"
+    },
+    {
+      "id": "2.7",
+      "title": "Classical Models",
+      "territory_id": "ml-highlands",
+      "importance": 0.1122,
+      "x": 1220.7,
+      "y": 693.2,
+      "glyph": "city"
+    },
+    {
+      "id": "2.8",
+      "title": "Representations & Embeddings",
+      "territory_id": "ml-highlands",
+      "importance": 0.144,
+      "x": 1236.6,
+      "y": 765.3,
+      "glyph": "library"
+    },
+    {
+      "id": "3.1",
+      "title": "The Neuron & the MLP",
+      "territory_id": "deep-learning-peaks",
+      "importance": 0.7203,
+      "x": 564.7,
+      "y": 329.8,
+      "glyph": "observatory"
+    },
+    {
+      "id": "3.2",
+      "title": "Activation Functions",
+      "territory_id": "deep-learning-peaks",
+      "importance": 0.3919,
+      "x": 619.1,
+      "y": 385.5,
+      "glyph": "observatory"
+    },
+    {
+      "id": "3.3",
+      "title": "Backpropagation",
+      "territory_id": "deep-learning-peaks",
+      "importance": 0.6483,
+      "x": 589.1,
+      "y": 332.1,
+      "glyph": "observatory"
+    },
+    {
+      "id": "3.4",
+      "title": "Weight Initialization",
+      "territory_id": "deep-learning-peaks",
+      "importance": 0.2068,
+      "x": 631.5,
+      "y": 361.4,
+      "glyph": "city"
+    },
+    {
+      "id": "3.5",
+      "title": "Normalization",
+      "territory_id": "deep-learning-peaks",
+      "importance": 0.202,
+      "x": 652.8,
+      "y": 304.4,
+      "glyph": "library"
+    },
+    {
+      "id": "3.6",
+      "title": "Regularization in DL",
+      "territory_id": "deep-learning-peaks",
+      "importance": 0.1646,
+      "x": 569.9,
+      "y": 243.8,
+      "glyph": "city"
+    },
+    {
+      "id": "3.7",
+      "title": "Training Mechanics",
+      "territory_id": "deep-learning-peaks",
+      "importance": 0.1849,
+      "x": 616.2,
+      "y": 273.1,
+      "glyph": "city"
+    },
+    {
+      "id": "3.8",
+      "title": "Gradient Pathologies",
+      "territory_id": "deep-learning-peaks",
+      "importance": 0.1758,
+      "x": 606.7,
+      "y": 347.4,
+      "glyph": "city"
+    },
+    {
+      "id": "3.9",
+      "title": "CNNs",
+      "territory_id": "deep-learning-peaks",
+      "importance": 0.1122,
+      "x": 529.7,
+      "y": 315.5,
+      "glyph": "city"
+    },
+    {
+      "id": "3.10",
+      "title": "Sequence Models (Pre-Transformer)",
+      "territory_id": "deep-learning-peaks",
+      "importance": 0.1122,
+      "x": 549.3,
+      "y": 352.9,
+      "glyph": "city"
+    },
+    {
+      "id": "3.11",
+      "title": "Word Embeddings",
+      "territory_id": "deep-learning-peaks",
+      "importance": 0.1122,
+      "x": 504.2,
+      "y": 392.4,
+      "glyph": "library"
+    },
+    {
+      "id": "4.1",
+      "title": "Tokenization -- Turning Text into Integers",
+      "territory_id": "foundation-model-empire",
+      "importance": 0.1122,
+      "x": 1408.4,
+      "y": 612.2,
+      "glyph": "port"
+    },
+    {
+      "id": "4.2",
+      "title": "Embeddings -- Integers into Vectors",
+      "territory_id": "foundation-model-empire",
+      "importance": 0.1122,
+      "x": 1274.4,
+      "y": 542.3,
+      "glyph": "port"
+    },
+    {
+      "id": "4.3",
+      "title": "Positional Encoding -- Injecting Order",
+      "territory_id": "foundation-model-empire",
+      "importance": 0.1122,
+      "x": 1416.0,
+      "y": 574.3,
+      "glyph": "port"
+    },
+    {
+      "id": "4.4",
+      "title": "Attention -- The Core Mechanism",
+      "territory_id": "foundation-model-empire",
+      "importance": 0.1122,
+      "x": 1366.0,
+      "y": 501.7,
+      "glyph": "port"
+    },
+    {
+      "id": "4.6",
+      "title": "The Feed-Forward Network (FFN) Block",
+      "territory_id": "foundation-model-empire",
+      "importance": 0.1122,
+      "x": 1378.3,
+      "y": 638.1,
+      "glyph": "port"
+    },
+    {
+      "id": "4.7",
+      "title": "Residuals, Normalization & the Full Block",
+      "territory_id": "foundation-model-empire",
+      "importance": 0.1122,
+      "x": 1396.3,
+      "y": 540.4,
+      "glyph": "port"
+    },
+    {
+      "id": "4.8",
+      "title": "Architecture Families",
+      "territory_id": "foundation-model-empire",
+      "importance": 0.1122,
+      "x": 1302.2,
+      "y": 624.4,
+      "glyph": "port"
+    },
+    {
+      "id": "4.9",
+      "title": "Autoregressive Generation & the LM Head",
+      "territory_id": "foundation-model-empire",
+      "importance": 0.3955,
+      "x": 1326.0,
+      "y": 533.6,
+      "glyph": "observatory"
+    },
+    {
+      "id": "4.10",
+      "title": "Parameters & Memory Accounting",
+      "territory_id": "foundation-model-empire",
+      "importance": 0.1531,
+      "x": 1287.6,
+      "y": 588.6,
+      "glyph": "port"
+    },
+    {
+      "id": "4.11",
+      "title": "Context Window",
+      "territory_id": "foundation-model-empire",
+      "importance": 0.1122,
+      "x": 1337.9,
+      "y": 643.4,
+      "glyph": "port"
+    },
+    {
+      "id": "5.1",
+      "title": "The Pretraining Objective",
+      "territory_id": "language-reach",
+      "importance": 1.0,
+      "x": 725.9,
+      "y": 662.9,
+      "glyph": "observatory"
+    },
+    {
+      "id": "5.2",
+      "title": "Pretraining Data",
+      "territory_id": "language-reach",
+      "importance": 0.1599,
+      "x": 753.6,
+      "y": 640.2,
+      "glyph": "city"
+    },
+    {
+      "id": "5.3",
+      "title": "Data Mixtures & Curriculum",
+      "territory_id": "language-reach",
+      "importance": 0.1122,
+      "x": 815.8,
+      "y": 651.4,
+      "glyph": "city"
+    },
+    {
+      "id": "5.4",
+      "title": "Scaling Laws",
+      "territory_id": "language-reach",
+      "importance": 0.2553,
+      "x": 783.1,
+      "y": 636.7,
+      "glyph": "library"
+    },
+    {
+      "id": "5.5",
+      "title": "Emergent Abilities",
+      "territory_id": "language-reach",
+      "importance": 0.1122,
+      "x": 800.0,
+      "y": 575.7,
+      "glyph": "city"
+    },
+    {
+      "id": "5.6",
+      "title": "Distributed Training",
+      "territory_id": "language-reach",
+      "importance": 0.144,
+      "x": 852.6,
+      "y": 691.1,
+      "glyph": "city"
+    },
+    {
+      "id": "5.7",
+      "title": "Training Stability",
+      "territory_id": "language-reach",
+      "importance": 0.1122,
+      "x": 795.2,
+      "y": 687.2,
+      "glyph": "city"
+    },
+    {
+      "id": "5.8",
+      "title": "Base-Model Evaluation",
+      "territory_id": "language-reach",
+      "importance": 0.3112,
+      "x": 741.6,
+      "y": 702.4,
+      "glyph": "city"
+    },
+    {
+      "id": "6.1",
+      "title": "The Base-to-Assistant Gap",
+      "territory_id": "alignment-frontier",
+      "importance": 0.4683,
+      "x": 1251.9,
+      "y": 406.4,
+      "glyph": "observatory"
+    },
+    {
+      "id": "6.2",
+      "title": "Supervised Fine-Tuning",
+      "territory_id": "alignment-frontier",
+      "importance": 0.8379,
+      "x": 1215.1,
+      "y": 429.9,
+      "glyph": "observatory"
+    },
+    {
+      "id": "6.3",
+      "title": "Minimum RL Background",
+      "territory_id": "alignment-frontier",
+      "importance": 0.6244,
+      "x": 1198.3,
+      "y": 401.0,
+      "glyph": "observatory"
+    },
+    {
+      "id": "6.4",
+      "title": "Preference Data",
+      "territory_id": "alignment-frontier",
+      "importance": 0.4585,
+      "x": 1167.1,
+      "y": 435.1,
+      "glyph": "observatory"
+    },
+    {
+      "id": "6.5",
+      "title": "Reward Modeling",
+      "territory_id": "alignment-frontier",
+      "importance": 0.3349,
+      "x": 1137.3,
+      "y": 381.0,
+      "glyph": "observatory"
+    },
+    {
+      "id": "6.6",
+      "title": "RLHF",
+      "territory_id": "alignment-frontier",
+      "importance": 0.4116,
+      "x": 1172.9,
+      "y": 398.9,
+      "glyph": "observatory"
+    },
+    {
+      "id": "6.7",
+      "title": "RLAIF & Constitutional AI",
+      "territory_id": "alignment-frontier",
+      "importance": 0.2076,
+      "x": 1122.1,
+      "y": 439.7,
+      "glyph": "city"
+    },
+    {
+      "id": "6.8",
+      "title": "Direct Preference Methods",
+      "territory_id": "alignment-frontier",
+      "importance": 0.1599,
+      "x": 1186.7,
+      "y": 431.9,
+      "glyph": "city"
+    },
+    {
+      "id": "6.9",
+      "title": "Sampling-based Methods",
+      "territory_id": "alignment-frontier",
+      "importance": 0.1122,
+      "x": 1153.3,
+      "y": 335.9,
+      "glyph": "city"
+    },
+    {
+      "id": "6.10",
+      "title": "Reasoning & RLVR",
+      "territory_id": "alignment-frontier",
+      "importance": 0.1122,
+      "x": 1189.5,
+      "y": 362.8,
+      "glyph": "city"
+    },
+    {
+      "id": "6.11",
+      "title": "LLM-as-a-Judge",
+      "territory_id": "alignment-frontier",
+      "importance": 0.1122,
+      "x": 1120.4,
+      "y": 491.0,
+      "glyph": "city"
+    },
+    {
+      "id": "6.12",
+      "title": "Alignment Concepts",
+      "territory_id": "alignment-frontier",
+      "importance": 0.1122,
+      "x": 1096.8,
+      "y": 401.8,
+      "glyph": "city"
+    },
+    {
+      "id": "7.1",
+      "title": "Decoding Strategies",
+      "territory_id": "inference-coast",
+      "importance": 0.1122,
+      "x": 686.9,
+      "y": 112.2,
+      "glyph": "port"
+    },
+    {
+      "id": "7.2",
+      "title": "Constrained & Structured Decoding",
+      "territory_id": "inference-coast",
+      "importance": 0.1122,
+      "x": 805.2,
+      "y": 207.8,
+      "glyph": "port"
+    },
+    {
+      "id": "7.3",
+      "title": "The KV Cache",
+      "territory_id": "inference-coast",
+      "importance": 0.1122,
+      "x": 705.4,
+      "y": 167.1,
+      "glyph": "port"
+    },
+    {
+      "id": "7.4",
+      "title": "Attention Kernels",
+      "territory_id": "inference-coast",
+      "importance": 0.1122,
+      "x": 739.5,
+      "y": 97.8,
+      "glyph": "port"
+    },
+    {
+      "id": "7.5",
+      "title": "Serving Systems",
+      "territory_id": "inference-coast",
+      "importance": 0.1122,
+      "x": 764.0,
+      "y": 224.4,
+      "glyph": "port"
+    },
+    {
+      "id": "7.6",
+      "title": "Speculative Decoding",
+      "territory_id": "inference-coast",
+      "importance": 0.1122,
+      "x": 821.3,
+      "y": 165.2,
+      "glyph": "port"
+    },
+    {
+      "id": "7.7",
+      "title": "Inference Parameters",
+      "territory_id": "inference-coast",
+      "importance": 0.1122,
+      "x": 722.2,
+      "y": 209.9,
+      "glyph": "port"
+    },
+    {
+      "id": "7.8",
+      "title": "Long-Context Inference",
+      "territory_id": "inference-coast",
+      "importance": 0.1122,
+      "x": 816.8,
+      "y": 119.4,
+      "glyph": "port"
+    },
+    {
+      "id": "7.9",
+      "title": "Latency vs Throughput",
+      "territory_id": "inference-coast",
+      "importance": 0.1122,
+      "x": 782.1,
+      "y": 90.0,
+      "glyph": "port"
+    },
+    {
+      "id": "8.1",
+      "title": "Quantization",
+      "territory_id": "efficiency-expanse",
+      "importance": 0.1122,
+      "x": 441.8,
+      "y": 684.0,
+      "glyph": "port"
+    },
+    {
+      "id": "8.2",
+      "title": "PEFT / LoRA",
+      "territory_id": "efficiency-expanse",
+      "importance": 0.1122,
+      "x": 359.2,
+      "y": 731.2,
+      "glyph": "port"
+    },
+    {
+      "id": "8.3",
+      "title": "Knowledge Distillation",
+      "territory_id": "efficiency-expanse",
+      "importance": 0.1122,
+      "x": 422.9,
+      "y": 802.5,
+      "glyph": "port"
+    },
+    {
+      "id": "8.4",
+      "title": "Pruning & Sparsity",
+      "territory_id": "efficiency-expanse",
+      "importance": 0.1122,
+      "x": 468.4,
+      "y": 775.7,
+      "glyph": "port"
+    },
+    {
+      "id": "8.5",
+      "title": "Mixture of Experts (MoE)",
+      "territory_id": "efficiency-expanse",
+      "importance": 0.1122,
+      "x": 477.8,
+      "y": 723.4,
+      "glyph": "port"
+    },
+    {
+      "id": "8.6",
+      "title": "Model Merging",
+      "territory_id": "efficiency-expanse",
+      "importance": 0.1122,
+      "x": 389.3,
+      "y": 687.8,
+      "glyph": "port"
+    },
+    {
+      "id": "8.7",
+      "title": "Efficient Architectures (SSMs & Mamba)",
+      "territory_id": "efficiency-expanse",
+      "importance": 0.1122,
+      "x": 373.5,
+      "y": 782.5,
+      "glyph": "port"
+    },
+    {
+      "id": "9.1",
+      "title": "Embeddings for Retrieval",
+      "territory_id": "knowledge-basin",
+      "importance": 0.1122,
+      "x": 812.4,
+      "y": 300.2,
+      "glyph": "port"
+    },
+    {
+      "id": "9.2",
+      "title": "Vector Search",
+      "territory_id": "knowledge-basin",
+      "importance": 0.1122,
+      "x": 812.5,
+      "y": 408.0,
+      "glyph": "port"
+    },
+    {
+      "id": "9.3",
+      "title": "RAG (Retrieval-Augmented Generation)",
+      "territory_id": "knowledge-basin",
+      "importance": 0.1122,
+      "x": 756.8,
+      "y": 410.0,
+      "glyph": "port"
+    },
+    {
+      "id": "9.4",
+      "title": "Tool Use & Function Calling",
+      "territory_id": "knowledge-basin",
+      "importance": 0.1122,
+      "x": 729.2,
+      "y": 355.7,
+      "glyph": "port"
+    },
+    {
+      "id": "9.5",
+      "title": "Structured Output",
+      "territory_id": "knowledge-basin",
+      "importance": 0.1122,
+      "x": 839.0,
+      "y": 354.5,
+      "glyph": "port"
+    },
+    {
+      "id": "9.6",
+      "title": "Memory Systems",
+      "territory_id": "knowledge-basin",
+      "importance": 0.1122,
+      "x": 755.8,
+      "y": 301.0,
+      "glyph": "port"
+    }
+  ],
+  "edges": [
+    {
+      "source": "0.1",
+      "target": "0.2",
+      "type": "prerequisite"
+    },
+    {
+      "source": "1.1",
+      "target": "0.2",
+      "type": "prerequisite"
+    },
+    {
+      "source": "1.2",
+      "target": "0.2",
+      "type": "prerequisite"
+    },
+    {
+      "source": "0.2",
+      "target": "3.1",
+      "type": "builds_toward"
+    },
+    {
+      "source": "0.2",
+      "target": "3.3",
+      "type": "builds_toward"
+    },
+    {
+      "source": "0.2",
+      "target": "3.7",
+      "type": "builds_toward"
+    },
+    {
+      "source": "1.3",
+      "target": "2.1",
+      "type": "prerequisite"
+    },
+    {
+      "source": "1.5",
+      "target": "2.1",
+      "type": "prerequisite"
+    },
+    {
+      "source": "2.1",
+      "target": "2.2",
+      "type": "builds_toward"
+    },
+    {
+      "source": "2.1",
+      "target": "2.3",
+      "type": "builds_toward"
+    },
+    {
+      "source": "2.1",
+      "target": "2.4",
+      "type": "builds_toward"
+    },
+    {
+      "source": "2.1",
+      "target": "2.2",
+      "type": "prerequisite"
+    },
+    {
+      "source": "2.2",
+      "target": "2.3",
+      "type": "builds_toward"
+    },
+    {
+      "source": "2.2",
+      "target": "2.7",
+      "type": "builds_toward"
+    },
+    {
+      "source": "2.2",
+      "target": "3.1",
+      "type": "builds_toward"
+    },
+    {
+      "source": "2.1",
+      "target": "2.3",
+      "type": "prerequisite"
+    },
+    {
+      "source": "1.3",
+      "target": "2.3",
+      "type": "prerequisite"
+    },
+    {
+      "source": "2.3",
+      "target": "2.4",
+      "type": "builds_toward"
+    },
+    {
+      "source": "2.3",
+      "target": "2.5",
+      "type": "builds_toward"
+    },
+    {
+      "source": "2.3",
+      "target": "3.4",
+      "type": "builds_toward"
+    },
+    {
+      "source": "2.1",
+      "target": "2.4",
+      "type": "prerequisite"
+    },
+    {
+      "source": "2.3",
+      "target": "2.4",
+      "type": "prerequisite"
+    },
+    {
+      "source": "1.5",
+      "target": "2.4",
+      "type": "prerequisite"
+    },
+    {
+      "source": "2.4",
+      "target": "2.5",
+      "type": "builds_toward"
+    },
+    {
+      "source": "2.4",
+      "target": "3.6",
+      "type": "builds_toward"
+    },
+    {
+      "source": "2.4",
+      "target": "4.7",
+      "type": "builds_toward"
+    },
+    {
+      "source": "2.1",
+      "target": "2.5",
+      "type": "prerequisite"
+    },
+    {
+      "source": "2.3",
+      "target": "2.5",
+      "type": "prerequisite"
+    },
+    {
+      "source": "2.5",
+      "target": "2.6",
+      "type": "builds_toward"
+    },
+    {
+      "source": "2.5",
+      "target": "2.4",
+      "type": "builds_toward"
+    },
+    {
+      "source": "2.1",
+      "target": "2.6",
+      "type": "prerequisite"
+    },
+    {
+      "source": "2.5",
+      "target": "2.6",
+      "type": "prerequisite"
+    },
+    {
+      "source": "1.3",
+      "target": "2.6",
+      "type": "prerequisite"
+    },
+    {
+      "source": "2.6",
+      "target": "2.7",
+      "type": "builds_toward"
+    },
+    {
+      "source": "2.6",
+      "target": "3.7",
+      "type": "builds_toward"
+    },
+    {
+      "source": "2.1",
+      "target": "2.7",
+      "type": "prerequisite"
+    },
+    {
+      "source": "2.2",
+      "target": "2.7",
+      "type": "prerequisite"
+    },
+    {
+      "source": "1.5",
+      "target": "2.7",
+      "type": "prerequisite"
+    },
+    {
+      "source": "2.7",
+      "target": "3.1",
+      "type": "builds_toward"
+    },
+    {
+      "source": "2.7",
+      "target": "2.8",
+      "type": "builds_toward"
+    },
+    {
+      "source": "2.1",
+      "target": "2.8",
+      "type": "prerequisite"
+    },
+    {
+      "source": "2.2",
+      "target": "2.8",
+      "type": "prerequisite"
+    },
+    {
+      "source": "1.1",
+      "target": "2.8",
+      "type": "prerequisite"
+    },
+    {
+      "source": "2.8",
+      "target": "3.11",
+      "type": "builds_toward"
+    },
+    {
+      "source": "2.8",
+      "target": "4.2",
+      "type": "builds_toward"
+    },
+    {
+      "source": "2.8",
+      "target": "3.1",
+      "type": "builds_toward"
+    },
+    {
+      "source": "1.1",
+      "target": "3.1",
+      "type": "prerequisite"
+    },
+    {
+      "source": "1.2",
+      "target": "3.1",
+      "type": "prerequisite"
+    },
+    {
+      "source": "2.1",
+      "target": "3.1",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.1",
+      "target": "3.2",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.1",
+      "target": "3.3",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.1",
+      "target": "3.4",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.1",
+      "target": "3.2",
+      "type": "prerequisite"
+    },
+    {
+      "source": "1.2",
+      "target": "3.2",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.2",
+      "target": "3.3",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.2",
+      "target": "3.8",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.2",
+      "target": "4.6",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.1",
+      "target": "3.3",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.2",
+      "target": "3.3",
+      "type": "prerequisite"
+    },
+    {
+      "source": "1.2",
+      "target": "3.3",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.3",
+      "target": "3.4",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.3",
+      "target": "3.7",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.3",
+      "target": "3.8",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.1",
+      "target": "3.4",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.2",
+      "target": "3.4",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.3",
+      "target": "3.4",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.4",
+      "target": "3.5",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.4",
+      "target": "3.8",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.1",
+      "target": "3.5",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.4",
+      "target": "3.5",
+      "type": "prerequisite"
+    },
+    {
+      "source": "1.1",
+      "target": "3.5",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.5",
+      "target": "3.8",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.5",
+      "target": "4.7",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.5",
+      "target": "4.6",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.1",
+      "target": "3.6",
+      "type": "prerequisite"
+    },
+    {
+      "source": "2.4",
+      "target": "3.6",
+      "type": "prerequisite"
+    },
+    {
+      "source": "2.3",
+      "target": "3.6",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.6",
+      "target": "3.7",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.6",
+      "target": "4.4",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.3",
+      "target": "3.7",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.5",
+      "target": "3.7",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.6",
+      "target": "3.7",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.7",
+      "target": "3.8",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.7",
+      "target": "5.1",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.3",
+      "target": "3.8",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.2",
+      "target": "3.8",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.4",
+      "target": "3.8",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.5",
+      "target": "3.8",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.8",
+      "target": "3.10",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.8",
+      "target": "4.7",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.1",
+      "target": "3.9",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.3",
+      "target": "3.9",
+      "type": "prerequisite"
+    },
+    {
+      "source": "1.1",
+      "target": "3.9",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.9",
+      "target": "10.2",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.9",
+      "target": "3.10",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.1",
+      "target": "3.10",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.3",
+      "target": "3.10",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.8",
+      "target": "3.10",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.10",
+      "target": "4.4",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.10",
+      "target": "3.11",
+      "type": "builds_toward"
+    },
+    {
+      "source": "2.8",
+      "target": "3.11",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.1",
+      "target": "3.11",
+      "type": "prerequisite"
+    },
+    {
+      "source": "1.1",
+      "target": "3.11",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.11",
+      "target": "4.4",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.11",
+      "target": "4.1",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.11",
+      "target": "3.10",
+      "type": "builds_toward"
+    },
+    {
+      "source": "4.9",
+      "target": "5.1",
+      "type": "prerequisite"
+    },
+    {
+      "source": "1.4",
+      "target": "5.1",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.3",
+      "target": "5.1",
+      "type": "prerequisite"
+    },
+    {
+      "source": "5.1",
+      "target": "5.4",
+      "type": "builds_toward"
+    },
+    {
+      "source": "5.1",
+      "target": "5.8",
+      "type": "builds_toward"
+    },
+    {
+      "source": "5.1",
+      "target": "6.1",
+      "type": "builds_toward"
+    },
+    {
+      "source": "5.1",
+      "target": "5.2",
+      "type": "prerequisite"
+    },
+    {
+      "source": "5.2",
+      "target": "5.3",
+      "type": "builds_toward"
+    },
+    {
+      "source": "5.2",
+      "target": "5.4",
+      "type": "builds_toward"
+    },
+    {
+      "source": "5.2",
+      "target": "5.3",
+      "type": "prerequisite"
+    },
+    {
+      "source": "5.4",
+      "target": "5.3",
+      "type": "prerequisite"
+    },
+    {
+      "source": "5.3",
+      "target": "5.6",
+      "type": "builds_toward"
+    },
+    {
+      "source": "5.3",
+      "target": "6.2",
+      "type": "builds_toward"
+    },
+    {
+      "source": "5.1",
+      "target": "5.4",
+      "type": "prerequisite"
+    },
+    {
+      "source": "1.5",
+      "target": "5.4",
+      "type": "prerequisite"
+    },
+    {
+      "source": "5.4",
+      "target": "5.5",
+      "type": "builds_toward"
+    },
+    {
+      "source": "5.4",
+      "target": "5.7",
+      "type": "builds_toward"
+    },
+    {
+      "source": "5.4",
+      "target": "4.10",
+      "type": "builds_toward"
+    },
+    {
+      "source": "5.4",
+      "target": "5.5",
+      "type": "prerequisite"
+    },
+    {
+      "source": "5.5",
+      "target": "6.1",
+      "type": "builds_toward"
+    },
+    {
+      "source": "5.5",
+      "target": "11.1",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.7",
+      "target": "5.6",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.3",
+      "target": "5.6",
+      "type": "prerequisite"
+    },
+    {
+      "source": "4.10",
+      "target": "5.6",
+      "type": "prerequisite"
+    },
+    {
+      "source": "5.6",
+      "target": "5.7",
+      "type": "builds_toward"
+    },
+    {
+      "source": "3.7",
+      "target": "5.7",
+      "type": "prerequisite"
+    },
+    {
+      "source": "3.8",
+      "target": "5.7",
+      "type": "prerequisite"
+    },
+    {
+      "source": "5.6",
+      "target": "5.7",
+      "type": "prerequisite"
+    },
+    {
+      "source": "5.7",
+      "target": "5.8",
+      "type": "builds_toward"
+    },
+    {
+      "source": "5.1",
+      "target": "5.8",
+      "type": "prerequisite"
+    },
+    {
+      "source": "2.6",
+      "target": "5.8",
+      "type": "prerequisite"
+    },
+    {
+      "source": "1.4",
+      "target": "5.8",
+      "type": "prerequisite"
+    },
+    {
+      "source": "5.8",
+      "target": "6.1",
+      "type": "builds_toward"
+    },
+    {
+      "source": "5.8",
+      "target": "11.1",
+      "type": "builds_toward"
+    },
+    {
+      "source": "5.1",
+      "target": "6.1",
+      "type": "prerequisite"
+    },
+    {
+      "source": "5.8",
+      "target": "6.1",
+      "type": "prerequisite"
+    },
+    {
+      "source": "6.1",
+      "target": "6.2",
+      "type": "builds_toward"
+    },
+    {
+      "source": "6.1",
+      "target": "6.6",
+      "type": "builds_toward"
+    },
+    {
+      "source": "6.1",
+      "target": "6.2",
+      "type": "prerequisite"
+    },
+    {
+      "source": "5.1",
+      "target": "6.2",
+      "type": "prerequisite"
+    },
+    {
+      "source": "6.2",
+      "target": "6.6",
+      "type": "builds_toward"
+    },
+    {
+      "source": "6.2",
+      "target": "6.8",
+      "type": "builds_toward"
+    },
+    {
+      "source": "6.2",
+      "target": "6.3",
+      "type": "prerequisite"
+    },
+    {
+      "source": "6.3",
+      "target": "6.6",
+      "type": "builds_toward"
+    },
+    {
+      "source": "6.3",
+      "target": "6.10",
+      "type": "builds_toward"
+    },
+    {
+      "source": "6.2",
+      "target": "6.4",
+      "type": "prerequisite"
+    },
+    {
+      "source": "6.3",
+      "target": "6.4",
+      "type": "prerequisite"
+    },
+    {
+      "source": "6.4",
+      "target": "6.5",
+      "type": "builds_toward"
+    },
+    {
+      "source": "6.4",
+      "target": "6.6",
+      "type": "builds_toward"
+    },
+    {
+      "source": "6.4",
+      "target": "6.8",
+      "type": "builds_toward"
+    },
+    {
+      "source": "6.4",
+      "target": "6.5",
+      "type": "prerequisite"
+    },
+    {
+      "source": "6.3",
+      "target": "6.5",
+      "type": "prerequisite"
+    },
+    {
+      "source": "6.5",
+      "target": "6.6",
+      "type": "builds_toward"
+    },
+    {
+      "source": "6.5",
+      "target": "6.6",
+      "type": "prerequisite"
+    },
+    {
+      "source": "6.3",
+      "target": "6.6",
+      "type": "prerequisite"
+    },
+    {
+      "source": "6.6",
+      "target": "6.8",
+      "type": "builds_toward"
+    },
+    {
+      "source": "6.6",
+      "target": "6.10",
+      "type": "builds_toward"
+    },
+    {
+      "source": "6.6",
+      "target": "6.7",
+      "type": "prerequisite"
+    },
+    {
+      "source": "6.4",
+      "target": "6.7",
+      "type": "prerequisite"
+    },
+    {
+      "source": "6.7",
+      "target": "6.11",
+      "type": "builds_toward"
+    },
+    {
+      "source": "6.7",
+      "target": "6.12",
+      "type": "builds_toward"
+    },
+    {
+      "source": "6.6",
+      "target": "6.8",
+      "type": "prerequisite"
+    },
+    {
+      "source": "6.4",
+      "target": "6.8",
+      "type": "prerequisite"
+    },
+    {
+      "source": "6.8",
+      "target": "6.10",
+      "type": "builds_toward"
+    },
+    {
+      "source": "6.5",
+      "target": "6.9",
+      "type": "prerequisite"
+    },
+    {
+      "source": "6.6",
+      "target": "6.9",
+      "type": "prerequisite"
+    },
+    {
+      "source": "6.9",
+      "target": "6.10",
+      "type": "builds_toward"
+    },
+    {
+      "source": "6.6",
+      "target": "6.10",
+      "type": "prerequisite"
+    },
+    {
+      "source": "6.8",
+      "target": "6.10",
+      "type": "prerequisite"
+    },
+    {
+      "source": "6.10",
+      "target": "7.6",
+      "type": "builds_toward"
+    },
+    {
+      "source": "6.4",
+      "target": "6.11",
+      "type": "prerequisite"
+    },
+    {
+      "source": "6.7",
+      "target": "6.11",
+      "type": "prerequisite"
+    },
+    {
+      "source": "6.11",
+      "target": "9.4",
+      "type": "builds_toward"
+    },
+    {
+      "source": "6.6",
+      "target": "6.12",
+      "type": "prerequisite"
+    },
+    {
+      "source": "6.7",
+      "target": "6.12",
+      "type": "prerequisite"
+    },
+    {
+      "source": "6.12",
+      "target": "11.1",
+      "type": "builds_toward"
+    }
+  ],
+  "territories": [
+    {
+      "id": "tooling-coast",
+      "name": "Prerequisites & Tooling",
+      "part": "0",
+      "index": 0,
+      "accent_hsl": "hsl(0.0 34% 55%)",
+      "tint_hsl": "hsl(0.0 22% 24%)",
+      "hullPath": "M 904.8 661.8 L 901.0 668.1 L 899.1 675.2 L 899.3 682.6 L 901.5 689.7 L 928.7 745.7 L 932.4 751.2 L 937.3 755.7 L 943.3 758.8 L 949.8 760.2 L 956.5 759.9 L 962.9 758.0 L 968.5 754.4 L 973.1 749.6 L 990.3 726.0 L 1017.4 750.2 L 1022.9 753.9 L 1029.1 756.2 L 1035.8 756.8 L 1042.4 755.6 L 1048.4 752.9 L 1053.6 748.7 L 1057.5 743.3 L 1059.9 737.0 L 1060.7 730.4 L 1059.7 723.8 L 1057.1 717.7 L 1025.7 664.0 L 1025.1 662.9 L 990.9 610.3 L 986.4 605.1 L 980.6 601.2 L 974.0 599.0 L 967.1 598.6 L 960.3 600.0 L 954.1 603.3 L 949.0 608.0 L 904.8 661.8 Z",
+      "bounds": {
+        "minX": 899.1,
+        "minY": 598.6,
+        "maxX": 1060.7,
+        "maxY": 760.2
+      },
+      "centroid": {
+        "x": 978.4,
+        "y": 688.7
+      },
+      "cityCount": 6,
+      "centroidAngle": 0.814
+    },
+    {
+      "id": "math-plains",
+      "name": "Mathematics Plains",
+      "part": "1",
+      "index": 1,
+      "accent_hsl": "hsl(137.5 34% 55%)",
+      "tint_hsl": "hsl(137.5 22% 24%)",
+      "hullPath": "M 570.3 467.9 L 564.5 471.9 L 560.0 477.3 L 557.1 483.7 L 556.0 490.7 L 555.1 546.4 L 556.0 553.6 L 558.9 560.3 L 563.5 566.0 L 569.5 570.1 L 623.6 597.0 L 631.1 599.4 L 639.0 599.4 L 646.6 597.1 L 700.8 570.8 L 706.6 566.9 L 711.2 561.5 L 714.2 555.1 L 715.4 548.1 L 716.9 492.0 L 716.0 484.7 L 713.2 477.9 L 708.5 472.2 L 702.5 468.0 L 647.4 440.6 L 641.7 438.6 L 635.7 437.9 L 629.7 438.6 L 624.1 440.7 L 570.3 467.9 Z",
+      "bounds": {
+        "minX": 555.1,
+        "minY": 437.9,
+        "maxX": 716.9,
+        "maxY": 599.4
+      },
+      "centroid": {
+        "x": 635.7,
+        "y": 519.0
+      },
+      "cityCount": 6,
+      "centroidAngle": 3.026
+    },
+    {
+      "id": "ml-highlands",
+      "name": "Machine Learning Highlands",
+      "part": "2",
+      "index": 2,
+      "accent_hsl": "hsl(275.0 34% 55%)",
+      "tint_hsl": "hsl(275.0 22% 24%)",
+      "hullPath": "M 1166.7 653.8 L 1162.7 652.0 L 1118.6 636.3 L 1112.0 634.9 L 1105.3 635.2 L 1098.8 637.3 L 1093.2 640.9 L 1088.6 645.9 L 1085.5 651.9 L 1084.0 658.5 L 1084.3 665.2 L 1097.8 743.7 L 1099.8 750.1 L 1103.3 755.8 L 1108.3 760.4 L 1114.2 763.6 L 1168.0 784.0 L 1174.8 785.6 L 1234.2 791.2 L 1241.1 790.9 L 1247.8 788.8 L 1253.6 785.0 L 1258.2 779.8 L 1261.3 773.5 L 1262.6 766.6 L 1262.0 759.7 L 1246.1 687.6 L 1245.0 684.0 L 1224.4 629.4 L 1221.3 623.5 L 1216.7 618.6 L 1211.1 615.0 L 1204.7 613.0 L 1198.0 612.7 L 1191.4 614.1 L 1185.5 617.1 L 1180.5 621.6 L 1176.8 627.1 L 1174.6 633.5 L 1170.1 655.7 L 1166.7 653.8 Z",
+      "bounds": {
+        "minX": 1084.0,
+        "minY": 612.7,
+        "maxX": 1262.6,
+        "maxY": 791.2
+      },
+      "centroid": {
+        "x": 1176.3,
+        "y": 703.6
+      },
+      "cityCount": 8,
+      "centroidAngle": 0.496
+    },
+    {
+      "id": "deep-learning-peaks",
+      "name": "Deep Learning Peaks",
+      "part": "3",
+      "index": 3,
+      "accent_hsl": "hsl(52.5 34% 55%)",
+      "tint_hsl": "hsl(52.5 22% 24%)",
+      "hullPath": "M 539.5 291.4 L 532.7 289.7 L 525.6 289.8 L 518.8 291.9 L 512.9 295.7 L 508.1 301.0 L 505.0 307.3 L 479.5 384.2 L 478.2 390.9 L 478.7 397.6 L 480.9 404.0 L 484.7 409.6 L 489.8 414.1 L 495.9 417.0 L 502.5 418.3 L 509.3 417.9 L 515.7 415.7 L 521.3 412.0 L 564.1 374.5 L 584.7 363.7 L 594.4 393.5 L 597.3 399.7 L 601.7 404.8 L 607.3 408.7 L 613.7 410.9 L 620.4 411.5 L 627.1 410.2 L 633.2 407.3 L 638.4 403.0 L 642.2 397.4 L 654.6 373.3 L 655.9 370.5 L 677.2 313.5 L 678.6 307.3 L 678.6 301.0 L 677.0 294.9 L 674.0 289.3 L 669.7 284.6 L 633.1 253.3 L 630.1 251.1 L 583.8 221.8 L 577.7 219.0 L 571.1 217.8 L 564.4 218.4 L 558.1 220.7 L 552.5 224.5 L 548.1 229.6 L 545.2 235.6 L 543.9 242.2 L 540.9 292.0 L 539.5 291.4 Z",
+      "bounds": {
+        "minX": 478.2,
+        "minY": 217.8,
+        "maxX": 678.6,
+        "maxY": 418.3
+      },
+      "centroid": {
+        "x": 584.8,
+        "y": 330.8
+      },
+      "cityCount": 11,
+      "centroidAngle": -2.475
+    },
+    {
+      "id": "foundation-model-empire",
+      "name": "Foundation Model Empire",
+      "part": "4",
+      "index": 4,
+      "accent_hsl": "hsl(190.0 34% 55%)",
+      "tint_hsl": "hsl(190.0 22% 24%)",
+      "hullPath": "M 1262.6 595.7 L 1263.5 598.4 L 1278.1 634.2 L 1281.0 639.5 L 1285.0 643.9 L 1290.0 647.4 L 1325.7 666.4 L 1333.3 669.0 L 1341.3 669.2 L 1381.7 663.9 L 1388.9 661.8 L 1395.3 657.8 L 1425.4 631.9 L 1429.3 627.7 L 1432.2 622.8 L 1433.9 617.3 L 1441.5 579.4 L 1442.0 573.2 L 1441.0 567.0 L 1438.5 561.2 L 1418.8 527.3 L 1416.8 524.4 L 1386.5 485.7 L 1381.6 480.9 L 1375.6 477.6 L 1369.0 475.9 L 1362.2 476.0 L 1355.6 477.9 L 1349.8 481.4 L 1315.0 509.1 L 1270.1 516.7 L 1263.2 518.9 L 1257.1 522.9 L 1252.4 528.4 L 1249.4 535.0 L 1248.4 542.2 L 1249.4 549.4 L 1262.6 595.7 Z",
+      "bounds": {
+        "minX": 1248.4,
+        "minY": 475.9,
+        "maxX": 1442.0,
+        "maxY": 669.2
+      },
+      "centroid": {
+        "x": 1349.3,
+        "y": 579.9
+      },
+      "cityCount": 10,
+      "centroidAngle": 0.144
+    },
+    {
+      "id": "language-reach",
+      "name": "Language Modeling Reach",
+      "part": "5",
+      "index": 5,
+      "accent_hsl": "hsl(327.5 34% 55%)",
+      "tint_hsl": "hsl(327.5 22% 24%)",
+      "hullPath": "M 750.5 614.4 L 743.4 616.3 L 737.1 620.1 L 709.4 642.8 L 704.9 647.5 L 701.7 653.3 L 700.1 659.6 L 700.1 666.2 L 701.7 672.5 L 717.4 712.0 L 720.5 717.6 L 724.8 722.2 L 730.1 725.7 L 736.1 727.8 L 742.4 728.4 L 748.7 727.4 L 797.9 713.4 L 850.8 717.0 L 857.7 716.6 L 864.2 714.4 L 869.9 710.5 L 874.4 705.3 L 877.3 699.1 L 878.6 692.3 L 878.0 685.5 L 875.6 679.0 L 871.7 673.4 L 839.8 639.0 L 825.5 570.4 L 823.2 563.9 L 819.2 558.2 L 813.9 553.7 L 807.7 550.9 L 800.8 549.7 L 794.0 550.4 L 787.5 552.9 L 781.9 557.0 L 777.7 562.4 L 774.9 568.8 L 762.7 612.9 L 750.5 614.4 Z",
+      "bounds": {
+        "minX": 700.1,
+        "minY": 549.7,
+        "maxX": 878.6,
+        "maxY": 728.4
+      },
+      "centroid": {
+        "x": 783.5,
+        "y": 656.0
+      },
+      "cityCount": 8,
+      "centroidAngle": 1.676
+    },
+    {
+      "id": "alignment-frontier",
+      "name": "Alignment Frontier",
+      "part": "6",
+      "index": 6,
+      "accent_hsl": "hsl(105.0 34% 55%)",
+      "tint_hsl": "hsl(105.0 22% 24%)",
+      "hullPath": "M 1095.8 447.2 L 1094.4 490.1 L 1095.2 497.2 L 1097.8 503.9 L 1102.2 509.5 L 1107.9 513.8 L 1114.6 516.3 L 1121.7 517.0 L 1128.7 515.6 L 1135.1 512.5 L 1140.4 507.7 L 1180.8 459.2 L 1189.7 457.8 L 1216.9 455.8 L 1223.3 454.6 L 1229.1 451.8 L 1265.9 428.3 L 1271.3 423.7 L 1275.3 417.8 L 1277.5 411.0 L 1277.8 403.9 L 1276.1 397.0 L 1272.7 390.7 L 1267.6 385.7 L 1261.4 382.2 L 1254.5 380.5 L 1219.5 377.0 L 1214.8 357.0 L 1212.8 351.2 L 1209.4 346.1 L 1205.0 341.9 L 1168.8 315.0 L 1162.8 311.7 L 1156.0 310.0 L 1149.1 310.2 L 1142.5 312.3 L 1136.6 315.9 L 1132.0 321.1 L 1128.8 327.2 L 1116.2 362.6 L 1084.9 378.7 L 1079.0 382.9 L 1074.4 388.6 L 1071.6 395.3 L 1070.8 402.5 L 1072.0 409.7 L 1075.2 416.2 L 1095.8 447.2 Z",
+      "bounds": {
+        "minX": 1070.8,
+        "minY": 310.0,
+        "maxX": 1277.8,
+        "maxY": 517.0
+      },
+      "centroid": {
+        "x": 1167.6,
+        "y": 409.6
+      },
+      "cityCount": 12,
+      "centroidAngle": -0.241
+    },
+    {
+      "id": "inference-coast",
+      "name": "Inference & Serving Coast",
+      "part": "7",
+      "index": 7,
+      "accent_hsl": "hsl(242.6 34% 55%)",
+      "tint_hsl": "hsl(242.6 22% 24%)",
+      "hullPath": "M 680.8 175.4 L 681.2 176.6 L 698.0 219.4 L 701.7 225.9 L 707.1 231.0 L 713.7 234.5 L 755.5 249.0 L 761.5 250.3 L 767.7 250.1 L 773.7 248.5 L 814.9 231.9 L 821.1 228.4 L 826.1 223.3 L 829.5 217.0 L 845.6 174.4 L 847.1 168.6 L 847.2 162.7 L 842.7 116.9 L 841.2 110.4 L 838.1 104.5 L 833.6 99.6 L 798.9 70.2 L 792.4 66.1 L 785.0 64.2 L 777.4 64.4 L 734.8 72.2 L 732.6 72.7 L 680.0 87.1 L 673.6 89.9 L 668.1 94.3 L 664.0 100.0 L 661.5 106.6 L 660.9 113.6 L 662.3 120.5 L 680.8 175.4 Z",
+      "bounds": {
+        "minX": 660.9,
+        "minY": 64.2,
+        "maxX": 847.2,
+        "maxY": 250.3
+      },
+      "centroid": {
+        "x": 760.4,
+        "y": 154.9
+      },
+      "cityCount": 9,
+      "centroidAngle": -1.685
+    },
+    {
+      "id": "efficiency-expanse",
+      "name": "Efficiency Expanse",
+      "part": "8",
+      "index": 8,
+      "accent_hsl": "hsl(20.1 34% 55%)",
+      "tint_hsl": "hsl(20.1 22% 24%)",
+      "hullPath": "M 337.8 716.4 L 334.5 723.2 L 333.2 730.7 L 334.2 738.2 L 348.5 789.5 L 351.7 796.7 L 357.0 802.6 L 363.7 806.6 L 413.1 826.6 L 418.9 828.2 L 424.8 828.4 L 430.7 827.3 L 436.1 824.9 L 481.6 798.1 L 487.4 793.5 L 491.6 787.4 L 494.0 780.3 L 503.4 728.0 L 503.8 722.1 L 502.8 716.2 L 500.5 710.7 L 497.0 705.9 L 461.0 666.5 L 454.9 661.6 L 447.7 658.7 L 439.9 658.1 L 387.4 661.9 L 379.9 663.6 L 373.2 667.4 L 367.9 673.0 L 337.8 716.4 Z",
+      "bounds": {
+        "minX": 333.2,
+        "minY": 658.1,
+        "maxX": 503.8,
+        "maxY": 828.4
+      },
+      "centroid": {
+        "x": 419.0,
+        "y": 741.0
+      },
+      "cityCount": 7,
+      "centroidAngle": 2.578
+    },
+    {
+      "id": "knowledge-basin",
+      "name": "Knowledge Retrieval Basin",
+      "part": "9",
+      "index": 9,
+      "accent_hsl": "hsl(157.6 34% 55%)",
+      "tint_hsl": "hsl(157.6 22% 24%)",
+      "hullPath": "M 705.8 344.3 L 703.8 350.0 L 703.2 355.9 L 703.9 361.9 L 706.0 367.5 L 733.6 421.8 L 737.9 427.8 L 743.6 432.4 L 750.4 435.2 L 757.7 436.0 L 813.4 434.0 L 820.3 432.8 L 826.6 429.8 L 831.9 425.3 L 835.8 419.5 L 862.3 366.0 L 864.7 358.5 L 864.7 350.6 L 862.3 343.1 L 835.7 288.8 L 831.6 282.7 L 826.0 278.0 L 819.3 275.1 L 812.0 274.2 L 755.4 275.0 L 748.4 276.1 L 741.9 279.1 L 736.4 283.7 L 732.4 289.6 L 705.8 344.3 Z",
+      "bounds": {
+        "minX": 703.2,
+        "minY": 274.2,
+        "maxX": 864.7,
+        "maxY": 436.0
+      },
+      "centroid": {
+        "x": 784.3,
+        "y": 354.9
+      },
+      "cityCount": 6,
+      "centroidAngle": -1.679
+    },
+    {
+      "id": "multimodal-expanse",
+      "name": "Multimodal Expanse",
+      "part": "10",
+      "index": 10,
+      "accent_hsl": "hsl(295.1 34% 55%)",
+      "tint_hsl": "hsl(295.1 22% 24%)",
+      "hullPath": "M 883.2 306.0 L 882.8 311.9 L 883.8 317.8 L 886.1 323.3 L 909.3 364.6 L 913.1 369.8 L 918.0 373.8 L 923.8 376.6 L 968.4 391.4 L 974.1 392.6 L 980.0 392.5 L 985.7 391.1 L 1029.6 374.7 L 1035.1 371.8 L 1039.7 367.8 L 1043.3 362.8 L 1065.9 321.4 L 1068.2 315.7 L 1069.1 309.7 L 1068.6 303.6 L 1059.1 257.9 L 1056.1 250.1 L 1050.8 243.7 L 1015.8 212.9 L 1010.3 209.2 L 1004.1 207.0 L 997.5 206.4 L 951.1 208.4 L 945.4 209.3 L 940.0 211.4 L 935.3 214.7 L 900.2 244.8 L 896.2 249.1 L 893.2 254.2 L 891.5 259.9 L 883.2 306.0 Z",
+      "bounds": {
+        "minX": 882.8,
+        "minY": 206.4,
+        "maxX": 1069.1,
+        "maxY": 392.6
+      },
+      "centroid": {
+        "x": 975.8,
+        "y": 298.1
+      },
+      "cityCount": 9,
+      "centroidAngle": -0.854
+    },
+    {
+      "id": "evaluation-province",
+      "name": "Evaluation Province",
+      "part": "11",
+      "index": 11,
+      "accent_hsl": "hsl(72.6 34% 55%)",
+      "tint_hsl": "hsl(72.6 22% 24%)",
+      "hullPath": "M 902.7 409.6 L 896.6 408.5 L 890.4 408.9 L 884.5 410.8 L 879.2 413.9 L 874.8 418.3 L 835.7 467.4 L 832.2 473.2 L 830.3 479.7 L 830.2 486.5 L 831.8 493.1 L 835.1 499.0 L 872.7 550.1 L 877.0 554.7 L 882.3 558.1 L 888.3 560.2 L 894.7 560.7 L 900.9 559.7 L 963.1 541.5 L 969.2 538.8 L 974.4 534.7 L 978.4 529.4 L 980.9 523.2 L 981.8 516.6 L 982.1 453.3 L 981.3 446.7 L 978.8 440.6 L 974.9 435.2 L 969.8 431.1 L 963.7 428.3 L 902.7 409.6 Z",
+      "bounds": {
+        "minX": 830.2,
+        "minY": 408.5,
+        "maxX": 982.1,
+        "maxY": 560.7
+      },
+      "centroid": {
+        "x": 911.3,
+        "y": 484.5
+      },
+      "cityCount": 5,
+      "centroidAngle": -0.138
+    },
+    {
+      "id": "frontier-isles",
+      "name": "Frontier Isles",
+      "part": "12",
+      "index": 12,
+      "accent_hsl": "hsl(210.1 34% 55%)",
+      "tint_hsl": "hsl(210.1 22% 24%)",
+      "hullPath": "M 795.2 824.1 L 791.9 830.5 L 790.5 837.6 L 791.1 844.7 L 802.3 894.1 L 805.1 901.3 L 809.8 907.3 L 816.1 911.6 L 859.2 933.2 L 866.9 935.7 L 875.1 935.6 L 922.6 927.7 L 929.9 925.4 L 936.2 921.0 L 940.9 914.9 L 965.9 870.7 L 968.4 864.6 L 969.3 858.2 L 968.5 851.7 L 956.3 802.4 L 953.8 796.0 L 949.8 790.5 L 944.4 786.3 L 901.9 761.0 L 894.8 758.1 L 887.2 757.3 L 879.7 758.9 L 835.2 775.2 L 828.3 779.0 L 822.8 784.7 L 795.2 824.1 Z",
+      "bounds": {
+        "minX": 790.5,
+        "minY": 757.3,
+        "maxX": 969.3,
+        "maxY": 935.7
+      },
+      "centroid": {
+        "x": 880.0,
+        "y": 848.6
+      },
+      "cityCount": 8,
+      "centroidAngle": 1.345
+    },
+    {
+      "id": "agent-frontier",
+      "name": "Agent Frontier",
+      "part": "A",
+      "index": 13,
+      "accent_hsl": "hsl(347.6 34% 55%)",
+      "tint_hsl": "hsl(347.6 22% 24%)",
+      "hullPath": "M 192.7 511.1 L 186.7 515.5 L 182.3 521.4 L 161.2 559.9 L 158.4 567.9 L 158.3 576.3 L 165.0 620.3 L 167.4 628.0 L 172.1 634.6 L 203.3 666.6 L 207.7 670.2 L 212.7 672.7 L 218.2 674.1 L 262.3 680.4 L 270.2 680.4 L 277.6 678.0 L 317.4 658.1 L 324.2 653.2 L 329.1 646.4 L 349.0 606.4 L 351.5 598.4 L 351.2 590.0 L 343.0 546.6 L 340.7 539.7 L 336.6 533.7 L 306.6 501.4 L 302.1 497.6 L 296.8 494.8 L 291.1 493.3 L 247.1 487.2 L 238.8 487.4 L 231.1 490.2 L 192.7 511.1 Z",
+      "bounds": {
+        "minX": 158.3,
+        "minY": 487.2,
+        "maxX": 351.5,
+        "maxY": 680.4
+      },
+      "centroid": {
+        "x": 254.8,
+        "y": 583.9
+      },
+      "cityCount": 10,
+      "centroidAngle": 2.989
+    }
+  ],
+  "dangling": []
+}

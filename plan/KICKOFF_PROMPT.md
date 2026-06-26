@@ -5,6 +5,8 @@
 
 You're continuing **AI Atlas** — an open-source, explorable **world map of AI knowledge** (Parts = territories, concepts = cities, every concept explained at five depth levels L1-L5). Repo: `D:\My-Projects\DataMaster`.
 
+> **⚠️ DIRECTION CHANGE — 2026-06-26 (read before the "Locked decisions" below).** The map's look pivoted from *procedural / no raster art* to **art-first: illustrative, fun, educational — a game-like learning experience.** The "Dark-only, all procedural, no raster art / maintainability over aesthetics" decision below is **SUPERSEDED for the map**. A brainstorm on the game-like learning experience is **PENDING** (Pranav is leading it) — do NOT build the procedural world map until it lands. The data pipeline, the L1-L5 depth-as-format model, and the content all still stand.
+
 **Read these first, in order:**
 1. `plan/BUILD_PLAN.md` — the sprint-by-sprint build plan. **This is the source of truth for what to build next.**
 2. `plan/DESIGN_NOTES.md` — full design specs (world map, destination page, journeys, design system) with the actual algorithms.
@@ -15,7 +17,7 @@ You're continuing **AI Atlas** — an open-source, explorable **world map of AI 
 
 - **Content is DONE:** 115 nodes complete and verified (Parts 0-12 + Appendix A, every node L1-L5 with runnable, tested L5 Python). Lives in `volumes/Part*.md` + `volumes/AppendixA_*.md`. (Legacy `volumes/Volume_*.md` are superseded — ignore them.)
 - **Product was redesigned** from a docs site into the world-map experience. The depth levels are *different formats*: L1 prose, **L2 mechanism diagram**, L3 equations, L4 history, L5 code.
-- **Sprint 1a started:** `pipeline/parse_nodes.py` parses all 115 nodes → `pipeline/out/atlas.json`. `pipeline/build_preview.py` builds a throwaway `atlas_preview.html` (double-click to see the look/feel).
+- **Sprint 1a + 1b done:** `pipeline/parse_nodes.py` → `pipeline/out/atlas.json` (115 nodes). `pipeline/derive_graph.py` → `pipeline/out/graph.json` (typed edges, PageRank importance, golden-angle territory colors, two-pass build-time force layout x/y, concave-hull territory paths) + enriched `atlas.json` + `map_preview.svg`. `pipeline/build_preview.py` → throwaway `atlas_preview.html`. **Sprint 1c (journeys) not built yet.** NOTE: `map_preview.svg` is a geometry-debug render, not the UI — and per the direction change above the map's final look is art-first, pending brainstorm.
 - Existing FAISS RAG backend (`app.py`, `1_ingest.py`, `2_embed.py`) works but calls OpenAI directly — to be rewritten for OpenRouter in a later sprint.
 
 ## Locked decisions (don't relitigate)
@@ -32,7 +34,7 @@ You're continuing **AI Atlas** — an open-source, explorable **world map of AI 
 
 **Finish Sprint 1:** extend the pipeline beyond the lean parser —
 - `parse_nodes.py`: add structured `papers[]`/`misconceptions[]`/`study_materials{}`, capture each L5 block's stdout + a `pyodide_runnable` flag (no `torch`), render level markdown → HTML.
-- `derive_graph.py` (new): typed+weighted edges, PageRank importance, territory metadata + golden-angle colors, two-pass build-time force layout (networkx, warm-started) → x/y, `shapely.concave_hull` → territory `hullPath`.
+- `derive_graph.py` (DONE 2026-06-26): typed+weighted edges, PageRank importance, territory metadata + golden-angle colors, two-pass build-time force layout (networkx, warm-started) → x/y, `shapely.concave_hull` → territory `hullPath`.
 - `build_journeys.py` (new): SCC → topo → critical-path pruning → `journeys.json` + `search.json`.
 
 Then **Sprint 2** = the destination (node) page in Astro.
