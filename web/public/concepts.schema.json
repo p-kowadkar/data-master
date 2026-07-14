@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-atlas/concepts.schema.json",
+  "title": "AI Atlas concepts.json",
+  "description": "Derived node metadata for the AI Atlas. Content bodies live in the volume markdown; each node carries a pointer back, never the body. Curated and templated spells share one output shape so the future parser never forks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["concepts"],
+  "properties": {
+    "version": { "type": "string" },
+    "route": { "type": "string" },
+    "concepts": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/concept" }
+    }
+  },
+  "$defs": {
+    "nodeType": {
+      "type": "string",
+      "enum": ["foundation", "representation", "mechanism", "structure", "architecture"]
+    },
+    "depthLevel": {
+      "type": "string",
+      "enum": ["L1", "L2", "L3", "L4", "L5"]
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "authors", "kind"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "authors": { "type": "string", "minLength": 1 },
+        "year": { "type": "integer", "minimum": 1900, "maximum": 2100 },
+        "recent": { "type": "boolean" },
+        "kind": { "type": "string", "enum": ["paper", "book", "video", "interactive"] }
+      }
+    },
+    "road": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["to", "direction", "inSlice"],
+      "properties": {
+        "to": { "type": "string", "minLength": 1 },
+        "direction": { "type": "string", "enum": ["prerequisite", "unlock"] },
+        "inSlice": { "type": "boolean" }
+      }
+    },
+    "spell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "version"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["curated", "template"] },
+        "curatedText": { "type": "string" },
+        "templateId": { "type": "string" },
+        "variables": { "type": "object", "additionalProperties": { "type": "string" } },
+        "version": { "type": "string" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "mode": { "const": "curated" } } },
+          "then": { "required": ["curatedText"], "properties": { "curatedText": { "minLength": 40 } } }
+        },
+        {
+          "if": { "properties": { "mode": { "const": "template" } } },
+          "then": { "required": ["templateId"] }
+        }
+      ]
+    },
+    "spellVariants": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "curiosity": { "$ref": "#/$defs/spell" },
+        "deepDive": { "$ref": "#/$defs/spell" },
+        "build": { "$ref": "#/$defs/spell" }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "runtime"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "enum": ["code-fill", "shape-predict", "debug"] },
+        "runtime": { "type": "string", "enum": ["pyodide", "none"] }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "anchor"],
+      "properties": {
+        "file": { "type": "string", "minLength": 1 },
+        "anchor": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact heading text (without the leading '## ') so the parser matches by string, independent of how the renderer slugifies."
+        }
+      }
+    },
+    "map": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["landmark", "region"],
+      "properties": {
+        "landmark": { "$ref": "#/$defs/nodeType" },
+        "region": { "type": "string", "minLength": 1 }
+      }
+    },
+    "concept": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "nodeRef", "name", "type", "territory", "summary",
+        "source", "depths", "roads", "artifacts", "oracleScope", "spell", "map"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "nodeRef": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+        "name": { "type": "string", "minLength": 1 },
+        "type": { "$ref": "#/$defs/nodeType" },
+        "territory": { "type": "string", "minLength": 1 },
+        "parent": { "type": "string" },
+        "summary": { "type": "string", "minLength": 1 },
+        "source": { "$ref": "#/$defs/source" },
+        "depths": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/depthLevel" }
+        },
+        "roads": { "type": "array", "items": { "$ref": "#/$defs/road" } },
+        "artifacts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/artifact" } },
+        "oracleScope": { "const": "current_location_only" },
+        "spell": { "$ref": "#/$defs/spell" },
+        "spellVariants": { "$ref": "#/$defs/spellVariants" },
+        "gate": { "$ref": "#/$defs/gate" },
+        "map": { "$ref": "#/$defs/map" }
+      }
+    }
+  }
+}

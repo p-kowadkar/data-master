@@ -1,0 +1,166 @@
+{
+  "version": "0.1.0",
+  "route": "attention-vertical-slice",
+  "concepts": [
+    {
+      "id": "linear-algebra",
+      "nodeRef": "1.1",
+      "name": "Linear Algebra",
+      "type": "foundation",
+      "territory": "mathematical-foundations",
+      "summary": "Vectors, matrix multiplication as a grid of dot products, projections, and eigen/SVD -- the mathematical substrate that attention is built on.",
+      "source": {
+        "file": "volumes/Part1_Mathematical_Foundations.md",
+        "anchor": "1.1 Linear Algebra"
+      },
+      "depths": ["L1", "L2", "L3", "L4", "L5"],
+      "roads": [
+        { "to": "embeddings", "direction": "unlock", "inSlice": true }
+      ],
+      "artifacts": [
+        { "id": "golub-vanloan-2013", "title": "Matrix Computations (4th ed.)", "authors": "Golub & Van Loan", "year": 2013, "kind": "book" },
+        { "id": "3blue1brown-ela", "title": "Essence of Linear Algebra", "authors": "3Blue1Brown", "year": 2016, "kind": "video" },
+        { "id": "immersivemath-ila", "title": "Immersive Linear Algebra", "authors": "Strom, Astrom, Akenine-Moller", "kind": "interactive" }
+      ],
+      "oracleScope": "current_location_only",
+      "spell": {
+        "mode": "curated",
+        "curatedText": "Show me with a 2x2 worked example why every entry of a matrix product C = A*B is a dot product of a row of A and a column of B -- then explain how that exact pattern becomes the Q*K^T score matrix in attention.",
+        "version": "1.0"
+      },
+      "map": { "landmark": "foundation", "region": "mathematical-foundations" }
+    },
+    {
+      "id": "embeddings",
+      "nodeRef": "4.2",
+      "name": "Embeddings",
+      "type": "representation",
+      "territory": "foundation-model-empire",
+      "summary": "Integer token IDs become learned vectors -- discrete symbols become continuous geometry. The static king - man + woman ~= queen structure lives here, before context overwrites it.",
+      "source": {
+        "file": "volumes/Part4_Transformer_Architecture.md",
+        "anchor": "Chapter 2: Embeddings -- Integers into Vectors"
+      },
+      "depths": ["L1", "L2", "L3", "L4", "L5"],
+      "roads": [
+        { "to": "linear-algebra", "direction": "prerequisite", "inSlice": true },
+        { "to": "attention", "direction": "unlock", "inSlice": true },
+        { "to": "tokenization", "direction": "prerequisite", "inSlice": false }
+      ],
+      "artifacts": [
+        { "id": "1301.3781", "title": "Efficient Estimation of Word Representations in Vector Space (word2vec)", "authors": "Mikolov et al.", "year": 2013, "kind": "paper" },
+        { "id": "1608.05859", "title": "Using the Output Embedding to Improve Language Models", "authors": "Press & Wolf", "year": 2017, "kind": "paper" },
+        { "id": "1611.01462", "title": "Tying Word Vectors and Word Classifiers", "authors": "Inan et al.", "year": 2017, "kind": "paper" },
+        { "id": "1706.03762", "title": "Attention Is All You Need", "authors": "Vaswani et al.", "year": 2017, "kind": "paper" }
+      ],
+      "oracleScope": "current_location_only",
+      "spell": {
+        "mode": "curated",
+        "curatedText": "Take king, queen, man, woman as short vectors and walk me through king - man + woman ~= queen with real numbers I can check -- then explain why this geometry lives only in the static embedding and gets overwritten by context inside a transformer.",
+        "version": "1.0"
+      },
+      "map": { "landmark": "representation", "region": "foundation-model-empire" }
+    },
+    {
+      "id": "attention",
+      "nodeRef": "4.4",
+      "name": "Attention",
+      "type": "mechanism",
+      "territory": "foundation-model-empire",
+      "summary": "Dynamic, content-based focus: Q*K^T scores, scaled by sqrt(d_k), softmax, weighted sum of V. The core mechanism of the transformer. Multi-head attention lives here as the L4 layer -- a discovered but uncharted district, not yet its own destination.",
+      "source": {
+        "file": "volumes/Part4_Transformer_Architecture.md",
+        "anchor": "Chapter 4: Attention -- The Core Mechanism"
+      },
+      "depths": ["L1", "L2", "L3", "L4", "L5"],
+      "roads": [
+        { "to": "embeddings", "direction": "prerequisite", "inSlice": true },
+        { "to": "transformer-block", "direction": "unlock", "inSlice": true },
+        { "to": "positional-encoding", "direction": "prerequisite", "inSlice": false },
+        { "to": "multi-head-attention", "direction": "unlock", "inSlice": false }
+      ],
+      "artifacts": [
+        { "id": "1706.03762", "title": "Attention Is All You Need", "authors": "Vaswani et al.", "year": 2017, "kind": "paper" },
+        { "id": "1911.02150", "title": "Fast Transformer Decoding: One Write-Head is All You Need (MQA)", "authors": "Shazeer", "year": 2019, "kind": "paper" },
+        { "id": "2305.13245", "title": "GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints", "authors": "Ainslie et al.", "year": 2023, "kind": "paper" },
+        { "id": "2104.09864", "title": "RoFormer: Enhanced Transformer with Rotary Position Embedding (RoPE)", "authors": "Su et al.", "year": 2021, "kind": "paper" },
+        { "id": "2205.14135", "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness", "authors": "Dao et al.", "year": 2022, "kind": "paper" }
+      ],
+      "oracleScope": "current_location_only",
+      "spell": {
+        "mode": "curated",
+        "curatedText": "Derive scaled dot-product attention from scratch for 3 tokens. Show the Q*K^T scores, do the variance argument for why we divide by sqrt(d_k), then the softmax and the weighted sum -- all with numbers I can verify by hand.",
+        "version": "1.0"
+      },
+      "gate": {
+        "id": "attention-scaled-dot-product",
+        "type": "code-fill",
+        "runtime": "pyodide"
+      },
+      "map": { "landmark": "mechanism", "region": "foundation-model-empire" }
+    },
+    {
+      "id": "transformer-block",
+      "nodeRef": "4.7",
+      "name": "The Transformer Block",
+      "type": "structure",
+      "territory": "foundation-model-empire",
+      "summary": "The wrapper that makes stacking work -- residual connections and normalization around the attention and FFN sublayers. The unit a model actually repeats.",
+      "source": {
+        "file": "volumes/Part4_Transformer_Architecture.md",
+        "anchor": "Chapter 7: Residuals, Normalization & the Full Block"
+      },
+      "depths": ["L1", "L2", "L3", "L4", "L5"],
+      "roads": [
+        { "to": "attention", "direction": "prerequisite", "inSlice": true },
+        { "to": "transformers", "direction": "unlock", "inSlice": true },
+        { "to": "feed-forward-network", "direction": "prerequisite", "inSlice": false }
+      ],
+      "artifacts": [
+        { "id": "1512.03385", "title": "Deep Residual Learning for Image Recognition (ResNet)", "authors": "He et al.", "year": 2015, "kind": "paper" },
+        { "id": "1607.06450", "title": "Layer Normalization", "authors": "Ba, Kiros, Hinton", "year": 2016, "kind": "paper" },
+        { "id": "1910.07467", "title": "Root Mean Square Layer Normalization (RMSNorm)", "authors": "Zhang & Sennrich", "year": 2019, "kind": "paper" },
+        { "id": "2002.04745", "title": "On Layer Normalization in the Transformer Architecture", "authors": "Xiong et al.", "year": 2020, "kind": "paper" },
+        { "id": "2203.00555", "title": "DeepNet: Scaling Transformers to 1000 Layers", "authors": "Wang et al.", "year": 2022, "kind": "paper" }
+      ],
+      "oracleScope": "current_location_only",
+      "spell": {
+        "mode": "curated",
+        "curatedText": "Trace the data path through one transformer block -- attention sublayer, FFN sublayer, the two residual adds and the norms -- and tell me exactly what breaks if I delete the residual connections in a 24-layer model.",
+        "version": "1.0"
+      },
+      "map": { "landmark": "structure", "region": "foundation-model-empire" }
+    },
+    {
+      "id": "transformers",
+      "nodeRef": "4.8",
+      "name": "Transformers",
+      "type": "architecture",
+      "territory": "foundation-model-empire",
+      "summary": "Same block, three wirings -- encoder-only, decoder-only, encoder-decoder. The attention mask is the family. The capital of the Foundation Model Empire and the endpoint of this route.",
+      "source": {
+        "file": "volumes/Part4_Transformer_Architecture.md",
+        "anchor": "Chapter 8: Architecture Families"
+      },
+      "depths": ["L1", "L2", "L3", "L4", "L5"],
+      "roads": [
+        { "to": "transformer-block", "direction": "prerequisite", "inSlice": true }
+      ],
+      "artifacts": [
+        { "id": "1706.03762", "title": "Attention Is All You Need (encoder-decoder)", "authors": "Vaswani et al.", "year": 2017, "kind": "paper" },
+        { "id": "1810.04805", "title": "BERT: Pre-training of Deep Bidirectional Transformers (encoder-only)", "authors": "Devlin et al.", "year": 2018, "kind": "paper" },
+        { "id": "gpt1-radford-2018", "title": "Improving Language Understanding by Generative Pre-Training (GPT, decoder-only)", "authors": "Radford et al.", "year": 2018, "kind": "paper" },
+        { "id": "2005.14165", "title": "Language Models are Few-Shot Learners (GPT-3)", "authors": "Brown et al.", "year": 2020, "kind": "paper" },
+        { "id": "1910.10683", "title": "Exploring the Limits of Transfer Learning (T5, encoder-decoder)", "authors": "Raffel et al.", "year": 2020, "kind": "paper" },
+        { "id": "1910.13461", "title": "BART: Denoising Sequence-to-Sequence Pre-training", "authors": "Lewis et al.", "year": 2019, "kind": "paper" }
+      ],
+      "oracleScope": "current_location_only",
+      "spell": {
+        "mode": "curated",
+        "curatedText": "Compare encoder-only, decoder-only, and encoder-decoder transformers by the single thing that differs -- the attention mask -- and place BERT, GPT, and T5 in their families with the reason for each.",
+        "version": "1.0"
+      },
+      "map": { "landmark": "architecture", "region": "foundation-model-empire" }
+    }
+  ]
+}
