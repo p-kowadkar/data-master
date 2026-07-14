@@ -1,6 +1,8 @@
 # AI Atlas -- Master Plan & Vision
 *(working title -- see Section 11, Naming)*
 
+> **📌 SUPERSEDED — 2026-07-02.** This is the origin story (docs-first "GfG for AI"), kept for context. The product pivoted to a game-first explorable world map; a working vertical slice exists at `web/`. Read `plan/KICKOFF_PROMPT.md` for the current state and build plan.
+
 > **What this document is:** a complete capture of everything worked out across a long planning conversation -- the vision, the governing principles, the product architecture, the content system, the resources, the tech stack, the prior art, and the build order. It is written to be opened in Claude Code as the project's context / handoff doc, so work continues from here without re-deriving anything.
 >
 > **One-line version:** an open-source, interactive, deep, and *current* encyclopedia for AI / LLMs -- a "Google Maps of AI knowledge" -- built content-first on top of the existing **DataMaster** volumes, where every concept is explained at five depth levels with papers, study materials, runnable code, and links to related concepts.

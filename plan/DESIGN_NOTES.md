@@ -1,5 +1,7 @@
 # AI Atlas — Design Notes
 
+> **📌 SUPERSEDED — 2026-07-02.** These specs assume the Astro + d3-zoom + networkx/shapely pipeline, which is parked. The current, working frontend is Vite + React + TS at `web/`. Read `plan/KICKOFF_PROMPT.md` for the current state. Kept here because some of this design thinking (e.g. concave-hull territories) may be worth revisiting if this ever scales past the 5-node vertical slice.
+
 > Reference output from the parallel design pass (June 2026) that shaped the world-map redesign.
 > Four specs: World Map + Territories, Destination Page, Journeys + Search + State, Design System.
 > The build plan distills these; this file preserves the full algorithms and rationale.

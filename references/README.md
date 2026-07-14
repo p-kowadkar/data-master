@@ -10,7 +10,7 @@ These are the artistic references that drove the **world-map redesign** of AI At
 
 **Set B — "Gemini style" (parchment, warmer).** Clean panel hierarchy, parchment cards, the Paper Trail at the bottom, journey roads. Right *structure/layout*, runs warmer/sepia.
 
-**Decision taken (SUPERSEDED 2026-06-26):** ~~Gemini structure + ChatGPT palette, all-procedural, no raster art.~~ The map direction has pivoted to **art-first: illustrative, fun, and educational — a game-like learning experience.** These references' *painted/illustrated* look is now the target, not just their structure; "no raster art / maintainability over fidelity" no longer governs the map. A brainstorm on the game-like learning layer is **pending**. The palette, layout, and interaction-pattern notes below remain useful input.
+**Decision taken (SUPERSEDED twice — final state 2026-07-14):** ~~Gemini structure + ChatGPT palette, all-procedural, no raster art~~ → ~~art-first illustrative pivot~~ → **resolved back to fully procedural, no raster art**, per `plan/KICKOFF_PROMPT.md` (the authoritative doc — read that first). A working vertical slice exists at `web/`: hand-authored SVG cartography, a capped kit of reusable landmark glyphs, no per-node art. These reference images are now purely historical inspiration for *palette and interaction patterns* (dark, brass/gold, journey roads, paper trail, depth switcher) — not a target look to build toward. See `plan/GAME_MECHANICS_RESEARCH.md` for the full record of why illustrated art was explored and rejected for v1.
 
 ## Image slots
 

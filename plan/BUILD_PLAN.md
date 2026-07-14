@@ -1,5 +1,7 @@
 # AI Atlas — Interface Layer Build Plan (v2: World-Map Redesign)
 
+> **📌 SUPERSEDED — 2026-07-02.** The "pending brainstorm" mentioned in the direction-change note below happened and resolved: game-first, still fully procedural (no hand-painted art after all), built as cartography not a graph UI. A working vertical slice exists at `web/` (Vite + React + TS, not Astro). Read `plan/KICKOFF_PROMPT.md` for the current, accurate state and build plan. This file is kept for the Sprint 1 pipeline work and design thinking, which is parked, not deleted — but its stack choices and locked decisions below are no longer current.
+
 > **⚠️ DIRECTION CHANGE — 2026-06-26.** The map's visual direction pivoted from *procedural / data-driven, no raster art* to **art-first: illustrative, fun, and educational — a game-like learning experience.** The "all-procedural / no-raster-art / maintainability-over-aesthetics" calls in the design below are NO LONGER the agreed look for the map; **Sprint 4 (procedural SVG world map) is ON HOLD** pending a brainstorm on the game-like learning layer (Pranav is leading that). What still holds: the data pipeline (`atlas.json` / `graph.json` / `journeys.json`) feeds *any* visual direction, so Sprint 1 is not wasted; the L1-L5 depth-as-format model, the content, and the territory / city / journey concepts all stand. **Status:** Sprint 1a (parser) + 1b (graph + geometry) done; 1c (journeys) not built yet.
 
 ## Context
