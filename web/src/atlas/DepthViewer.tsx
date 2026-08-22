@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import rehypeHighlight from 'rehype-highlight';
+import { markViewed } from './progress';
 
 type Level = 'L1' | 'L2' | 'L3' | 'L4' | 'L5';
 
@@ -38,14 +39,22 @@ function normalizeDisplayMath(markdown: string): string {
 }
 
 interface Props {
+  conceptId: string;
   conceptName: string;
   levels: Record<string, string>;
   initialLevel: string;
   onClose: () => void;
 }
 
-export default function DepthViewer({ conceptName, levels, initialLevel, onClose }: Props) {
+export default function DepthViewer({ conceptId, conceptName, levels, initialLevel, onClose }: Props) {
   const [level, setLevel] = useState<Level>((initialLevel as Level) ?? 'L1');
+
+  // Tracks which levels were actually opened before a gate attempt, per
+  // concept, for this session -- the signal behind the cleared-after-descent
+  // vs. cleared-by-guessing bucketing in the gate (see progress.ts).
+  useEffect(() => {
+    if (levels[level]) markViewed(conceptId, level);
+  }, [conceptId, level, levels]);
 
   return (
     <aside className="panel depth-viewer">

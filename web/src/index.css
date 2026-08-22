@@ -98,7 +98,8 @@ body { background: var(--bg); color: var(--ink); font-family: var(--sans); -webk
 .flavor span { font-style: italic; }
 .flavor em { color: #8a6f3a; font-style: italic; }
 .lede { font-family: var(--serif); font-size: 16px; line-height: 1.55; color: #34291a; margin: 0; }
-.trial { font-family: var(--serif); font-size: 13.5px; color: #6a3a1a; background: rgba(180,120,40,0.12); border-left: 3px solid #b5912f; padding: 9px 12px; border-radius: 0 4px 4px 0; margin-top: 14px; }
+.trial { display: block; width: 100%; text-align: left; font-family: var(--serif); font-size: 13.5px; color: #6a3a1a; background: rgba(180,120,40,0.12); border: none; border-left: 3px solid #b5912f; padding: 9px 12px; border-radius: 0 4px 4px 0; margin-top: 14px; cursor: pointer; transition: background 0.15s; }
+.trial:hover { background: rgba(180,120,40,0.2); }
 .roads-prose { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .roads-prose li { font-family: var(--serif); font-size: 14.5px; color: #34291a; }
 .roads-prose b { font-weight: 600; }
@@ -173,3 +174,18 @@ body { background: var(--bg); color: var(--ink); font-family: var(--sans); -webk
 .depth-body pre code.hljs { display: block; padding: 14px 16px; font-size: 12.5px; line-height: 1.55; background: transparent !important; color: #dbe4f0; border-radius: 0; }
 .depth-body .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
 .depth-body .katex { font-size: 1.02em; }
+
+/* the gate -- sprint C trial */
+.forge-run { font-family: var(--serif); font-size: 13.5px; font-weight: 600; color: #5a4620; background: rgba(200,162,74,0.22); border: 1px solid var(--gold); border-radius: 6px; padding: 8px 16px; cursor: pointer; transition: all 0.15s; }
+.forge-run:hover:not(:disabled) { background: rgba(200,162,74,0.34); }
+.forge-run:disabled { opacity: 0.5; cursor: not-allowed; }
+.forge-result { font-family: var(--serif); font-size: 13.5px; color: #34291a; margin: 12px 0 0; line-height: 1.5; }
+.forge-result strong { color: #7a5a10; }
+.forge-error { color: #8a2a1a; }
+.gate-prompt { font-family: var(--serif); font-size: 14.5px; line-height: 1.55; color: #34291a; margin: 0 0 16px; }
+.gate-prompt code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 0.88em; background: rgba(90,70,30,0.1); padding: 1px 5px; border-radius: 3px; color: #5a3a10; }
+.gate-scaffold { margin: 0 0 12px; padding: 14px 16px; border-radius: 8px; background: #0d1422; color: #dbe4f0; border: 1px solid rgba(200,162,74,0.25); font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12.5px; line-height: 1.55; overflow-x: auto; }
+.gate-label { display: block; font-family: var(--serif); font-size: 12.5px; letter-spacing: 0.5px; color: #8a6f3a; margin-bottom: 6px; }
+.gate-label code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
+.gate-input { display: block; width: 100%; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 13.5px; color: #241c10; background: rgba(255,255,255,0.5); border: 1px solid rgba(90,70,30,0.35); border-radius: 6px; padding: 9px 12px; margin-bottom: 14px; box-sizing: border-box; }
+.gate-input:focus { outline: none; border-color: var(--gold); background: rgba(255,255,255,0.75); }

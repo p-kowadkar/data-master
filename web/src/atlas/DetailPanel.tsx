@@ -3,6 +3,7 @@ import type { Concept } from './types';
 import { LANDMARK_LABEL, LandmarkGlyph } from './glyphs';
 import { prettyTarget } from './layout';
 import DepthViewer from './DepthViewer';
+import GateView from './GateView';
 
 interface Props {
   selected: Concept | null;
@@ -16,10 +17,12 @@ interface Props {
 export default function DetailPanel({ selected, ordered, currentId, capitalId, onSelect, onClose }: Props) {
   const [depthLevels, setDepthLevels] = useState<Record<string, string> | null>(null);
   const [openLevel, setOpenLevel] = useState<string | null>(null);
+  const [gateOpen, setGateOpen] = useState(false);
 
   useEffect(() => {
     setDepthLevels(null);
     setOpenLevel(null);
+    setGateOpen(false);
     if (!selected) return;
     let cancelled = false;
     fetch(`depths/${selected.id}.json`)
@@ -33,9 +36,14 @@ export default function DetailPanel({ selected, ordered, currentId, capitalId, o
 
   const c = selected;
 
+  if (gateOpen && c.gate) {
+    return <GateView conceptId={c.id} onClose={() => setGateOpen(false)} />;
+  }
+
   if (openLevel && depthLevels) {
     return (
       <DepthViewer
+        conceptId={c.id}
         conceptName={c.name}
         levels={depthLevels}
         initialLevel={openLevel}
@@ -60,7 +68,11 @@ export default function DetailPanel({ selected, ordered, currentId, capitalId, o
 
       <p className="lede">{c.summary}</p>
 
-      {c.gate && <div className="trial">⚑ A trial guards the road onward &mdash; a {c.gate.type.replace('-', ' ')} you must pass to continue.</div>}
+      {c.gate && (
+        <button className="trial" onClick={() => setGateOpen(true)}>
+          ⚑ A trial guards the road onward &mdash; a {c.gate.type.replace('-', ' ')} you must pass to continue.
+        </button>
+      )}
 
       <section className="dossier-block">
         <h3>The roads</h3>
