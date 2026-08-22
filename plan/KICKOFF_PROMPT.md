@@ -15,7 +15,9 @@ You're continuing **AI Atlas** — an open-source, explorable, game-first world 
 
 **2026-07-14 update:** a separate research/brainstorm pass (illustrated art, quiz-based assessment, Astro+Leaflet) ran without knowledge of the above resolution and reached opposite conclusions on art and assessment format. Reconciled as a **merge**: the procedural, real-gates core above stays exactly as-is (not relitigated), and specific mechanics that don't conflict with it were grafted in — see "Mechanics roadmap additions" below, after Sprint C. Full research archive with citations: `plan/GAME_MECHANICS_RESEARCH.md` (includes what was explicitly rejected and why).
 
-## Current state (as of 2026-07-02)
+**2026-08-22 update: Sprint A is done.** Attention (4.4) is now enterable — real L1-L5 depth content, extracted byte-exact from `volumes/Part4_Transformer_Architecture.md` via a new `web/tools/extract_depths.py` (reuses `pipeline/parse_nodes.py`'s parser, per the advice below) into `web/public/depths/attention.json`, provenance-checked on every `npm run validate` by `web/tools/validate_depths.py`. Rendered by a new `DepthViewer.tsx` — one shared react-markdown + remark-math/rehype-katex + rehype-highlight pipeline for all five levels (real KaTeX math, real syntax-highlighted code, not per-level bespoke renderers) — reached via depth chips in `DetailPanel.tsx` that only appear once a `depths/<id>.json` actually exists; the other 4 nodes are untouched. Found and fixed a real bug along the way: the source markdown writes display equations as single-line `$$formula$$`, which remark-math parses as *inline* math, not block/display — fixed with a render-time normalization (skips code fences) that will matter for every future node with block equations, not just this one. Verified in a live browser (DOM/console inspection, not just `npm run build`) per the working agreement below. **Next: Sprint B** (Pyodide load + measured cold-start, the go/no-go checkpoint before building the actual gate).
+
+## Current state (as of 2026-07-02, see the 2026-08-22 note above for what's changed since)
 
 - **Content is done and unchanged:** 115 real nodes (Parts 0-12 + AppendixA, every node L1-L5 with runnable, tested L5 Python) in `volumes/Part*.md` + `volumes/AppendixA_*.md`. `plan/CONTENT_INDEX.md` checks out at 150/150 (115 real nodes + 34 Appendix-B glossary terms + one phantom Part-4 "Chapter 5," per `BUILD_PLAN.md`'s own note). Legacy `volumes/Volume_*.md` are superseded — ignore them.
 - **Product direction is resolved:** game-first. The map is explorable procedural cartography, not a docs site and not a node-graph diagram.
@@ -44,7 +46,7 @@ You're continuing **AI Atlas** — an open-source, explorable, game-first world 
 
 Work through these in order. Each has explicit acceptance criteria — treat every item as load-bearing. If something can only be done by cutting a corner (shortening real content, faking a check, skipping the measurement), that's a checkpoint to raise, not a decision to make silently and move on.
 
-### Sprint A — Make Attention enterable (the depth renderer)
+### Sprint A — Make Attention enterable (the depth renderer) — DONE 2026-08-22
 
 Goal: descend from the map into a node and read its real L1-L5, for Attention only.
 
