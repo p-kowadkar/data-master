@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import type { Concept } from './types';
 import { LANDMARK_LABEL, LandmarkGlyph } from './glyphs';
 import { prettyTarget } from './layout';
+import DepthViewer from './DepthViewer';
 
 interface Props {
   selected: Concept | null;
@@ -12,9 +14,36 @@ interface Props {
 }
 
 export default function DetailPanel({ selected, ordered, currentId, capitalId, onSelect, onClose }: Props) {
+  const [depthLevels, setDepthLevels] = useState<Record<string, string> | null>(null);
+  const [openLevel, setOpenLevel] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDepthLevels(null);
+    setOpenLevel(null);
+    if (!selected) return;
+    let cancelled = false;
+    fetch(`depths/${selected.id}.json`)
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then((d) => { if (!cancelled) setDepthLevels(d.levels); })
+      .catch(() => { /* no depths file yet for this destination -- stays uninteractive */ });
+    return () => { cancelled = true; };
+  }, [selected?.id]);
+
   if (!selected) return <ExpeditionLog ordered={ordered} currentId={currentId} capitalId={capitalId} onSelect={onSelect} />;
 
   const c = selected;
+
+  if (openLevel && depthLevels) {
+    return (
+      <DepthViewer
+        conceptName={c.name}
+        levels={depthLevels}
+        initialLevel={openLevel}
+        onClose={() => setOpenLevel(null)}
+      />
+    );
+  }
+
   const arrivals = c.roads.filter((r) => r.direction === 'prerequisite');
   const departures = c.roads.filter((r) => r.direction === 'unlock');
 
@@ -59,8 +88,18 @@ export default function DetailPanel({ selected, ordered, currentId, capitalId, o
 
       <section className="dossier-block">
         <h3>Charted depths</h3>
-        <div className="depths-inline">{c.depths.join('  ·  ')}</div>
-        <p className="quiet">Chambers are mapped but not yet enterable.</p>
+        {depthLevels ? (
+          <div className="depths-enter">
+            {c.depths.map((l) => (
+              <button key={l} className="depth-chip" onClick={() => setOpenLevel(l)}>{l}</button>
+            ))}
+          </div>
+        ) : (
+          <>
+            <div className="depths-inline">{c.depths.join('  ·  ')}</div>
+            <p className="quiet">Chambers are mapped but not yet enterable.</p>
+          </>
+        )}
       </section>
 
       {c.spell.curatedText && (
