@@ -8,6 +8,7 @@ interface Props {
   selectedId: string | null;
   currentId: string;
   capitalId: string;
+  lockedIds: Set<string>;
   onSelect: (id: string) => void;
   viewBox: string;
 }
@@ -22,7 +23,7 @@ function starPath(rOut: number, rIn: number): string {
   return d + 'Z';
 }
 
-export default function AtlasMap({ concepts, selectedId, currentId, capitalId, onSelect, viewBox }: Props) {
+export default function AtlasMap({ concepts, selectedId, currentId, capitalId, lockedIds, onSelect, viewBox }: Props) {
   const { placed, byId } = layout(concepts);
   const regions = buildRegions(placed);
 
@@ -183,14 +184,22 @@ export default function AtlasMap({ concepts, selectedId, currentId, capitalId, o
           const isCurrent = concept.id === currentId;
           const isCapital = concept.id === capitalId;
           const isSelected = concept.id === selectedId;
+          const isLocked = lockedIds.has(concept.id);
           const R = isCapital ? 34 : isCurrent ? 31 : 22;
           const gs = (R * 0.74) / 12;
           return (
-            <g key={concept.id} className={'place' + (isCurrent ? ' is-current' : '') + (isSelected ? ' is-selected' : '')} transform={`translate(${pos.x},${pos.y})`} onClick={() => onSelect(concept.id)} role="button" aria-label={concept.name}>
-              {isCurrent && <circle r={56} fill="url(#aura)" />}
-              {isCapital && <circle r={60} fill="url(#capGlow)" />}
+            <g
+              key={concept.id}
+              className={'place' + (isCurrent ? ' is-current' : '') + (isSelected ? ' is-selected' : '') + (isLocked ? ' is-locked' : '')}
+              transform={`translate(${pos.x},${pos.y})`}
+              onClick={isLocked ? undefined : () => onSelect(concept.id)}
+              role="button"
+              aria-label={isLocked ? `${concept.name} (locked)` : concept.name}
+            >
+              {isCurrent && !isLocked && <circle r={56} fill="url(#aura)" />}
+              {isCapital && !isLocked && <circle r={60} fill="url(#capGlow)" />}
 
-              {isCapital && (
+              {isCapital && !isLocked && (
                 <g className="sunburst">
                   {Array.from({ length: 18 }, (_, i) => {
                     const a = (i / 18) * Math.PI * 2;
@@ -198,23 +207,25 @@ export default function AtlasMap({ concepts, selectedId, currentId, capitalId, o
                   })}
                 </g>
               )}
-              {isCurrent && <circle r={R + 14} className="survey-ring" />}
-              {isCurrent && <circle r={R + 24} className="survey-ring pulse" />}
-              {isCapital && <circle r={R + 10} className="capital-ring" />}
-              {isSelected && <circle r={R + 7} className="select-ring" />}
+              {isCurrent && !isLocked && <circle r={R + 14} className="survey-ring" />}
+              {isCurrent && !isLocked && <circle r={R + 24} className="survey-ring pulse" />}
+              {isCapital && !isLocked && <circle r={R + 10} className="capital-ring" />}
+              {isSelected && !isLocked && <circle r={R + 7} className="select-ring" />}
+              {isLocked && <circle r={R + 9} className="district-ring" />}
 
-              <circle r={R} fill="url(#medallion)" stroke="#c8a24a" strokeWidth={isCurrent || isCapital ? 2.4 : 1.8} />
-              <g transform={`scale(${gs})`}><LandmarkGlyph type={concept.type} /></g>
+              <circle r={R} fill="url(#medallion)" stroke="#c8a24a" strokeWidth={isCurrent || isCapital ? 2.4 : 1.8} opacity={isLocked ? 0.4 : 1} />
+              <g transform={`scale(${gs})`} opacity={isLocked ? 0.4 : 1}><LandmarkGlyph type={concept.type} /></g>
 
-              {isCapital && <path d={starPath(8, 3.2)} transform={`translate(0,${-R - 15})`} className="capital-star" />}
+              {isCapital && !isLocked && <path d={starPath(8, 3.2)} transform={`translate(0,${-R - 15})`} className="capital-star" />}
 
               {/* name banner */}
-              <g transform={`translate(0,${R + 16})`}>
+              <g transform={`translate(0,${R + 16})`} opacity={isLocked ? 0.55 : 1}>
                 <rect className="name-bg" x={-(nameW(concept.name) / 2)} y={-13} width={nameW(concept.name)} height={22} rx={4} />
                 <text className="name" y={2} textAnchor="middle">{concept.name}</text>
               </g>
+              {isLocked && <text className="fog-sub" y={R + 34} textAnchor="middle">locked ›</text>}
 
-              {isCapital && <text className="capital-tag" y={-R - 31} textAnchor="middle">CAPITAL</text>}
+              {isCapital && !isLocked && <text className="capital-tag" y={-R - 31} textAnchor="middle">CAPITAL</text>}
             </g>
           );
         })}

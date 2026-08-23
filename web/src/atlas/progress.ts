@@ -59,3 +59,21 @@ export function logGateAttempt(attempt: Omit<GateAttempt, 'ts'>): void {
     /* storage unavailable -- the console.log above is still the record */
   }
 }
+
+function readAttempts(): GateAttempt[] {
+  try {
+    return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+/** True if this concept's gate has ever been passed (any non-bounced attempt), this browser. */
+export function hasPassedGate(conceptId: string, gateId: string): boolean {
+  return readAttempts().some((a) => a.conceptId === conceptId && a.gateId === gateId && a.bucket !== 'bounced');
+}
+
+/** Every concept id with at least one passed gate attempt -- for initializing lock state on load. */
+export function getPassedGateConceptIds(): Set<string> {
+  return new Set(readAttempts().filter((a) => a.bucket !== 'bounced').map((a) => a.conceptId));
+}

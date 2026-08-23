@@ -10,11 +10,13 @@ interface Props {
   ordered: Concept[];
   currentId: string;
   capitalId: string;
+  lockedIds: Set<string>;
   onSelect: (id: string) => void;
+  onGatePassed: (id: string) => void;
   onClose: () => void;
 }
 
-export default function DetailPanel({ selected, ordered, currentId, capitalId, onSelect, onClose }: Props) {
+export default function DetailPanel({ selected, ordered, currentId, capitalId, lockedIds, onSelect, onGatePassed, onClose }: Props) {
   const [depthLevels, setDepthLevels] = useState<Record<string, string> | null>(null);
   const [openLevel, setOpenLevel] = useState<string | null>(null);
   const [gateOpen, setGateOpen] = useState(false);
@@ -32,12 +34,22 @@ export default function DetailPanel({ selected, ordered, currentId, capitalId, o
     return () => { cancelled = true; };
   }, [selected?.id]);
 
-  if (!selected) return <ExpeditionLog ordered={ordered} currentId={currentId} capitalId={capitalId} onSelect={onSelect} />;
+  if (!selected) {
+    return (
+      <ExpeditionLog
+        ordered={ordered}
+        currentId={currentId}
+        capitalId={capitalId}
+        lockedIds={lockedIds}
+        onSelect={onSelect}
+      />
+    );
+  }
 
   const c = selected;
 
   if (gateOpen && c.gate) {
-    return <GateView conceptId={c.id} onClose={() => setGateOpen(false)} />;
+    return <GateView conceptId={c.id} onClose={() => setGateOpen(false)} onPass={() => onGatePassed(c.id)} />;
   }
 
   if (openLevel && depthLevels) {
@@ -125,10 +137,11 @@ export default function DetailPanel({ selected, ordered, currentId, capitalId, o
   );
 }
 
-function ExpeditionLog({ ordered, currentId, capitalId, onSelect }: { ordered: Concept[]; currentId: string; capitalId: string; onSelect: (id: string) => void }) {
+function ExpeditionLog({ ordered, currentId, capitalId, lockedIds, onSelect }: { ordered: Concept[]; currentId: string; capitalId: string; lockedIds: Set<string>; onSelect: (id: string) => void }) {
   const current = ordered.find((c) => c.id === currentId);
   const nextRoad = current?.roads.find((r) => r.inSlice && r.direction === 'unlock');
   const next = nextRoad ? ordered.find((c) => c.id === nextRoad.to) : undefined;
+  const nextLocked = next ? lockedIds.has(next.id) : false;
   const uncharted = Array.from(new Set(ordered.flatMap((c) => c.roads.filter((r) => !r.inSlice).map((r) => r.to))));
   const currentIdx = ordered.findIndex((c) => c.id === currentId);
 
@@ -149,13 +162,19 @@ function ExpeditionLog({ ordered, currentId, capitalId, onSelect }: { ordered: C
         <h3>Itinerary</h3>
         <ol className="itinerary">
           {ordered.map((c, i) => {
+            const locked = lockedIds.has(c.id);
             const state = c.id === currentId ? 'now' : i < currentIdx ? 'behind' : 'ahead';
             return (
-              <li key={c.id} className={'itin ' + state} onClick={() => onSelect(c.id)}>
+              <li
+                key={c.id}
+                className={'itin ' + state + (locked ? ' locked' : '')}
+                onClick={locked ? undefined : () => onSelect(c.id)}
+              >
                 <svg viewBox="-14 -14 28 28" className="itin-glyph"><LandmarkGlyph type={c.type} /></svg>
                 <span className="itin-name">{c.name}</span>
                 {c.id === currentId && <span className="itin-flag">expedition</span>}
                 {c.id === capitalId && <span className="itin-flag cap">✦ capital</span>}
+                {locked && <span className="itin-flag lock">🔒 locked</span>}
               </li>
             );
           })}
@@ -165,10 +184,17 @@ function ExpeditionLog({ ordered, currentId, capitalId, onSelect }: { ordered: C
       {next && (
         <section className="dossier-block">
           <h3>Next waypoint</h3>
-          <button className="next-card" onClick={() => onSelect(next.id)}>
-            <span className="arrow">→</span> {next.name}
-            <span className="next-sum">{next.summary.split('.')[0]}.</span>
-          </button>
+          {nextLocked ? (
+            <div className="next-card locked">
+              <span className="arrow">🔒</span> {next.name}
+              <span className="next-sum">Clear the trial guarding the road here first.</span>
+            </div>
+          ) : (
+            <button className="next-card" onClick={() => onSelect(next.id)}>
+              <span className="arrow">→</span> {next.name}
+              <span className="next-sum">{next.summary.split('.')[0]}.</span>
+            </button>
+          )}
         </section>
       )}
 

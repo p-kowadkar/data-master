@@ -55,9 +55,10 @@ type GateState = 'idle' | 'checking' | 'pass' | 'fail' | 'error';
 interface Props {
   conceptId: string;
   onClose: () => void;
+  onPass: () => void;
 }
 
-export default function GateView({ conceptId, onClose }: Props) {
+export default function GateView({ conceptId, onClose, onPass }: Props) {
   const [answer, setAnswer] = useState('');
   const [state, setState] = useState<GateState>('idle');
   const [results, setResults] = useState<CheckResult[] | null>(null);
@@ -84,6 +85,7 @@ export default function GateView({ conceptId, onClose }: Props) {
       });
       setResults(parsed);
       setState(passed ? 'pass' : 'fail');
+      if (passed) onPass();
     } catch (e) {
       setError(String(e));
       setState('error');

@@ -3,7 +3,8 @@ import type { ConceptsFile, Concept, NodeType } from './atlas/types';
 import AtlasMap from './atlas/AtlasMap';
 import DetailPanel from './atlas/DetailPanel';
 import { LandmarkGlyph, LANDMARK_LABEL } from './atlas/glyphs';
-import { routeOrder } from './atlas/layout';
+import { routeOrder, computeLockedIds } from './atlas/layout';
+import { getPassedGateConceptIds } from './atlas/progress';
 
 const CURRENT_ID = 'attention';
 const CAPITAL_ID = 'transformers';
@@ -21,6 +22,9 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [view, setView] = useState('world');
+  // Initialized from localStorage so a page reload doesn't re-lock a gate
+  // already passed this browser -- real progress, not a per-visit toggle.
+  const [passedGateIds, setPassedGateIds] = useState<Set<string>>(() => getPassedGateConceptIds());
 
   useEffect(() => {
     fetch('concepts.json')
@@ -31,7 +35,16 @@ export default function App() {
 
   const selected: Concept | null = useMemo(() => data?.concepts.find((c) => c.id === selectedId) ?? null, [data, selectedId]);
   const ordered = useMemo(() => (data ? routeOrder(data.concepts) : []), [data]);
+  const lockedIds = useMemo(() => computeLockedIds(ordered, passedGateIds), [ordered, passedGateIds]);
   const viewBox = VIEWS.find((v) => v.id === view)?.viewBox ?? VIEWS[0].viewBox;
+
+  // Central enforcement: a locked destination can't be reached from ANY UI
+  // path (map click, itinerary list, next-waypoint card) -- one guard, not
+  // one per caller to remember.
+  function handleSelect(id: string) {
+    if (lockedIds.has(id)) return;
+    setSelectedId((cur) => (cur === id ? null : id));
+  }
 
   return (
     <div className="app">
@@ -55,7 +68,8 @@ export default function App() {
               selectedId={selectedId}
               currentId={CURRENT_ID}
               capitalId={CAPITAL_ID}
-              onSelect={(id) => setSelectedId((cur) => (cur === id ? null : id))}
+              lockedIds={lockedIds}
+              onSelect={handleSelect}
               viewBox={viewBox}
             />
           )}
@@ -89,7 +103,9 @@ export default function App() {
           ordered={ordered}
           currentId={CURRENT_ID}
           capitalId={CAPITAL_ID}
-          onSelect={(id) => setSelectedId((cur) => (cur === id ? null : id))}
+          lockedIds={lockedIds}
+          onSelect={handleSelect}
+          onGatePassed={(id) => setPassedGateIds((prev) => new Set(prev).add(id))}
           onClose={() => setSelectedId(null)}
         />
       </div>

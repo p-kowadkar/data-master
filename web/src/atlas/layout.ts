@@ -66,6 +66,23 @@ export function routeOrder(concepts: Concept[]): Concept[] {
   return order;
 }
 
+/*
+ * A node is locked if some earlier node on the route has a gate that hasn't
+ * been passed yet -- generalizes past this one gate without hardcoding ids:
+ * add a gate anywhere along a future route and everything downstream of it
+ * locks the same way. The gated node itself is never locked (you have to be
+ * able to reach it to attempt the gate); only what comes after it.
+ */
+export function computeLockedIds(ordered: Concept[], passedGateConceptIds: Set<string>): Set<string> {
+  const locked = new Set<string>();
+  let blocked = false;
+  for (const c of ordered) {
+    if (blocked) locked.add(c.id);
+    if (c.gate && !passedGateConceptIds.has(c.id)) blocked = true;
+  }
+  return locked;
+}
+
 export interface Placed { concept: Concept; pos: Pt; t: number; index: number }
 
 export function layout(concepts: Concept[]): { placed: Placed[]; byId: Map<string, Placed> } {
