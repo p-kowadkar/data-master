@@ -195,3 +195,85 @@ body { background: var(--bg); color: var(--ink); font-family: var(--sans); -webk
 .gate-label code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
 .gate-input { display: block; width: 100%; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 13.5px; color: #241c10; background: rgba(255,255,255,0.5); border: 1px solid rgba(90,70,30,0.35); border-radius: 6px; padding: 9px 12px; margin-bottom: 14px; box-sizing: border-box; }
 .gate-input:focus { outline: none; border-color: var(--gold); background: rgba(255,255,255,0.75); }
+
+.itin-stop {
+  display: flex; flex: 1; width: 100%; align-items: center; gap: 8px;
+  padding: 0; border: 0; background: none; text-align: left; cursor: pointer;
+}
+.itin-stop:disabled { cursor: default; }
+.place:focus-visible .name-bg { stroke: var(--gold-bright); stroke-width: 3; }
+:where(button, input, summary, select):focus-visible { outline: 2px solid #98712a; outline-offset: 3px; }
+
+.stage:has(.lighthouse-mission:not([hidden])) > .map-wrap { display: none; }
+.lighthouse-mission {
+  width: 100%; border: 0; box-shadow: none; padding: 28px clamp(14px, 4vw, 64px) 44px;
+  background: #111e2c; color: #f1e5ca;
+}
+.lighthouse-shell { max-width: 1180px; margin: 0 auto; }
+.lighthouse-intro { margin-bottom: 24px; }
+.lighthouse-intro .depth-back { color: #e4c886; }
+.lighthouse-intro h1 {
+  font: 500 clamp(34px, 5vw, 62px)/1.02 var(--serif); margin: 4px 0 10px;
+  width: fit-content;
+}
+.lighthouse-intro p { color: #d1c7b3; margin: 0; max-width: 62ch; line-height: 1.5; }
+.lighthouse-grid { display: grid; grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr); align-items: start; gap: 18px; }
+.lighthouse-instruments, .lighthouse-repair {
+  min-width: 0; overflow: hidden; border: 1px solid #987748;
+  border-radius: 10px; background: #efe4c9; color: #34291a;
+}
+.harbor-scene { display: block; width: 100%; height: auto; font: 600 15px var(--serif); }
+.signal-beam { transition: opacity .28s, stroke-width .28s; }
+.harbor-boat { transform-box: view-box; }
+.harbor-scene.restored .harbor-boat { animation: reach-harbor 1.35s ease-out both; }
+@keyframes reach-harbor { to { transform: translate(-143px, 7px); } }
+.instruments-body, .lighthouse-repair { padding: clamp(13px, 2.1vw, 28px); }
+.lighthouse-grid h2 { font: 600 26px/1.15 var(--serif); margin: 0; }
+.lighthouse-grid p { font-size: 14px; line-height: 1.5; }
+.signal-table { width: 100%; margin-top: 17px; border-collapse: collapse; text-align: left; font-size: 13px; font-variant-numeric: tabular-nums; }
+.signal-table caption { text-align: left; font: 600 15px var(--serif); margin: 0 0 7px; }
+.signal-table td, .signal-table th { padding: 6px 4px; border-bottom: 1px solid #c9b893; }
+.signal-table th:last-child, .signal-table td:last-child { text-align: right; }
+.signal-weight {
+  display: inline-flex; width: clamp(22px, 6vw, 80px); height: 5px;
+  margin-right: 7px; vertical-align: middle; background: #d8c6a4;
+}
+.signal-weight i { background: #81602d; }
+.width-control { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; font-size: 14px; }
+.width-control select { border: 1px solid #a38c63; border-radius: 4px; padding: 6px 8px; background: #fff5df; color: #34291a; }
+.signal-prediction { border: 0; padding: 0; margin: 12px 0 0; min-width: 0; }
+.signal-prediction legend { font-size: 14px; margin-bottom: 7px; padding: 0; }
+.trial-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+.trial-actions .forge-run { padding-inline: 11px; }
+.trace-result:empty, .repair-feedback:empty { display: none; }
+.instruments-body details { margin-top: 13px; font-size: 14px; }
+.instruments-body summary { cursor: pointer; color: #644715; }
+.lighthouse-repair .gate-label { color: #654d25; }
+.lighthouse-repair .gate-input:focus-visible { outline: 2px solid #98712a; }
+.primary-repair { background: #244a45; border-color: #244a45; color: #fff6de; }
+.primary-repair:hover:not(:disabled) { background: #34635a; }
+.repair-feedback { font-size: 13px; overflow-wrap: anywhere; }
+.repair-feedback ul { margin-top: 0; padding-left: 22px; }
+.lighthouse-help { border-top: 1px solid #c9b893; margin-top: 19px; padding-top: 14px; }
+.lighthouse-hints { padding-left: 22px; font-size: 14px; line-height: 1.5; }
+.lighthouse-hints li + li { margin-top: 6px; }
+.lighthouse-solution, .lighthouse-discovery { margin-top: 16px; padding: 13px; background: #dfd1ad; border-radius: 6px; }
+.lighthouse-solution p { margin: 7px 0 0; }
+.lighthouse-discovery { background: #dce1c5; }
+.lighthouse-discovery h2 { font-size: 22px; }
+
+@media (max-width: 760px) {
+  .app { min-height: 100dvh; height: auto; }
+  .stage { flex-direction: column; }
+  .map-wrap { flex: none; height: 45vh; min-height: 260px; }
+  .panel { width: 100%; border-left: 0; border-top: 1px solid var(--gold-dim); overflow-y: visible; }
+  .legend { display: none; }
+  .zoom-controls { display: flex; flex-wrap: wrap; gap: 4px; }
+  .lighthouse-grid { grid-template-columns: minmax(0, 1fr); }
+  .lighthouse-mission { padding-top: 17px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .survey-ring.pulse, .harbor-scene.restored .harbor-boat, .signal-beam { animation: none; transition: none; }
+  .harbor-scene.restored .harbor-boat { transform: translate(-143px, 7px); }
+}

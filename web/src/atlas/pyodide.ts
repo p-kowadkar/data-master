@@ -1,61 +1,52 @@
-/*
- * Sprint B — Pyodide runtime, lazy-loaded from the CDN on first use, never on
- * page load. A single shared promise means every caller in the session (the
- * Forge check here, and later the real Attention gate) waits on the same
- * load rather than re-fetching the runtime per component.
- *
- * Pyodide moved from the old 0.2x scheme to a Python-version-based scheme
- * after 0.29 -- 314.x tracks CPython 3.14. Pin the stable release explicitly
- * rather than "latest", so a Pyodide release doesn't silently change our
- * cold-start numbers or break the gate underneath us.
- */
-const PYODIDE_VERSION = '314.0.4';
-const PYODIDE_CDN_BASE = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
+type CheckStatus = 'pass' | 'mismatch' | 'syntax-error' | 'evaluation-error';
 
-declare global {
-  interface Window {
-    loadPyodide?: (config: { indexURL: string }) => Promise<PyodideInterface>;
-  }
-}
+export type ShapeCheck = { tokens: number; width: number; ok: boolean };
+export type TrialResult =
+  | { outcome: CheckStatus; cases: ShapeCheck[]; detail?: string }
+  | { outcome: 'runtime-error'; cases: []; detail: string };
 
-export interface PyodideInterface {
-  runPython: (code: string) => unknown;
-  loadPackage: (names: string | string[]) => Promise<void>;
-}
+export type TrialMessage = { stage: 'checking' } | { result: TrialResult };
 
-let scriptPromise: Promise<void> | null = null;
-let pyodidePromise: Promise<PyodideInterface> | null = null;
+export function checkAttention(
+  worker: Worker,
+  expression: string,
+  signal: AbortSignal,
+  onChecking: () => void,
+): Promise<TrialResult | null> {
+  return new Promise((resolve) => {
+    let timeout = window.setTimeout(() => fail('Python took too long to load. Try the check again.'), 75000);
 
-function loadPyodideScript(): Promise<void> {
-  if (scriptPromise) return scriptPromise;
-  scriptPromise = new Promise((resolve, reject) => {
-    const el = document.createElement('script');
-    el.src = `${PYODIDE_CDN_BASE}pyodide.js`;
-    el.onload = () => resolve();
-    el.onerror = () => reject(new Error(`Failed to load Pyodide script from ${el.src}`));
-    document.head.appendChild(el);
+    function finish(result: TrialResult | null) {
+      window.clearTimeout(timeout);
+      worker.removeEventListener('message', receive);
+      worker.removeEventListener('error', workerError);
+      signal.removeEventListener('abort', abort);
+      resolve(result);
+    }
+
+    function fail(detail: string) {
+      finish({ outcome: 'runtime-error', cases: [], detail });
+    }
+
+    function receive(event: MessageEvent<TrialMessage>) {
+      if ('stage' in event.data) {
+        window.clearTimeout(timeout);
+        timeout = window.setTimeout(() => fail('The check ran out of time. Try a shorter expression.'), 10000);
+        onChecking();
+      } else {
+        finish(event.data.result);
+      }
+    }
+
+    const workerError = (event: ErrorEvent) => {
+      event.preventDefault();
+      fail('The Python worker could not start. Try the check again.');
+    };
+    const abort = () => finish(null);
+
+    worker.addEventListener('message', receive);
+    worker.addEventListener('error', workerError);
+    signal.addEventListener('abort', abort, { once: true });
+    worker.postMessage(expression);
   });
-  return scriptPromise;
-}
-
-/*
- * Lazily loads and initializes Pyodide exactly once per session, with numpy
- * pre-loaded -- every L5 block in the corpus (and the gate itself) is
- * numpy-based, so every real caller needs it. numpy ships IN the Pyodide
- * distribution but isn't imported into the base runtime automatically; it
- * must be loaded explicitly via loadPackage before `import numpy` works.
- */
-export function getPyodide(): Promise<PyodideInterface> {
-  if (!pyodidePromise) {
-    pyodidePromise = loadPyodideScript()
-      .then(() => {
-        if (!window.loadPyodide) throw new Error('pyodide.js loaded but window.loadPyodide is missing');
-        return window.loadPyodide({ indexURL: PYODIDE_CDN_BASE });
-      })
-      .then(async (pyodide) => {
-        await pyodide.loadPackage('numpy');
-        return pyodide;
-      });
-  }
-  return pyodidePromise;
 }

@@ -4,12 +4,14 @@ The first playable layer of AI Atlas: a procedural-cartography map of the
 Attention Route, rendered from `public/concepts.json`. Built Vite + React +
 TypeScript, SVG cartography, no backend.
 
-**This is the current, working frontend.** The Astro + Starlight + d3-zoom
-plan described in `../plan/BUILD_PLAN.md` and `../plan/DESIGN_NOTES.md` was
-paused mid-build (see `../plan/KICKOFF_PROMPT.md` for the full history) and
-is not what's running here. Don't take stack direction from those files.
+See the [master plan](../plan/MASTER_PLAN.md) for the campaign, the
+[build plan](../plan/BUILD_PLAN.md) for checkpoints, and the
+[handoff](../plan/KICKOFF_PROMPT.md) for the next session.
 
 ## Run
+
+From `web/`, use Node.js with npm, plus Python with `jsonschema` installed
+for validation. The first trial loads Pyodide and NumPy from a CDN.
 
 ```bash
 npm install
@@ -43,7 +45,7 @@ for this; worth knowing if you add other Python tooling here.
 - In-slice `unlock` roads become curved trail; `inSlice:false` roads become
   fog roads dissolving off the slice. `multi-head-attention` renders as a
   fogged district off Attention, not a selectable node — per the locked
-  decision to keep MHA a nested L4 chamber until expansion #1.
+  decision to keep multi-head attention inside 4.4 L4 for this slice.
 - `node.type` maps to one of five reusable landmark glyphs
   (`src/atlas/glyphs.tsx`). No per-node art.
 
@@ -66,13 +68,20 @@ no force-directed layout, no node-edge blob.
   tween.
 - Fog-road angles (`FOG_DIR` in `layout.ts`) are authored per known target
   with a hashed fallback for anything not in that table.
-- `../pipeline/parse_nodes.py` (from the earlier Astro-era plan) already
-  tackles L1-L5-out-of-markdown parsing — format variants, metadata blocks,
-  trailing-section drift. Worth reading before writing a new parser for the
-  depth renderer, even though the rest of that pipeline isn't in use here.
+- [The parser](../pipeline/parse_nodes.py) feeds `tools/extract_depths.py`.
+  Run `python tools/extract_depths.py attention` from this directory after
+  changing the Attention lesson, then `npm run validate`. The second validation
+  checks the extracted depths against the source.
 
-## Out of scope here (next up)
+## Playable today
 
-L1-L5 depth renderer, Pyodide, the Attention gate, Oracle, accounts/backend,
-the full 115-node parser. See `../plan/KICKOFF_PROMPT.md` for the current
-build plan.
+Attention opens five depths, including the original Python source.
+**Investigate the Silent Lighthouse** opens a harbor with changing signal
+weights, a prediction exercise and optional clues. Pyodide checks the
+repair on five shapes in a worker. A correct repair brings in the boat,
+shows the repaired weights and opens the road to The Transformer Block.
+Progress and observed assistance are stored in the browser. Legacy passes
+still unlock the road.
+
+The [next checkpoint](../plan/BUILD_PLAN.md#d--the-silent-lighthouse) is
+a first-time player session followed by a delayed return case.

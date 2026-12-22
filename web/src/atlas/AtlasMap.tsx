@@ -193,7 +193,15 @@ export default function AtlasMap({ concepts, selectedId, currentId, capitalId, l
               className={'place' + (isCurrent ? ' is-current' : '') + (isSelected ? ' is-selected' : '') + (isLocked ? ' is-locked' : '')}
               transform={`translate(${pos.x},${pos.y})`}
               onClick={isLocked ? undefined : () => onSelect(concept.id)}
+              onKeyDown={isLocked ? undefined : (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  onSelect(concept.id);
+                }
+              }}
               role="button"
+              tabIndex={isLocked ? -1 : 0}
+              aria-disabled={isLocked}
               aria-label={isLocked ? `${concept.name} (locked)` : concept.name}
             >
               {isCurrent && !isLocked && <circle r={56} fill="url(#aura)" />}

@@ -578,45 +578,69 @@ The first pass mis-selects `sub` at step 1, fails the verifier, and the reflecti
 
 ## A.4 Multi-Agent Orchestration
 
-*Verified June 2026.*
-
-> **[SURFACE]** -- this node is the orchestration *topology* layer: routing, control flow, and which shape to reach for. It deliberately does NOT re-derive the ensemble/voting/Condorcet math -- that lives in node 12.7. Here the question is structural: how do you wire multiple model calls together, and when does each wiring earn its cost? Facts dated where they move; re-verify against the linked sources before relying on them.
-
 ### L1 -- 5-Minute Intuition
 
-A single LLM call is one worker doing one job. Multi-agent orchestration is the org chart you draw when one worker is not enough -- when the work splits into sub-tasks, needs more than one role, or blows past a single context window. The patterns are just *shapes of control flow*: a pipeline (do A, then B, then C), a manager dispatching to specialists, two agents arguing while a third judges, a swarm of simple agents each nudging a shared scratchpad. None of this is exotic -- it is the same distributed-systems vocabulary (pipelines, fan-out/fan-in, pub/sub, blackboards) re-applied to model calls.
+> **Play first.** Three scouts report which crossings are open. One report carries yesterday's seal. Deliver the fastest verified route before the bell. Jump to **The Last Ferry** in L5, change the dispatch orders and replay both tides.
 
-The one big idea, straight from Anthropic's "Building Effective Agents" (Dec 2024): **start simple, add structure only when the work demands it.** Every agent you add multiplies cost, latency, and the surface area for cascading failures. A pattern is worth it only when a single call genuinely cannot do the job -- the work exceeds one role, one context window, or one service boundary. The trap, named explicitly in that piece, is spawning a crowd of near-identical agents on the same base model: their errors are correlated, so you pay N times the cost for roughly one model's worth of judgment.
+A scout reads a notice, a dispatcher chooses who to send next, and a reviewer can stop the ferry. Orchestration means deciding who gets each job, what evidence they share and when they stop. If the piers are known in advance and their reports are structured, ordinary parallel functions may be all you need. When someone must interpret conflicting notices or decide which places to investigate, try assigning that judgment to an agent.
+
+Try one worker first. Then change one thing and replay the same incident. Did a second worker find missing evidence? Did a reviewer catch a stale report? Did the team miss a deadline that one worker could meet? Those observations tell you which part of the design earns its cost.
 
 ### L2 -- Engineer's Model
 
-Think of every topology as a directed graph over model calls, with two axes that decide everything: **control** (who decides what runs next -- a fixed pipeline, a router, a manager, or emergent local rules) and **data flow** (how state moves -- passed hand-to-hand, scattered and gathered, or pooled in shared memory).
+Draw two things for each run. **Control flow** shows who decides what runs next. **Data flow** shows what each worker receives and where the results go.
 
-The **Anthropic five** are the composable primitives -- learn these and the rest are combinations:
+[Anthropic describes five workflow patterns](https://www.anthropic.com/research/building-effective-agents) you can combine.
 
 - **Prompt chaining (sequential)**: output of step 1 is input to step 2, in a fixed order. Add gates between steps to bail early. Use when the task decomposes into clean, ordered stages (outline -> draft -> polish).
 - **Routing**: a classifier call picks which downstream handler (or model tier) gets the input. Use when inputs fall into distinct categories that want different handling -- cheap model for easy queries, strong model for hard ones.
 - **Parallelization**: two flavors. *Sectioning* splits a task into independent subtasks run concurrently then stitched (fan-out/fan-in). *Voting* runs the same task multiple times for diversity/coverage (the aggregation math is 12.7, not here).
-- **Orchestrator-workers**: a lead agent dynamically decomposes the task, spins up worker agents for the pieces, and synthesizes their results. Unlike sectioning, the subtasks are not known up front -- the orchestrator decides them at runtime. This is the **workhorse of the 2026 taxonomy** (digitalapplied taxonomy, 2026).
-- **Evaluator-optimizer (actor-critic)**: one agent generates, a second critiques against criteria, the first revises -- loop until the critic is satisfied or a round cap hits. Use when you have clear evaluation criteria and iteration measurably helps (translation, code that must pass tests, writing against a rubric).
+- **Orchestrator-workers** -- a lead agent discovers the subtasks at runtime, dispatches specialists and synthesizes their results.
+- **Evaluator-optimizer** -- one agent drafts, a second checks criteria, and the first revises until the work passes or the budget runs out.
 
-The **broader catalog** the prompt asks for maps onto those primitives plus a few coordination shapes:
+#### Twelve ways to run the harbor
 
-- **Hierarchical** = orchestrator-workers, possibly nested (a worker is itself an orchestrator). The dominant production shape.
-- **Collaborative**: peer agents with different roles work the same problem and share intermediate results (researcher + writer + critic on one document) -- no single boss, but cooperative.
-- **Competitive / adversarial debate**: two (or more) agents argue opposing positions; a judge agent reads the transcript and decides. The friction surfaces flaws a single agent would rationalize past.
-- **Event-driven**: agents are triggered by events on a bus rather than called directly. Decouples producers from consumers -- an agent emits "invoice parsed" and whoever subscribes reacts. Good for long-running, asynchronous, or human-in-the-loop systems.
-- **Fan-out/fan-in**: the sectioning primitive as an explicit topology -- scatter N independent subtasks, gather and merge. The critical-path latency is one worker, not N.
-- **Hybrid routing**: a router sits in front of *multiple topologies* -- easy inputs go to a monolith, hard ones to an orchestrator-worker tree. Most real production systems are hybrids.
-- **RLVR-feedback**: the orchestration loop is closed with a *verifiable* reward (tests pass, checker agrees) that gates or selects among agent outputs -- the orchestration-layer cousin of node 6.10's training-time RLVR. Here it is used at inference: generate, verify, keep/retry.
-- **Blackboard**: a shared memory all agents read from and write to; agents are opportunistic -- each contributes when the blackboard state matches its trigger condition. Coordination is *indirect*, through the shared state, not direct messaging (digitalapplied taxonomy, 2026).
-- **Swarm**: many simple, near-identical agents following local rules; useful behavior *emerges* from their interaction rather than from a central plan. High robustness, low per-agent intelligence, hard to steer (digitalapplied taxonomy, 2026).
+Adapted from Pranav Kowadkar's LLM Day NYC talk, *Multi-Agent Architectures: Solving Production LLM Reliability at Scale* (Q1 2026, slides 5–21). The talk groups patterns by production maturity. Here the tiers guide the order of play. A manager can dispatch scouts in parallel and ask a reviewer to check their work.
 
-**The decision rule that ties it together** (Anthropic, Dec 2024): escalate to the next topology only when the work crosses a boundary -- more than one *role*, more than one *context window*, or more than one *service boundary*. If none of those is crossed, a single call (or a workflow of fixed steps) beats a multi-agent system on cost, latency, and reliability.
+**Foundational (slides 7–12)**
+
+1. **Sequential handoffs.** One scout reads a notice, another translates it, a third posts it. Check the pier ID at each handoff to catch a swapped name early.
+2. **Hierarchical.** A dispatcher discovers which piers need inspection and assigns specialists. Keep the dispatcher's job small enough to avoid a queue at the top.
+3. **Collaborative.** A tide reader and a navigator revise a shared plan. Each revision must identify which observation changed the route.
+4. **Competitive.** Several navigators propose complete routes independently. Rank eligible routes by verified travel time. A confident proposal can still cite a closed pier.
+5. **Event-driven.** A closure wakes the affected scouts. Deduplicate repeated events by incident ID and revision.
+6. **Fan-out/fan-in.** Send a scout to each known pier at once. Collect one current report per pier before choosing a route. A missing reply can stall the merge.
+
+**Advanced (slides 13–16)**
+
+7. **Hybrid routing.** A local parser reads standard notices. Route ambiguous text to a specialist only when the data policy permits it. Measure the cost and errors on the same notices.
+8. **Feedback from past runs.** A reviewer saves a verified correction for a later dispatch to retrieve. This is the talk's “RLVR-style” feedback. The model weights stay fixed. Training a policy with verifiable rewards is covered in 6.10.
+9. **Adversarial debate.** One navigator defends a shortcut and another tries to disprove it. A judge must resolve the conflicting claims against a source.
+10. **Actor–critic dialogue.** As in the live demo, the drafter can challenge the reviewer's objection with evidence. Cap the exchanges and hold dispatch if a required check still fails. Here “critic” means a reviewer. In reinforcement learning a critic estimates value.
+
+**Emerging (slides 17–18)**
+
+11. **Blackboard.** Scouts write to a shared chart. Accept newer revisions per pier and flag conflicting reports with the same revision. Test what happens when the oldest reply arrives last.
+12. **Swarm.** Each scout shares discoveries with neighbors under local rules. Disconnect a bridge between groups and measure which piers can still be reached.
+
+#### Diagnose before adding another agent
+
+Replay a failure from the decision matrix on slide 19. Change one thing, then measure whether it helped.
+
+- **An invented shortcut.** Try actor–critic review or debate. Count routes accepted without current evidence.
+- **Notices exceed the context window.** Split them by pier and merge the results. Check how many notices disappeared or were counted twice.
+- **Routine requests cost too much.** Try hybrid routing. Compare cost, errors and time on the same mix of simple and ambiguous notices.
+- **Scouts keep delegating to each other.** Give one dispatcher ownership of the plan. Enforce a turn limit even if the dispatcher fails.
+- **An unusual notice defeats the usual scout.** Try competing interpretations. Score against verified closures and check how often the most confident scout was wrong.
+- **A closure arrives after planning.** Trigger an update from an event. Deliver the same event twice and check that it changes the route only once.
+
+Watch for the four traps on slide 20. A dispatcher doing everyone's research becomes a bottleneck. A review without a stopping rule can loop forever. A crew parsing simple JSON adds avoidable work. Sending the whole transcript to every scout buries the one notice each needs.
+
+In a replay, record the failure at the first step where the result went wrong. The [MAST study](https://arxiv.org/abs/2503.13657) groups failures into system design, inter-agent misalignment and task verification. Its observations concern the systems and tasks studied. Estimate failure rates for your own routes using held-out incidents.
 
 ### L3 -- Full Math
 
-Treat each topology as a graph and reason about three quantities -- **expected success**, **agent-calls** (the cost proxy), and **critical-path depth** (the latency proxy). These are the levers the L5 simulation prints.
+Treat each topology as a graph. Count calls, measure elapsed time and check the final outcome. The depth estimates below assume unit-time calls, enough workers and zero scheduling overhead. The product formulas assume independent subtask outcomes with perfect routing and merging. When steps depend on earlier successes, multiply their conditional success probabilities.
 
 ```
 Notation
@@ -641,46 +665,100 @@ Sectioning / fan-out of k independent subtasks (1 worker each) + 1 merge
   agent_calls    = k + 1               # k workers + 1 synthesizer
   critical_path  = 1 + 1 = 2           # workers run concurrently, then merge
 
-Orchestrator-worker (router assigns each subtask to a specialist with skill p_s > p)
-  success        ~= prod_s p_s         # specialists beat the generalist per subtask
+Orchestrator-worker (router matches subtasks to specialists)
+  success        = prod_s p_s          # one success probability per assigned subtask
   agent_calls    = 1 + k (+ 1 merge)   # 1 router + k workers (+ optional synth)
   critical_path  = 1 + 1 (+ 1)         # route, then parallel workers, then merge
 
 Evaluator-optimizer (generate, then up to R critique-revise rounds)
-  Let a draft be accepted-and-correct only when it is correct AND the evaluator
-  judges it correct. Model each round as raising the correctness odds while the
-  evaluator gates exit. A simple geometric view of "still failing after round r":
-    P(fail after r rounds) = (1 - p_eff)^(r+1)
-    success(R)             = 1 - (1 - p_eff)^(R+1)
-  where p_eff folds in evaluator reliability q (a perfect evaluator => p_eff -> p
-  improving each round; a weak evaluator caps the ceiling and can accept wrong work).
+  In the L5 simulation a reviewer accepts a correct draft with probability q
+  and rejects an incorrect draft with probability q. Each revision is a fresh
+  draw with success probability p_rev. The last draft ships at the round cap.
+    success(p, 0) = p
+    reject(p)     = p * (1-q) + (1-p) * q
+    success(p, R) = p * q + reject(p) * success(p_rev, R-1)    for R > 0
+  A false acceptance ends the loop with failure.
   agent_calls   <= 1 + 2R              # 1 initial gen + (critique + revise) per round
   critical_path <= 1 + 2R              # the loop is inherently serial
 
 Voting / self-consistency width N (aggregation math is node 12.7, not derived here)
   agent_calls    = N (+ 1 aggregator)
   critical_path  = 1 (+ 1)             # replicas run concurrently
-  NOTE: the success lift assumes INDEPENDENT errors. Same base model + same prompt
-        => correlated errors => the lift collapses (this is the core anti-pattern).
+  Shared blind spots can make replicas repeat the same error.
 ```
 
-The two formulas worth internalizing: **sequential depth multiplies failure** (`p^k` -- a 5-step chain at 0.9/step is already ~0.59), which is why long blind chains are fragile; and **parallel width buys latency, not free accuracy** -- fan-out keeps the critical path at ~2 regardless of k, but voting's accuracy gain is bounded by error *independence*, which collapses on near-duplicate agents. The evaluator-optimizer's whole value is converting *serial depth* into *recovered success*: each round is another shot, but only as trustworthy as the evaluator `q` gating it.
+For the ferry, three calls take 2, 3 and 4 ticks. Serial scouting costs 9 ticks. Parallel scouting costs 4 with three workers. Checking and merging the final reports costs 1 more tick. Every retry adds its own duration. The clock measures elapsed time, and the call limit counts every scout sent, including simultaneous departures.
 
 ### L4 -- Research & History
 
 - **1980s -- Blackboard systems (Hearsay-II lineage).** The blackboard pattern predates LLMs by decades: independent "knowledge sources" cooperate by reading/writing a shared structure. The 2026 multi-agent taxonomy borrows the name and the indirection wholesale.
 - **1980s-1990s -- Distributed AI / agent theory** (Minsky's *Society of Mind*, 1986; the BDI and contract-net protocols). The intellectual roots of "intelligence as coordinated simple parts" that swarm and society-of-agents framings revive.
 - **2022-2023 -- Reasoning + acting + debate.** ReAct (Yao et al., 2022) interleaves reasoning and tool calls -- the loop a single agent runs (node A.3). "AI Safety via Debate" (Irving et al., 2018) and the LLM "Multiagent Debate" work (Du et al., 2023) showed adversarial argument + a judge improving factuality and reasoning.
-- **2023 -- Frameworks make multi-agent cheap to build.** AutoGen (Microsoft) and CrewAI popularized role-based, conversational multi-agent setups; LangGraph framed orchestration as an explicit graph/state machine. (Framework comparison is node A.5.)
-- **Dec 2024 -- Anthropic, "Building Effective Agents".** The reference text for this node: defines the five composable patterns (chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer) and the "start simple, add agents only at a boundary" rule. Names the correlated-error anti-pattern.
+- **Multi-agent frameworks.** AutoGen and CrewAI popularized conversational and role-based setups. LangGraph represents orchestration with explicit state and transitions. A.5 compares these choices on one mission.
+- **December 2024.** Anthropic's [Building effective agents](https://www.anthropic.com/research/building-effective-agents) describes five workflow patterns and recommends starting with the simplest approach that achieves the goal.
 - **2025 -- Production multi-agent reports.** Anthropic's engineering writeup on its multi-agent research system (orchestrator-worker, parallel subagents) and similar industry posts moved the conversation from toy demos to cost/latency/reliability tradeoffs at scale.
-- **2026 -- Taxonomy consolidation.** The digitalapplied "Agent Architecture Patterns" taxonomy (2026) catalogs the broader pattern set used here -- naming hierarchical/orchestrator-worker as the workhorse, and formalizing blackboard, swarm, and adversarial-debate as distinct coordination shapes alongside the Anthropic primitives.
+- **2026, LLM Day NYC.** The Last Ferry adapts the talk's fan-out, review and bounded-retry ideas. Its times and reports are fictional. The exercise and sources were reviewed on 21 December 2026.
 
 ### L5 -- Runnable Python
+
+`The Last Ferry` starts with a failed dispatch. Change the two orders at the top and rerun. You have **8 ticks and 4 scout calls**. Check every pier against today's seal, then pick the shortest open crossing. A closed pier has no crossing time. The second tide changes which scout carries stale evidence. Both runs must pass with the same orders.
 
 ```python
 import numpy as np
 
+# Dispatch orders. Scouts and their travel times are simulated offline.
+PARALLEL = False
+RETRY = "none"  # "none", "all" or "stale"
+
+def dispatch(today, stale_pier, parallel, retry):
+    ticks = {"North": 2, "East": 3, "West": 4}
+    if retry not in {"none", "all", "stale"}:
+        raise ValueError("Unknown retry order")
+    reports = {}
+    team = list(ticks)
+    elapsed = calls = 0
+
+    for attempt in range(2):
+        durations = [ticks[pier] for pier in team]
+        travel = max(durations) if parallel else sum(durations)
+        if calls + len(team) > 4:
+            return "Hold: too many scout calls", elapsed, calls
+        if elapsed + travel + 1 > 8:  # reserve the final verification tick
+            print("Need", elapsed + travel + 1, "ticks to finish")
+            return "Hold: out of time", elapsed, calls
+        elapsed += travel
+        calls += len(team)
+        for pier in team:
+            if attempt == 0 and pier == stale_pier:
+                reports[pier] = (7, 2)  # yesterday's tempting shortcut
+            else:
+                reports[pier] = (8, today[pier])
+        print("Tick", elapsed, "scouts", team, "reports (day, minutes)", reports)
+        stale = [pier for pier, (day, _) in reports.items() if day != 8]
+        if not stale or retry == "none":
+            break
+        team = list(ticks) if retry == "all" else stale
+
+    elapsed += 1  # verify and merge
+    if stale:
+        return "Hold: stale report", elapsed, calls
+    routes = [(minutes, pier) for pier, (day, minutes) in reports.items()
+              if minutes is not None]
+    if not routes:
+        return "Hold: all piers closed", elapsed, calls
+    return min(routes)[1], elapsed, calls
+
+tides = [
+    ("North", {"North": None, "East": 6, "West": 9}),
+    ("East",  {"North": 8, "East": None, "West": 5}),
+]
+for stale_pier, today in tides:
+    route, elapsed, calls = dispatch(today, stale_pier, PARALLEL, RETRY)
+    fastest = min((t, p) for p, t in today.items() if t is not None)[1]
+    print("PASS" if route == fastest else "TRY AGAIN", route,
+          "| ticks spent:", elapsed, "| calls spent:", calls)
+
+# Compare orchestration strategies on a larger synthetic workload.
 rng = np.random.default_rng(42)
 
 # --- A tiny "task world" -------------------------------------------------
@@ -746,7 +824,7 @@ def run_evaluator_optimizer(t, max_rounds=3):
             break                                  # accepted AND actually correct
         if eval_says_done and not correct:
             break                                  # FALSE ACCEPT -- ships a wrong answer
-        # not done -> revise: another shot, slightly easier each round
+        # Each revision gets the same small boost over the original draft.
         calls += 1
         bump = 0.08 * solve_prob(hardest, GENERALIST_SKILL)
         correct = rng.random() < min(1.0, solve_prob(hardest, GENERALIST_SKILL) + bump)
@@ -774,10 +852,8 @@ for name, fn in [("monolith", run_monolith),
     sr, ac, dp = evaluate(fn)
     print("{:<22s} {:>9.1f}% {:>14.2f} {:>14.2f}".format(name, 100.0 * sr, ac, dp))
 
-print("\nRead the tradeoff: orchestrator-worker buys success with more calls but")
-print("shallow depth (parallel); evaluator-optimizer buys success with serial depth")
-print("and can FALSE-ACCEPT when the evaluator (q={:.2f}) is wrong.".format(
-    EVAL_RELIABILITY))
+print("\nWhich topology beats one worker on these tasks? At what cost?")
+print("Change the specialist skills or evaluator reliability and replay.")
 
 
 # --- Decision-matrix scorer ---------------------------------------------
@@ -828,30 +904,30 @@ for par, ver, role, horiz, label in cases:
 
 ### Papers
 
-- Anthropic -- *Building Effective Agents* (Dec 2024) -- the five composable patterns and the "add agents only at a boundary" rule.
+- Anthropic, [Building effective agents](https://www.anthropic.com/research/building-effective-agents) (2024).
 - Du, Li, Torralba, Tenenbaum, Mordatch -- *Improving Factuality and Reasoning in Language Models through Multiagent Debate* (2023), arXiv:2305.14325.
 - Irving, Christiano, Amodei -- *AI Safety via Debate* (2018), arXiv:1805.00899.
 - Yao et al. -- *ReAct: Synergizing Reasoning and Acting in Language Models* (2022), arXiv:2210.03629 -- the single-agent loop the topologies wrap.
 - Wu et al. (Microsoft) -- *AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation* (2023), arXiv:2308.08155.
-- Engelmore & Morgan (eds.) -- *Blackboard Systems* (1988) -- the original blackboard architecture, revived in the 2026 taxonomy.
+- Engelmore & Morgan (eds.), *Blackboard Systems* (1988).
 
 ### Study Materials
 
 - **Anthropic, "Building Effective Agents"** -- https://www.anthropic.com/research/building-effective-agents (Dec 2024; verified June 2026) -- the canonical pattern catalog and decision rule.
-- **digitalapplied, "Agent Architecture Patterns: The 2026 Taxonomy"** -- https://www.digitalapplied.com/blog/agent-architecture-patterns-taxonomy-2026 (verified June 2026) -- hierarchical/orchestrator-worker as workhorse; blackboard, swarm, adversarial-debate formalized.
-- **Anthropic engineering blog** -- the multi-agent research-system writeup (orchestrator-worker in production; verify current at anthropic.com/engineering).
-- **LangGraph docs** -- orchestration-as-a-graph/state-machine reference (verify current at langchain-ai.github.io/langgraph) -- the framework view of these topologies (full comparison: node A.5).
+- Cemri et al., [Why Do Multi-Agent LLM Systems Fail?](https://arxiv.org/abs/2503.13657) (2025). Compare the first failed step in a replay with the MAST taxonomy.
+- Anthropic, [How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system). Compare the research lead's delegation strategy with the harbor dispatcher's fixed assignments.
+- [LangGraph graph API](https://docs.langchain.com/oss/python/langgraph/use-graph-api) -- implement parallel dispatch and merge the scouts' reports. See A.5 for alternative implementations.
 
 ### Common Misconceptions
 
-- **"More agents = better results."** Not by default. Adding near-duplicate agents on the same base model produces *correlated* errors -- you pay N times the cost and latency for roughly one model's worth of judgment (Anthropic, Dec 2024). Voting only helps when errors are independent (node 12.7).
-- **"Multi-agent is the goal."** It is a cost. The Anthropic rule is to start with a single call and escalate only when the work crosses a role, context-window, or service boundary. Many "agent" systems should have been a fixed workflow or one well-prompted call.
+- **"More agents = better results."** A whole crew can copy the same stale tide chart. Measure how often their mistakes overlap and compare against a single worker on the same incidents (12.7).
+- **"Every job needs a team."** Compare the team to a single call or a deterministic workflow on the same inputs. Use the simplest approach that meets the performance target.
 - **"The evaluator in evaluator-optimizer is free accuracy."** The loop is only as trustworthy as the evaluator. A weak critic caps the achievable ceiling and can *false-accept* wrong answers -- the L5 simulation makes this failure mode explicit with `EVAL_RELIABILITY`.
 
 ### Read Next
 
 - **A.3 Agent design** -- the perceive-reason-act-observe loop each individual agent runs inside these topologies.
-- **A.5 Agent frameworks** -- LangGraph, CrewAI, AutoGen, OpenAI Agents SDK: which framework implements which topology and when to use each.
+- **A.5 Agent frameworks** revisits the ferry with LangGraph, LangChain, CrewAI, Pydantic AI, NVIDIA NOOA and NVIDIA NOCA.
 - **12.7 Multi-agent systems & emergence** -- the ensemble/voting/Condorcet math deliberately omitted here; why independent errors matter.
 - **A.10 Harness engineering** -- the deterministic control plane that wraps these LLM-agent topologies in production.
 
@@ -859,33 +935,38 @@ for par, ver, role, horiz, label in cases:
 
 ## A.5 Agent Frameworks
 
-*Verified June 2026.*
+*Ferry examples and linked framework guides reviewed 21 December 2026. The Python exercise runs offline.*
 
 ### L1 -- 5-Minute Intuition
-Every agent framework you have heard of -- LangGraph, CrewAI, AutoGen, the OpenAI Agents SDK, the Claude Agent SDK, Pydantic AI, smolagents -- wraps the *same* tiny loop: ask the model what to do, run the tool it picked, feed the result back, repeat until it says "done". That loop is maybe 30 lines of Python against a raw chat API. Frameworks do not add a new kind of intelligence on top of that; they add *conveniences* -- state persistence, retries, tracing, multi-agent routing, type-checked outputs, prebuilt tool wiring -- so you do not re-implement the boring parts on every project. The one big idea for this node: a framework is a bet about which conveniences you will need, and you can always drop down to raw API calls when the bet is wrong. Pick the framework whose abstractions match the *shape* of your problem, not the one with the loudest launch.
+> **Play first.** In L5, fix the harbor office's evidence check. Two agents can agree and still send passengers to a closed pier.
+
+A scout says North is open. The reviewer objects. Who gets the next move? Who can stop a bad dispatch? Who remembers that the team has already spent three of its four calls?
+
+Draw those three decisions before choosing a framework. In A.4 the harbor office owns the deadline, scouts report observations, and a final check can hold the ferry. You can rehearse the whole incident with ordinary Python. Add a model only where judgment helps, such as reading an ambiguous notice.
 
 ### L2 -- Engineer's Model
-**The loop everything wraps**: reason -> act -> observe. The model emits a tool call (act), your code executes it (observe the result), you append that result to the message history and call the model again (reason). It halts when the model returns a final answer instead of a tool call, or when you hit a step budget. This is the ReAct pattern (Yao et al., 2022) and it is the entire engine. Frameworks differ in what they bolt onto it.
+#### One mission, six ways to build it
 
-**Control granularity** -- how much of the loop you steer. A framework is "high control" if you hand-wire the graph of who-calls-what; "low control" if you describe roles and let it figure out the flow.
+Keep the same contract across implementations. Each scout returns `Report(pier, day, minutes)` where `None` means closed. Match the pier to the assignment and compare the day with the requested sailing day. The dispatcher owns the clock and the call budget. A repeated delivery of the same result must count once. A new scout attempt costs another call. Keep an incident ID and attempt ID so you can tell them apart.
 
-- **LangGraph (v0.3.0, 2026)**: the default for *complex stateful workflows*. You declare an explicit graph -- nodes, edges, conditional branching, parallel fan-out -- with durable state and built-in human-in-the-loop interrupts. Highest control granularity, steepest of the "serious" learning curves. MIT licensed. Use it when the orchestration logic is the hard part.
-- **Claude Agent SDK (Anthropic)**: the same architecture that powers Claude Code, exposed as a library -- hooks, MCP tool integration, skills, and subagents out of the box. Best when you are Anthropic-native and want production scaffolding (not just a loop) handed to you.
-- **OpenAI Agents SDK**: agents, tools, handoffs, guardrails, tracing, and sessions in one coherent stack. The easiest *OpenAI-native* start -- minimal ceremony, batteries included.
-- **CrewAI**: a role-based DSL with the *lowest learning curve* -- you can stand up a crew in roughly 20 lines by describing agents as roles ("researcher", "writer") and their tasks. MIT. Great for business/role-crew workflows where the mental model is "a team of people".
-- **AutoGen / AG2**: conversational multi-agent via GroupChat -- agents talk in a shared conversation and a *selector* decides who speaks next. Strong when the problem is genuinely a multi-agent dialogue rather than a fixed pipeline.
-- **Pydantic AI**: type-safe, FastAPI-style ergonomics -- dependency injection, structured Pydantic responses, validation at the boundary. From the Pydantic team (2024). Pick it when correctness of the *output schema* and clean Python ergonomics matter most.
-- **smolagents (HuggingFace)**: the action mechanism is *writing and executing Python code* (CodeAct) rather than emitting JSON tool calls. The agent composes logic in code -- loops, conditionals, chained calls -- which is more expressive for computational tasks. Minimal core.
-- **DSPy**: a different axis entirely. You write declarative *modules* (signatures of input -> output) and DSPy *compiles and optimizes the prompts* for you against a metric, instead of you hand-tuning prompt strings. Treat it as a prompt optimizer that happens to do agents, not a loop orchestrator.
-- **LlamaIndex**: best for *RAG-grounded* agents -- the data/retrieval layer is first-class, so agents that reason over your documents are the sweet spot.
-- **Semantic Kernel**: the choice for *.NET* stacks (also Python/Java), enterprise-flavored, plugin-oriented.
+- **[LangGraph](https://docs.langchain.com/oss/python/langgraph/use-graph-api).** Fan out one `Send` per pier. Merge concurrent updates with a reducer keyed by pier and revision. Send only the stale assignments back for another attempt if budget remains. Try delivering yesterday's report last. It must never overwrite a newer one. Use a checkpointer and an [interrupt](https://docs.langchain.com/oss/python/langgraph/interrupts) for a human decision. A resumed node runs from the beginning, so keep irreversible actions after approval and make retries idempotent.
+- **[LangChain](https://docs.langchain.com/oss/python/langchain/multi-agent/index).** Give a supervisor a tool that calls a scout and returns its report. The supervisor keeps the conversation. Try a handoff when a passenger needs to speak directly with a specialist. Check who answers the next passenger message. LangChain agents can run on LangGraph.
+- **[CrewAI](https://docs.crewai.com/en/concepts/flows).** Put the incident, clock and reports in Flow state. Use a crew to interpret notices and a `@listen` step to check the results. If the work itself requires a manager, a [hierarchical crew](https://docs.crewai.com/en/concepts/processes) takes a `manager_agent` or `manager_llm`. Keep the hard deadline in the Flow so a role prompt cannot extend it.
+- **[Pydantic AI](https://pydantic.dev/docs/ai/guides/multi-agent-applications/).** Give a delegate agent a typed `Report` output. Invoke it from the parent agent's tool and return the result to the parent. For mandatory verification, run a Python check after delegation. Try yesterday's correctly typed report. An integer can pass the schema and still be the wrong day.
+- **[NVIDIA Object Oriented Agents (NOOA)](https://github.com/NVIDIA-NeMo/labs-OO-Agents).** Compose a dispatcher object with scout objects. Give each scout a typed pier field. An agent method with a docstring and an `...` body can interpret a notice using a model. An ordinary Python method can compare dates. Test that the second method works with no model call.
+- **[NVIDIA Open Computer Agent (NOCA)](https://docs.nvidia.com/noca/docs/overview).** Suppose one pier only publishes notices on a screen. Give one scout a computer-use task on an isolated target with a mock departures board. NOCA runs the agent in a sandbox and controls applications on the linked target. Have the scout read the board and return evidence. Keep dispatch authority with the harbor office. Replay with the wrong date visible and verify that no ticket was issued.
 
-**The drop-down escape hatch**: because all of them sit on the same loop, you are never locked in conceptually. If a framework fights you, you can re-implement the relevant slice in ~30 lines of raw API calls. The cost of switching is the conveniences you lose (tracing, state, retries), not the core capability. This is why "which framework" is a *fit* question, not a *can it be done* question.
+#### Other tools worth trying
 
-**The five axes that actually decide fit**: control granularity (do you need to hand-wire the flow?), learning curve (how fast must a teammate be productive?), multi-agent support (one agent or a coordinating team?), type-safety (how strict must outputs be?), and ecosystem lock-in (how painful is it to leave?). Score a project on these, score each framework, pick the closest match. The L5 code does exactly this.
+- **[OpenAI Agents SDK](https://openai.github.io/openai-agents-python/multi_agent/).** Compare a specialist exposed through `as_tool()` with a handoff. In the first case the manager receives a result. In the second the specialist takes over.
+- **[Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/overview/).** For a team coming from AutoGen or Semantic Kernel, try porting the review step into a workflow with explicit executors and edges. Compare the state saved before a pause with the state restored afterward.
+- **[NVIDIA NeMo Agent Toolkit profiler](https://docs.nvidia.com/nemo/agent-toolkit/latest/improve-workflows/profiler.html).** Inspect real tool calls and wall time once you have a running implementation. Compare a full retry with a targeted retry on identical incidents. Simulated ticks in A.4 are a design exercise.
+- **Other specializations.** Claude Agent SDK offers subagents and hooks. LlamaIndex provides retrieval for a scout searching archived notices. A smolagents `CodeAgent` can act through code. DSPy can optimize a program against a metric such as the fraction of notices interpreted correctly. Reserve unseen notices for the final evaluation.
+
+Keep the same failing replays when you switch frameworks. Recheck state restoration, concurrent updates, cancellation and duplicated side effects. An agent loop alone cannot tell you how those features behave.
 
 ### L3 -- Full Math
-The framework-agnostic agent loop as a transition system. State is the message history h_t; the policy is the LLM pi; the environment is the toolset.
+A tool-using scout can run a reason-act-observe loop. Here the state is message history h_t, the policy pi proposes actions and the environment supplies observations. A workflow can also call deterministic functions directly.
 
 ```
 h_0   = [system_prompt, user_task]
@@ -896,17 +977,20 @@ h_{t+1} = h_t + [a_t, o_t]              # append action and observation, loop
 halt also if t >= MAX_STEPS             # step budget guards against infinite loops
 ```
 
-Every framework is a different `wrap(loop)`. As pseudo-structure:
+The ferry office owns a second level of control. This pseudocode describes the contract shared by the implementations above.
 
 ```
-LangGraph   = loop  + explicit_graph(nodes, conditional_edges) + durable_state + HITL_interrupt
-CrewAI      = loop  + role_DSL(agents, tasks) + sequential_or_hierarchical_process
-AutoGen     = loop  + group_chat(agents) + speaker_selector(next | history)
-OpenAI SDK  = loop  + handoffs + guardrails + sessions + tracing
-DSPy        = compile(modules, metric) -> optimized_prompts ; loop runs the compiled program
+assignments = one per known pier
+while assignments remain:
+    hold if this batch would exceed the scout budget or deadline
+    collect reports and merge by pier, keeping the newest verified revision
+    hold if two sources conflict at the same revision
+    assignments = piers with missing or stale reports
+hold if no crossing is open
+choose the open crossing with the lowest verified time
 ```
 
-Framework-fit scoring. Encode framework j as a feature vector f_j in R^d over the five axes, and the project as a requirements vector q in R^d (same axes). Some axes are "more is better" (multi-agent support when you need it); ecosystem lock-in is "less is better", so it enters as a penalty. Min-max normalize each axis to [0, 1], then score:
+In the optional L5 scoring exercise, rate four properties on [0, 1] for a small sample of tools. Use control over workflow steps, ease of learning, multi-agent support and output typing. Treat lock-in as a fifth property. Discard candidates above the project's lock-in limit, then rank the remaining candidates by a weighted match.
 
 ```
 fit(j) = sum_k w_k * align(q_k, f_jk) - lambda * lock_in_j
@@ -914,81 +998,87 @@ fit(j) = sum_k w_k * align(q_k, f_jk) - lambda * lock_in_j
 align(q_k, f_jk) = 1 - |q_k - f_jk|     # 1.0 when the framework's axis matches the need exactly
 ```
 
-where w_k are per-axis importance weights (derived from the requirements vector itself -- you weight an axis by how much you demand of it) and lambda scales the lock-in penalty. The recommended framework is argmax_j fit(j). This is just weighted nearest-neighbor in feature space with a penalty term -- deliberately simple, because the value is in *forcing the axes explicit*, not in the arithmetic.
+Set each weight w_k to the desired level q_k divided by the sum of the first four levels. The parameter lambda scales the penalty for lock-in even among eligible options. These numbers express a fictional team's preferences. Change them and see how the ranking changes. For a real decision, compare verified outcomes, cost and latency on the same incidents.
 
 ### L4 -- Research & History
-- **ReAct (Yao et al., Princeton/Google, Oct 2022)**: formalized reason-act-observe as interleaved thought + tool calls. The loop every framework wraps.
-- **LangChain (Harrison Chase, late 2022)**: the first widely adopted "chains + agents" library; popularized tool abstractions and prompt templates. Later criticized for over-abstraction, which motivated leaner successors.
-- **LlamaIndex (Jerry Liu, 2022, originally "GPT Index")**: data-framework angle -- indexing and retrieval as first-class, the RAG-agent default.
+- **ReAct (Yao et al., 2022)** interleaves reasoning and actions. It is one way to implement the scout.
+- **LangChain (2022)** helped popularize tool abstractions, chains and prompt templates.
+- **LlamaIndex (originally GPT Index)** focuses on indexing and retrieval for applications that use private data.
 - **AutoGen (Microsoft Research, 2023)**: conversational multi-agent via GroupChat; the AG2 community fork continued the line.
 - **DSPy (Khattab et al., Stanford, 2023)**: declarative modules + prompt compilation/optimization against a metric -- "programming, not prompting".
-- **smolagents (HuggingFace, 2024/2025)**: CodeAct -- agents act by writing executable Python rather than emitting tool-call JSON.
+- **smolagents (Hugging Face)** includes a CodeAgent that writes executable actions and a ToolCallingAgent that uses structured tool calls.
 - **Pydantic AI (Pydantic team, 2024)**: type-safe, dependency-injected, FastAPI-style agent ergonomics with structured outputs.
-- **LangGraph (LangChain Inc., GA through 2025; v0.3.0 by 2026)**: explicit graph orchestration, durable state, conditional branching, human-in-the-loop -- the production default for stateful workflows. MIT.
+- **[LangGraph v1](https://docs.langchain.com/oss/python/releases/langgraph-v1)** stabilized the core graph APIs for stateful workflows. Check the version installed in a project before adapting an example.
 - **OpenAI Agents SDK (OpenAI, 2025)**: agents + tools + handoffs + guardrails + tracing + sessions; the OpenAI-native one-stack option (successor in spirit to the "Swarm" experiment).
 - **Claude Agent SDK (Anthropic, 2025/2026)**: the Claude Code architecture as a library -- hooks, MCP, skills, subagents; Anthropic-native production scaffolding.
 - **Semantic Kernel (Microsoft, 2023+)**: enterprise SDK for .NET / Python / Java; plugin-oriented orchestration.
 
 ### L5 -- Runnable Python
 
+**Replay the onstage debate.** The actor proposes a crossing. A reviewer can object, and the actor gets one chance to supply evidence. Repair `accept_evidence` so it checks the assigned pier, sailing day and open status. Check all eight decisions. One reviewer agrees with an incorrect draft. Another challenges a valid route. Your rule must handle both.
+
+The actor and reviewer use scripted responses so the experiment is reproducible. The exercise assumes a route was already ranked in A.4. It checks whether that proposed crossing is eligible. No external SDK or credentials are required.
+
 ```python
 import numpy as np
 
-rng = np.random.default_rng(42)
+from typing import NamedTuple
 
-# ----------------------------------------------------------------------
-# PART 1: the framework-agnostic agent loop.
-# Reason -> act -> observe. This ~30-line core is what EVERY framework
-# wraps. We stub the "LLM" with a deterministic policy so it runs offline.
-# ----------------------------------------------------------------------
 
-def tool_calc(expr):
-    """Stub tool: a tiny safe calculator the agent can call."""
-    return float(eval(expr, {"__builtins__": {}}, {}))
+class Report(NamedTuple):
+    pier: str
+    day: int
+    minutes: int | None
 
-TOOLS = {"calc": tool_calc}
 
-def stub_llm(history, goal):
-    """Deterministic stand-in for a real model call.
+def accept_evidence(assigned_pier, requested_day, report):
+    # Player repair: this rule trusts any open pier, even yesterday's.
+    return report.minutes is not None
 
-    A real LLM reads `history` and emits the next action. Here we hard-code
-    a plan so the loop is reproducible: do the two sub-steps, then finish.
-    Returns ('tool', name, args) or ('final', answer, None).
-    """
-    n_obs = sum(1 for turn in history if turn[0] == "observe")
-    if n_obs == 0:
-        return ("tool", "calc", "6 * 7")          # step 0: compute the product
-    if n_obs == 1:
-        last = history[-1][1]
-        return ("tool", "calc", str(last) + " + 8")  # step 1: add to the result
-    return ("final", history[-1][1], None)         # step 2: report it
 
-def agent_loop(goal, max_steps=6):
-    history = []
-    for step in range(max_steps):
-        kind, a, b = stub_llm(history, goal)
-        if kind == "final":
-            return a, history
-        obs = TOOLS[a](b)                          # ACT: run the chosen tool
-        history.append(("act", a + "(" + b + ")"))
-        history.append(("observe", obs))           # OBSERVE: feed result back
-    return None, history
+def review_route(proposal, day, draft, objection, evidence):
+    report = draft
+    trace = [("actor", draft), ("reviewer", objection or "accept")]
+    if objection:
+        if evidence is None:
+            return "HOLD", trace
+        report = evidence
+        trace.append(("actor replies", report))
+    # The office always checks the evidence, even when the reviewer agrees.
+    result = "SAIL" if accept_evidence(proposal, day, report) else "HOLD"
+    return result, trace
 
-answer, trace = agent_loop("compute (6*7)+8")
-print("PART 1 -- the loop every framework wraps")
-print("  steps taken:", sum(1 for t in trace if t[0] == "act"))
-for t in trace:
-    print("    " + t[0] + ": " + str(t[1]))
-print("  final answer: " + str(answer))
-print("  (a real framework swaps stub_llm for an API call and adds")
-print("   state, retries, tracing, multi-agent routing on top)")
+
+east = Report("East", 8, 6)
+old = Report("East", 7, 2)
+west = Report("West", 8, 5)
+closed = Report("East", 8, None)
+replays = [
+    # assigned pier, sailing day, draft, objection, reply, expected decision
+    ("East", 8, east, "I heard East closed", east, "SAIL"),
+    ("East", 8, old, "Check the date", old, "HOLD"),
+    ("East", 8, east, "Show me the seal", west, "HOLD"),
+    ("East", 8, old, "Check the date", closed, "HOLD"),
+    ("East", 8, old, "Check the date", None, "HOLD"),
+    ("East", 8, old, "", None, "HOLD"),
+    ("West", 8, west, "", None, "SAIL"),
+    ("East", 9, east, "New sailing day", Report("East", 9, 7), "SAIL"),
+]
+print("PART 1 -- The disputed crossing")
+passed = 0
+for pier, day, draft, objection, evidence, expected in replays:
+    decision, trace = review_route(pier, day, draft, objection, evidence)
+    passed += decision == expected
+    if decision != expected:
+        print("Replay", pier, "day", day, trace, "got", decision, "expected", expected)
+print("Verified", passed, "of", len(replays), "decisions")
 
 # ----------------------------------------------------------------------
 # PART 2: framework-fit scorer.
 # Encode each framework over 5 axes, score against a project's needs.
 # axes: [control, low_learning_curve, multi_agent, type_safety, lock_in]
 # All on 0..1. lock_in is "less is better" -> enters as a penalty.
-# (Values are illustrative encodings of the L2 descriptions, not benchmarks.)
+# This sample uses fictional scores for practice. It is not an SDK benchmark.
 # ----------------------------------------------------------------------
 
 AXES = ["control", "easy_curve", "multi_agent", "type_safety", "lock_in"]
@@ -1012,10 +1102,14 @@ def recommend(requirements, lock_in_penalty=0.6):
     value), so axes you care little about barely move the score.
     """
     req = np.array(requirements, dtype=np.float64)
-    w = req[:4] / req[:4].sum()                    # importance weights over the 4 "fit" axes
+    if req[:4].sum() == 0:
+        raise ValueError("Set at least one fit priority")
+    w = req[:4] / req[:4].sum()
     rows = []
     for name, feats in FRAMEWORKS.items():
         f = np.array(feats, dtype=np.float64)
+        if f[4] > req[4]:
+            continue
         align = 1.0 - np.abs(req[:4] - f[:4])      # per-axis match in [0,1]
         base = float(np.dot(w, align))
         penalty = lock_in_penalty * float(f[4])    # lock-in always hurts
@@ -1039,9 +1133,8 @@ print("  project profile: " + ", ".join(
 print("  {:<18s} {:>6s} {:>6s} {:>6s}".format("framework", "fit", "match", "lock"))
 for name, fit, base, lock in ranked[:5]:
     print("  {:<18s} {:>6.3f} {:>6.3f} {:>6.3f}".format(name, fit, base, lock))
-print("  -> recommended: " + ranked[0][0])
-print("  (raw axis match is highest for LangGraph; once the low-lock-in")
-print("   demand applies its penalty, leaner tools rise to the top)")
+print("  Lock-in limit:", project["max_lock_in"])
+print("  Top illustrative match:", ranked[0][0] if ranked else "no eligible option")
 ```
 
 ### Papers
@@ -1051,19 +1144,17 @@ print("   demand applies its penalty, leaner tools rise to the top)")
 - Wang et al., "Executable Code Actions Elicit Better LLM Agents" (CodeAct, 2024) -- the idea behind smolagents
 
 ### Study Materials
-- AI agent frameworks compared (pecollective, 2026): https://pecollective.com/blog/ai-agent-frameworks-compared/
-- Best AI agent frameworks 2026 (Alice Labs): https://alicelabs.ai/en/insights/best-ai-agent-frameworks-2026
-- LangGraph product page / docs: https://www.langchain.com/langgraph
-- Primary docs to track live (versions move fast): LangGraph, CrewAI, AutoGen/AG2, OpenAI Agents SDK, Anthropic Claude Agent SDK, Pydantic AI, HuggingFace smolagents, DSPy, LlamaIndex, Microsoft Semantic Kernel.
+- [LangChain multi-agent examples](https://docs.langchain.com/oss/python/langchain/multi-agent/index) and [Pydantic AI multi-agent applications](https://pydantic.dev/docs/ai/guides/multi-agent-applications/) cover delegation and changes of control.
+- [NOOA examples](https://github.com/NVIDIA-NeMo/labs-OO-Agents) and [NOCA controllers and targets](https://docs.nvidia.com/noca/docs/overview) illustrate the different responsibilities of the dispatcher and the computer operator.
 
 ### Common Misconceptions
-- "A framework gives the agent capabilities raw API calls cannot." -- No. It wraps the same reason-act-observe loop. It gives you *conveniences* (state, tracing, retries, routing), not new intelligence. You can always drop down to ~30 lines of raw calls.
+- "Moving the model call moves the whole system." Replay an interrupted dispatch after migration. Check what persists and whether a resumed run can spend the same call twice.
 - "Pick the most popular framework and you are safe." -- Popularity is not fit. A role-crew tool (CrewAI) and a graph-orchestration tool (LangGraph) solve different shapes of problem; using the wrong one means fighting the abstraction the whole way.
 - "DSPy is just another agent loop." -- DSPy lives on a different axis: it *compiles and optimizes your prompts* against a metric. You can use it alongside an orchestrator rather than instead of one.
 
 ### Read Next
-- A.3 Agent design -- the perceive/reason/act/observe loop these frameworks all wrap, in depth.
-- A.4 Multi-agent orchestration -- the patterns (sequential, hierarchical, group-chat) that AutoGen/CrewAI/LangGraph express.
+- A.3 Agent design covers the perceive/reason/act/observe loop inside a tool-using agent.
+- A.4 Multi-agent orchestration covers the twelve design patterns and the dispatch exercise.
 - A.6 Interoperability protocols -- MCP and A2A, the tool/agent standards these frameworks increasingly speak.
 - 12.2 Agentic RL -- training the model end-to-end vs orchestrating a frozen one with a framework.
 
@@ -1071,31 +1162,31 @@ print("   demand applies its penalty, leaner tools rise to the top)")
 
 ## A.6 Interoperability Protocols
 
-*Verified June 2026.*
+*Session handling and task states reviewed 21 December 2026.*
 
 ### L1 -- 5-Minute Intuition
-Once you have agents and tools, you hit the boring-but-critical question: how do they actually talk to each other? Two open protocols dominate the answer as of June 2026, and they solve *different* problems. **MCP (Model Context Protocol)** is a standard way to plug a model into tools and data -- think "USB-C for AI applications". One agent, many tools, one wire format. **A2A (Agent2Agent)** is a standard way for *agents to talk to other agents* -- agent A discovers agent B, hands it a task, and tracks that task to completion. The one big idea: stop writing a bespoke integration for every (model, tool) and every (agent, agent) pair. MCP connects an agent *down* to its tools; A2A connects agents *across* to peers. They are complementary, not competing -- you can run both at once.
+The harbor office needs a tide reading and a decision from a neighboring port. For the reading, use **Model Context Protocol (MCP)** to call a tool. For the port's independent review, use **Agent2Agent (A2A)** to communicate with its agent and follow the task. If the scouts all run in one Python program, ordinary function calls may be enough. The arrows between agents in the NYC talk describe who talks to whom. Choosing a protocol is a separate decision.
 
 ### L2 -- Engineer's Model
-**MCP host / client / server.** MCP (open-sourced by Anthropic in late 2024) has three roles. A **host** is the application the user actually runs (an IDE, a chat app, an agent runtime). Inside the host live one or more **MCP clients**, and each client maintains a 1:1 connection to one **MCP server**. The server is the thing that wraps a capability -- a filesystem, a database, GitHub, a SaaS API. So a single host with three connected servers spins up three clients. This 1:1 client-server pairing is the structural invariant.
+**MCP host, client and server.** A host application such as an IDE or agent runtime uses a client for each server it contacts. A server can expose the harbor's tide database to several hosts. A client can address a server without keeping a network connection open between requests.
 
-**The three server primitives.** An MCP server exposes capabilities in exactly three shapes:
+**Three common server primitives** give the port several ways to provide information.
 - **Tools**: callable functions with a JSON-schema input. Model-controlled -- the model decides when to invoke them (e.g. `search_issues`, `run_query`).
 - **Resources**: readable data/context identified by a URI. Application-controlled -- the host decides what to load into context (e.g. a file's contents, a row from a table).
 - **Prompts**: reusable, parameterized templates. User-controlled -- surfaced as slash-commands or menu items the user picks (e.g. "/summarize-pr").
 
 **MCP transports.** Two official transports as of the 2025-03-26 spec: **stdio** (the server is a local subprocess; messages go over stdin/stdout -- great for local tools) and **Streamable HTTP** (the server is a remote HTTP endpoint). Streamable HTTP *replaced* the older HTTP+SSE transport. The wire format under both is JSON-RPC 2.0.
 
-**The 2026 statelessness shift.** Earlier Streamable HTTP required a session: the client first obtained an `Mcp-Session-Id`, then every tool call rode on that session, so a retry had to land on the same server instance. The 2026-07-28 spec release candidate makes the protocol core **stateless** -- each request payload is self-contained, so any server instance behind a load balancer can pick up a retry. That same RC also adds an **Extensions** framework, **Tasks** (long-running async work), **MCP Apps**, authorization hardening, and a formal **deprecation policy**.
+**What changed in MCP.** The [March 2025 transport spec](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports) let a server assign a session ID. If assigned, clients had to send it back. The [28 July 2026 release](https://blog.modelcontextprotocol.io/posts/2026-07-28/) retired `Mcp-Session-Id` and the initialization exchange. Each request carries protocol and client metadata. The application can still keep state. Retrying a booking still needs duplicate protection.
 
-**A2A: agent cards and tasks.** A2A (Google, April 2025, co-developed with 50+ partners) lets independent agents collaborate. The discovery unit is an **Agent Card** -- a public JSON document, often served at a well-known URL -- that advertises the agent's capabilities, its endpoint, and its auth requirements. A client agent reads the card, then sends a **task**. A task moves through a defined lifecycle: `submitted` -> `working` -> (optionally) `input-required` -> back to `working` -> `completed` (or `failed`). A2A runs over HTTP(S), uses Server-Sent Events for streaming updates, and speaks JSON-RPC. MCP = agent-to-tools; A2A = agent-to-agent.
+**A2A discovery and work.** An [Agent Card](https://a2a-protocol.org/latest/specification/) describes the other agent's skills, interfaces and security requirements. Send a message to an advertised endpoint. The reply can be a message or a task. For example, the neighboring port might pause a task for missing input or authorization. Completion, failure, cancellation and rejection are terminal outcomes. A2A defines JSON-RPC, gRPC and HTTP+JSON bindings.
 
 **Governance.** Both protocols moved under neutral foundations. In December 2025 Anthropic donated MCP to the **Agentic AI Foundation (AAIF)**, a directed fund inside the Linux Foundation co-founded by Anthropic, Block, and OpenAI. A2A was likewise contributed to the Linux Foundation by Google. The point of foundation governance: no single vendor owns the standard, which is what gets competitors to adopt it.
 
 ### L3 -- Full Math
 There is no "math" here in the calculus sense -- the formal content is the message schemas and the state machine. Both are precise structures you can implement against.
 
-An MCP JSON-RPC request/response pair (the `tools/call` round-trip):
+A simplified MCP `tools/call` exchange follows. It shows the JSON-RPC envelope and tool data. Version-specific metadata and transport details are omitted.
 
 ```
 REQUEST (client -> server):
@@ -1119,7 +1210,7 @@ resources/list  -> [ {uri, name, mimeType}, ... ]
 prompts/list    -> [ {name, description, arguments}, ... ]
 ```
 
-The A2A task lifecycle as a finite state machine (S = states, F = terminal/accepting):
+The harbor office uses a five-state subset of the A2A task lifecycle. It requires a working step for its own audit log. A real client may only observe the final result.
 
 ```
 S = { submitted, working, input-required, completed, failed }
@@ -1132,9 +1223,9 @@ delta (allowed transitions):
     working        -> failed
     input-required -> working
 
-Any edge not listed is ILLEGAL and must be rejected.
-e.g. submitted -> completed is illegal (work never started),
-     completed -> working is illegal (terminal state).
+This simulation rejects unlisted edges.
+    submitted -> completed skips the local audit step.
+    completed -> working would reopen a terminal task.
 ```
 
 ### L4 -- Research & History
@@ -1144,7 +1235,7 @@ e.g. submitted -> completed is illegal (work never started),
 - **A2A contributed to the Linux Foundation.** Google later moved A2A to neutral, vendor-independent governance.
 - **December 2025 -- MCP donated to the Agentic AI Foundation (AAIF).** A directed fund inside the Linux Foundation, co-founded by Anthropic, Block, and OpenAI. Official SDKs by this point: TypeScript, Python, C#, Java, Swift; 500+ public MCP servers in the wild.
 - **The standards race.** Beyond MCP and A2A, successors and rivals emerged: **ACP** (Agent Communication Protocol), **ANP** (Agent Network Protocol, decentralized/DID-based), and **Agora** (a natural-language-negotiated protocol layer). A 2026 security comparison of MCP/A2A/Agora/ANP is on arXiv (2602.11327). As of June 2026 the field has *not* converged on one winner; MCP (tools) + A2A (agents) is the de-facto pairing, with the rest competing at the margins.
-- **2026-07-28 -- MCP spec release candidate.** Makes the protocol core stateless; adds Extensions, Tasks, MCP Apps, authorization hardening, and a formal deprecation policy. (blog.modelcontextprotocol.io 2026 roadmap)
+- **28 July 2026.** The [MCP release announcement](https://blog.modelcontextprotocol.io/posts/2026-07-28/) describes the stateless core, multi-round-trip requests and extension framework.
 
 ### L5 -- Runnable Python
 
@@ -1152,8 +1243,8 @@ e.g. submitted -> completed is illegal (work never started),
 import numpy as np
 
 # Two small protocol simulations:
-#   (1) an MCP-style JSON-RPC handshake (tools/list, tools/call)
-#   (2) an A2A task-lifecycle finite state machine
+#   (1) MCP-style tool discovery and invocation (tools/list, tools/call)
+#   (2) an illustrative subset of the A2A lifecycle
 # numpy is used for a tiny envelope-size summary at the end.
 
 # ---------------------------------------------------------------
@@ -1167,7 +1258,11 @@ class MCPStubServer:
         self.tools = {
             "get_weather": {
                 "description": "Return current weather for a city",
-                "inputSchema": {"city": "string"},
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {"city": {"type": "string"}},
+                    "required": ["city"],
+                },
             }
         }
         # resources = readable data/context (application-controlled)
@@ -1198,7 +1293,7 @@ class MCPStubServer:
 
 
 server = MCPStubServer()
-print("=== MCP JSON-RPC handshake (client <-> stub server) ===")
+print("=== MCP-style JSON-RPC tool discovery and invocation ===")
 
 list_req = {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}
 list_res = server.handle(list_req)
@@ -1216,7 +1311,7 @@ print("RES  <-", call_res)
 print("tool output:", call_res["result"]["content"][0]["text"])
 
 # ---------------------------------------------------------------
-# (2) A2A TASK-LIFECYCLE FINITE STATE MACHINE
+# (2) LOCAL TASK POLICY. Only selected discovery details are represented.
 # ---------------------------------------------------------------
 AGENT_CARD = {
     "name": "TranslatorAgent",
@@ -1249,9 +1344,9 @@ class A2ATask:
 
 print("\n=== A2A agent card (parsed stub) ===")
 print("agent:", AGENT_CARD["name"], "| caps:", ", ".join(AGENT_CARD["capabilities"]))
-print("endpoint:", AGENT_CARD["url"])
+print("discovery URL:", AGENT_CARD["url"])
 
-print("\n=== A2A task lifecycle FSM ===")
+print("\n=== Harbor task policy (A2A subset) ===")
 task = A2ATask()
 # a legal run that pauses for input then completes
 drive = ["working", "input-required", "working", "completed"]
@@ -1261,9 +1356,9 @@ for tgt in drive:
 print("  final path:", " -> ".join(task.history))
 
 print("\n=== rejecting illegal transitions ===")
-# show two specific illegal moves explicitly
+# The first rejection follows the local audit rule. The second protects a terminal state.
 b1 = A2ATask()
-print(" ", b1.transition("completed")[1])     # submitted -> completed: illegal
+print(" ", b1.transition("completed")[1])     # skipped the local working step
 b2 = A2ATask(); b2.transition("working"); b2.transition("completed")
 print(" ", b2.transition("working")[1])        # completed -> working: terminal, illegal
 
@@ -1282,21 +1377,20 @@ print("mean out-degree:", round(float(out_degree.mean()), 3))
 - Ehtesham et al. (and related), security comparison of MCP / A2A / Agora / ANP (arXiv 2602.11327, 2026)
 
 ### Study Materials
-- MCP transports spec (verify current): https://modelcontextprotocol.io/specification/2025-03-26/basic/transports
-- MCP 2026 roadmap / statelessness RC (verify current): https://blog.modelcontextprotocol.io/posts/2026-mcp-roadmap/
-- A2A launch post (verify current): https://developers.googleblog.com/en/a2a-a-new-era-of-agent-interoperability/
+- [Streamable HTTP in March 2025](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports) and [MCP in July 2026](https://blog.modelcontextprotocol.io/posts/2026-07-28/) explain the change in session handling.
+- [A2A specification](https://a2a-protocol.org/latest/specification/) covers discovery, communication, task states and bindings.
 - Agentic AI Foundation under the Linux Foundation -- check the current governance page and the SDK list (TypeScript, Python, C#, Java, Swift)
 
 ### Common Misconceptions
 - "MCP and A2A compete -- pick one." No. MCP wires an agent *to its tools*; A2A wires *agents to each other*. A production system commonly runs both: each agent uses MCP for its tools and A2A to delegate to peer agents.
-- "MCP needs a persistent session for every HTTP tool call." That was true under the original Streamable HTTP (the `Mcp-Session-Id` flow). The 2026-07-28 spec RC makes the core stateless, so any server instance can serve a self-contained retry. Re-verify which version your stack targets.
+- "Stateless requests make retries safe." The service might already have booked the crossing when its reply got lost. Check the original booking by request ID before making another.
 - "Tools, resources, and prompts are basically the same -- callables." They differ by *who controls invocation*: tools are model-controlled, resources are application-controlled, prompts are user-controlled. Misclassifying them breaks the host's permission model.
 
 ### Read Next
 - A.5 Agent frameworks (the runtimes that host MCP clients and A2A servers)
 - A.7 Tool & function-calling standards (the schema layer MCP tools build on)
 - A.3 Agent design (the perceive-reason-act loop these protocols connect)
-- A.4 Multi-agent orchestration (A2A is the wire format under many orchestration patterns)
+- A.4 Multi-agent orchestration covers the choice of control flow independently of how messages travel.
 
 ---
 

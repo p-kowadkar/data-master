@@ -11,12 +11,13 @@ interface Props {
   currentId: string;
   capitalId: string;
   lockedIds: Set<string>;
+  passedGateIds: Set<string>;
   onSelect: (id: string) => void;
   onGatePassed: (id: string) => void;
   onClose: () => void;
 }
 
-export default function DetailPanel({ selected, ordered, currentId, capitalId, lockedIds, onSelect, onGatePassed, onClose }: Props) {
+export default function DetailPanel({ selected, ordered, currentId, capitalId, lockedIds, passedGateIds, onSelect, onGatePassed, onClose }: Props) {
   const [depthLevels, setDepthLevels] = useState<Record<string, string> | null>(null);
   const [openLevel, setOpenLevel] = useState<string | null>(null);
   const [gateOpen, setGateOpen] = useState(false);
@@ -49,7 +50,19 @@ export default function DetailPanel({ selected, ordered, currentId, capitalId, l
   const c = selected;
 
   if (gateOpen && c.gate) {
-    return <GateView conceptId={c.id} onClose={() => setGateOpen(false)} onPass={() => onGatePassed(c.id)} />;
+    const next = c.roads.find((road) => road.inSlice && road.direction === 'unlock');
+    return (
+      <>
+        <GateView conceptId={c.id} gateId={c.gate.id} completed={passedGateIds.has(c.id)}
+          hidden={Boolean(openLevel && depthLevels)} onClose={() => setGateOpen(false)}
+          onPass={() => onGatePassed(c.id)} onRead={depthLevels ? setOpenLevel : undefined}
+          onContinue={next && !lockedIds.has(next.to) ? () => onSelect(next.to) : undefined} />
+        {openLevel && depthLevels && (
+          <DepthViewer conceptId={c.id} conceptName={c.name} levels={depthLevels}
+            initialLevel={openLevel} onClose={() => setOpenLevel(null)} backLabel="Return to the lighthouse" />
+        )}
+      </>
+    );
   }
 
   if (openLevel && depthLevels) {
@@ -82,7 +95,7 @@ export default function DetailPanel({ selected, ordered, currentId, capitalId, l
 
       {c.gate && (
         <button className="trial" onClick={() => setGateOpen(true)}>
-          ⚑ A trial guards the road onward &mdash; a {c.gate.type.replace('-', ' ')} you must pass to continue.
+          {passedGateIds.has(c.id) ? 'Revisit the Silent Lighthouse' : 'Investigate the Silent Lighthouse'}
         </button>
       )}
 
@@ -168,13 +181,14 @@ function ExpeditionLog({ ordered, currentId, capitalId, lockedIds, onSelect }: {
               <li
                 key={c.id}
                 className={'itin ' + state + (locked ? ' locked' : '')}
-                onClick={locked ? undefined : () => onSelect(c.id)}
               >
-                <svg viewBox="-14 -14 28 28" className="itin-glyph"><LandmarkGlyph type={c.type} /></svg>
-                <span className="itin-name">{c.name}</span>
-                {c.id === currentId && <span className="itin-flag">expedition</span>}
-                {c.id === capitalId && <span className="itin-flag cap">✦ capital</span>}
-                {locked && <span className="itin-flag lock">🔒 locked</span>}
+                <button className="itin-stop" type="button" disabled={locked} onClick={() => onSelect(c.id)}>
+                  <svg viewBox="-14 -14 28 28" className="itin-glyph" aria-hidden="true"><LandmarkGlyph type={c.type} /></svg>
+                  <span className="itin-name">{c.name}</span>
+                  {c.id === currentId && <span className="itin-flag">expedition</span>}
+                  {c.id === capitalId && <span className="itin-flag cap">✦ capital</span>}
+                  {locked && <span className="itin-flag lock">🔒 locked</span>}
+                </button>
               </li>
             );
           })}

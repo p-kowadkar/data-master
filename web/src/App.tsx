@@ -56,7 +56,7 @@ export default function App() {
             <div className="brand-sub">Foundation Model Empire &middot; The Attention Route</div>
           </div>
         </div>
-        <div className="provenance">{data ? `rendered from concepts.json · ${data.concepts.length} nodes · v${data.version}` : 'loading…'}</div>
+        {!data && !error && <div role="status" className="provenance">Loading the map…</div>}
       </header>
 
       <div className="stage">
@@ -99,11 +99,13 @@ export default function App() {
         </div>
 
         <DetailPanel
+          key={selected?.id ?? 'expedition'}
           selected={selected}
           ordered={ordered}
           currentId={CURRENT_ID}
           capitalId={CAPITAL_ID}
           lockedIds={lockedIds}
+          passedGateIds={passedGateIds}
           onSelect={handleSelect}
           onGatePassed={(id) => setPassedGateIds((prev) => new Set(prev).add(id))}
           onClose={() => setSelectedId(null)}

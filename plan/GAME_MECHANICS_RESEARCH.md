@@ -1,6 +1,6 @@
 # AI Atlas — Game Mechanics Research (2026-07-14 pass)
 
-> **What this file is:** the full findings from a research/brainstorm pass run on 2026-07-14, web-grounded (search dates July 2026), BEFORE it was known that a separate work session had already resolved the map-visual and assessment-format questions and shipped a working vertical slice at `web/`. Reconciled against that reality in `plan/KICKOFF_PROMPT.md` — **that file is authoritative for what was actually adopted.** This file is the archive: full detail + citations, including the parts that turned out to be dead ends, kept for the record and in case a future scale-up reopens them.
+> **Historical research, July 2026.** The [master plan](MASTER_PLAN.md) records the current decisions and the [build plan](BUILD_PLAN.md) defines the tests. In particular, patrols now revisit a skill with a different decision wherever possible. Exact replays remain available. The original recommendations and their sources are preserved below.
 
 ---
 

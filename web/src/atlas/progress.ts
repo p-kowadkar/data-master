@@ -1,79 +1,92 @@
-/*
- * Client-side-only progress tracking (no backend, no accounts). Two things:
- *   1. which depth levels a learner has actually opened, per concept
- *      (sessionStorage -- resets per browser session, which is the honest
- *      scope for "did they descend before attempting the gate this visit")
- *   2. a log of every gate attempt, bucketed cleared-after-descent /
- *      cleared-by-guessing / bounced (localStorage -- this is the actual
- *      signal the "real gates over quizzes" bet depends on, so it survives
- *      reloads even though there's no backend to ship it to yet)
- */
 const VIEWED_KEY = 'aiatlas:viewed';
+const ASSISTANCE_KEY = 'aiatlas:trial-assistance';
 const ATTEMPTS_KEY = 'aiatlas:gate-attempts';
 
-function readViewed(): Record<string, string[]> {
+function readSession<T>(key: string, fallback: T): T {
   try {
-    return JSON.parse(sessionStorage.getItem(VIEWED_KEY) || '{}');
+    return JSON.parse(sessionStorage.getItem(key) ?? 'null') ?? fallback;
   } catch {
-    return {};
+    return fallback;
   }
 }
 
-export function markViewed(conceptId: string, level: string): void {
-  const viewed = readViewed();
-  const set = new Set(viewed[conceptId] || []);
-  set.add(level);
-  viewed[conceptId] = [...set];
+function writeSession<T>(key: string, value: T) {
   try {
-    sessionStorage.setItem(VIEWED_KEY, JSON.stringify(viewed));
+    sessionStorage.setItem(key, JSON.stringify(value));
   } catch {
-    /* storage unavailable -- descent tracking degrades gracefully to "no" */
+    // The mission remains playable with storage disabled.
   }
 }
 
-export function hasViewedLevel(conceptId: string, level: string): boolean {
-  return (readViewed()[conceptId] || []).includes(level);
+export function markViewed(conceptId: string, level: string) {
+  const viewed = readSession<Record<string, string[]>>(VIEWED_KEY, {});
+  viewed[conceptId] = [...new Set([...(viewed[conceptId] ?? []), level])];
+  writeSession(VIEWED_KEY, viewed);
 }
 
-export type GateBucket = 'cleared-after-descent' | 'cleared-by-guessing' | 'bounced';
+export function viewedLevels(conceptId: string): string[] {
+  return readSession<Record<string, string[]>>(VIEWED_KEY, {})[conceptId] ?? [];
+}
+
+export type TrialAssistance = { hints: number; solutionShown: boolean; traceShown: boolean };
+
+export function readAssistance(gateId: string): TrialAssistance {
+  return readSession<Record<string, TrialAssistance>>(ASSISTANCE_KEY, {})[gateId]
+    ?? { hints: 0, solutionShown: false, traceShown: false };
+}
+
+export function saveAssistance(gateId: string, assistance: TrialAssistance) {
+  const all = readSession<Record<string, TrialAssistance>>(ASSISTANCE_KEY, {});
+  all[gateId] = assistance;
+  writeSession(ASSISTANCE_KEY, all);
+}
+
+export type SignalPrediction = {
+  fromWidth: number;
+  toWidth: number;
+  prediction: 'grows' | 'shrinks' | 'same';
+  observed: 'grows' | 'shrinks' | 'same';
+};
 
 export interface GateAttempt {
   ts: number;
   conceptId: string;
   gateId: string;
-  bucket: GateBucket;
-  submittedCode: string;
-  results: unknown;
+  caseVersion: string;
+  outcome: 'pass' | 'mismatch' | 'syntax-error' | 'evaluation-error' | 'runtime-error';
+  cases: { tokens: number; width: number; ok: boolean }[];
+  openedLevels: string[];
+  assistance: TrialAssistance;
+  prediction: SignalPrediction | null;
 }
 
-export function logGateAttempt(attempt: Omit<GateAttempt, 'ts'>): void {
-  const record: GateAttempt = { ts: Date.now(), ...attempt };
-  // eslint-disable-next-line no-console
-  console.log('[gate]', record.bucket, record);
-  try {
-    const raw = localStorage.getItem(ATTEMPTS_KEY);
-    const arr: GateAttempt[] = raw ? JSON.parse(raw) : [];
-    arr.push(record);
-    localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(arr));
-  } catch {
-    /* storage unavailable -- the console.log above is still the record */
-  }
-}
+type HistoricalAttempt = {
+  conceptId: string;
+  gateId: string;
+  bucket: 'cleared-after-descent' | 'cleared-by-guessing' | 'bounced';
+};
 
-function readAttempts(): GateAttempt[] {
+function readAttempts(): (GateAttempt | HistoricalAttempt)[] {
   try {
-    return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || '[]');
+    const stored = JSON.parse(localStorage.getItem(ATTEMPTS_KEY) ?? '[]');
+    return Array.isArray(stored) ? stored.filter((entry) => entry && typeof entry.conceptId === 'string') : [];
   } catch {
     return [];
   }
 }
 
-/** True if this concept's gate has ever been passed (any non-bounced attempt), this browser. */
-export function hasPassedGate(conceptId: string, gateId: string): boolean {
-  return readAttempts().some((a) => a.conceptId === conceptId && a.gateId === gateId && a.bucket !== 'bounced');
+export function logGateAttempt(attempt: Omit<GateAttempt, 'ts'>) {
+  try {
+    localStorage.setItem(ATTEMPTS_KEY, JSON.stringify([...readAttempts(), { ...attempt, ts: Date.now() }]));
+  } catch {
+    // The current visit can still unlock the road.
+  }
 }
 
-/** Every concept id with at least one passed gate attempt -- for initializing lock state on load. */
 export function getPassedGateConceptIds(): Set<string> {
-  return new Set(readAttempts().filter((a) => a.bucket !== 'bounced').map((a) => a.conceptId));
+  return new Set(readAttempts()
+    .filter((attempt) => 'outcome' in attempt
+      ? attempt.outcome === 'pass'
+      : attempt.bucket === 'cleared-after-descent' || attempt.bucket === 'cleared-by-guessing')
+    .map((attempt) => attempt.conceptId));
 }

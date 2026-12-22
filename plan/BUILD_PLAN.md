@@ -1,117 +1,122 @@
-# AI Atlas — Interface Layer Build Plan (v2: World-Map Redesign)
+# AI Atlas | Build plan
 
-> **📌 SUPERSEDED — 2026-07-02.** The "pending brainstorm" mentioned in the direction-change note below happened and resolved: game-first, still fully procedural (no hand-painted art after all), built as cartography not a graph UI. A working vertical slice exists at `web/` (Vite + React + TS, not Astro). Read `plan/KICKOFF_PROMPT.md` for the current, accurate state and build plan. This file is kept for the Sprint 1 pipeline work and design thinking, which is parked, not deleted — but its stack choices and locked decisions below are no longer current.
+**21 December 2026** · [Product and campaign](MASTER_PLAN.md) · [Mission and Sage design](LIVING_WORLD_AND_SAGE.md) · [Session handoff](KICKOFF_PROMPT.md)
 
-> **⚠️ DIRECTION CHANGE — 2026-06-26.** The map's visual direction pivoted from *procedural / data-driven, no raster art* to **art-first: illustrative, fun, and educational — a game-like learning experience.** The "all-procedural / no-raster-art / maintainability-over-aesthetics" calls in the design below are NO LONGER the agreed look for the map; **Sprint 4 (procedural SVG world map) is ON HOLD** pending a brainstorm on the game-like learning layer (Pranav is leading that). What still holds: the data pipeline (`atlas.json` / `graph.json` / `journeys.json`) feeds *any* visual direction, so Sprint 1 is not wasted; the L1-L5 depth-as-format model, the content, and the territory / city / journey concepts all stand. **Status:** Sprint 1a (parser) + 1b (graph + geometry) done; 1c (journeys) not built yet.
+**The Silent Lighthouse is playable on the existing five stops.** Stage D now needs first-time player observations. Stage E tests retention and transfer on a later visit.
 
-## Context
+## Baseline
 
-The **115 fully-written** AI Atlas content nodes (Parts 0-12 + AppendixA, every node L1-L5 with verified L5 code) are committed. This plan builds the interface layer on top of them. After a design pass against reference art, the product is no longer a docs site — it's an **explorable fantasy world map of AI knowledge**: Parts become Territories, concept nodes become cities/observatories/ports, navigation feels like traveling, and the L1-L5 depth levels are *different formats* (L1 prose, L2 mechanism-diagram, L3 equations, L4 history, L5 runnable code), not just denser text.
+| Stage | Status | Evidence in the repository |
+| --- | --- | --- |
+| A · Source to screen | Implemented | [Parser](../pipeline/parse_nodes.py), [extractor](../web/tools/extract_depths.py), [depth viewer](../web/src/atlas/DepthViewer.tsx) and [Attention depth file](../web/public/depths/attention.json) |
+| B · Local numerical execution | Implemented | [Pyodide and NumPy](../web/src/atlas/pyodide.ts) load on demand. The original test recorded roughly 6.85 seconds cold and 1 ms warm on one machine. Remeasure on target devices. |
+| C · Working road unlock | Implemented | [Trial](../web/src/atlas/GateView.tsx), [local progress](../web/src/atlas/progress.ts), [road logic](../web/src/atlas/layout.ts) and [guarded navigation](../web/src/App.tsx) |
+| D · The Silent Lighthouse | Playable | [Harbor experiment](../web/src/atlas/LighthouseExperiment.tsx), [Python verifier](../web/src/atlas/attention.worker.ts) and the acceptance flow below |
+| Learning and replay | To test | One successful execution demonstrates a working answer on the tested cases. Understanding and delayed transfer need separate observations. |
 
-The architectural keystone from the design pass: **the Python pipeline produces geometry and journeys as build-time artifacts, so the browser does zero layout/graph work and the whole thing stays data-driven from 115 → 500+ nodes.** Layout is data, not runtime behavior.
+The five-stop route uses [concepts.json](../web/public/concepts.json) and its [schema](../web/public/concepts.schema.json). The existing Vite, React and TypeScript app draws two territories with procedural SVG, curved roads, fog and five reusable landmark glyphs. The route spline is tuned for five stops. Retain the visual kit, keyboard navigation and a text path to every clue. Offer reduced motion and avoid color-only evidence.
 
-Node count note: the index claims 150 (= 115 real nodes + 34 Appendix B glossary terms + a phantom Part-4 "Chapter 5"). The pipeline reports truth per-Part. Content is complete and rich, **not** stubs.
+The current web app has no accounts, server-side learner records, live tutor or Sage service. Pyodide downloads from a CDN. An offline pack requires explicitly caching the necessary assets and runtime. The local Python exercises in A.4 and A.5 are source material for a future expedition.
 
-## Locked decisions
+## Delivery order
 
-- **Product:** explorable world map. Two-level drill: **World → Territory → Destination (node page)**. Auto-generated guided **Journeys**, an **Explorer Journal** (visited/completed/unlocked, client-side), progressive L1-L5 depth, paper trail, recommended-next, breadcrumbs.
-- **Visual identity:** "Gemini structure + ChatGPT palette." Dark-only (near-black `#0d0f14`, brass/gold accents, parchment cards). All procedural — **no raster art, no hand-placed coordinates**. Build the feeling from CSS + inline SVG filters (`feTurbulence` parchment), not images.
-- **Frontend:** Astro 6 + Starlight. Starlight kept for **Pagefind search + token bridge + glossary/contributor pages**; the landing/territory/destination heroes are **custom full-bleed Astro layouts** (drop Starlight chrome). React islands only where state/events live.
-- **Layout & journeys are build-time** (Python pipeline), emitted as JSON. Browser renders precomputed geometry.
-- **Map render:** SVG + `d3-zoom` single-transform + semantic LOD (CSS class per zoom band). Reserve WebGL (Sigma) only past ~2k nodes — not needed at 500. **Cytoscape dropped from runtime.**
-- **Territory colors generated** via golden-angle (`hue = hash(territory_id) * 137.508 mod 360`), low saturation, surfaced as `accent_hsl`/`tint_hsl` fields — scales to any N with zero per-Part work.
-- **LLM calls via OpenRouter** (`anthropic/claude-sonnet-4-6`; verify current). Existing `app.py` (OpenAI `gpt-4o`) gets rewritten.
-- **Client state:** localStorage via `nanostores` + `@nanostores/persistent` (no backend, no auth). Inline `<head>` script to avoid unlock/progress hydration flicker.
-- **Defaults I chose** (reversible config, flagged for later tuning): completion = "reached L3"; map **default-unlocked** with an optional opt-in "Journey mode" gating toggle (default-locked annoys the look-something-up use case); ~15-25 auto-journeys at 115 nodes; display font **Cinzel** (one-token swap if it feels wrong).
+| Stage | Deliverable | Depends on |
+| --- | --- | --- |
+| D | Honest measurement and one playable lighthouse mystery | A to C |
+| E | An unfamiliar return case and a short retention study | D |
+| F | Two more mission types and a tested variation rule | E, with paper trials possible earlier |
+| G | Reusable mission engine, Journal and personal review | D to F |
+| H | One reviewed Sage update and a local guide | G, with a manual editorial rehearsal possible earlier |
+| I | Workshop, companion, Academy, region releases and bosses | G, with reviewed updates from H when available |
+| J | Optional shared events, guilds and community missions | G and a playable I region |
+| K | Become the Sage and export a portfolio project | H and I. Multiplayer is optional. |
 
-## Repo layout (monorepo)
+### D · The Silent Lighthouse
 
-```
-DataMaster/
-  volumes/                 # 115 nodes (source of truth)
-  pipeline/                # Sprint 1 — parser + geometry + journeys -> out/*.json
-    parse_nodes.py         # 1a: markdown -> structured records + raw edges + validation
-    derive_graph.py        # 1b: typed/weighted edges, importance, territories, layout(x/y), hulls
-    build_journeys.py      # 1c: SCC -> topo -> critical-path -> journeys.json
-    schema.py              # dataclasses / JSON schema (single source of truth)
-    out/atlas.json, graph.json, journeys.json, search.json, validation_report.json   # gitignored
-  backend/                 # relocate existing scripts
-    app.py                 # rewrite: OpenRouter + streaming + (node_id, level) citations + CORS
-    ingest_nodes.py        # replaces 1_ingest.py — one Document per node+depth-level
-    embed.py               # = current 2_embed.py, reused as-is (BGE + FAISS)
-  web/                     # Astro 6 + Starlight (Sprints 2+)
-    src/styles/atlas-tokens.css, starlight-overrides.css
-    src/components/         # ScrollPanel, BrassFrame, DepthBadge, DepthSwitcher, RoadLine,
-                            #   Sigil, NodeCard, PaperTrail, Breadcrumbs (mostly static Astro)
-    src/components/islands/ # MapCanvas, NeighborGraph, CodeRunner, JournalPanel, SearchScroll, Chat
-  docs/DESIGN_NOTES.md     # the 4 design specs, persisted as reference
-  LICENSE, CONTRIBUTING.md # add in Sprint 2 (open-source from day one)
-```
+**Implementation.** The mission opens from the Attention dossier. A player predicts the effect of a key-width change, then compares the observed beam and score table. The repair runs in a worker with five shapes, including the original three. Syntax errors, evaluation errors, mismatches and load failures receive distinct feedback. The attempt record stores cases, help shown, opened depths and the most recent prediction. It omits the submitted expression. Success lights the lighthouse, moves the boat to shore, compares repaired weights, links to L4 and opens the next road.
 
-## Critical files to reuse
+1. Replace the input placeholder that currently supplies the correct expression. Check every hint, placeholder and error message for premature disclosure. Keep the worked solution one deliberate action away.
+2. Replace the inference that a pass without L3 means guessing. Record what happened locally, including case version, assistance shown, attempt outcome and observed failure. Preserve old unlocks. Treat earlier buckets as historical data. Distinguish unavailable runtime, syntax error and numeric mismatch. Review whether raw submissions need saving.
+3. Put a four-tower experiment before the code. Let players change key width, inspect scores and compare signal weights. Capture a prediction before showing the next result. Offer a worked trace and a text table. The correct target is the reference attention computation. An evenly lit display alone proves nothing.
+4. Retain the three existing shape checks and add held-out cases that distinguish scaling by key width from a constant or token count. Verify feedback by testing deliberate wrong implementations. Provide a retry path when Python fails to load.
+5. Animate the boat arriving and open the road only on verified success. Reveal the multi-head clue inside Attention. Keep 4.5 nested. A reduced-motion view should expose the same change.
 
-- `_verify_code.py` — reuse its ```` ```python ```` extractor + header-backtrack; **lift its exec-in-sandbox loop** to capture L5 stdout and detect `import torch` (→ `pyodide_runnable`).
-- `2_embed.py` — reuse as-is in `backend/embed.py` (BGE `bge-large-en-v1.5` + FAISS `save_local`).
-- `1_ingest.py` — replace with `backend/ingest_nodes.py` (node+level Documents).
-- `app.py` — rewrite `/chat` (OpenRouter, stream, citations, CORS).
-- `01_CONTENT_INDEX.md` — per-Part expected counts + `🔗` cross-links + flags.
+**Acceptance.** Start from a clean save. A constant repair fails, a correct rule passes, and a failed trial blocks progression from map, itinerary and next-stop card. Reload preserves the successful road unlock. Viewing a solution is recorded separately from independent success. An old save still opens the same roads.
 
----
+**Playtest.** Ask a first-time player to explore for 10 to 15 minutes without explaining the controls. Observe the first voluntary experiment, what made them seek help, their prediction and whether they follow the next clue. Ask them to explain the last change in their own words. If players merely copy a shown answer or get lost in navigation, revise this encounter before expanding it.
 
-## Sprint sequence (each ends runnable/testable)
+### E · A return trip that tests understanding
 
-### Sprint 1 — Content & Geometry Pipeline (Python, build-time) — split into 3 checkpoints
+Invite players back after a few days. Show a new trace where an implementation divides by the sequence length. Vary sequence length and key width independently. Ask for a diagnosis, a repair and a prediction on an unfamiliar input. Let the player request help at any time. Keep assisted and unassisted results separate.
 
-**1a · Parser → content + raw edges + validation.** Pure Python (stdlib + `re`). Parse every node in `volumes/Part*.md` + `AppendixA_*.md` (skip legacy `Volume_*.md`). Handle format variants: `## X.Y` / `## Chapter N:` / `## A.X` (synth `4.<n>` ids); optional metadata block (Part4 has none); bare vs suffixed `### L1..L5`; trailing-section drift (`Common misconceptions`, `Papers`, `Study Materials?`, `Read Next`/`Read next (graph edges)`). Per node emit: id, territory_id, title, **tagline** (parse L1 first sentence / blockquote), available_depths, levels L1-L5 (markdown→HTML at build with remark/rehype + remark-math/rehype-katex), **structured papers[]** (split `Author -- *Title* (year), arXiv:ID -- significance`), **misconceptions[]**, **study_materials{}**, tags/flags (CANON/SURFACE/OWNED/⏳), and L5 `{code, stdout (run once & capture), pyodide_runnable (no torch)}`. Raw edges from explicit `**Prerequisites:**`/`**Builds toward:**` wikilinks + `Read next` wikilinks; derive Part4's. **Testable:** `python pipeline/parse_nodes.py` → 115 records, Part-4/Chapter-5 flagged, dangling links listed, pytest on 3 fixtures (dotted/Chapter/A.x).
+| Question | Record | How it informs the next iteration |
+| --- | --- | --- |
+| Was discovery enjoyable? | Voluntary experiments, departures and return visits among invited players | Rework the first interaction when instructions are needed to start |
+| Did the idea transfer? | Independent correct diagnoses and repairs out of attempted return cases, plus non-returns | Change the exercise when recall of a line works only in the original setting |
+| Did assistance help? | Which clue was opened, next action and eventual independent success | Replace clues that give an answer without explaining the fault |
+| Was grading fair? | Valid alternatives rejected, faulty solutions accepted, runtime failures | Fix the verifier before counting player outcomes |
 
-**1b · Graph derivation + geometry.** With `networkx` + `shapely`: type+weight edges (prerequisite{strong|link|sequential} / builds_toward / read_next); **importance** = PageRank on the *reversed* prerequisite DAG (+ degree, +CANON bonus); territory metadata (name, golden-angle `accent_hsl`/`tint_hsl`, cityCount, centroidAngle); **two-pass force layout** (Pass A: 14 territory super-nodes; Pass B: cities within each territory, `forceCollide` no-overlap), seeded + **warm-started** from the prior build's x/y for stable adds; **concave hulls** (`shapely.concave_hull`) → offset → smoothed SVG `hullPath` per territory; per-node `unlocks[]` (union of read_next+builds_toward targets). Enriches atlas.json/graph.json. **Testable:** positions deterministic across runs (git-diff stable); a quick matplotlib/SVG dump shows 14 non-overlapping territories.
+**Acceptance.** Demonstrate one full return session with unseen inputs. Review where players predicted correctly, failed or needed prompts. Record observations and sample sizes. Decide whether to revise or expand with Pranav. Keep doors open after missed visits.
 
-**1c · Journeys.** SCC condensation (Tarjan) → DAG → topo order (Part.section tiebreak) → **critical-path pruning** (longest weighted prereq chain, MAX_STOPS=12, MIN_STOPS=4) → difficulty bucket (depth + part_spread + length) → hub dedup (cluster + Jaccard>0.8). Emit `journeys.json` (~15-25 journeys) + per-node `suggestedJourneyIds`. Also emit `search.json` (id, type, title, summary, territory, isHub, depths, flags, aliases, url). **Testable:** journeys.json has sane named roads ("The Road to Self-Attention", 4-12 stops, difficulty), no 30-stop slogs.
+### F · Prove variety before building a generator
 
-### Sprint 2 — Destination (node) page — the reading core
-Astro + Starlight token bridge; custom destination layout. **DepthSwitcher** island (URL `?depth=l2`, keyboard 1-5, localStorage pref, presence-aware, all 5 panels SSR'd + CSS-toggled). Per-level renderers: L1/L4 prose, L3 KaTeX (build-time), L5 static highlighted code + **captured stdout** ("Expected output"). L2 = **NeighborGraph island** (auto local graph from graph.json, click-to-travel) + build-time mermaid passthrough where authored. Panels: Breadcrumbs, Hero (tagline/importance/canon-surface), Paper Trail (timeline cards), Related-Unlocks. Graceful empty-states. `LICENSE`+`CONTRIBUTING`. **Testable:** browse all 115 nodes, switch L1-L5 (formats change), math renders, captured output shows, neighbor graph navigates.
+Try three mechanics across the first experiments. Manipulate signals at the lighthouse, plan a constrained dispatch in [The Last Ferry](LIVING_WORLD_AND_SAGE.md#a-playable-experiment--the-last-ferry-second-crossing), then investigate the actor and reviewer in [A.5](../volumes/AppendixA_Agent_Layer.md#a5-agent-frameworks). Use the NYC talk's twelve patterns and failure matrix to pick the next fault.
 
-### Sprint 3 — Design system + landing scaffold
-`atlas-tokens.css` (primitive/semantic/territory token layers, golden-angle colors, depth ramp), `starlight-overrides.css` (remap `--sl-*`, force dark). Self-hosted fonts (Cinzel display / Inter body / JetBrains mono). Motion tokens (transform/opacity only, `prefers-reduced-motion`). Primitive kit: ScrollPanel, BrassFrame/Cartouche, DepthBadge, RoadLine, Sigil (procedural per-territory emblem from seed), NodeCard, AffordanceBar. Static landing shell (welcome scroll + journal scroll + affordance bar) — no live map yet. **Testable:** landing renders on-brand desktop+mobile; Storybook-ish page shows every primitive themed by tokens.
+Keep the original ferry's eight-tick budget separate from the seven-tick sequel. Reproduce both warnings, test a case with no solution and accept every valid answer in open-ended scenarios. Validate the reviewer's evidence check against all eight scripted disputes. Swap who has the chart and who can see today's warning in a paired test.
 
-### Sprint 4 — The World Map (signature surface)
-`MapCanvas` island: SVG render of precomputed territories (hullPath + cartouche + Sigil), cities (glyphs sized by importance), roads (edges styled by type via RoadLine). `d3-zoom` single-transform pan/zoom; **semantic LOD** (`.lod-world/.lod-territory/.lod-detail` CSS classes by `transform.k`); procedural parchment (one shared `feTurbulence` rect). City = `<a href={node.url}>` (works without JS). Mobile **TerritoryIndex** accordion fallback (same data). `nanostores` atom for hovered/selected/zoom shared with search. **Testable:** pan/zoom the world, drill World→Territory, click city → destination; mobile shows territory list.
+**Acceptance.** Show a case where copying a prior solution fails, a different strategy succeeds and the player can explain the changed constraint. Verify the [enumeration](LIVING_WORLD_AND_SAGE.md#what-the-experiment-actually-yields) independently before using its cases in a pack. A new random seed alone does not qualify as a new challenge.
 
-### Sprint 5 — Pyodide code runner
-`CodeRunner` island: lazy-load Pyodide **on click only** for `pyodide_runnable` L5; captured-stdout is canonical for torch nodes (hide Run, offer copy + Colab). Shared worker, NumPy preloaded once. **Testable:** run a NumPy L5 in-browser; torch node shows captured output + copy.
+### G · Shared mission engine and Journal
 
-### Sprint 6 — Journeys + Explorer Journal (the gamified layer)
-`nanostores`+`@nanostores/persistent` state (`aiatlas:journal:v1`: visited/maxDepth, completed, unlocked, currentJourney, history, prefs) + tiny helper API. `JournalPanel` island (progress, next stop, unlock reward), "Where this path leads" roads from journeys.json, landing "Recently Discovered / Continue your journey", completion(≥L3)→unlock cascade. Inline `<head>` no-flash script. **Testable:** start a journey, advance stops, complete a node → neighbors unlock; reload without flicker.
+Use the three pilots to define a small versioned mission format. Agree the interface before converting more chapters. Keep the concept file and the mission records separate.
 
-### Sprint 7 — Search
-`search.json` + **Fuse.js** island (`SearchScroll`): categorized Concepts/Destinations/Journeys, L1-L5 depth badges, "found in N territories", did-you-mean, alias/acronym resolution, **map highlight** on hover. Layer **Pagefind** for deep full-text. **Testable:** type "rope"/"MHA" → right node, category tabs, map pulses the territory.
+| Record | Minimum information | Check |
+| --- | --- | --- |
+| Mission family | Skill ID, source revision, prerequisites, objectives, controls, evidence, allowed variation, hints and world effect | Source resolves and alternative inputs are accessible |
+| Published pack | Version, reviewed family IDs, simulator versions, references, supported runtime and fallback | Rebuild a known case and roll back to the prior pack |
+| Case | Family, seed, resolved inputs, constraints, available evidence and decision signature | Same snapshot replays exactly. Reject trivial relabelings in discovery mode. |
+| Verifier | Trusted function ID, tolerances, reference behavior, known faulty examples, valid alternatives | Pass correct cases and expose the targeted misconception |
+| Journal | Local progress, assistance, outcomes, due skills, artifacts and discovered secrets | Restore through upgrades, export on request and allow local deletion |
 
-### Sprint 8 — Node-aware RAG chat (backend, the "earn-later" tutor)
-`backend/ingest_nodes.py` from atlas.json (one Document per depth level, rich metadata) → reuse `embed.py` → rebuild FAISS. Rewrite `/chat`: OpenRouter client, `stream=True`, citations to `(node_id, depth_level)`, CORS. `Chat` island streams + renders clickable citations deep-linking to `/atlas/<id>?depth=l3`. **Testable:** ask in UI, watch stream, click citation → right node+level.
+Run numerical checks outside the rendering path with time and resource limits. Treat learner execution, trusted checks and future shared submissions as separate concerns. Keep secrets out of the browser. Resolve world changes once on success, including across reloads. Label unsupported exercises and give a local Python path for dependencies unavailable in the browser.
 
-### Sprint 9+ — Earned later
-Authored hub mechanism diagrams (optional L2 React components for Attention/RLHF/RoPE/MoE…), learning-path enhancements, simulators, WebGL city layer only if >2k nodes.
+Add optional FSRS patrols once multiple skills have trials. Use a different example of the due skill. Evaluate readiness estimates such as Elo and partial prerequisite credit separately from scheduling. Start with visible evidence and reversible suggestions. Keep seals, collectible papers, Journal exhibits and SVG map exports independent of unlock eligibility.
 
----
+**Acceptance.** Run the three pilots using the shared format. Restore an earlier save, replay an older pack, handle missing runtime assets and switch playstyles without erasing work. Check near-duplicate rejection, replay on demand and an honest fallback when fresh cases run out.
 
-## Full schema (Sprint 1 output — the data contract)
+### H · A small, auditable Sage
 
-**atlas.json** (per node): `id, slug, title, territory_id, territoryLabel, partIndex, sectionIndex, tagline, summary, importance(0-1), glyph(city|observatory|library|port), canon_surface, is_surface, discovered_year, status, x, y, available_depths[], levels{l1..l5: {html, + l2.mermaid?, l5.{code,stdout,pyodide_runnable}}}, misconceptions[], papers[{title,authors,year,arxiv,significance,surface}], study_materials{book,video,blog,visual}, tags[], aliases[], unlocks[], suggestedJourneyIds[], url`.
+Start with one approved public source, one concept and one candidate mission. Follow the [editorial workflow](LIVING_WORLD_AND_SAGE.md#how-the-world-grows). Rehearse first on saved, permitted examples. Later connect Firecrawl change tracking and a single OpenAI or Anthropic provider in the authoring environment. Consider LangGraph for review pauses and retries. Add another model only when its criticism improves the drafts.
 
-**graph.json**: `nodes[{id,slug,title,territory_id,importance}]`, `edges[{source,target,type,weight}]` (typed+weighted), `territories[{id,name,centroid,bounds,hullPath,accent_hsl,tint_hsl,colorToken,cityCount,centroidAngle}]`, `dangling[]`.
+Test an unchanged page, a meaningful revision, a removed source, conflicting evidence, instructions embedded in source text, invalid output and a provider outage. Limit the run by pages, elapsed time, calls and cost. Record provenance, editorial effort, rejections and cost per accepted mission. Keep automated tests independent of model judgment. A reviewer approves new claims, executable changes and mission families. Approved rules can generate fresh local variants without a network call.
 
-**journeys.json**: `journeys[{id,title,slug,destinationId,destinationTerritory,difficulty,difficultyScore,stopCount,partSpread,stops[{nodeId,segment,optional}],segments[],unlockReward}]`, `generatedAt,nodeCount,version`.
+**Acceptance.** Trace one candidate from the recorded source change to a reviewed pack and a cited clue. Reject an unsupported claim and an unsolvable draft. Demonstrate rollback, cached play during an outage and a correction to a clearly labeled Sage hypothesis. No credentials, raw learner histories or unreviewed content enter the release.
 
-**search.json**: one entry per node + journey (id,type,title,summary,territory,isHub,depths,flags,aliases,url).
+### I · Regions, Workshop and companion
 
-## Library decisions (verified June 2026)
+- Before expanding the map, compare a second authored route with procedural route placement on the same test set. Check readability, stable landmarks, crossings, performance and keyboard travel. Bring any change to the map contract to Pranav.
+- Start the next region with one complete chain of discovery, experiment, trial, restoration and return. Add searchable Library depth links, accessible worked examples and verified source revisions. Repeat by campaign need across Parts 0 to 12 and Appendix A.
+- Teach the companion the six [capabilities](MASTER_PLAN.md#your-companion) through working components. Let players wire a model, retriever, tools, memory and crews, compare budgets, inspect failures and export tested Python. Reuse the [eight encounters](MASTER_PLAN.md#boss-encounters) as integration tests.
+- Introduce mobile controls for shorter visits, then test installable offline packs. Consider a desktop companion if local model work justifies it.
 
-Python pipeline: `networkx` (layout, pagerank, SCC, journeys), `shapely 2.0+` (`concave_hull`), stdlib+`re`, existing `numpy`. Frontend: Astro 6 + `@astrojs/starlight` + `@astrojs/react`; `d3-zoom@3`, `d3-force@3` (or networkx-only build-time), `d3-delaunay@6` (optional), `concaveman@2` (if not using shapely), `nanostores`+`@nanostores/persistent`+`@nanostores/react`, `fuse.js`, Pagefind (via Starlight), Pyodide 0.28/0.29 (lazy), `remark-math`+`rehype-katex`, `mermaid` (build-time SSR for ~5 authored diagrams). **Dropped:** Cytoscape/fcose from runtime; `hull.js` (deprecated); `react-svg-pan-zoom`.
+**Acceptance.** A player carries a component into a different region, uses it to beat a boss, inspects the lasting world change and runs the exported project with documented dependencies. Verify one offline expedition after initial download before advertising offline access.
 
-## Verification (end-to-end)
-- **Sprint 1:** run each stage; confirm 115 nodes, deterministic layout (stable git diff), ~15-25 sane journeys, all four JSONs valid; pytest fixtures pass; eyeball a few records vs source.
-- **Sprints 2-7:** `npm run dev`; verify depth-as-format switching, KaTeX, captured stdout + Pyodide run, world map pan/zoom/drill + mobile list, journey progress + unlock without flicker, categorized search + map highlight.
-- **Sprint 8:** rebuild FAISS, `curl /chat` for node+level citations, then stream + citation deep-links from UI.
+### J · A shared world at the player's pace
 
-## Constraints honored throughout
-No AI attribution in any commit. OpenRouter for all LLM calls (model strings carry a verify-current comment). LICENSE + CONTRIBUTING by Sprint 2. Maintainability over aesthetics; reusable components; mobile-aware; subtle/performant motion.
+Begin with private replay links or files, share previews, messages in bottles and opt-in Museum exhibits. Compare performance only on equal cases. For an online first-discovery pool, reserve a normalized case atomically, handle simultaneous requests and explicitly offer replays when supply runs out. Preserve versioned snapshots for old challenges.
+
+Pilot the Great Context Collapse, then a guild city with individually testable jobs. Give each role different information, a recovery path for absent teammates and a solo equivalent. Archive events. Agree the service, privacy, abuse reporting, moderation and deletion model before opening publication to a community.
+
+**Acceptance.** Two players can contribute independently, restore the same city and replay the event later. A solo player can reach the same outcome. A public export omits private notes and answer keys. Shared competitive results need independent verification before they are trusted.
+
+### K · Become the Sage
+
+Use the [final expedition](MASTER_PLAN.md#the-final-expedition--become-the-sage) as the integration test. Supply a self-contained source bundle, tools, budget and held-out cases. The player's system must cite evidence, handle uncertainty, reject a false claim, recover from failure and leave another player a solvable challenge.
+
+**Acceptance.** Another person can run the exported project, reproduce its tests and identify its limits. An offline completion earns the same campaign outcome. Submitting a mission to the editorial queue is optional.
+
+## Release checks
+
+From `web/`, run `npm run build` and `npm run validate` for app changes. See the [web setup](../web/README.md) for prerequisites. Verify behavioral changes in a real browser, including a fresh profile, reload, failure, recovery, keyboard use and a narrow viewport. For curriculum work, check source IDs and levels, run the relevant reviewed Python examples in their stated environment and refresh any extracted depths affected. Record what was tested, what remains uncertain and the next decision in the handoff.
+
+[Earlier interface proposal](archive/BUILD_PLAN.md) · [Historical design studies](DESIGN_NOTES.md) · [Mechanics research](GAME_MECHANICS_RESEARCH.md)

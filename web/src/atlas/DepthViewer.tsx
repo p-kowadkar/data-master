@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
@@ -44,21 +44,23 @@ interface Props {
   levels: Record<string, string>;
   initialLevel: string;
   onClose: () => void;
+  backLabel?: string;
 }
 
-export default function DepthViewer({ conceptId, conceptName, levels, initialLevel, onClose }: Props) {
+export default function DepthViewer({ conceptId, conceptName, levels, initialLevel, onClose, backLabel = 'Back to dossier' }: Props) {
   const [level, setLevel] = useState<Level>((initialLevel as Level) ?? 'L1');
+  const back = useRef<HTMLButtonElement>(null);
 
-  // Tracks which levels were actually opened before a gate attempt, per
-  // concept, for this session -- the signal behind the cleared-after-descent
-  // vs. cleared-by-guessing bucketing in the gate (see progress.ts).
+  useEffect(() => { back.current?.focus(); }, []);
+
+  // Record the source material opened during this browser session.
   useEffect(() => {
     if (levels[level]) markViewed(conceptId, level);
   }, [conceptId, level, levels]);
 
   return (
     <aside className="panel depth-viewer">
-      <button className="depth-back" onClick={onClose}>&larr; Back to dossier</button>
+      <button className="depth-back" onClick={onClose} ref={back}>&larr; {backLabel}</button>
 
       <div className="depth-concept">{conceptName}</div>
 

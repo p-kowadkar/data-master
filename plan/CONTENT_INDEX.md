@@ -1,13 +1,10 @@
 # AI Atlas -- The Complete Content Index
 
-> **What this file is:** the exhaustive topic checklist for the entire project -- every concept that needs a written node, from the ground up through the frontier. Intentionally over-complete: the map should have no blind spots, even if not every node is built on day one.
+> **Scope.** This checklist covers written material. The [master plan](MASTER_PLAN.md) maps it to the campaign. The [build plan](BUILD_PLAN.md) tracks playable features separately.
 >
-> **How to use it:**
-> - `[ ]` = stub (not yet written)
-> - `[~]` = in progress
-> - `[x]` = complete (written to the five-depth-level standard in `00_MASTER_PLAN.md`)
-> - Every node becomes its own article/page in the final site. Sub-bullets are the required sub-topics within that article.
-> - When claiming a node, open a PR and change `[ ]` to `[~]`. When published, `[x]`.
+> - `[ ]` means unwritten, `[~]` means in progress and `[x]` means covered in the reviewed curriculum or glossary.
+> - Full lessons follow the [five-depth standard](MASTER_PLAN.md#content-and-release-standard). Nested topics and glossary entries can point into a larger lesson. Each can inspire several missions.
+> - For contributions, identify the source node, review date and affected editions. Use the [mission brief](LIVING_WORLD_AND_SAGE.md#working-with-claude-on-the-volumes) when adding playable work.
 >
 > **Flags:**
 > - ⏳ = fast-moving; verify sources live when writing, do not rely on cached knowledge
@@ -119,7 +116,7 @@
 
 ## Part 4 -- The Transformer Architecture [CANON] *(deepest treatment -- the heart)*
 
-- [x] **4.1 Tokenization** *(complete -- Volume 8, Chapter 1)*
+- [x] **4.1 Tokenization** *(complete -- Part4_Transformer_Architecture.md, Chapter 1)*
   - character / word / subword tradeoffs and why subword won
   - BPE (byte-pair encoding) -- algorithm, merge rules
   - WordPiece, Unigram / SentencePiece
@@ -127,11 +124,11 @@
   - vocabulary size choices; special tokens; chat-template tokens
   - tokenization failure modes: letter-counting, arithmetic, multilingual, whitespace sensitivity
 
-- [x] **4.2 Input representation** *(complete -- Volume 8, Chapter 2)*
+- [x] **4.2 Input representation** *(complete -- Part4_Transformer_Architecture.md, Chapter 2)*
   - the embedding matrix and what it actually stores
   - input / output embedding weight tying -- why and when
 
-- [x] **4.3 Positional encoding** *(complete -- Volume 8, Chapter 3)*
+- [x] **4.3 Positional encoding** *(complete -- Part4_Transformer_Architecture.md, Chapter 3)*
   - sinusoidal encoding (original Vaswani et al.) -- the formula and its properties
   - learned absolute positions
   - relative position representations (Shaw et al.)
@@ -139,7 +136,7 @@
   - ALiBi (attention with linear biases)
   - NoPE -- no position encoding and when it works
 
-- [x] **4.4 Self-attention** *(complete -- Volume 8, Chapter 4)*
+- [x] **4.4 Self-attention** *(complete -- Part4_Transformer_Architecture.md, Chapter 4)*
   - queries, keys, values -- the differentiable dictionary intuition
   - scaled dot-product attention -- the full derivation
   - *why* √d_k: variance control, not vague "stability"
@@ -147,39 +144,39 @@
   - causal masking -- mechanism and necessity
   - attention complexity: O(n²) and why it matters for everything downstream
 
-- [x] **4.5 Multi-head attention** *(complete -- Volume 8, Chapter 4, L4)*
+- [x] **4.5 Multi-head attention** *(complete -- Part4_Transformer_Architecture.md, Chapter 4, L4)*
   - the case for multiple heads -- one notion of relevance is not enough
   - head dimension, splitting & concatenating, the W_O projection
   - what different heads actually learn (specialization)
   - MHA vs MQA (multi-query) vs GQA (grouped-query) -- tradeoffs
   - sliding-window / sparse / local-global attention -- breaking O(n²)
 
-- [x] **4.6 The feedforward (FFN / MLP) block** *(complete -- Volume 8, Chapter 6)*
+- [x] **4.6 The feedforward (FFN / MLP) block** *(complete -- Part4_Transformer_Architecture.md, Chapter 6)*
   - the two-layer structure and the intermediate expansion dimension
   - gated variants: GLU, SwiGLU -- why modern models use them
   - *this is where most parameters live* -- and why MoE targets it 🔗 (8.5)
 
-- [x] **4.7 Residuals & normalization placement** *(complete -- Volume 8, Chapter 7)*
+- [x] **4.7 Residuals & normalization placement** *(complete -- Part4_Transformer_Architecture.md, Chapter 7)*
   - why residual connections stabilize deep network training
   - pre-norm vs post-norm -- what changed and what it fixes
   - the full transformer block: attention + FFN + residuals + norm
 
-- [x] **4.8 Architecture families** *(complete -- Volume 8, Chapter 8)*
+- [x] **4.8 Architecture families** *(complete -- Part4_Transformer_Architecture.md, Chapter 8)*
   - encoder-only (BERT) -- masked LM, bidirectional context, when to use
   - decoder-only (GPT family) -- causal LM, autoregressive, the modern default
   - encoder-decoder (T5, BART) -- seq2seq, when it still wins
 
-- [x] **4.9 Autoregressive generation** *(complete -- Volume 8, Chapter 9)*
+- [x] **4.9 Autoregressive generation** *(complete -- Part4_Transformer_Architecture.md, Chapter 9)*
   - the LM head -- from hidden states to logits to probabilities
   - the sampling loop -- one token at a time, KV cache growing
   - 🔗 decoding strategies (7.1)
 
-- [x] **4.10 Parameters & memory accounting** *(complete -- Volume 8, Chapter 10)*
+- [x] **4.10 Parameters & memory accounting** *(complete -- Part4_Transformer_Architecture.md, Chapter 10)*
   - counting parameters in each component
   - weights vs activations -- what actually occupies VRAM and when
   - the memory math for training vs inference
 
-- [x] **4.11 Context window** *(complete -- Volume 8, Chapter 11)*
+- [x] **4.11 Context window** *(complete -- Part4_Transformer_Architecture.md, Chapter 11)*
   - how sequence length enters the math
   - what bounds it (memory, compute, positional generalization)
   - 🔗 long-context inference (7.8)
@@ -499,9 +496,9 @@
 - [x] **A.1 Prompting techniques** *(complete -- AppendixA_Agent_Layer.md)* -- zero-shot, few-shot, chain-of-thought, ReAct, reflection, self-consistency, decomposition, meta-prompting
 - [x] **A.2 Context engineering** *(complete -- AppendixA_Agent_Layer.md)* ⏳ -- context as the model's operating system (Karpathy framing); write / select / compress / isolate (LangChain framework); the "lost in the middle" problem; context budget management; difference from prompt engineering
 - [x] **A.3 Agent design** *(complete -- AppendixA_Agent_Layer.md)* -- the perceive → reason → act → observe loop; planning (ReAct, ToT, LATS); tool use; memory (short / long-term); reflection and self-correction; error recovery
-- [x] **A.4 Multi-agent orchestration** *(complete -- AppendixA_Agent_Layer.md)* ⏳ -- the 12 patterns (sequential, hierarchical, collaborative, competitive, event-driven, fan-out/fan-in, hybrid routing, RLVR-feedback, adversarial debate, actor-critic, blackboard, swarm); decision matrix for choosing patterns; anti-patterns
-- [x] **A.5 Agent frameworks** *(complete -- AppendixA_Agent_Layer.md)* ⏳ -- LangChain / LangGraph, LlamaIndex, CrewAI, AutoGen, OpenAI Agents SDK, DSPy, Pydantic AI, smolagents; comparison and when to use each
-- [x] **A.6 Interoperability protocols** *(complete -- AppendixA_Agent_Layer.md)* ⏳ -- **MCP (Model Context Protocol)** -- architecture, transport, tool/resource/prompt primitives; **A2A (Agent2Agent)** -- the Google / Linux Foundation open standard, agent cards, task lifecycle; emerging successors and the standards race
+- [x] **A.4 Multi-agent orchestration** *(complete -- AppendixA_Agent_Layer.md)* ⏳ -- The Last Ferry, twelve patterns from LLM Day NYC, choosing a pattern by failure mode, anti-patterns, calls and deadlines, retrieved corrections versus RLVR
+- [x] **A.5 Agent frameworks** *(complete -- AppendixA_Agent_Layer.md)* ⏳ -- Replaying an actor–critic dispute, LangGraph, LangChain, CrewAI, Pydantic AI, NVIDIA NOOA, NOCA and NeMo Agent Toolkit, Microsoft Agent Framework, OpenAI Agents SDK and related tools
+- [x] **A.6 Interoperability protocols** *(complete -- AppendixA_Agent_Layer.md)* ⏳ -- MCP tools, resources, prompts and stateless requests, A2A discovery, messages and task states, local orchestration versus remote delegation
 - [x] **A.7 Tool & function-calling standards** *(complete -- AppendixA_Agent_Layer.md)* -- OpenAI tool-call schema; structured tool I/O; tool registries; parallel tool calls
 - [x] **A.8 Agent ops & observability** *(complete -- AppendixA_Agent_Layer.md)* ⏳ -- tracing (LangSmith, Langfuse, Arize), evaluation frameworks (RAGAS, DeepEval), failure-mode taxonomy, cost / latency monitoring, guardrails
 - [x] **A.9 Agent evaluation** *(complete -- AppendixA_Agent_Layer.md)* ⏳ -- task-completion benchmarks (AgentBench, GAIA, SWE-bench); the reliability-gap problem; human-in-the-loop evaluation; LLM-as-judge for agents
@@ -550,9 +547,9 @@
 
 ---
 
-## Node completion tracker
+## Written coverage
 
-| Part | Total nodes | Complete | In progress | Remaining |
+| Part | Checklist entries | Complete | In progress | Remaining |
 |------|------------|----------|-------------|-----------|
 | 0 -- Prerequisites | 6 | 6 | 0 | 0 |
 | 1 -- Math | 6 | 6 | 0 | 0 |
@@ -571,8 +568,6 @@
 | B -- Glossary | 34 | 34 | 0 | 0 |
 | **Total** | **150** | **150** | **0** | **0** |
 
-*Update this table as nodes are completed. Complete so far: **Part 4 -- the transformer architecture (11 nodes 4.1-4.11)** in `volumes/Volume_8_Transformers_DeepDive.md` (the v0.1 milestone), **Part 1 -- mathematical foundations (6 nodes 1.1-1.6)** in `volumes/Part1_Mathematical_Foundations.md`, **Part 2 -- ML foundations (8 nodes 2.1-2.8)** in `volumes/Part2_Machine_Learning_Foundations.md`, **Part 3 -- deep learning foundations (11 nodes 3.1-3.11)** in `volumes/Part3_Deep_Learning_Foundations.md`, **Part 5 -- language modeling & pretraining (8 nodes 5.1-5.8)** in `volumes/Part5_Language_Modeling_Pretraining.md`, **Part 6 -- post-training: alignment & instruction (12 nodes 6.1-6.12)** in `volumes/Part6_Post_Training.md`, **Part 7 -- inference, decoding & serving (9 nodes 7.1-7.9)** in `volumes/Part7_Inference_Decoding_Serving.md`, **Part 8 -- efficiency, compression & adaptation (7 nodes 8.1-8.7)** in `volumes/Part8_Efficiency_Compression.md`, **Part 9 -- retrieval, tools & knowledge (6 nodes 9.1-9.6)** in `volumes/Part9_Retrieval_Tools_Knowledge.md`, **Part 10 -- multimodal & representation learning (9 nodes 10.1-10.9)** in `volumes/Part10_Multimodal.md`, **Part 11 -- evaluation, interpretability & safety (5 nodes 11.1-11.5)** in `volumes/Part11_Eval_Safety.md`, and **Part 12 -- frontier & open problems (8 nodes 12.1-12.8)** in `volumes/Part12_Frontier_Open_Problems.md` (SURFACE -- facts verified June 2026, re-verify against linked sources), and **Appendix A -- the application & agent layer (10 nodes A.1-A.10)** in `volumes/AppendixA_Agent_Layer.md` (OWNED / SURFACE -- facts verified June 2026). **Appendix B -- the glossary (34 terms)** is filled inline above. **Part 0 -- prerequisites & tooling (6 nodes 0.1-0.6)** in `volumes/Part0_Prerequisites_Tooling.md`. All 150 nodes complete.*
+The 150 entries comprise **115 standalone lessons**, **one nested topic** and **34 glossary terms**. Part 4 has ten standalone lessons. The eleventh entry, 4.5, points to multi-head attention inside [4.4 L4](../volumes/Part4_Transformer_Architecture.md). Keep 4.5 as an index reference when counting source IDs.
 
----
-
-*Single source of truth for content scope. Companion to `00_MASTER_PLAN.md`. -- AI Atlas*
+The current [volumes](../volumes/) use `Part*.md` and `AppendixA_*.md`. Legacy `Volume_*.md` files and earlier PDFs are historical sources. [Appendix A](../volumes/AppendixA_Agent_Layer.md#a4-multi-agent-orchestration) includes the LLM Day NYC patterns and two Python exercises. A checked box says nothing about whether a mission is live, whether a learner has mastered it, or whether a fast-moving claim still holds today.
