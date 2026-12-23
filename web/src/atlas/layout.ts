@@ -1,4 +1,4 @@
-import type { Concept } from './types';
+import type { Concept, Road } from './types';
 
 export interface Pt { x: number; y: number }
 
@@ -59,7 +59,7 @@ export function routeOrder(concepts: Concept[]): Concept[] {
   while (cur && !seen.has(cur.id)) {
     order.push(cur);
     seen.add(cur.id);
-    const next = cur.roads.find((r) => r.inSlice && r.direction === 'unlock');
+    const next: Road | undefined = cur.roads.find((r) => r.inSlice && r.direction === 'unlock');
     cur = next ? byId.get(next.to) : undefined;
   }
   for (const c of concepts) if (!seen.has(c.id)) order.push(c);

@@ -1,35 +1,85 @@
 # AI Atlas | Build plan
 
-**21 December 2026** · [Product and campaign](MASTER_PLAN.md) · [Mission and Sage design](LIVING_WORLD_AND_SAGE.md) · [Session handoff](KICKOFF_PROMPT.md)
+**23 December 2026** · [Product and campaign](MASTER_PLAN.md) · [Mission and Sage design](LIVING_WORLD_AND_SAGE.md) · [Session handoff](KICKOFF_PROMPT.md)
 
-**The Silent Lighthouse is playable on the existing five stops.** Stage D now needs first-time player observations. Stage E tests retention and transfer on a later visit.
+**Emberfall is the playable opening.** The [RPG](../web/src/rpg/Adventure.tsx) begins in a battle with a lesser demon. Four Python encounters lead to a neural network boss, a three-row bridge and a homecoming. Play solo with an authored Sage, saved quests, a spellbook and a hidden companion. Multiplayer and the live Sage service remain future work.
+
+**Acceptance check.** Run `python -B tools/test_spells.py` from `web/`. In a fresh profile, try the starter spell unchanged, fix it, try a constant against the changing imp, vary the swarm loop and check heat 5. Train the ward with zero, one and two hidden neurons. Expect 2, 3 and 4 correct answers out of 4 for the fixed seed. Switch a gem inside the ward. Test one unsafe step, clear all three rows and reload after returning home. Check the optional coast and its previous saves separately.
+
+**The Silent Lighthouse and its return mission are playable on the existing five stops.** First-time player observations and delayed transfer still need a playtest.
+
+**The Attention Route now runs as a complete expedition.** Its five missions cover dot products, cosine similarity, attention scaling, residual connections, and a causal attention mask. Players can start, resume, replay, and reach an ending. The map and field guide provide a separate route through the source material. The remaining territories, Sage, and shared mission engine follow the expansion plan below.
 
 ## Baseline
 
+**23 December 2026** · The browser build includes Emberfall and the existing coast. Bellwood Road, the 115 expanded lesson quests, the automated Sage service and shared-world play are designs. The [quest catalogue](CAMPAIGN.md) and [next chapter](BELLWOOD_ROAD.md) describe the target.
+
 | Stage | Status | Evidence in the repository |
+| Emberfall | Playable solo | [Story and controls](../web/src/rpg/Adventure.tsx), [ward](../web/src/rpg/Ward.tsx), [Python exercises](../web/src/rpg/spells.py), [tests](../web/tools/test_spells.py) |
+| Campaign catalogue | Design coverage checked | [115 lesson designs](CAMPAIGN.md) and [volume comparison](../web/tools/validate_campaign.py) |
+| Bellwood Road | Next build | [Five encounter briefs, a secret and a return](BELLWOOD_ROAD.md) |
 | --- | --- | --- |
 | A · Source to screen | Implemented | [Parser](../pipeline/parse_nodes.py), [extractor](../web/tools/extract_depths.py), [depth viewer](../web/src/atlas/DepthViewer.tsx) and [Attention depth file](../web/public/depths/attention.json) |
 | B · Local numerical execution | Implemented | [Pyodide and NumPy](../web/src/atlas/pyodide.ts) load on demand. The original test recorded roughly 6.85 seconds cold and 1 ms warm on one machine. Remeasure on target devices. |
-| C · Working road unlock | Implemented | [Trial](../web/src/atlas/GateView.tsx), [local progress](../web/src/atlas/progress.ts), [road logic](../web/src/atlas/layout.ts) and [guarded navigation](../web/src/App.tsx) |
+| C · Working road unlock | Implemented | [Trial](../web/src/atlas/GateView.tsx), [local progress](../web/src/atlas/progress.ts), [road logic](../web/src/atlas/layout.ts) and [guarded navigation](../web/src/Coast.tsx) |
 | D · The Silent Lighthouse | Playable | [Harbor experiment](../web/src/atlas/LighthouseExperiment.tsx), [Python verifier](../web/src/atlas/attention.worker.ts) and the acceptance flow below |
-| Learning and replay | To test | One successful execution demonstrates a working answer on the tested cases. Understanding and delayed transfer need separate observations. |
+| E · Return to the Lighthouse | Playable | [Maintenance log](../web/src/atlas/LighthouseReturn.tsx), the return cases in the Python verifier and [local observations](../web/src/atlas/progress.ts) |
+| First-time and delayed playtest | Pending | Observe which clues players use and whether they apply the idea independently on a later visit. |
 
 The five-stop route uses [concepts.json](../web/public/concepts.json) and its [schema](../web/public/concepts.schema.json). The existing Vite, React and TypeScript app draws two territories with procedural SVG, curved roads, fog and five reusable landmark glyphs. The route spline is tuned for five stops. Retain the visual kit, keyboard navigation and a text path to every clue. Offer reduced motion and avoid color-only evidence.
 
-The current web app has no accounts, server-side learner records, live tutor or Sage service. Pyodide downloads from a CDN. An offline pack requires explicitly caching the necessary assets and runtime. The local Python exercises in A.4 and A.5 are source material for a future expedition.
+The current web app has no accounts, server-side learner records, live tutor or Sage service. Emberfall uses the installed Pyodide package. The lighthouse downloads Pyodide and NumPy from a CDN. An offline pack requires caching the necessary assets and runtime. The local Python exercises in A.4 and A.5 are source material for a future expedition.
 
 ## Delivery order
 
-| Stage | Deliverable | Depends on |
+Ship vertical slices that a player can finish. A release starts at a saved destination and ends at a new one. The earlier lettered checkpoints below describe specific engineering work. They support these releases, and the optional services can progress separately.
+
+| Release | Player-facing result | Engineering work and exit evidence |
 | --- | --- | --- |
-| D | Honest measurement and one playable lighthouse mystery | A to C |
-| E | An unfamiliar return case and a short retention study | D |
-| F | Two more mission types and a tested variation rule | E, with paper trials possible earlier |
-| G | Reusable mission engine, Journal and personal review | D to F |
-| H | One reviewed Sage update and a local guide | G, with a manual editorial rehearsal possible earlier |
-| I | Workshop, companion, Academy, region releases and bosses | G, with reviewed updates from H when available |
-| J | Optional shared events, guilds and community missions | G and a playable I region |
-| K | Become the Sage and export a portfolio project | H and I. Multiplayer is optional. |
+| 0 · Emberfall | The five current encounters, ending, wisp, replays and optional coast | Preserve the current saves and the D/E lighthouse checks. Keep real Python output and neural training as regression cases. |
+| 1 · Bellwood Road | Leave the inn, travel, learn lists and functions, rescue the convoy and revisit the bakery | Complete the [chapter brief](BELLWOOD_ROAD.md). Test old saves, a wrong fare, the expert route, the secret, a return case and both travel directions. |
+| 2 · The Launchpad | First lesson-backed RPG region, working array spell, saved experiment and two routes to a discovery | Apply F/G to Emberfall, Bellwood and the coast. Ship stable quest IDs, Journal, source links, replay snapshots and a pack validator. |
+| 3 · Finish Act I | Cross the isles, end winter and defeat the Giant with the visor | Introduce vectors, small datasets and model traces one at a time. A new profile and a migrated one reach the giant. Check held-out losses and a delayed transfer from Traptrix. |
+| 4 · Act II | Integrate the coast as RPG encounters, train a pocket scribe and confront the herald | Reuse the numerical checks for 1.1, 4.2, 4.4, 4.7 and 4.8. Preserve old coast passes and record any new skill evidence separately. Test first and repeat journeys. |
+| 5 · Act III | Operate the city, equip the apprentice and restore the birds | Ship Workshop modules for budgets, retrieval, tools, memory and media traces. Replay outages and difficult inputs with accessible equivalents. |
+| 6 · Act IV and ending | Investigate the evidence, deliver the ferry crew and build a Sage | Complete the fourteenth region, K and a clean-install capstone export. Replay the last demon encounter and recover from either story choice. |
+| 7 · Full catalogue | All primary and optional lesson quests can be completed and replayed | Fill remaining side stories alongside each act. At release compare shipped manifests against all 115 IDs, play through the story from a fresh profile and exercise every optional quest independently. |
+| Ongoing · Sage and community | Reviewed rumors, shared cases, then optional cooperative restorations | H can begin with one saved source after the first packs. J requires replay and consent controls. Offer solo paths throughout. Defer simultaneous multiplayer until a specific encounter benefits from it. |
+
+### Immediate backlog
+
+1. **Save compatibility and inn.** Write migration tests first. Give current finishers the inn welcome and preserve the old coast entrance. Let a new player start in the demon fight without a registration or planning screen.
+2. **One route and one spell.** Deliver the signpost with a short walk, bindings for the new list operations and one useful out-of-range response. Verify the sign moves only after success. Check touch, keyboard and reduced motion.
+3. **One optional discovery.** Add Nia, the owner lookup, the drawing and its two discovery paths. Let a player return to the road without opening a checklist.
+4. **Practice and boss.** Add lamp iteration, the apprentice’s return-value exercise, the toll ledger and the bakery variation. Cover silent success, missing keys, repeated charges and equivalent solutions.
+5. **Playtest and scale.** Offer an unprompted playthrough to a beginner and an experienced programmer. Record which action they try first, where they ask for help and whether they adapt the rule later. Fix misleading feedback and unreachable states before copying the mechanic to other regions.
+
+### Proposed runtime and saves
+
+| Boundary | Responsibility | Failure and recovery |
+| --- | --- | --- |
+| Campaign manifest | Stable quest ID, pack revision, source ID or named introductory skill, prerequisites, scene, controls, trusted check ID, reward and next locations | Reject missing references, duplicate names within a pack, inaccessible main exits, cycles without a way out and required secrets. |
+| Encounter | Present story, accept an action, run a check, play back each input and its consequence, offer help or resolve a victory | On timeout preserve the draft, restart the worker and offer retry. A broken checker grants neither failure evidence nor victory. |
+| Simulation | Local Python subset, small deterministic simulations or labeled recorded traces for expensive workloads | Fix seeds for tests, keep hidden cases separate, cap resources and validate inputs. Avoid putting credentials or privileged operations in the game. |
+| Player state | Store location, cleared quest IDs, unlocked paths, inventory, secrets, settings, companion state, assistance and replay references | Reconcile rewards by quest and reward ID. Preserve prior saves when migration fails, offer recovery and keep an in-memory mode. |
+| Presentation | One background, actors, readable status, one action, optional Sage help, transcript and scene exits | Support portrait layouts, zoom, keyboard focus, touch, readable contrast, mute and motion reduction. Every outcome has a text equivalent. |
+| Packs and tools | Parse reviewed lessons, check coverage, validate manifests, test fixtures, package content and keep prior revisions | Retain a working local pack if an update fails. Treat generated suggestions as drafts. Undo a content release independently of a save. |
+
+For the first migration read `aiatlas:emberfall:v1` once. Map its cleared prefix to the fixed sequence `demon, echo, swarm, floor, ward`, preserve wisp and sound and resume at the first unfinished quest or inn. Save the successor under a new versioned key. Read back and validate before using it. Leave the old key untouched for rollback. Preserve `aiatlas:expedition` and `aiatlas:gate-attempts` independently. Reordering a new manifest must never reinterpret a numeric clear count. Test repeated migration, refresh during a victory, corrupt storage, unavailable storage and two tabs completing different quests.
+
+### Producing a region
+
+1. **Story pass** · Write the local problem, party roles, safe hub, main path, optional routes, at least one discoverable secret, boss, visible restoration and a changed return. Use the catalogue's source IDs and check prerequisite skills.
+2. **Mechanics pass** · Prototype with a tiny fixture. Select a spell, diagnosis, routing problem, training exercise, evidence investigation or a construction task. Write the trusted result, a plausible wrong answer and an alternative success first. For stochastic tasks publish seeds, budgets, tolerances and a reference distribution.
+3. **Sage and content pass** · Use the [mission brief](LIVING_WORLD_AND_SAGE.md#working-with-claude-on-the-volumes). Write one observed consequence per common error, escalating clues, a worked route, a takeaway and links to L1–L5. Verify version-specific claims before grading them.
+4. **Art and sound pass** · List required environments, portraits, sprites, interactable props and state changes. Use the [Emberfall assets](../web/src/art/README.md) as the scale and palette reference. Reuse silhouettes and animations where appropriate. Record sources, license or generation prompts, compress assets and load later areas on demand.
+5. **Release pass** · Verify a clean path, detour, secret, deliberate failure, assisted clear, alternate solution, repeat visit, migration and route back. Track design, implemented, browser verified and learner tested separately. Keep evidence of the latest checks with the release.
+
+### Scope when a chapter runs long
+
+Keep the encounter, feedback, ability to retry, world consequence, save and accessible text path together. Reduce scenery variants, voice acting, additional languages, live services or competitive extras first. For GPU-heavy lessons ship a verified miniature or clearly labeled trace with links to the full experiment. A player should never have to buy model access to finish a chapter.
+
+## Existing engineering checkpoints
 
 ### D · The Silent Lighthouse
 
@@ -47,6 +97,10 @@ The current web app has no accounts, server-side learner records, live tutor or 
 
 ### E · A return trip that tests understanding
 
+**Implementation.** Open the return mission after the first lighthouse pass. The maintenance log begins with a four-tower, width-sixteen trace where dividing by tower count happens to work. Players predict the effect of removing a tower and narrowing the keys, then choose a diagnosis and check their repair on five input shapes separate from the displayed traces. The log stores the predictions, diagnosis, assistance and elapsed time since the first pass. The mission is available immediately so players can replay it or choose a later visit.
+
+**Browser verification, 22 December 2026.** Verified both traces, a wrong expression, a correct expression with an incorrect diagnosis, and a full completion. Also checked help tracking, reload, a narrow viewport and access from an older save. This run verifies the interaction. The learner study is still pending.
+
 Invite players back after a few days. Show a new trace where an implementation divides by the sequence length. Vary sequence length and key width independently. Ask for a diagnosis, a repair and a prediction on an unfamiliar input. Let the player request help at any time. Keep assisted and unassisted results separate.
 
 | Question | Record | How it informs the next iteration |
@@ -59,6 +113,8 @@ Invite players back after a few days. Show a new trace where an implementation d
 **Acceptance.** Demonstrate one full return session with unseen inputs. Review where players predicted correctly, failed or needed prompts. Record observations and sample sizes. Decide whether to revise or expand with Pranav. Keep doors open after missed visits.
 
 ### F · Prove variety before building a generator
+
+Begin with two rules on Bellwood Road. The toll keeper charges once per wagon. The bakery pays per arrival. Ask players to carry the rule across settings and change it when evidence demands it. Keep the ferry as the later orchestration test.
 
 Try three mechanics across the first experiments. Manipulate signals at the lighthouse, plan a constrained dispatch in [The Last Ferry](LIVING_WORLD_AND_SAGE.md#a-playable-experiment--the-last-ferry-second-crossing), then investigate the actor and reviewer in [A.5](../volumes/AppendixA_Agent_Layer.md#a5-agent-frameworks). Use the NYC talk's twelve patterns and failure matrix to pick the next fault.
 
@@ -117,6 +173,6 @@ Use the [final expedition](MASTER_PLAN.md#the-final-expedition--become-the-sage)
 
 ## Release checks
 
-From `web/`, run `npm run build` and `npm run validate` for app changes. See the [web setup](../web/README.md) for prerequisites. Verify behavioral changes in a real browser, including a fresh profile, reload, failure, recovery, keyboard use and a narrow viewport. For curriculum work, check source IDs and levels, run the relevant reviewed Python examples in their stated environment and refresh any extracted depths affected. Record what was tested, what remains uncertain and the next decision in the handoff.
+From `web/`, run `npm test`, `npm run build` and `npm run validate` for app changes. See the [web setup](../web/README.md) for prerequisites. Verify behavioral changes in a real browser, including a fresh profile, reload, failure, recovery, keyboard use and a narrow viewport. For curriculum work, check source IDs and levels, run the relevant reviewed Python examples in their stated environment and refresh any extracted depths affected. Record what was tested, what remains uncertain and the next decision in the handoff.
 
 [Earlier interface proposal](archive/BUILD_PLAN.md) · [Historical design studies](DESIGN_NOTES.md) · [Mechanics research](GAME_MECHANICS_RESEARCH.md)

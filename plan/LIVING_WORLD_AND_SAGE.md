@@ -1,8 +1,24 @@
 # AI Atlas | A living world and its Sage
 
-**21 December 2026.** This is the mission design companion to the [master plan](MASTER_PLAN.md). The [build plan](BUILD_PLAN.md) distinguishes the playable Attention route from the proposed expansions below. The Sage is a planned feature.
+**22 December 2026.** This is the mission design companion to the [master plan](MASTER_PLAN.md). In the playable RPG, Sage is an authored character who responds to specific outcomes. The automated research and publishing service described below is planned.
 
 ## The first ten minutes
+
+> A lesser demon! Quick, cast **demon destructo** to save the village!
+
+1. Sage gives you a working spell. Cast it unchanged and the demon gets singed eyebrows. Change its words to banish the demon.
+2. A second imp changes its weakness. A quoted word succeeds once. A variable adapts to the next disguise.
+3. A bell calls a swarm. A loop casts one spark per imp as the waves change size. A hidden passage opens.
+4. The stairs burn at 5 or hotter. Sage's spell misses the boundary. Change the condition to reach the vault.
+5. General Traptrix lays paired gems across a bridge. Train a ward from four examples. Inspect which pair it got wrong, then change the network and train again. Cross the bridge with its predictions. At the inn, the spellbook keeps every learned skill.
+
+Write future encounters around a character in trouble, a skill Sage can demonstrate, a move the player can change, a consequence they can see, and a later twist that tests the same skill. Keep explanations short while a fight is in progress.
+
+## After Emberfall
+
+The next planned chapter is [Bellwood Road](BELLWOOD_ROAD.md). Its inn, road, camp, phantom toll keeper and changed return case establish how the player travels between encounters. The [full campaign](CAMPAIGN.md) carries the same loop into all fourteen regions. The existing coastal route remains directly accessible from the spellbook.
+
+## The coastal expedition
 
 > At dusk you find four signal towers and a lighthouse that can hear only one. A little boat circles just beyond the fog. The Sage offers you its last working chart. Someone has crossed out a line of mathematics.
 
@@ -165,7 +181,13 @@ A solo player can swap roles. Crews can work asynchronously against one incident
 
 Keep reviewed `volumes/Part*.md` and `volumes/AppendixA_*.md` as the learning source. Derive PDFs from the reviewed text where possible. For an independently authored PDF, record its edition and reconcile the relevant claims before importing. Keep mission drafts separate so a new edition cannot silently change an active game.
 
-For each concept, ask Claude or another author to fill in this brief. One good brief can serve several playstyles.
+For each concept, start with its [quest row](CAMPAIGN.md). Ask Claude or another author to fill in this brief. One good brief can serve several playstyles.
+
+**Handoff to an author**
+
+> Use the selected source lesson and its quest row. Write a short opening in the voice of a named character who needs help. Give Sage one example the player can immediately change. Describe what appears on the screen for a useful mistake and for a correct move. Include starting inputs, a worked solution, an alternative solution, a failing shortcut, edge cases and a return case where the original tactic fails. Mark every new claim for review and include source locations. Keep optional theory, derivations, dependency versions and the complete implementation in the five-depth lesson. List any missing prerequisites and a small practice scene for each.
+
+Store the draft with its lesson ID and source revision. Review text, references and executable examples before updating a volume or PDF. Record the tested fixtures and named reviewer when the quest ships. The published pack keeps its own version, so a revised volume can coexist with older saves.
 
 | Field | What the author supplies |
 | --- | --- |

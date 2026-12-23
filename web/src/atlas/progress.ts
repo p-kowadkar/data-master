@@ -28,7 +28,14 @@ export function viewedLevels(conceptId: string): string[] {
   return readSession<Record<string, string[]>>(VIEWED_KEY, {})[conceptId] ?? [];
 }
 
-export type TrialAssistance = { hints: number; solutionShown: boolean; traceShown: boolean };
+export type TrialAssistance = {
+  hints: number;
+  solutionShown: boolean;
+  traceShown: boolean;
+  mathShown?: boolean;
+  builderUsed?: boolean;
+  calibrationUsed?: boolean;
+};
 
 export function readAssistance(gateId: string): TrialAssistance {
   return readSession<Record<string, TrialAssistance>>(ASSISTANCE_KEY, {})[gateId]
@@ -48,6 +55,20 @@ export type SignalPrediction = {
   observed: 'grows' | 'shrinks' | 'same';
 };
 
+export type ReturnPrediction = {
+  test: 'tower-count' | 'key-width';
+  predictedMatch: boolean;
+  actualMatch: boolean;
+};
+
+export type ReturnDiagnosis = 'coincidence' | 'tower-rule' | 'softmax-cancels';
+
+export interface ReturnObservation {
+  predictions: ReturnPrediction[];
+  diagnosis: ReturnDiagnosis;
+  elapsedSinceFirstPassMs: number | null;
+}
+
 export interface GateAttempt {
   ts: number;
   conceptId: string;
@@ -58,9 +79,11 @@ export interface GateAttempt {
   openedLevels: string[];
   assistance: TrialAssistance;
   prediction: SignalPrediction | null;
+  followUp?: ReturnObservation;
 }
 
 type HistoricalAttempt = {
+  ts?: number;
   conceptId: string;
   gateId: string;
   bucket: 'cleared-after-descent' | 'cleared-by-guessing' | 'bounced';
@@ -83,10 +106,23 @@ export function logGateAttempt(attempt: Omit<GateAttempt, 'ts'>) {
   }
 }
 
+function opensRoad(attempt: GateAttempt | HistoricalAttempt): boolean {
+  return 'outcome' in attempt
+    ? attempt.outcome === 'pass' && !attempt.followUp
+    : attempt.bucket === 'cleared-after-descent' || attempt.bucket === 'cleared-by-guessing';
+}
+
 export function getPassedGateConceptIds(): Set<string> {
-  return new Set(readAttempts()
-    .filter((attempt) => 'outcome' in attempt
-      ? attempt.outcome === 'pass'
-      : attempt.bucket === 'cleared-after-descent' || attempt.bucket === 'cleared-by-guessing')
-    .map((attempt) => attempt.conceptId));
+  return new Set(readAttempts().filter(opensRoad).map((attempt) => attempt.conceptId));
+}
+
+export function timeSinceFirstPass(conceptId: string, gateId: string): number | null {
+  const first = readAttempts().find((attempt) =>
+    attempt.conceptId === conceptId && attempt.gateId === gateId && opensRoad(attempt));
+  return typeof first?.ts === 'number' && first.ts <= Date.now() ? Date.now() - first.ts : null;
+}
+
+export function hasCompletedReturn(conceptId: string): boolean {
+  return readAttempts().some((attempt) => attempt.conceptId === conceptId && 'outcome' in attempt
+    && attempt.outcome === 'pass' && attempt.followUp?.diagnosis === 'coincidence');
 }

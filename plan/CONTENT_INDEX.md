@@ -1,6 +1,6 @@
 # AI Atlas -- The Complete Content Index
 
-> **Scope.** This checklist covers written material. The [master plan](MASTER_PLAN.md) maps it to the campaign. The [build plan](BUILD_PLAN.md) tracks playable features separately.
+> **Scope.** This checklist covers written material. The [campaign catalogue](CAMPAIGN.md) maps each full lesson to an RPG quest. The [build plan](BUILD_PLAN.md) tracks playable features separately.
 >
 > - `[ ]` means unwritten, `[~]` means in progress and `[x]` means covered in the reviewed curriculum or glossary.
 > - Full lessons follow the [five-depth standard](MASTER_PLAN.md#content-and-release-standard). Nested topics and glossary entries can point into a larger lesson. Each can inspire several missions.

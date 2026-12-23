@@ -11,8 +11,8 @@ const KEYS = [
 ];
 const TOWERS = ['A', 'B', 'C', 'D'];
 
-function readSignals(width: number, divisor = 1) {
-  const scores = KEYS.map((key) =>
+export function readSignals(width: number, divisor = 1, towers = KEYS.length) {
+  const scores = KEYS.slice(0, towers).map((key) =>
     QUERY.slice(0, width).reduce((total, value, index) => total + value * key[index], 0));
   const peak = Math.max(...scores);
   const exponentials = scores.map((score) => Math.exp((score - peak) / divisor));
@@ -77,14 +77,19 @@ type Props = {
   restored: boolean;
   onPrediction: (prediction: SignalPrediction) => void;
   onTrace: () => void;
+  onCalibration: () => void;
 };
 
-export default function LighthouseExperiment({ restored, onPrediction, onTrace }: Props) {
+export default function LighthouseExperiment({ restored, onPrediction, onTrace, onCalibration }: Props) {
   const [width, setWidth] = useState(16);
   const [nextWidth, setNextWidth] = useState(4);
   const [last, setLast] = useState<SignalPrediction | null>(null);
+  const [previewDivisor, setPreviewDivisor] = useState(1);
+  const [previewing, setPreviewing] = useState(false);
   const signals = readSignals(width);
   const repaired = restored ? readSignals(width, Math.sqrt(width)) : null;
+  const preview = previewing ? readSignals(width, previewDivisor) : null;
+  const comparison = preview ?? repaired;
 
   function reveal(prediction: SignalPrediction['prediction']) {
     const before = Math.max(...signals.map(({ weight }) => weight));
@@ -99,20 +104,23 @@ export default function LighthouseExperiment({ restored, onPrediction, onTrace }
 
   return (
     <section className="lighthouse-instruments" aria-labelledby="lighthouse-signals">
-      <Harbor signals={repaired ?? signals} restored={restored} />
+      <Harbor signals={comparison ?? signals} restored={restored} />
       <div className="instruments-body">
         <h2 id="lighthouse-signals">Read the towers</h2>
         <p>{restored
           ? 'The beams show the repaired receiver. Compare its weights with those of the original receiver as key width changes.'
           : 'Change the key width and predict what happens to the strongest beam.'}</p>
-        <div className="width-control">
+        <details className="signal-options">
+          <summary>Choose a different test width</summary>
+          <div className="width-control">
           <label htmlFor="signal-width">Next key width</label>
           <select id="signal-width" value={nextWidth} onChange={(event) => setNextWidth(Number(event.target.value))}>
             {WIDTHS.filter((choice) => choice !== width).map((choice) => <option key={choice} value={choice}>{choice} components</option>)}
           </select>
-        </div>
+          </div>
+        </details>
         <fieldset className="signal-prediction">
-          <legend>What happens to the strongest raw weight?</legend>
+          <legend>From {width} to {nextWidth} components, what happens to the strongest raw beam?</legend>
           <div className="trial-actions">
             <button type="button" className="forge-run" onClick={() => reveal('grows')}>Grows</button>
             <button type="button" className="forge-run" onClick={() => reveal('shrinks')}>Shrinks</button>
@@ -122,18 +130,37 @@ export default function LighthouseExperiment({ restored, onPrediction, onTrace }
         <p role="status" className="trace-result">{last && (
           <>At {last.toWidth} components, the strongest weight {last.observed === 'same' ? 'stayed the same' : last.observed === 'grows' ? 'grew' : 'shrank'}. {last.prediction === last.observed ? 'Your prediction matched this trace.' : 'Compare the new scores with the previous trace.'}</>
         )}</p>
-        <table className="signal-table">
+        <div className="signal-calibration">
+          <button type="button" className="forge-run" aria-pressed={previewing} onClick={() => {
+            if (!previewing) onCalibration();
+            setPreviewing(!previewing);
+          }}>{previewing ? 'Close calibration dial' : 'Try the calibration dial'}</button>
+          {previewing && (
+            <>
+              <label className="signal-dial">
+                <span>Divide scores by <strong>{previewDivisor}</strong></span>
+                <input type="range" min="1" max="8" step="1" value={previewDivisor}
+                  onChange={(event) => setPreviewDivisor(Number(event.target.value))} />
+              </label>
+              <p>The preview keeps the towers in the same order. Watch how a larger divisor changes their weights, then change the key width and test the same setting again.</p>
+            </>
+          )}
+        </div>
+        <details open={Boolean(comparison)}>
+          <summary>See the signal readings</summary>
+          <table className="signal-table">
           <caption>Receiver trace · {width} components per key</caption>
           <thead><tr><th scope="col">Tower</th><th scope="col">Dot product</th><th scope="col">Raw weight</th>
-            {repaired && <th scope="col">Repaired weight</th>}</tr></thead>
+            {comparison && <th scope="col">{preview ? 'Preview' : 'Repaired weight'}</th>}</tr></thead>
           <tbody>{signals.map(({ tower, score, weight }, index) => (
             <tr key={tower}>
               <th scope="row">{tower}</th><td>{score.toFixed(2)}</td>
-              <td>{!repaired && <span className="signal-weight" aria-hidden="true"><i style={{ width: `${weight * 100}%` }} /></span>}{(weight * 100).toFixed(1)}%</td>
-              {repaired && <td>{(repaired[index].weight * 100).toFixed(1)}%</td>}
+              <td>{!comparison && <span className="signal-weight" aria-hidden="true"><i style={{ width: `${weight * 100}%` }} /></span>}{(weight * 100).toFixed(1)}%</td>
+              {comparison && <td>{(comparison[index].weight * 100).toFixed(1)}%</td>}
             </tr>
           ))}</tbody>
-        </table>
+          </table>
+        </details>
         <details onToggle={(event) => { if (event.currentTarget.open) onTrace(); }}>
           <summary>Inspect a worked trace</summary>
           <p>Using the first four components, Tower B scores 2. The receiver multiplies [1, −1, 1, −1] by [1, −1, 0, 0] component by component and sums the products. Softmax turns all four scores into weights that add up to 1.</p>

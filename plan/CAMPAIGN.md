@@ -1,0 +1,306 @@
+# AI Atlas | The second bell
+
+**Campaign design · 23 December 2026** · [Master plan](MASTER_PLAN.md) · [Next playable chapter](BELLWOOD_ROAD.md) · [Build order](BUILD_PLAN.md) · [Written curriculum](CONTENT_INDEX.md)
+
+**Playable now** · Five Emberfall encounters, the moon wisp, the spellbook, the five coastal missions and the lighthouse return. The coast already exercises parts of 1.1, 4.2, 4.4, 4.7 and 4.8. The first four spells build basic Python fluency and Traptrix previews 3.1. A preview leaves the rest of a lesson open.
+
+**Proposed campaign** · Four acts, fourteen regions and 115 primary quest designs, one per full lesson. The source ID is the stable link to the volume. Each row describes a target for development, including rows that extend a current encounter. The story paths form the shorter route through the campaign. The remaining rows support side stories, optional dungeons and research challenges. Each release needs specific fixtures, success thresholds, failure dialogue and a changed return case before its quests can ship.
+
+[Act I · The bell that forgot](#act-i--the-bell-that-forgot) · [Act II · The drowned archive](#act-ii--the-drowned-archive) · [Act III · The city of borrowed voices](#act-iii--the-city-of-borrowed-voices) · [Act IV · The second bell](#act-iv--the-second-bell)
+
+## Prologue · Emberfall
+
+Keep the opening exactly where the action starts. Cast the first spell, catch the changing imp, adapt to the swarm, survive the burning stair, then train the ward and cross Traptrix’s bridge. An optional moon wisp can light secrets. The innkeeper’s welcome is a checkpoint. The next danger comes to the table while the player's boots are still wet.
+
+## Act I · The bell that forgot
+
+At the inn a courier puts down two bowls for one guest. She cannot remember her brother's name, though his muddy boots are by the fire. Every time the bell rings, the valley loses a little more of its memory. Sage remembers writing the bell's first spell. The last page of the spellbook has been torn out.
+
+Play [Bellwood Road](BELLWOOD_ROAD.md) before the first region. The courier, Nia, becomes the party's route finder. Players who already know Python can demonstrate the same skills in the caravan rescue and return for the optional stories. On the road, the player learns that recording what actually happened can keep a memory alive.
+
+### 0 · The Launchpad
+
+**Story path** · 0.1 → 0.3 → 0.5. At the ruined launch house, Nia can see the caravan's tracks only in the reflection of a copper plate. Restore the plate to make the first travel map.
+
+[Source volume](../volumes/Part0_Prerequisites_Tooling.md)
+
+| Lesson | Quest | What the player does | How the game checks it |
+| --- | --- | --- | --- |
+| 0.1 Python for ML | The Lantern Array | Light a row of road lamps by adjusting their readings with one array operation. | A second row has a different length. Every lamp gets the correct offset, including the two dim ones. |
+| 0.2 PyTorch Fundamentals | The Tin Familiar | Build a tiny trainable compass from a prepared tensor kit and update its weights. | Show the loss before and after. Resetting the gradients keeps yesterday's direction out of the next step. |
+| 0.3 Tensor Manipulation | The Folded Road | Refold a stack of map tiles and swap two axes to line up the river. | A marker stays at the right coordinate when the batch size changes. A reshape alone scrambles its route. |
+| 0.4 The Research Ecosystem | The Mapmaker’s Footnote | Trace a miraculous travel claim through a poster, a paper and a correction. | Identify the comparison that actually ran and mark the stronger claim unsupported. |
+| 0.5 Experiment Tooling | The Twice-Lost Wagon | Record inputs, random seed and tool versions before a storm. Replay Nia’s route. | The supplied deterministic simulator reproduces the trace. A changed input produces a visible difference. |
+| 0.6 Environment & Hardware | The Last Packhorse | Pack the kit for a trip with a strict memory limit. Try smaller batches or a lighter instrument. | Finish the supplied job under budget and reproduce its result in a clean environment. |
+
+**Exit and return** · The launch house projects the river crossing. At the harbor, reconstruct a failed crossing with a changed seed and one missing input. A backward tile reveals a second reflection and the first scrap of Sage’s page.
+
+### 1 · Mathematical Isles
+
+**Story path** · 1.1 → 1.2 → 1.5. The ferryman points through the fog. “I can hear my dock. Trouble is, I can hear two of it.” Give Nia a compass and win passage.
+
+[Source volume](../volumes/Part1_Mathematical_Foundations.md)
+
+| Lesson | Quest | What the player does | How the game checks it |
+| --- | --- | --- | --- |
+| 1.1 Linear Algebra | The Vector Gate | Aim two signal receivers to separate the real quay from its echo. | Hit both required dot products. Rotate a receiver and predict the new reading before firing. |
+| 1.2 Calculus | The Sloping Lake | Send a paper boat downhill on an invisible surface. Measure the change along each bank. | Predict a descent direction and confirm a sufficiently small step lowers the height on a new slope. |
+| 1.3 Probability & Statistics | The Siren’s Coin | Combine a rare distress call with a lookout’s false-alarm record. Send a rescue boat where it helps. | Use the underlying event rate and both conditional rates. A changed base rate changes the decision. |
+| 1.4 Information Theory | The Shortest Warning | Fit storm warnings on a strip of bark by giving common signals shorter codes. | Decode every warning without ambiguity and lower expected length on the posted frequency table. |
+| 1.5 Optimization | The Tide Eater | Adjust a runaway tide winch with repeated slope readings. Choose the step size. | Reach the marked depth without bouncing past it on a second surface. Record the failing large step. |
+| 1.6 Numerics & Floating Point | A Thousand Suns | The brightest lamps overwhelm the dial. Shift every score before calculating the light shares. | Return finite normalized weights on extreme inputs and preserve ordinary ratios. |
+
+**Exit and return** · The real quay holds still and becomes a fast-travel stop. In the vault, replace the tide winch with a model update and judge the learning rate from a trace.
+
+### 2 · Machine Learning Lands
+
+**Story path** · 2.1 → 2.5 → 2.6 → 2.8. A frost oracle has predicted every past winter perfectly. The villages it advised are all snowed in. Rescue the valley before **The Eternal Winter**.
+
+[Source volume](../volumes/Part2_Machine_Learning_Foundations.md)
+
+| Lesson | Quest | What the player does | How the game checks it |
+| --- | --- | --- | --- |
+| 2.1 The Learning Problem | The Frost Oracle | Choose a frost rule from example harvests. Pay for missed frosts and wasted covers. | Minimize the published loss on a sealed season. Show why the lowest training loss can deceive. |
+| 2.2 Learning Paradigms | The Four Apprentices | Give each apprentice a source of feedback. One has labels, one groups tracks, one hides notes, one earns rewards. | Each completes a toy task using only information available to that apprentice. |
+| 2.3 Bias-Variance Tradeoff | The Shape of Snow | Grow several prediction trees on resampled harvest records. Prune the one that chases every flake. | Compare error and variation across draws. Beat the constant and memorizing baselines on the supplied fixture. |
+| 2.4 Regularization | The Hedge Witch | Limit the oracle’s complexity or stop its training early. | Choose from validation results. Pay the final test cost once on a new farm. |
+| 2.5 Data Splits & Validation | Tomorrow’s Almanac | Remove tomorrow’s outcome from today’s inputs and split duplicate farm records by group and time. | Every feature existed at dispatch and no forbidden group crosses the split. |
+| 2.6 Evaluation Metrics | The Last Blanket | Set an alarm threshold with only six blankets. Inspect missed homes and false alarms by name. | Meet the posted rescue target within stock. A high-accuracy rule that ignores rare frosts fails. |
+| 2.7 Classical Models | The Orchard Jury | Pit a line, a tree and nearby examples against three orchard maps. | Choose from validation scores under a prediction budget, then survive a new orchard. |
+| 2.8 Representations & Embeddings | The Wolf in Wool | Represent tracks by gait and stride. Find a missing lamb among snow-covered wolves. | Recover the lamb from a changed description when coat color no longer helps. |
+
+**Exit and return** · Break winter by detecting the date shift, refitting on permitted data and passing the future-season loss bound. A sheep trail opens the pack market. Revisit the same false-alarm tradeoff when city bells begin ringing at night.
+
+### 3 · Neural Territories
+
+**Story path** · 3.1 → 3.2 → 3.3 → 3.7 → 3.8. Traptrix has left you his cracked visor. Inside it is the ward you trained at the bridge. Learn how it works before **The Vanishing Giant** reaches the village.
+
+[Source volume](../volumes/Part3_Deep_Learning_Foundations.md)
+
+| Lesson | Quest | What the player does | How the game checks it |
+| --- | --- | --- | --- |
+| 3.1 The Neuron & the MLP | The General’s Visor | Rebuild the two-gem ward. Trace inputs, weighted sums and hidden outputs for each pair. | Distinguish a single linear boundary from a successful nonlinear ward on new brightness pairs. |
+| 3.2 Activation Functions | The Sleeping Gate | Swap the hidden activation and watch which lights go dark or saturate. | Find an input where the choices differ and restore a useful response on both sides of the gate. |
+| 3.3 Backpropagation | A Message Backward | Carry the final error backward through two connected crystals. Correct one weight. | Match the reference derivative and a small finite difference away from a kink. |
+| 3.4 Weight Initialization | The Nursery of Sparks | Choose initial scales for a growing tower of identical lamps. | Keep layer signals in the supplied range across several seeds without giving every unit identical weights. |
+| 3.5 Normalization | The Bell Choir | Normalize the chant over the intended axes. Replay it with a louder neighboring singer. | Match expected moments within tolerance and preserve the intended independence between voices. |
+| 3.6 Regularization in DL | The Missing Torch | Train with occasional missing torches and restore the full path at evaluation. | Pass a fresh corruption test and avoid accidental training-mode randomness in the final trial. |
+| 3.7 Training Mechanics | The Smith’s Rhythm | Put a forward pass, loss, gradient reset, backward pass and update into a working forge cycle. | Reproduce two reference updates. Catch a deliberately accumulated gradient. |
+| 3.8 Gradient Pathologies | The Vanishing Giant | Locate the first layer that loses the rescue signal. Try a bypass or a better initialization. | Restore usable gradients and improve the unseen rescue task under the same step budget. |
+| 3.9 CNNs | Tracks on the Wall | Slide a small learned stencil over a mural to find a mark in different positions. | Recover coordinates on shifted murals and account for stride and boundary padding. |
+| 3.10 Sequence Models (Pre-Transformer) | The Night Watch | Pass a changing state down a row of sentries. Decide when to reset the memory. | Recall an early signal after a delay without carrying a previous traveler into the next sequence. |
+| 3.11 Word Embeddings | The Lost Dialect | Learn word vectors from neighboring words in two villages’ songs. | Recover related terms on unseen lines and flag the ambiguous word the static vector confuses. |
+
+**Exit and return** · The giant kneels and becomes a staircase. Its last step bears the same seal as Sage’s notebook. Take the working ward to the next island and diagnose a new failure with the visor hidden.
+
+## Act II · The drowned archive
+
+The silver bell was made to save voices during a flood. A second bell beneath the capital now repeats the loudest voice until all the others disappear. The party must carry an unaltered message from the harbor to the palace. The innkeeper sends a sealed letter with a blank address.
+
+### 4 · Transformer Empire
+
+**Story path** · 4.1 → 4.2 → 4.3 → 4.4 → 4.7 → 4.8 → 4.9. Reuse the coastal experiments inside character scenes. A watchman asks you to aim a lamp before he will trust the rest of the convoy to you.
+
+[Source volume](../volumes/Part4_Transformer_Architecture.md)
+
+| Lesson | Quest | What the player does | How the game checks it |
+| --- | --- | --- | --- |
+| 4.1 Tokenization | The Word Toll | Split a multilingual passphrase into tokens using the harbor’s supplied vocabulary. | Reconstruct the original under the stated encoding and fit the toll for a second phrase. |
+| 4.2 Embeddings | The Echo Archive | Retrieve a boat by the direction of its echo, then a second boat by a paraphrased clue. | Use the right similarity rule when a louder distractor changes magnitude. Unlock the apprentice’s search. |
+| 4.3 Positional Encoding | The Backward Procession | Attach positions to two chants with the same words in different orders. | Separate their meanings using order and verify the selected position rule on a shift. |
+| 4.4 Attention | The Silent Lighthouse | Scale the lighthouse scores as key width changes. Follow a split beam into the hidden heads chamber. | Match the trusted attention result on multiple shapes. On return, distinguish width from tower count. |
+| 4.6 The Feed-Forward Network (FFN) Block | The Glassblower | Apply the same two-layer feed-forward transformation to each traveler’s token. | Changing one row changes only that row in this isolated stage. Preserve the final width. |
+| 4.7 Residuals, Normalization & the Full Block | The Relay Forge | Route the original signal around each update. Silence the updates and listen. | Preserve the input in the supplied pre-norm block and match a nonzero reference case. |
+| 4.8 Architecture Families | The Last Transmission | Seal the decoder against future messages. Then choose an encoder or decoder for the next dispatch. | Future changes cannot influence earlier outputs under the causal mask. A full-context task keeps its permitted links. |
+| 4.9 Autoregressive Generation & the LM Head | The Unfinished Oath | Choose a next symbol from the last hidden state. Feed it back until the stop sign. | Match vocabulary scores and each prefix step. Stop at the marker or the stated length cap. |
+| 4.10 Parameters & Memory Accounting | The Weight of a Word | Load a checkpoint on a ferry with shared crates and limited space. | Count shared weights once. Budget parameter bytes separately from runtime storage. |
+| 4.11 Context Window | The Missing First Line | Reserve response space while packing a letter, map and recent conversation into a small window. | Keep the only passage naming the recipient and fit the actual token budget. |
+
+**Exit and return** · The sealed letter reaches the capital. The address now reads “To whoever rings second.” The lighthouse return trial tests 4.4 again. Keep 4.5 as a discovery inside that lesson, accessible through the field guide as well.
+
+### 5 · Language Modeling Reach
+
+**Story path** · 5.1 → 5.2 → 5.7 → 5.8. The capital’s mechanical scribes are copying whatever makes the bell louder. Train a pocket scribe to finish damaged dispatches and catch a forged score.
+
+[Source volume](../volumes/Part5_Language_Modeling_Pretraining.md)
+
+| Lesson | Quest | What the player does | How the game checks it |
+| --- | --- | --- | --- |
+| 5.1 The Pretraining Objective | The Scribe’s Blindfold | Move each target one step ahead and hide the future from the scribe. | Match next-token loss on two short sequences with padding excluded. |
+| 5.2 Pretraining Data | The Flooded Press | Sort duplicates, corrupted pages and excluded material before training. | Keep a clean provenance log and remove overlap with the evaluation folio. |
+| 5.3 Data Mixtures & Curriculum | The Fisherman’s Vocabulary | Balance market, legal and sailing texts under one training budget. | Preserve minority vocabulary while meeting the posted general score on unseen letters. |
+| 5.4 Scaling Laws | The Price of Ink | Fit a small scaling curve to supplied trials and spend a fixed compute purse. | Predict one withheld point within the posted tolerance and label unsupported extrapolation. |
+| 5.5 Emergent Abilities | The Miracle Broadside | Compare exact-answer and partial-credit scores on the same small and large scribes. | Show how the apparent jump changes with the metric and limit the conclusion to the evidence. |
+| 5.6 Distributed Training | Three Printing Houses | Divide a training step across three presses. Coordinate updates under a shipping limit. | Match a single-process reference within tolerance while accounting for uneven batch sizes. |
+| 5.7 Training Stability | The Ink Flood | Trace a diverging loss to a damaged batch or unstable step and recover a checkpoint. | Finish within the retry allowance with finite loss and a complete recovery log. |
+| 5.8 Base-Model Evaluation | The Blind Examiner | Audit the champion’s perplexity claim using compatible texts, tokenization and loss units. | Compute the reference score and reject an incomparable or contaminated contest. |
+
+**Exit and return** · A repaired press prints Nia’s missing family seal. Trade a clean copy for passage to the palace, then audit a different scribe whose vocabulary has changed.
+
+### 6 · Alignment Frontier
+
+**Story path** · 6.1 → 6.2 → 6.3 → 6.4 → 6.5 → 6.12. A herald earns a coin for every alarm acknowledged. The city is full of receipts and nobody is fighting the fires. Rewrite the charter and confront **The False Prophet**.
+
+[Source volume](../volumes/Part6_Post_Training.md)
+
+| Lesson | Quest | What the player does | How the game checks it |
+| --- | --- | --- | --- |
+| 6.1 The Base-to-Assistant Gap | The Runaway Herald | Compare a text continuer with an instruction follower on a request for directions. | Detect a continuation masquerading as an answer on a new request. |
+| 6.2 Supervised Fine-Tuning | Lessons at Court | Pair requests and demonstrations. Mask the prescribed portions of the training conversation. | Match the intended supervised loss and follow a new request in the tiny exercise. |
+| 6.3 Minimum RL Background | Coins on the Stair | Choose actions that trade a coin now for a possible rescue several steps later. | Compute discounted returns and select a policy that wins under the changed reward schedule. |
+| 6.4 Preference Data | The Split Council | Collect pairwise preferences with reversed presentation order and room for ties. | Expose order effects and preserve real disagreement instead of forcing consensus. |
+| 6.5 Reward Modeling | The Flattering Mirror | Fit a preference scorer and challenge it with a long, flattering but useless answer. | Meet held-out pair targets and disclose where the scorer can be fooled. |
+| 6.6 RLHF | The King’s Reward | Move a tiny policy toward higher reward while limiting drift from a reference. | Meet the posted reward and divergence limits and pass the independent rescue test. |
+| 6.7 RLAIF & Constitutional AI | The Charter of Mercy | Use written principles to critique and revise a guard’s orders. | Identify the applicable clause, fix the conflict and preserve legitimate assistance. |
+| 6.8 Direct Preference Methods | The Two Scrolls | Adjust relative preference for accepted and rejected answers against a fixed reference. | Match the supplied pairwise objective and its direction when the preference reverses. |
+| 6.9 Sampling-based Methods | The Audition | Generate candidate routes, check each and keep a working one within the allotted rolls. | Beat the supplied one-sample result without selecting a route the checker rejected. |
+| 6.10 Reasoning & RLVR | The Counterfeit Medal | Find a plan that earns a badge without rescuing anyone. Repair the task checker. | Reject the planted shortcut and accept two distinct valid solutions on unseen layouts. |
+| 6.11 LLM-as-a-Judge | The Judge’s Twin | Blind a judge to names and swap answer order. Compare with adjudicated outcomes. | Detect a systematic bias and refer tied or uncertain cases for review. |
+| 6.12 Alignment Concepts | The False Prophet | Replace applause as the city objective. Ground the herald’s claims in actual dispatch records. | Rescue verified households, decline unsupported calls and expose one failure of the old objective. |
+
+**Exit and return** · The court opens its records. A receipt proves someone is charging the city to forget. Later reuse the objective when a messenger wins by delivering the same parcel twice.
+
+## Act III · The city of borrowed voices
+
+The palace kept only what fit in its archives. A guild sold everyone the same shortcut, discarding slow, uncertain or unpopular accounts. Each rescued witness changes who is present at the final hearing. All essential testimony has a solo route.
+
+### 7 · Inference and Serving Coast
+
+**Story path** · 7.1 → 7.2 → 7.3 → 7.5 → 7.9. Hundreds of village bells ring at once. Get the first warning out quickly without letting **The Memory Devourer** swallow the queue.
+
+[Source volume](../volumes/Part7_Inference_Decoding_Serving.md)
+
+| Lesson | Quest | What the player does | How the game checks it |
+| --- | --- | --- | --- |
+| 7.1 Decoding Strategies | The Dice Keeper | Sample a warning from scored alternatives. Try greedy choice and a restricted distribution. | Reproduce a seeded draw and preserve the intended set of eligible tokens after filtering. |
+| 7.2 Constrained & Structured Decoding | The Brass Lock | Limit each next symbol to valid continuations of a structured gate order. | Every completed order parses. Check the destination separately and stop safely if no continuation exists. |
+| 7.3 The KV Cache | The Memory Devourer | Keep and reuse past keys and values for each caller. Evict the right records under pressure. | Match uncached outputs within tolerance, stay under the memory cap and isolate callers. |
+| 7.4 Attention Kernels | The Tiled Hall | Route attention tiles through small working memory using a running softmax calculation. | Match the full reference within tolerance while reducing simulated memory traffic. |
+| 7.5 Serving Systems | The Queue at Dawn | Schedule short questions beside long letters as new requests arrive. | Finish within the queue’s capacity, with no starvation on the supplied peak trace. |
+| 7.6 Speculative Decoding | The Apprentice’s Shortcut | Let a fast scribe draft several tokens, then let the main scribe check them. | Match the reference greedy continuation after a bad draft. Count actual verification work. |
+| 7.7 Inference Parameters | The Echoing Order | Tune stopping rules and sampling controls for a repetitive herald. | Stop cleanly without clipping the required address on held-out orders. |
+| 7.8 Long-Context Inference | The Distant Clause | Move the crucial clause among long distractors. Choose full context or selective reading. | Answer with the correct clause across positions and report any miss under budget. |
+| 7.9 Latency vs Throughput | The Midnight Rush | Trade batch size against first response time while serving a festival crowd. | Meet both the stated tail-latency limit and requests-per-minute goal on the replay. |
+
+**Exit and return** · A working queue lights the harbor one household at a time. Come back during a festival when the same average wait hides a much worse tail.
+
+### 8 · Efficiency Expanse
+
+**Story path** · 8.1 → 8.2 → 8.3. Nia needs a scribe that fits in a saddlebag. Carry it across the pass without sacrificing the words of the smallest village.
+
+[Source volume](../volumes/Part8_Efficiency_Compression.md)
+
+| Lesson | Quest | What the player does | How the game checks it |
+| --- | --- | --- | --- |
+| 8.1 Quantization | The Feather Scale | Quantize a supplied set of weights. Decide how to handle an outlier. | Fit the byte budget including scales and meet output-error bounds for common and rare words. |
+| 8.2 PEFT / LoRA | The Borrowed Armor | Add a low-rank update that teaches one dialect without rewriting the base. | Pass the dialect test, verify the frozen weights and remove the adapter to restore baseline behavior. |
+| 8.3 Knowledge Distillation | The Lantern Pupil | Train a smaller student from teacher distributions and labeled examples. | Beat the fixed small baseline under the size cap and inspect a teacher mistake. |
+| 8.4 Pruning & Sparsity | The Hollow Statue | Remove weak connections and measure what remains. | Meet the sparsity and quality targets. Claim speed gains only if the supplied runtime trace shows them. |
+| 8.5 Mixture of Experts (MoE) | The Guild of Experts | Route difficult orders to specialists with finite capacity. | Avoid dropped critical tokens and retain quality during a burst in one dialect. |
+| 8.6 Model Merging | Two Wills in Iron | Try merging compatible tuned weights. Compare the result with each specialist. | Retain both tasks above their published limits or safely decline an incompatible merge. |
+| 8.7 Efficient Architectures (SSMs & Mamba) | The Endless Ribbon | Carry forward a compact recurrent state across a long stream of signs. | Match a reference recurrence across chunk boundaries and reset between unrelated travelers. |
+
+**Exit and return** · The portable scribe becomes a Workshop companion. A later shipment brings two contradictory adapters. Recover the original before trying a new combination.
+
+### 9 · Knowledge Retrieval Basin
+
+**Story path** · 9.1 → 9.2 → 9.3 → 9.4 → 9.5 → 9.6. Give the apprentice access to a railway library. A request for a “night train” arrives beside two maps with different dates.
+
+[Source volume](../volumes/Part9_Retrieval_Tools_Knowledge.md)
+
+| Lesson | Quest | What the player does | How the game checks it |
+| --- | --- | --- | --- |
+| 9.1 Embeddings for Retrieval | The Unnamed Station | Embed a traveler’s description and rank timetable fragments. | Place the right passage within the allowed shortlist despite a keyword decoy. |
+| 9.2 Vector Search | The Shelf That Moves | Tune the search index against a tiny exact-search oracle. | Reach the required recall at the posted lookup cost on fresh queries. |
+| 9.3 RAG (Retrieval-Augmented Generation) | The Phantom Platform | Retrieve dated evidence and answer only from supporting passages. | Cite the correct platform, reject an outdated notice and abstain if the timetable is missing. |
+| 9.4 Tool Use & Function Calling | The Signal Box | Choose an allowed tool, fill its arguments and recover from an unavailable signal. | Read before acting, validate the target and prevent a duplicate dispatch after a timeout. |
+| 9.5 Structured Output | The Ticket Inspector | Translate a request into a typed ticket. Check route, seat and date combinations. | Reject a well-formed but impossible journey. Accept two valid traveler phrasings. |
+| 9.6 Memory Systems | The Guest Who Moved | Remember an approved destination, correct it, then honor a forgetting request. | Use the latest permitted value, keep guests separate and remove it from subsequent retrieval on deletion. |
+
+**Exit and return** · The railway reconnects the library, coast and inn. The apprentice now searches, cites, acts and remembers. A passenger asks to erase one true fact before the trial. Honor the request.
+
+### 10 · Multimodal Expanse
+
+**Story path** · 10.1 → 10.2 → 10.3 → 10.4. A choir of painted birds has lost every sound except a single note. Track down **The Silent Collapse** using pictures, songs or accessible descriptions of the same evidence.
+
+[Source volume](../volumes/Part10_Multimodal.md)
+
+| Lesson | Quest | What the player does | How the game checks it |
+| --- | --- | --- | --- |
+| 10.1 Self-Supervised Learning | The Missing Verse | Mask part of a chime sequence and build targets from the original signal. | Recover withheld patterns above the simple baseline without exposing the masked positions. |
+| 10.2 Vision Transformers (ViT) | The Stained-Glass Aviary | Cut a mural into patches, preserve their positions and find a hidden bird. | Recover the correct patch on a shifted picture and explain the sequence cost of smaller patches. |
+| 10.3 CLIP & Contrastive Image-Text Learning | The Silent Collapse | Train a toy matcher on image and caption pairs. Break up a cluster of identical representations. | Retrieve matching unseen pairs in both directions while preserving useful similarity. |
+| 10.4 Vision-Language Models (VLMs) | The Painted Witness | Ground a description in visible details and ask for clarification when two birds look alike. | Point to supporting regions and decline a question about an object absent from the picture. |
+| 10.5 Generative Vision: Diffusion Models | The Snow Painter | Step through a toy noise schedule to restore a damaged crest. | Match a reference denoising step and separate generated detail from the witness record. |
+| 10.6 Audio & Speech | The Drowned Song | Align transcript fragments with bell sounds amid background chatter. | Recover the warning at the correct time and flag the indistinct word. A visual trace carries the same timing. |
+| 10.7 Video Understanding | The Backward Flight | Choose video frames that reveal which bird crossed first. | Get event order right on a second clip where sparse sampling misses a brief landing. |
+| 10.8 Any-to-Any / Unified Multimodal Models | The Many-Tongued Gate | Combine a map, a spoken destination and a text constraint into one direction. | Respect all compatible inputs and surface a contradiction rather than guessing. |
+| 10.9 JEPA & World Models | The Dreaming Bird | Predict a hidden future representation from the available scene, then compare it with the held-out target. | Beat the static predictor on the supplied examples and identify an ambiguous future. |
+
+**Exit and return** · The birds remember their distinct calls. One repeats a private phrase from the letter. Revisit the aviary with a missing modality and track what the evidence still supports.
+
+## Act IV · The second bell
+
+The city prepares to strike the bell one last time. Nia’s brother Arin is alive. He has been keeping the records the council threw away. Bring the survivors to a hearing, then find out why Sage tore the final page out.
+
+### 11 · Evaluation Province
+
+**Story path** · 11.1 → 11.4 → 11.5. Test two accounts of the flood. Each witness gets a fair chance, including the one whose story changes your own verdict.
+
+[Source volume](../volumes/Part11_Eval_Safety.md)
+
+| Lesson | Quest | What the player does | How the game checks it |
+| --- | --- | --- | --- |
+| 11.1 Evaluation | The Trial of Two Bells | Choose cases and metrics before hearing the candidates. Compare on identical incidents. | Detect a regression hidden by the mean and state when the sample cannot settle the dispute. |
+| 11.2 Interpretability | The Glass Witness | Intervene on a suspected signal and compare against a control. | Distinguish a correlated pattern from an effect of the tested intervention. Record remaining uncertainty. |
+| 11.3 Safety & Alignment Research | The Council’s Oath | Audit a fictional clerk against approved and restricted requests. | Protect sealed records while serving legitimate requests. Track both kinds of error. |
+| 11.4 Reliability | The Broken Chain | Interrupt a dispatch, replay it and bring back a delayed response. | Finish once, report unresolved states accurately and recover within the retry budget. |
+| 11.5 Provenance | The Wax Seal | Trace three copies of a claim to their underlying source and correction history. | Detect circular attribution, preserve the original and cite the surviving independent evidence. |
+
+**Exit and return** · The hearing can now be replayed with evidence attached. The apprentice earns independent checking. A correction dated after the hearing opens a voluntary appeal.
+
+### A · Agent Kingdoms
+
+**Story path** · A.1 → A.2 → A.3 → A.4 → A.8 → A.9. Reunite Arin and Nia aboard the last ferry. The party’s roles become an actual dispatch system. See the [NYC workshop plan](MASTER_PLAN.md#agent-kingdoms-and-the-workshop) for framework variants.
+
+[Source volume](../volumes/AppendixA_Agent_Layer.md)
+
+| Lesson | Quest | What the player does | How the game checks it |
+| --- | --- | --- | --- |
+| A.1 Prompting Techniques | The Sealed Orders | Give a scout precise instructions, one example and a stop condition. | Handle a changed pier without copying the example’s destination. |
+| A.2 Context Engineering | The Torn Satchel | Pack a chart, dated warning and recent reports into a limited context window. | Keep the decisive evidence, separate orders from quoted notices and explain every omission. |
+| A.3 Agent Design | The Infinite Labyrinth | Build a scout that observes, acts, checks and stops. Break a circular handoff. | Finish the valid route and terminate safely on the loop with a useful failure report. |
+| A.4 Multi-Agent Orchestration | The Last Ferry | Assign scouts, handle a stale report and send one verified sailing order. | Pass the original eight-tick case. In the seven-tick sequel, adapt dispatch to the changed warning. |
+| A.5 Agent Frameworks | The Rival Shipyards | Build the crew twice with different coordination styles. Break one reviewer with a misleading report. | Replay the same faults. Accept a correct repair and reject a claim unsupported by the log. |
+| A.6 Interoperability Protocols | The Foreign Port | Distinguish using a local tool from delegating work to a remote harbor. | Match each request to the correct contract and track completion or cancellation in the mock exchange. |
+| A.7 Tool & Function-Calling Standards | The Harbor Master’s Stamp | Map two tool descriptions to the same typed action with explicit validation. | Preserve required arguments and report a malformed request without executing it. |
+| A.8 Agent Ops & Observability | The Lost Minute | Inspect a crew trace to locate a repeated tool call. Repair the handoff and replay. | Reconcile calls, time and outcome. Keep exactly one reservation after interruption. |
+| A.9 Agent Evaluation | The Thousand Voices | Compare a single scout with competing crews on the same sealed dispatches. | Resolve a stale majority from independent evidence and achieve one correct outcome within budget. |
+| A.10 Harness Engineering | The Dry Dock | Package clock, fixtures, tool permissions and replay controls around a crew. | A second player reproduces a success, a controlled outage and a safe stop using only the kit. |
+
+**Exit and return** · The ferry brings the witnesses home. The apprentice can lead a crew. A bottle on the pier contains the opposite warning. Replaying yesterday’s solution fails. Keep the eight-tick and seven-tick rule sets separate.
+
+### 12 · Frontier Isles
+
+**Story path** · 12.6 → 12.8. Sage remembers why the page is missing. It gives its owner the right to erase dissent. Decide what to keep, what to correct and how to let a future apprentice challenge you. The research islands reward reproducible findings, including negative ones.
+
+[Source volume](../volumes/Part12_Frontier_Open_Problems.md)
+
+| Lesson | Quest | What the player does | How the game checks it |
+| --- | --- | --- | --- |
+| 12.1 Reasoning-RL Frontier | The Proof Merchant | Compare candidate reasoning policies on toy routes with checkable outcomes under equal budgets. | Separate verified solutions from long persuasive failures and report attempts per correct case. |
+| 12.2 Agentic RL | The Scout Who Learns | Train a toy tool-selection policy with delayed feedback and a call cost. | Beat the fixed policy on the specified unseen maps without exploiting the reward rule. |
+| 12.3 Brain-Topology / Neuro-Inspired Models | The Branching Grove | Vary connectivity in two tiny networks while controlling the comparison budget. | Reproduce both results and limit the claim to the experiment. A tie earns credit. |
+| 12.4 Neuromorphic Hardware | The Clockless Island | Run a supplied event-driven simulation on sparse and dense signals. | Count events and check output fidelity. Identify what a simulation cannot establish about hardware power. |
+| 12.5 Post-Transformer Architectures | The Long Race | Compare a sequence model with a different architecture under matched constraints. | Report quality, memory and delay by length and identify the workload that changes the choice. |
+| 12.6 Continual / Lifelong Learning & Memory | The Knowledge Thief | Teach the apprentice the new law while preserving the old rescue drill. | Meet published targets on old and new cases and honor earlier deletion requests. |
+| 12.7 Multi-Agent Systems & Emergence | The Market of Echoes | Change what a simulated crowd can observe and replay repeated trials. | Distinguish independent evidence from copied votes and report variation across seeds. |
+| 12.8 The Meta-Skill: Tracking a Field That Moves Faster Than You | Tomorrow’s Errata | Recheck a volatile claim when a new edition lands. Reopen the affected experiment. | Record the revision, reproduce or qualify the result and keep the older mission replayable. |
+
+**Exit and return** · The missing page becomes an empty page in the player's own book. Open [Become the Sage](MASTER_PLAN.md#the-final-expedition--become-the-sage). One last lesser demon turns up at the inn carrying a correction. The familiar spell still works, but firing it destroys the only copy for that attempt. Let the player rewind, hear the demon out, check the evidence and teach a new apprentice what to do. The final reward is a playable quest someone else can solve.
+
+## Completion and replay
+
+- **Story ending** requires the region rescues and the capstone. The paths above are suggested teaching sequences. A verified equivalent rescue can demonstrate its prerequisites. Offer a short prerequisite encounter whenever a route assumes an unfamiliar skill.
+- **Full campaign coverage** means every row has a reviewed, playable quest. A player can collect all these victories after the credits. Open any unlocked area from the inn, skip seen dialogue, replay a chosen case or request a fresh one.
+- **Mastery** needs later independent evidence. A secret, page visit, guided victory or high score never supplies it alone. A new edition may suggest a return trip. Keep the player's earlier ending intact.

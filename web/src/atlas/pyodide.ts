@@ -6,10 +6,12 @@ export type TrialResult =
   | { outcome: 'runtime-error'; cases: []; detail: string };
 
 export type TrialMessage = { stage: 'checking' } | { result: TrialResult };
+export type TrialVariant = 'lighthouse' | 'return';
 
 export function checkAttention(
   worker: Worker,
   expression: string,
+  variant: TrialVariant,
   signal: AbortSignal,
   onChecking: () => void,
 ): Promise<TrialResult | null> {
@@ -47,6 +49,6 @@ export function checkAttention(
     worker.addEventListener('message', receive);
     worker.addEventListener('error', workerError);
     signal.addEventListener('abort', abort, { once: true });
-    worker.postMessage(expression);
+    worker.postMessage({ expression, variant });
   });
 }

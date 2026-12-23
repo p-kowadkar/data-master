@@ -1,4 +1,4 @@
-import type { TrialMessage } from './pyodide';
+import type { TrialMessage, TrialVariant } from './pyodide';
 
 const RUNTIME_URL = 'https://cdn.jsdelivr.net/pyodide/v314.0.4/full/';
 const LOADER_URL = RUNTIME_URL + 'pyodide.mjs';
@@ -18,15 +18,20 @@ def softmax(scores):
     exp = np.exp(scores - scores.max(axis=-1, keepdims=True))
     return exp / exp.sum(axis=-1, keepdims=True)
 
-def check(expression):
+def check(expression, variant):
     try:
         repair = compile(expression, "<repair>", "eval")
     except SyntaxError as error:
         return {"outcome": "syntax-error", "cases": [], "detail": error.msg}
 
-    rng = np.random.default_rng(42)
+    if variant == "return":
+        shapes = [(2, 25), (6, 25), (6, 12), (5, 11), (7, 4)]
+        rng = np.random.default_rng(314)
+    else:
+        shapes = [(3, 4), (3, 8), (4, 16), (4, 9), (5, 7)]
+        rng = np.random.default_rng(42)
     cases = []
-    for tokens, width in [(3, 4), (3, 8), (4, 16), (4, 9), (5, 7)]:
+    for tokens, width in shapes:
         Q, K, V = [rng.normal(size=(tokens, width)) for _ in range(3)]
         scores = Q @ K.T
         want = softmax(scores / np.sqrt(width)) @ V
@@ -53,7 +58,7 @@ async function loadRuntime(): Promise<PythonRuntime> {
 let runtime: Promise<PythonRuntime> | undefined;
 const send = (message: TrialMessage) => self.postMessage(message);
 
-self.addEventListener('message', async (event: MessageEvent<string>) => {
+self.addEventListener('message', async (event: MessageEvent<{ expression: string; variant: TrialVariant }>) => {
   let python: PythonRuntime;
   try {
     runtime ??= loadRuntime();
@@ -68,9 +73,10 @@ self.addEventListener('message', async (event: MessageEvent<string>) => {
   }
 
   send({ stage: 'checking' });
-  python.globals.set('repair_source', event.data);
+  python.globals.set('repair_source', event.data.expression);
+  python.globals.set('trial_variant', event.data.variant);
   try {
-    send({ result: JSON.parse(python.runPython('json.dumps(check(repair_source))')) });
+    send({ result: JSON.parse(python.runPython('json.dumps(check(repair_source, trial_variant))')) });
   } catch {
     send({ result: {
       outcome: 'runtime-error',
@@ -79,5 +85,6 @@ self.addEventListener('message', async (event: MessageEvent<string>) => {
     } });
   } finally {
     python.globals.delete('repair_source');
+    python.globals.delete('trial_variant');
   }
 });

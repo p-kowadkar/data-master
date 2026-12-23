@@ -4,6 +4,8 @@ import { LANDMARK_LABEL, LandmarkGlyph } from './glyphs';
 import { prettyTarget } from './layout';
 import DepthViewer from './DepthViewer';
 import GateView from './GateView';
+import { hasCompletedReturn } from './progress';
+import type { TrialVariant } from './pyodide';
 
 interface Props {
   selected: Concept | null;
@@ -15,17 +17,18 @@ interface Props {
   onSelect: (id: string) => void;
   onGatePassed: (id: string) => void;
   onClose: () => void;
+  startLighthouse?: boolean;
 }
 
-export default function DetailPanel({ selected, ordered, currentId, capitalId, lockedIds, passedGateIds, onSelect, onGatePassed, onClose }: Props) {
+export default function DetailPanel({ selected, ordered, currentId, capitalId, lockedIds, passedGateIds, onSelect, onGatePassed, onClose, startLighthouse = false }: Props) {
   const [depthLevels, setDepthLevels] = useState<Record<string, string> | null>(null);
   const [openLevel, setOpenLevel] = useState<string | null>(null);
-  const [gateOpen, setGateOpen] = useState(false);
+  const [trial, setTrial] = useState<TrialVariant | null>(startLighthouse ? 'lighthouse' : null);
 
   useEffect(() => {
     setDepthLevels(null);
     setOpenLevel(null);
-    setGateOpen(false);
+    setTrial(startLighthouse ? 'lighthouse' : null);
     if (!selected) return;
     let cancelled = false;
     fetch(`depths/${selected.id}.json`)
@@ -33,7 +36,7 @@ export default function DetailPanel({ selected, ordered, currentId, capitalId, l
       .then((d) => { if (!cancelled) setDepthLevels(d.levels); })
       .catch(() => { /* no depths file yet for this destination -- stays uninteractive */ });
     return () => { cancelled = true; };
-  }, [selected?.id]);
+  }, [selected?.id, startLighthouse]);
 
   if (!selected) {
     return (
@@ -49,13 +52,16 @@ export default function DetailPanel({ selected, ordered, currentId, capitalId, l
 
   const c = selected;
 
-  if (gateOpen && c.gate) {
+  if (trial && c.gate) {
     const next = c.roads.find((road) => road.inSlice && road.direction === 'unlock');
     return (
       <>
-        <GateView conceptId={c.id} gateId={c.gate.id} completed={passedGateIds.has(c.id)}
-          hidden={Boolean(openLevel && depthLevels)} onClose={() => setGateOpen(false)}
+        <GateView key={trial} conceptId={c.id} gateId={c.gate.id} variant={trial} completed={passedGateIds.has(c.id)}
+          returnCompleted={trial === 'return' && hasCompletedReturn(c.id)}
+          hidden={Boolean(openLevel && depthLevels)} onClose={startLighthouse ? onClose : () => setTrial(null)}
+          exitLabel={startLighthouse ? 'Back to expedition' : 'Back to Attention'}
           onPass={() => onGatePassed(c.id)} onRead={depthLevels ? setOpenLevel : undefined}
+          onReturn={() => setTrial('return')}
           onContinue={next && !lockedIds.has(next.to) ? () => onSelect(next.to) : undefined} />
         {openLevel && depthLevels && (
           <DepthViewer conceptId={c.id} conceptName={c.name} levels={depthLevels}
@@ -94,9 +100,16 @@ export default function DetailPanel({ selected, ordered, currentId, capitalId, l
       <p className="lede">{c.summary}</p>
 
       {c.gate && (
-        <button className="trial" onClick={() => setGateOpen(true)}>
-          {passedGateIds.has(c.id) ? 'Revisit the Silent Lighthouse' : 'Investigate the Silent Lighthouse'}
-        </button>
+        <>
+          <button className="trial" onClick={() => setTrial('lighthouse')}>
+            {passedGateIds.has(c.id) ? 'Revisit the Silent Lighthouse' : 'Investigate the Silent Lighthouse'}
+          </button>
+          {passedGateIds.has(c.id) && (
+            <button className="trial" onClick={() => setTrial('return')}>
+              {hasCompletedReturn(c.id) ? 'Replay the return mission' : 'Try the return mission'}
+            </button>
+          )}
+        </>
       )}
 
       <section className="dossier-block">

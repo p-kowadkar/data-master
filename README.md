@@ -1,29 +1,38 @@
 # AI Atlas
 
-**An open-source AI learning adventure.** Explore a map of AI concepts, investigate how the machines work and repair them with code.
+**A browser RPG where your Python spells change the world.** Sage meets you in Emberfall just as a lesser demon attacks. Edit a single line and cast it. The first hint is a working example. The feedback depends on what your spell actually said.
 
-## Play the current route
+## Play Emberfall
 
-The browser prototype connects **Linear Algebra → Embeddings → Attention → The Transformer Block → Transformers**. Open Attention and choose **Investigate the Silent Lighthouse**. Predict how the tower signals will change, compare the readings, and test a Python repair on five input shapes. A working repair brings the boat ashore and saves your road unlock in this browser. Attention also offers five depths from intuition through implementation.
+Follow a changing curse, fight a swarm with a loop, and escape a burning stair. In the vault, train a tiny neural network to see through General Traptrix’s illusion. Try flipping the gems inside your trained ward, then use it to cross the bridge. The spellbook keeps the skills you learned and lets you replay cleared quests. There’s also a secret in the night sky.
+
+## Explore the coast
+
+Open **Spellbook → Explore the Attention Route** to play the five coastal missions. Aim the beacon, retrieve the closest echoes, repair the lighthouse, wire the relay, and send a transmission to the capital. The expedition saves completed missions separately. Use **Field guide** for the underlying concepts, five Attention depths and the optional lighthouse return mission.
+
+The mission controls double as experiments. Compare retrieval scores under different metrics, try a fixed divisor on the lighthouse dial, cut the relay’s updates, or change a future signal and see which decoder outputs move. Optional field notes explain the results as you play. You can assemble the lighthouse expression from controls or type the Python yourself.
 
 Use Node.js with npm and Python with `jsonschema` installed. From the repository root, run
 
 ```bash
 cd web
 npm install
+npm test
 npm run validate
 npm run dev
 ```
 
-Open the local URL printed by Vite. The first trial downloads Pyodide and NumPy. The app runs without an account, API key or backend. For the production build, run `npm run build` in `web/`. See [the web guide](web/README.md) for technical details.
+Open the local URL printed by Vite. Emberfall uses locally served Python assets and authored Sage dialogue. The optional lighthouse downloads Pyodide and NumPy from a CDN. Play solo without an account, API key or backend. For the production build, run `npm run build` in `web/`. See [the web guide](web/README.md) for technical details.
 
 ## Where the game is headed
 
-The campaign begins with a broken lighthouse and ends with building a personal Sage. Players can explore, build, investigate, research, collect, tackle bosses, compete or collaborate. The companion, Workshop, evolving world events, reviewed Sage updates and community features are in the design stage.
+The proposed story, **The second bell**, follows a courier looking for her missing brother in a world that forgets a little more each time the bell rings. The [campaign catalogue](plan/CAMPAIGN.md) maps 115 lessons to 61 story quests and 54 optional adventures across four acts. These are designs. The playable game currently includes Emberfall and the Attention Route.
 
 | Start here | What it covers |
 | --- | --- |
-| [Master plan](plan/MASTER_PLAN.md) | Campaign, learning goals, playstyles, companion and capstone |
+| [Master plan](plan/MASTER_PLAN.md) | Game design, learning goals, playstyles, companion and capstone |
+| [The second bell](plan/CAMPAIGN.md) | Complete proposed story, regional bosses, player actions and win checks for each lesson |
+| [Bellwood Road](plan/BELLWOOD_ROAD.md) | Next chapter, dialogue, spell examples, fixtures and implementation tasks |
 | [Build plan](plan/BUILD_PLAN.md) | Current implementation, next playtest and acceptance checks |
 | [Living World and Sage](plan/LIVING_WORLD_AND_SAGE.md) | Missions, a playable ferry puzzle, challenge variation and the editorial process |
 | [Content index](plan/CONTENT_INDEX.md) | Curriculum coverage across 115 full lessons, one nested topic and 34 glossary entries |

@@ -5,13 +5,17 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test": "tsc --noEmit && python -B tools/test_spells.py",
     "build": "vite build",
     "preview": "vite preview --port 4173",
-    "validate": "python tools/validate_concepts.py public/concepts.json --schema public/concepts.schema.json --volumes-dir ../volumes && python tools/validate_depths.py public/concepts.json --volumes-dir ../volumes --depths-dir public/depths"
+    "validate": "python -B tools/validate_campaign.py && python tools/validate_concepts.py public/concepts.json --schema public/concepts.schema.json --volumes-dir ../volumes && python tools/validate_depths.py public/concepts.json --volumes-dir ../volumes --depths-dir public/depths"
   },
   "dependencies": {
+    "@fontsource-variable/nunito-sans": "5.3.1",
+    "@fontsource/jersey-10": "5.3.1",
     "highlight.js": "^11.12.0",
     "katex": "^0.18.4",
+    "pyodide": "314.0.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-markdown": "^10.1.0",
@@ -20,7 +24,10 @@
     "remark-math": "^6.0.0"
   },
   "devDependencies": {
+    "@types/react": "18.3.33",
+    "@types/react-dom": "18.3.7",
     "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "5.8.3",
     "vite": "^5.4.11"
   }
 }

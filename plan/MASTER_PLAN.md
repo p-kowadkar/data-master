@@ -1,10 +1,12 @@
 # AI Atlas | Master plan
 
-**21 December 2026 · Product direction for the game, curriculum and Sage**
+**23 December 2026 · Product direction for the game, curriculum and Sage**
 
 [Playstyles](#eight-ways-into-the-same-adventure) · [Campaign](#campaign-and-curriculum) · [Companion](#your-companion) · [Bosses](#boss-encounters) · [World events](#shared-world-events) · [Mastery](#what-players-remember-and-keep) · [Sage](#a-world-that-keeps-learning) · [Final expedition](#the-final-expedition--become-the-sage)
 
-You arrive in a civilization whose machines have begun to fail. At the first lighthouse, four towers are transmitting but one dominates the signal. Change a few inputs and watch the beams move. Repair the calculation and a boat reaches shore. The ferry brings a passenger who remembers a second lighthouse hidden under the first.
+A lesser demon blocks the road to Emberfall. Sage shows you how a wand speaks. Change the words inside `print("spark")` and cast the village’s banishing spell. The next imp changes its weakness every turn. By the time you reach General Traptrix, your party needs a neural network to find safe stones on a mined bridge.
+
+This is the playable opening. **The encounter gives the lesson a purpose.** Sage demonstrates one move, the player tries it, and the creature or environment responds. A later encounter changes the situation so the player has to adapt. The coastal Attention Route remains available through the spellbook.
 
 By the last expedition, you can build the intelligence that has guided you through this world.
 
@@ -13,6 +15,8 @@ By the last expedition, you can build the intelligence that has guided you throu
 | Question | Current document |
 | --- | --- |
 | What are we making, and why? | This plan |
+| What happens from the first village to the final bell? | [Four acts and the complete quest catalogue](CAMPAIGN.md) |
+| What exactly should we build after Emberfall? | [Bellwood Road](BELLWOOD_ROAD.md) |
 | What works today, what comes next, and how do we test it? | [Build plan](BUILD_PLAN.md) |
 | How does a mission play, and how does the Sage produce new ones? | [Living World and Sage](LIVING_WORLD_AND_SAGE.md) |
 | Which subjects exist at each depth? | [Content index](CONTENT_INDEX.md) |
@@ -20,14 +24,36 @@ By the last expedition, you can build the intelligence that has guided you throu
 
 **Current baseline.** AI Atlas is an open-source, browser-first learning adventure. The [Attention Route](../web/README.md) has five stops. The Silent Lighthouse has a signal experiment, an executable Python trial and a persistent road unlock. Attention also offers five readable depths. [The Last Ferry and the actor–critic exercise](../volumes/AppendixA_Agent_Layer.md#a4-multi-agent-orchestration) run from the curriculum. The first-time player study, expanded map, companion, Sage service, Workshop and multiplayer features are future stages.
 
-**First decision to test.** Will a player who usually skips textbook explanations voluntarily investigate a broken machine, use the explanation they need and apply the idea to a different fault later? Measure that before expanding to all 115 concepts.
+**First decision to test.** Can a new player cast a spell without coaching, adapt it when an enemy changes, and explain a later victory in their own words? Test that before expanding to all 115 concepts.
 
 ## What the player does
 
-**Explore → encounter a problem → experiment → seek evidence → make a repair → see the world change → return to a new problem.**
+**Meet someone in trouble → learn one move from Sage → try it → see what happened → adapt the move → change the world.**
+
+The default experience is a solo, story-led role-playing game. Aim for the feeling of a shared world through recurring characters, settlements, party roles and discoveries. Let multiplayer grow from specific encounters where two people bring different information. Keep the whole story finishable alone.
+
+### What makes an encounter feel like Emberfall
+
+1. **Start in the scene.** Show who needs help and what will happen if nothing changes. Give the first action a useful default. A player who immediately casts the starter spell should learn something.
+2. **Teach through the companion.** Sage gets one observation and one small example before control returns. Nia cares about the person at risk. The apprentice makes plausible mistakes the player can spot. Put extra theory behind a deliberate question.
+3. **Make the rule visible.** The uttered string appears over the hero. The number of imps matches the input. A bridge scan comes from the trained ward. A wrong answer changes the scene in a way that distinguishes a bad decision from a typo or a runtime failure.
+4. **Build to a boss.** Give players safe practice with each component. A boss changes one important assumption, combines familiar skills and leaves time to inspect the first failure. The early Traptrix fight is a guided glimpse ahead. Players learn to implement its parts later.
+5. **Let the win matter.** Return a passenger to the inn, uncover an entrance or teach the apprentice a usable skill. Summarize the lesson in one sentence. Offer a changed return encounter later. Let readers open the full volume immediately.
+6. **Protect the moment.** Use one primary action, a visible target, Sage’s portrait and a compact editor or instrument. The map, quests, inventory, optional readings and social tools stay within the spellbook or at camp. Preserve the player's work when opening them.
+
+### How a session feels
+
+| Visit | Example | Stopping point |
+| --- | --- | --- |
+| One encounter | A traveler needs a spell that handles a new tag | The sign turns and the next camp is visible |
+| One outing | Follow a rumor, learn two related moves and find a shortcut | The new location becomes a safe return point |
+| One dungeon | Investigate clues, challenge a boss, try another approach and rescue the party | A place changes permanently and a skill joins the spellbook |
+| A later visit | The same characters need a rule adapted to different constraints | Save a comparison, unlock a secret or suggest the next skill |
+
+### The rules for play
 
 - A short visit can mean following a clue, checking a formula or trying a new input. A longer session can mean reproducing a paper, optimizing a design or cooperating on a city.
-- Give players something to manipulate before asking them to read. Let them inspect the actual inputs, intermediate values and consequences. Start with a visual control and offer code when precision matters.
+- Give players something to try before asking them to read. A working line of Python makes a good first spell. Use visual controls for experiments like training a ward, and let players inspect the inputs and consequences.
 - A failed attempt reveals useful evidence. Let players rewind, alter one decision and compare outcomes. Every hint, reference, solution and retry stays available.
 - Earn progress by making something work. A route can require a verified repair while its source material remains searchable. A returning expert can demonstrate competence immediately.
 - Progress changes the map. Restoring power grows a forest, repairing retrieval connects a railway, and reliable agents keep a city running. A visit after a long absence begins from the world the player left.
@@ -55,22 +81,18 @@ The player navigates five places. The **World** hosts the campaign, the **Worksh
 
 ## Campaign and curriculum
 
-The existing route through Linear Algebra, Embeddings, Attention, The Transformer Block and Transformers is the first playable slice. The following geography is the proposed full campaign. Part numbers identify source material. Routes can cross regions whenever prerequisites permit. Offer guided journeys for AI engineers, researchers and data scientists alongside free exploration.
+[The second bell](CAMPAIGN.md) is the proposed story. The player follows Nia’s missing brother through a world where an enchanted bell erases voices. By the ending the player can build a Sage capable of examining a disputed claim, making a correction and helping somebody else learn. [Bellwood Road](BELLWOOD_ROAD.md) fills the beginner gap before array programming.
 
-| Territory | Source material | First meaningful world change |
-| --- | --- | --- |
-| The Launchpad | Part 0, tools and reproducible experiments | Repair an instrument and save a run |
-| Mathematical Isles | Part 1, vectors, probability, optimization and numerics | Use projections to chart a passage and restore a forest |
-| Machine Learning Lands | Part 2, learning, validation and metrics | Rescue a failing forecast by exposing leakage |
-| Neural Territories | Part 3, gradients, representations and sequence models | Bring a power station back online by restoring gradient flow |
-| Transformer Empire | Part 4, tokens, attention and architecture | Relight the Silent Lighthouse and discover its hidden chamber |
-| Training Grounds | Parts 5 and 6, pretraining, post-training and alignment | Train a small system, test its behavior and expose a bad reward |
-| Inference Foundry | Parts 7 and 8, serving, efficiency and adaptation | Deliver messages under a memory and latency budget |
-| Data Kingdom | Part 9, retrieval, tools and memory | Reopen a railway by routing questions to the right evidence |
-| Generative Realms | Part 10, multimodal models and self-supervision | Reconstruct a missing signal and compare predictions |
-| Observatory | Part 11, evaluation, provenance, interpretability and safety | Recover a trustworthy public record from conflicting reports |
-| Agent Kingdoms | Appendix A, orchestration, protocols, evaluation and operations | Restore ferry service, then coordinate a city |
-| The Frontier | Part 12, open problems and research methods | Reproduce a disputed discovery and build a personal Sage |
+| Act | Regions in travel order | Full lesson designs | What changes |
+| --- | --- | ---: | --- |
+| I · The bell that forgot | Launchpad, Mathematical Isles, Machine Learning Lands, Neural Territories | 31 | Find the road, end a false winter and discover how Traptrix’s ward learned |
+| II · The drowned archive | Transformer Empire, Language Modeling Reach, Alignment Frontier | 30 | Carry an intact message into the capital and change how the court rewards its herald |
+| III · The city of borrowed voices | Inference and Serving Coast, Efficiency Expanse, Knowledge Retrieval Basin, Multimodal Expanse | 31 | Give forgotten witnesses a way to be heard and teach the apprentice to find and use evidence |
+| IV · The second bell | Evaluation Province, Agent Kingdoms, Frontier Isles | 23 | Hear the witnesses, coordinate the ferry, recover the last page and become the Sage |
+
+The proposed split is **61 story quests and 54 optional quests** drawn from 115 full lessons. Emberfall, the beginner road, return cases, secret encounters and the final capstone are outside that count. Each primary quest has a named scenario, action and win check. The source ID provides a stable link despite differences between the parser’s territory labels and in-game names. Counts describe authored designs. Use the [build plan](BUILD_PLAN.md) to see what is playable.
+
+Offer routes for AI engineers, researchers and data scientists through the same world. An engineer can follow the signal boxes into tool reliability. A researcher can chase a disputed result from the press to the Frontier. A data scientist can follow the winter rescue into model evaluation. Suggest the missing preparation before a detour, allow a direct challenge and preserve the way back.
 
 Appendix B supplies the glossary everywhere. Hidden chambers reuse existing material until a dedicated node is authored. Multi-head attention is covered inside 4.4 L4. Its index entry 4.5 remains a nested topic. The full map layout is a later design decision.
 
@@ -79,6 +101,14 @@ Appendix B supplies the glossary everywhere. Hidden chambers reuse existing mate
 Turn Pranav's LLM Day NYC talk into a campaign about choosing among [twelve orchestration patterns](../volumes/AppendixA_Agent_Layer.md#a4-multi-agent-orchestration). Start with one scout. Measure the failure, choose a pattern and replay the same incident. A simple program that reliably solves the problem earns full credit. Later incidents combine misleading evidence, outages, a limited context window and an inference budget.
 
 In the [framework workshops](../volumes/AppendixA_Agent_Layer.md#a5-agent-frameworks), rebuild a successful design in a different stack. Use LangChain for delegation, LangGraph for state and recovery, CrewAI for roles and flows, Pydantic AI for typed reports, and NVIDIA NOOA for object composition. Give a NOCA scout an isolated mock departures board to read. Compare tool use and latency with the NeMo Agent Toolkit. Explore MCP for tools and A2A for remote delegation when a port is run independently. Preserve a small offline simulation for each case. Live SDK labs are optional extensions with their own versioned tests.
+
+### The party, gear and secrets
+
+- **Sage** is the teacher. Keep Sage fallible in marked investigations where a player can challenge a hypothesis. The player can always ask for a worked example.
+- **Nia and Pip** are proposed party members. Nia carries maps and testimony. Pip tries the player's new spells on fresh inputs. Camp conversations change after a rescue. These characters give voice to evidence the player can inspect.
+- **Moon wisp** is a discoverable cosmetic companion in Emberfall. Later it can point toward hidden scenes. Always provide a second route to essential clues.
+- **Gear** changes what the player can inspect or build. The silver bell replays a turn, the visor shows hidden signals and a portable scribe runs a small local experiment. Retain old capabilities when changing looks. Give each new instrument a safe practice case.
+- **Rewards** favor tools, travel, personal keepsakes and new dialogue. A clear grants the lasting world change once. A repeat can reveal a new clue without paying the same reward twice. Hints cost nothing and a failure never consumes a scarce resource.
 
 ### Your companion
 
@@ -101,6 +131,8 @@ Each major encounter exposes a failure that ordinary play has prepared the playe
 
 | Boss | Failure | Proof of victory |
 | --- | --- | --- |
+| Traptrix · playable | A simple classifier misses the paired-gem pattern | Pass four new pairs and cross the three-row bridge |
+| The toll keeper · proposed | A loop bills the same passenger twice | Price several changed convoys, including missing tags and an empty arrival list |
 | The Vanishing Giant | Gradients fade through deep layers | Recover usable gradients and improve the held-out task under the same budget |
 | The Infinite Labyrinth | Agents repeatedly delegate to one another | Terminate cyclic cases safely while completing legitimate work |
 | The Knowledge Thief | A new task erases earlier performance | Meet the published targets on old and new tasks |
@@ -164,4 +196,4 @@ The [index](CONTENT_INDEX.md) tracks written coverage. [The shared mission brief
 
 Keep misconceptions, primary papers, study materials and prerequisite links alongside each concept. Document the environment needed by each implementation. Verify code before publication. Use a tested equivalent or a recorded experiment when a dependency cannot run in the browser. Preserve the source example in the Library. Track volatile tools and claims by revision and review date. Flag disputed claims before turning them into graded material.
 
-**Sequence.** Fix measurement, prove the lighthouse is fun, test delayed transfer, prove variety with the ferry, build the shared mission engine, pilot the Sage, expand the campaign and Workshop, then test community play and the capstone. [The build plan](BUILD_PLAN.md) defines the checkpoints. [Earlier plans](archive/MASTER_PLAN.md) retain the project history and reference shelf.
+**Sequence.** Preserve Emberfall, ship Bellwood Road, build the shared encounter and save systems around actual quests, then develop the four acts in playable chapters. Test the Sage editorial workflow alongside authoring. Multiplayer can follow the solo rescue and replay systems. [Build checkpoints](BUILD_PLAN.md) define what each release must demonstrate. [Earlier plans](archive/MASTER_PLAN.md) retain the project history and reference shelf.
