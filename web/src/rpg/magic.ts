@@ -1,11 +1,28 @@
 import { useEffect, useRef } from 'react';
 
 export type Spell = 'demon' | 'echo' | 'swarm' | 'floor';
-export type Cast = { quest: Spell; code: string } | { quest: 'ward'; hidden: number };
+export type RoadSpell = 'sign' | 'tree' | 'lamps' | 'fare' | 'toll' | 'bakery';
+export type RoadValue = string | number | boolean | null;
+export type RoadReading = {
+  values: Record<string, string | number | string[] | number[] | Record<string, string | number>>;
+  actual: RoadValue;
+  target: string | number;
+  spoken: string;
+  ok: boolean;
+  issue?: string;
+  trace: { tag: string; total: number }[];
+};
+export type Cast = { quest: Spell; code: string } | { quest: 'ward'; hidden: number }
+  | { quest: RoadSpell; code: string; chapter: 'bellwood'; case?: number }
+  | { chapter: 'workshop'; code: string; parameters: string[]; cases: [unknown[], unknown][] }
+  | { chapter: 'apprentice'; spells: Record<string, string> };
 export type Reading = { values: Record<string, string | number>; spoken: string; target: string };
 export type Stone = { gems: [number, number]; trap: boolean; score: number; signals: number[] };
 export type Training = { examples: Stone[]; trials: (Stone & { actual: boolean })[]; bridge: Stone[][] };
-export type Result = { error: string } | { readings: Reading[] } | Training;
+export type WorkshopCheck = { ok: boolean; actual?: string; error?: string };
+export type ProjectCheck = WorkshopCheck & { title: string; expected?: string };
+export type Result = { error: string } | { readings: Reading[] } | { roadReadings: RoadReading[] } | Training
+  | { checks: WorkshopCheck[] } | { projectChecks: ProjectCheck[] };
 
 function start() {
   const worker = new Worker(new URL('./spell.worker.ts', import.meta.url), { type: 'module' });
@@ -27,6 +44,7 @@ function start() {
   }
 
   function run(request: Cast) {
+    clearTimeout(timer);
     timer = window.setTimeout(stop, 5000);
     worker.postMessage(request);
   }
@@ -60,12 +78,12 @@ function start() {
 }
 
 // Start loading while Sage speaks. A stopped worker is replaced on the next cast.
-export function useMagic() {
+export function useMagic(preload = true) {
   const runtime = useRef<ReturnType<typeof start>>();
   useEffect(() => {
-    runtime.current = start();
-    return () => runtime.current?.stop();
-  }, []);
+    if (preload) runtime.current = start();
+    return () => { runtime.current?.stop(); runtime.current = undefined; };
+  }, [preload]);
   return (request: Cast) => {
     if (!runtime.current || runtime.current.stopped) runtime.current = start();
     return runtime.current.cast(request);

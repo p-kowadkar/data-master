@@ -3,6 +3,7 @@
 Vite, React and TypeScript run a single-player RPG. Start in Emberfall with
 Sage. Select **Spellbook → Explore the Attention Route** to visit the earlier
 coast campaign and its SVG field guide. Select **Emberfall** to return.
+After Traptrix, the inn leads to Bellwood Road. Players with a completed Emberfall save arrive at the inn automatically.
 
 See the [master plan](../plan/MASTER_PLAN.md) for the campaign, the
 [build plan](../plan/BUILD_PLAN.md) for checkpoints, and the
@@ -44,6 +45,27 @@ for this; worth knowing if you add other Python tooling here.
 - [Traptrix](src/rpg/Ward.tsx) uses a small Python classifier with zero to four hidden neurons, tanh hidden activations and a sigmoid output. The player picks the width. The game runs 500 full-batch gradient steps with a fixed initialization seed. The four XOR examples teach the model. Four different brightness pairs check it. The optional probe displays the learned responses on the original examples, lighting a neuron when its activation exceeds zero. The bridge shuffles each row and checks steps against the actual gem rule. These few examples illustrate a pattern and give no general accuracy guarantee.
 - [Artwork and prompts](src/art/README.md) cover both chapters. Sounds use Web Audio. The game respects reduced motion and provides a mute toggle.
 
+## How Bellwood Road works
+
+- [Bellwood Road](src/rpg/BellwoodRoad.tsx) reuses the character dialogue and spell editor. The sign opens the camp. From camp the player can practice or face the toll keeper directly. A successful toll opens the launch house and the bakery return. The hidden wagon is optional.
+- [The road verifier](src/rpg/road.py) checks speech and return values separately against several fixtures. The editor can step through cases and rewind a traced total. Drafts survive scene changes within the browser session.
+- [The journey save](src/rpg/journey.ts) imports the original Emberfall clear count into stable quest IDs the first time the game opens. It stores the current road scene, cleared quests, clues, sound and wisp under `aiatlas:journey:v2`. The coast retains its own saves.
+
+## The Second Bell and Library
+
+- The launch house opens the [campaign](src/campaign/Campaign.tsx). Its 61 story quests open regions in order. The 54 side quests and the ferry return are available in the expedition journal. The Library also allows direct practice by topic before story unlocks.
+- The [content loader](src/campaign/content.ts) links stable lesson IDs from the campaign plan to the [authored cases](src/campaign/cases.txt), [live instruments](src/campaign/labs.ts), and the matching Markdown volume. A case shows the consequence of the player's move. An instrument runs its rules on numerical or simulated inputs.
+- The [Library](src/campaign/Library.tsx) searches lesson names, IDs, encounter names and actions. It can open any of the 575 depths, whole volumes and the glossary. Source packs load by volume. Open the current topic from an encounter or use **Spellbook → Open the Library** from the prologue.
+- The campaign stores progress, current quest and relics under `aiatlas:campaign:v1`. The finale tests three apprentice decisions and can export the resulting report as JSON. The saved report describes a local fixture run.
+
+## Workshop and apprentice
+
+- [Python challenges](src/workshop/exercises.txt) map to all 115 lesson IDs. [Return patrols](src/workshop/returns.txt) change a rule in each region. Exercises provide a named signature, contract, example and at least two additional fixtures. Numeric checks use tolerance and require distinct Boolean results where the contract asks for them.
+- [The Workshop](src/workshop/Workshop.tsx) runs the learner’s function in the local Pyodide worker. It supports standard control flow and a reviewed set of helpers. Try one example first or test the full contract. Each fixture receives fresh arguments, and the evaluator bounds computation. Full framework examples live in the Library.
+- `aiatlas:workshop:v1` stores drafts and the last verified spell for each exercise. Opening the worked example is recorded with the evidence. The patrol board distinguishes early practice from a pass after at least two days, when the return solution was kept hidden. Challenge links share a scroll ID. A deliberate portfolio export includes the player's code and local verification details.
+- [The apprentice project](src/workshop/Apprentice.tsx) takes seven independently verified spells and composes them in a [rescue harness](src/workshop/project.py). Its export is a standalone Python program using only the standard library. Run it with Python 3.11 or newer. The exported program prints the six checks and exits with status 1 if one fails.
+- `npm test` checks all 115 original scrolls, all 14 return patrols, all 392 expected results and the integrated apprentice. It also checks that the original solution alone cannot pass each changed patrol.
+
 ## What renders from Attention Route data
 
 - `routeOrder()` in `src/atlas/layout.ts` derives the node chain from
@@ -59,6 +81,14 @@ for this; worth knowing if you add other Python tooling here.
   decision to keep multi-head attention inside 4.4 L4 for this slice.
 - `node.type` maps to one of five reusable landmark glyphs
   (`src/atlas/glyphs.tsx`). No per-node art.
+
+## Expedition Atlas
+
+- [The map and dungeon view](src/expedition/Expeditions.tsx) provide a replayable expedition for each of the fourteen curriculum regions. Each expedition has a choice of routes, resource costs, an optional cache, and two guardian phases. After collecting the fourteen district seals, the final expedition applies five different subjects in one run.
+- [Trial families](src/expedition/trials.ts) generate the visible evidence and check the player's actions from a seed. Some rooms change the rule in their second phase. The attention and retrieval bosses do this explicitly. The same route, seed, equipment and choices reproduce the same result.
+- [The expedition engine](src/expedition/engine.ts) stores versioned commands. Replay import validates the command log, reconstructs the outcomes and opens the result in the Journal. It does not grant progress for imported wins. Share links pass the scenario and equipment without the commands or private notes. Equipment unlocks come from local wins and discoveries.
+- [The crew dispatch](src/expedition/Crew.tsx) provides two different briefings for the same ferry. A player can exchange a partner link and code or inspect both roles solo. The board runs locally. It checks both possible stale reports against the deadline.
+- The daily board selects a repeatable region and seed by UTC date. Progress, equipment, the active run and up to 30 replays use `aiatlas:expeditions:v1`. The map uses the existing curriculum and preserves the separate solo story and Workshop saves.
 
 ## Capped kit
 

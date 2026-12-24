@@ -2,6 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { createRequire } from 'node:module'
 import { readFileSync, createReadStream } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 
 // Pyodide resolves its companion files by name. Keep them together in both
 // dev and dist, outside Vite's module transforms and hashed assets.
@@ -35,4 +36,9 @@ const localPython = {
 export default defineConfig({
   plugins: [react(), localPython],
   base: './',
+  server: {
+    fs: {
+      allow: ['.', '../volumes', '../plan'].map(dir => fileURLToPath(new URL(dir + '/', import.meta.url))),
+    },
+  },
 })

@@ -5,7 +5,7 @@
 ## Read the right plan
 
 1. [Master plan](MASTER_PLAN.md) defines the product, campaign, eight playstyles, companion, bosses and capstone.
-2. [Campaign](CAMPAIGN.md) maps 115 lessons to 61 story quests and 54 optional quests across four acts. [Bellwood Road](BELLWOOD_ROAD.md) is the next chapter brief. The [build plan](BUILD_PLAN.md) records release order, evidence and acceptance tests.
+2. [Campaign](CAMPAIGN.md) maps 115 lessons to 61 story quests and 54 optional quests across four acts. [Bellwood Road](BELLWOOD_ROAD.md) records the first chapter after Emberfall. The [build plan](BUILD_PLAN.md) records release order, evidence and acceptance tests.
 3. [Living World and Sage](LIVING_WORLD_AND_SAGE.md) contains the first session, two playable ferry puzzles, variation experiment, editorial workflow, community designs and [mission brief](LIVING_WORLD_AND_SAGE.md#working-with-claude-on-the-volumes).
 4. [Content index](CONTENT_INDEX.md) tracks written coverage. Use the current Markdown in `volumes/Part*.md` and `volumes/AppendixA_*.md` for the actual lessons.
 
@@ -22,7 +22,7 @@ The [design studies](DESIGN_NOTES.md), [mechanics research](GAME_MECHANICS_RESEA
 
 ## The next working session
 
-Follow Pranav's current request. He liked the Emberfall RPG. Keep its one-action opening, character dialogue, editable Python, visible spell effects and small optional hints. The next proposed implementation is **the inn and BR1 on Bellwood Road**. Start with the [release backlog](BUILD_PLAN.md#immediate-backlog). The earlier Attention Route stays accessible from the spellbook.
+Follow Pranav's current request. Keep Emberfall's one-action opening, character dialogue, editable Python, visible spell effects and small optional hints. The [campaign](CAMPAIGN.md) runs from Bellwood Road through 115 curriculum encounters and the finale. Use the episode briefs to extend the short incident decisions into deeper simulations. The Library holds the full source and all five depths for each lesson.
 
 1. In `web/`, install dependencies if needed. Run `npm test`, `npm run validate` and `npm run build`. The campaign check compares design rows to source lessons. It does not count playable quests.
 2. Preserve the five current Emberfall quest IDs, previous saves, wisp, sound and coast unlocks. Try a new profile and an old completion. Keep graph navigation, service integration and multiplayer separate from the next chapter.

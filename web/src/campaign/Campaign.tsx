@@ -1,0 +1,297 @@
+import { useEffect, useRef, useState } from 'react';
+import { Dialogue } from '../rpg/Dialogue';
+import { Icon } from '../rpg/Scene';
+import { chime } from '../rpg/music';
+import { labs } from './labs';
+import type { Lab, Reading } from './labs';
+import { lessons, regions, story } from './content';
+import type { Lesson, Region } from './content';
+
+const storageKey = 'aiatlas:campaign:v1';
+type Save = { cleared: string[]; relics: string[]; current: string; sound: boolean };
+
+function readSave(): Save {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
+    if (saved && Array.isArray(saved.cleared) && Array.isArray(saved.relics)) {
+      const allowed = new Set([...lessons.map(lesson => lesson.id), 'capstone', 'ferry-return']);
+      return {
+        cleared: [...new Set<string>(saved.cleared.filter((id: string) => allowed.has(id)))],
+        relics: regions.map(region => region.id).filter(id => saved.relics.includes(id)),
+        current: allowed.has(saved.current) ? saved.current : '',
+        sound: saved.sound !== false,
+      };
+    }
+  } catch { /* Playable with storage unavailable. */ }
+  return { cleared: [], relics: [], current: '', sound: true };
+}
+
+function remember(save: Save) {
+  try { localStorage.setItem(storageKey, JSON.stringify(save)); } catch { /* In-memory session. */ }
+}
+
+const capstone: Lab = {
+  task: 'Sage hands you an empty spellbook. Give your apprentice rules for evidence, recovery and publication. Your design must survive three incidents at once.',
+  fields: [
+    { name: 'When sources disagree', options: ['Trust the first report', 'Check the dated original and admit uncertainty'] },
+    { name: 'After a dispatch timeout', options: ['Resend under a new identity', 'Check the existing dispatch by ID first'] },
+    { name: 'Before amending the Library', options: ['Publish the draft immediately', 'Require an independent test and editorial review'] },
+  ],
+  check: ([evidence, recovery, review]) => [
+    { name: 'The missing pier', output: evidence ? 'Found yesterday’s route was stale. No current route is claimed.' : 'Yesterday’s route was copied as today’s.', pass: !!evidence },
+    { name: 'The lost reply', output: recovery ? 'The first dispatch was found and reused. One ticket exists.' : 'A second ticket was written for the same passenger.', pass: !!recovery },
+    { name: 'The demon’s correction', output: review ? 'The correction and its source went to review with a reproducing case.' : 'The draft changed the Library before anyone checked it.', pass: !!review },
+  ],
+};
+
+const relicStories: Record<string, string> = {
+  '0': 'In the copper plate, Nia finds an old drawing of the first bell.',
+  '1': 'The low tide reveals a knot from Arin’s ferry coat.',
+  '2': 'Someone tucked a corrected harvest ledger under the last blanket.',
+  '3': 'A piece of Traptrix’s visor still answers when the gems light up.',
+  '4': 'A letter under the beacon bears a seal cut in two.',
+  '5': 'The scribe hid a proof sheet with the smallest village’s name intact.',
+  '6': 'The herald kept a canceled rescue receipt behind the throne.',
+  '7': 'The queue log records a message that got through after the bell.',
+  '8': 'A portable scribe carries the missing half of the ferry seal.',
+  '9': 'A dated timetable holds a note written in Arin’s hand.',
+  '10': 'A painted bird sings a chime from the night Arin disappeared.',
+  '11': 'A clerk kept the original correction under the witness stand.',
+  'A': 'A bottle names a different stale pier. You can replay the second crossing now.',
+  '12': 'On the back of the recovered page is a blank space for a new author.',
+};
+
+function SoundButton({ enabled, change }: { enabled: boolean; change: () => void }) {
+  return <button className="hud-btn" aria-label={enabled ? 'Mute sounds' : 'Enable sounds'} onClick={change}>
+    <Icon name={enabled ? 'sound' : 'mute'} />
+  </button>;
+}
+
+function QuestBoard({ cleared, next, relics, close, open }: {
+  cleared: Set<string>; next?: string; relics: string[]; close: () => void; open: (id: string) => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  return <dialog className="spellbook world-board" ref={ref} aria-labelledby="expedition-title" onCancel={close}>
+    <div>
+      <header><h2 id="expedition-title">Expedition journal</h2>
+        <button aria-label="Close journal" onClick={close}><Icon name="close" /></button></header>
+      <p>{lessons.filter(lesson => cleared.has(lesson.id)).length} / {lessons.length} lesson encounters cleared · {relics.length} relics found</p>
+      {regions.map(region => {
+        const finished = region.story.every(id => cleared.has(id));
+        const available = finished || region.lessons.some(lesson => lesson.id === next);
+        return <details key={region.id} open={region.lessons.some(lesson => lesson.id === next) || undefined}>
+          <summary>{region.name} · {finished ? 'Restored' : available ? 'Open' : 'Beyond the current story'}</summary>
+          {region.lessons.map(lesson => <button className="book-quest" key={lesson.id} onClick={() => open(lesson.id)}
+            disabled={!available && !cleared.has(lesson.id)}>
+            <Icon name={cleared.has(lesson.id) ? 'check' : 'wand'} />
+            <span>{lesson.name}<small>{lesson.topic}</small></span>
+            <b>{cleared.has(lesson.id) ? 'Replay' : region.story.includes(lesson.id) ? 'Story' : 'Side quest'}</b>
+          </button>)}
+          {relics.includes(region.id) && <p>{relicStories[region.id]}</p>}
+        </details>;
+      })}
+      {relics.includes('A') && <button className="text-btn" onClick={() => open('ferry-return')}>Return to the ferry</button>}
+      {!next && <button className="text-btn" onClick={() => open('capstone')}>Become the Sage</button>}
+    </div>
+  </dialog>;
+}
+
+function Stage({ region, lessonId, restored, wisp, secret }: {
+  region: Region; lessonId: string; restored: boolean; wisp: boolean; secret?: () => void;
+}) {
+  const act = region.act.split(' ')[1];
+  return <div className={'battlefield atlas-scene act-' + act + (restored ? ' restored' : '')} data-scene={lessonId}>
+    <div className="stage-actors" aria-hidden="true">
+      <div className="actor player"><div className="sprite hero-sprite" />{wisp && <i className="wisp" />}</div>
+      <div className="actor atlas-traveler"><div className="road-sprite nia" /></div>
+      {restored && <span className="road-victory"><Icon name="check" /></span>}
+    </div>
+    {secret && <button className="atlas-secret" onClick={secret} aria-label="Inspect the glint">✧</button>}
+  </div>;
+}
+
+function Instrument({ lab, onClear, play, exportReport }: {
+  lab: Lab; onClear: () => void; play: (sound: Parameters<typeof chime>[0]) => void; exportReport?: boolean;
+}) {
+  const [inputs, choose] = useState(lab.fields.map(() => 0));
+  const [readings, setReadings] = useState<Reading[]>();
+  const [tested, setTested] = useState<number[]>();
+  function keepReport() {
+    if (!tested || !readings) return;
+    const artifact = {
+      version: 1,
+      quest: 'Become the Sage',
+      rules: lab.fields.map((field, i) => ({ decision: field.name, rule: field.options[tested[i]] })),
+      evidence: readings,
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(artifact, null, 2)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'emberfall-sage-commission.json';
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  return <form className="expedition-instrument" onSubmit={event => {
+    event.preventDefault();
+    const run = lab.check(inputs);
+    setTested(inputs);
+    setReadings(run);
+    const success = run.length > 0 && run.every(reading => reading.pass);
+    play(success ? 'clear' : 'miss');
+    if (success) onClear();
+  }}>
+    <p>{lab.task}</p>
+    <div className="instrument-controls">
+      {lab.fields.map((item, i) => <label key={item.name}>{item.name}
+        <select value={inputs[i]} onChange={event => {
+          const next = [...inputs];
+          next[i] = Number(event.target.value);
+          choose(next);
+        }}>{item.options.map((option, value) => <option key={option} value={value}>{option}</option>)}</select>
+      </label>)}
+      <button className="cast-btn" type="submit"><Icon name="wand" /> Run the test</button>
+    </div>
+    {readings && <ul className="expedition-readings" aria-label="Test results" aria-live="polite">{readings.map(reading =>
+      <li key={reading.name} data-pass={reading.pass}><strong>{reading.pass ? 'Pass' : 'Miss'} · {reading.name}</strong> {reading.output}</li>
+    )}</ul>}
+    {exportReport && readings?.every(reading => reading.pass) &&
+      <button type="button" className="text-btn" onClick={keepReport}>Save the apprentice’s report</button>}
+  </form>;
+}
+
+function SceneActions({ lesson, lab, display, win, play }: {
+  lesson?: Lesson; lab?: Lab; display: string; win: () => void; play: (sound: Parameters<typeof chime>[0]) => void;
+}) {
+  const [result, setResult] = useState('');
+  return <>
+    {lesson && <p>{lesson.brief}</p>}
+    {lab ? <Instrument lab={lab} onClear={win} play={play} exportReport={lab === capstone} />
+      : lesson && <div className="scene-actions" aria-label={display + ' actions'}>
+        {lesson.options.map(option => <button className="quest-move" key={option.action} onClick={() => {
+          setResult(option.works ? '' : option.result);
+          play(option.works ? 'clear' : 'miss');
+          if (option.works) win();
+        }}>{option.action}</button>)}
+      </div>}
+    {result && <p className="encounter-result" role="status">{result}</p>}
+  </>;
+}
+
+export default function Campaign({ requested, workshopVerified, onBack, onLibrary, onWorkshop, onExpeditions, wisp }: {
+  requested?: string; workshopVerified: boolean; onBack: () => void; onLibrary: (lesson?: Lesson) => void;
+  onWorkshop: (lesson?: string) => void; onExpeditions: () => void; wisp: boolean;
+}) {
+  const [save, update] = useState(() => {
+    const previous = readSave();
+    if (requested && workshopVerified && !previous.cleared.includes(requested)) previous.cleared.push(requested);
+    return previous;
+  });
+  const [journal, setJournal] = useState(false);
+  const [intro, setIntro] = useState(() => !requested && save.cleared.length === 0);
+  const [current, select] = useState(() => requested || save.current || story.find(id => !save.cleared.includes(id)) || 'capstone');
+  const [hint, setHint] = useState(false);
+  const [won, setWon] = useState(workshopVerified);
+  const [secret, setSecret] = useState('');
+  const [turn, setTurn] = useState(0);
+  const cleared = new Set(save.cleared);
+  const next = story.find(id => !cleared.has(id));
+  const lesson = lessons.find(entry => entry.id === current);
+  const region = regions.find(entry => entry.id === (current === 'ferry-return' ? 'A' : lesson?.region)) ?? regions[regions.length - 1];
+  const lab = current === 'capstone' ? capstone : labs[current];
+  const exercise = lesson?.name ?? (current === 'ferry-return' ? 'The Last Ferry · Second Crossing' : 'Become the Sage');
+  const restored = region.story.every(id => cleared.has(id));
+  const wonRelic = save.relics.includes(region.id);
+  const showExit = !next || lessons.find(entry => entry.id === next)?.region !== region.id;
+  const returnedToEnding = current === 'capstone' && cleared.has('capstone') && turn === 0 && !won;
+
+  useEffect(() => remember({ ...save, current }), [save, current]);
+  function reset() {
+    setWon(false);
+    setHint(false);
+    setSecret('');
+    setTurn(i => i + 1);
+  }
+  function clear() {
+    setWon(true);
+    update(previous => ({ ...previous, cleared: [...new Set([...previous.cleared, current])] }));
+  }
+  function play(sound: Parameters<typeof chime>[0]) {
+    if (save.sound) chime(sound);
+  }
+
+  function open(id: string) {
+    const destination = lessons.find(entry => entry.id === id);
+    setIntro(destination?.region !== region.id);
+    select(id);
+    setJournal(false);
+    reset();
+    window.scrollTo(0, 0);
+  }
+
+  function recoverRelic() {
+    update(previous => ({ ...previous, relics: [...new Set([...previous.relics, region.id])] }));
+    play('find');
+    setSecret(relicStories[region.id]);
+  }
+
+  return <main className="emberfall atlas-expedition" data-lesson={current}>
+    <header className="quest-hud">
+      <div className="location"><h1><Icon name="pin" />{region.name}</h1><span>{exercise}</span></div>
+      <nav aria-label="Expedition controls">
+        <button className="hud-btn" onClick={() => setJournal(true)}><Icon name="book" />Journal</button>
+        <SoundButton enabled={save.sound} change={() => update(previous => ({ ...previous, sound: !previous.sound }))} />
+      </nav>
+    </header>
+    <Stage key={region.id} region={region} lessonId={current} restored={won} wisp={wisp}
+      secret={restored && !wonRelic ? recoverRelic : undefined} />
+    <Dialogue speaker={intro || won || returnedToEnding ? 'Nia' : 'Sage'} hint={!won && !intro && lesson
+      ? <button className="hint-btn" aria-expanded={hint} onClick={() => setHint(!hint)}><Icon name="hint" />Hint</button> : undefined}>
+      {intro ? <>
+        <p className="act-label">{region.act}</p>
+        <p>{region.intro}</p>
+        <button className="cast-btn journey-next" onClick={() => setIntro(false)}>Begin the encounter <Icon name="arrow" /></button>
+      </> : returnedToEnding ? <div className="quest-clear">
+        <strong>You became the Sage</strong>
+        <p>Arin is home. The bell calls travelers to the inn, where your apprentice keeps the record of what happened.</p>
+        <div className="road-actions">
+          <button className="cast-btn" onClick={() => setJournal(true)}>Open the journal <Icon name="book" /></button>
+          <button className="text-btn" onClick={reset}>Replay the finale</button>
+        </div>
+      </div> : <>
+        <SceneActions key={current + ':' + turn} lesson={lesson} lab={lab} display={exercise} play={play} win={clear} />
+        {hint && <p className="insight">Look for evidence that carries into another case. {lesson?.action}</p>}
+        {won && <div className="quest-clear" role="status">
+          <strong>{current === 'capstone' ? 'You became the Sage' : 'Encounter cleared'}</strong>
+          {workshopVerified && current === requested && !turn && <p>Your verified Workshop spell takes effect.</p>}
+          {current === 'capstone'
+            ? <p>Nia lights the new bell. Arin’s name returns to the village register. Your apprentice keeps the first correction and waits for a traveler to challenge it.</p>
+            : <p>{restored && showExit ? region.exit : lesson?.options.find(option => option.works)?.result ?? 'The ferry sails within the deadline.'}</p>}
+          <div className="road-actions">
+            {current !== 'capstone' && <button className="cast-btn" onClick={() => open(next ?? 'capstone')}>
+              {next ? 'Continue the story' : 'Start the finale'} <Icon name="arrow" />
+            </button>}
+            <button className="text-btn" onClick={() => setJournal(true)}>See the journal</button>
+            <button className="text-btn" onClick={reset}>Replay</button>
+          </div>
+        </div>}
+      </>}
+      {secret && <p className="relic-discovery" role="status">{secret}</p>}
+      <div className="road-actions expedition-links">
+        <button className="text-btn" onClick={onExpeditions}>Open the Expedition Atlas</button>
+        {!won && cleared.has(current) && next && <button className="text-btn" onClick={() => open(next)}>Resume the story</button>}
+        <button className="text-btn" onClick={() => onLibrary(lesson)}>{lesson ? 'Study this lesson' : 'Open the Library'}</button>
+        {lesson && <button className="text-btn" onClick={() => onLibrary()}>Search all lessons</button>}
+        <button className="text-btn" onClick={() => onWorkshop(current === 'capstone' ? 'apprentice' : lesson?.id)}>
+          {current === 'capstone' ? 'Build the apprentice in Python' : 'Write a Python spell'}
+        </button>
+        <button className="text-btn" onClick={onBack}>Return to Bellwood</button>
+      </div>
+    </Dialogue>
+    {journal && <QuestBoard cleared={cleared} next={next} relics={save.relics} close={() => setJournal(false)} open={open} />}
+  </main>;
+}

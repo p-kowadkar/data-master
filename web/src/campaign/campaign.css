@@ -1,0 +1,109 @@
+.atlas-expedition { background: #080e23; }
+.atlas-scene { min-height: 360px; }
+.atlas-scene::before {
+  height: 155%;
+  background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/act-isles.webp');
+}
+.atlas-scene.act-II::before {
+  background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/act-archive.webp');
+}
+.atlas-scene.act-III::before {
+  background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/act-city.webp');
+}
+.atlas-scene.act-IV::before {
+  background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/act-frontier.webp');
+}
+.atlas-scene[data-scene='4.4']::before, .atlas-scene[data-scene='A.4']::before {
+  background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/coast.webp');
+}
+.atlas-scene[data-scene='3.1']::before {
+  background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/crypt.webp');
+}
+.atlas-scene[data-scene='4.7']::before, .atlas-scene[data-scene='7.3']::before {
+  background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/forge.webp');
+}
+.atlas-scene[data-scene='capstone']::before {
+  background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/bell-inn.webp');
+}
+.atlas-scene .atlas-traveler { left: 73%; }
+.atlas-scene.restored::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  left: 55%; top: 0;
+  width: 45%; height: 120%;
+  background: radial-gradient(ellipse at 65% 30%, #f4c87754 0%, transparent 65%);
+}
+.emberfall .atlas-secret {
+  position: absolute; z-index: 1; left: 52%; top: 24%;
+  min-width: 48px; min-height: 48px; border-radius: 50%;
+  color: #ffe1a2; background: #12203c85; box-shadow: 0 0 25px #d9a65666;
+  font-size: 34px;
+}
+.act-label, .relic-discovery { color: #ffdc83; font-size: .86em; }
+.relic-discovery { margin-top: 12px !important; }
+.expedition-links { border-top: 1px solid #f3c58742; padding-top: 8px; }
+.journey-next { margin-top: 13px; }
+.scene-actions, .instrument-controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.emberfall .quest-move {
+  flex: 1 1 230px; min-height: 48px; text-align: left; justify-content: flex-start;
+  padding: 10px 13px; border: 1px solid #9b875e;
+  border-radius: 6px; background: #0d1832; color: #fff0c8;
+}
+.emberfall .quest-move:hover { background: #29354f; }
+.encounter-result { border-left: 2px solid #eeaa73; padding: 5px 10px; background: #6e473538; }
+.quest-clear { margin: 15px 0 5px; padding: 12px 15px; border: 1px solid #4d9a89; border-radius: 6px; background: #122a3a; }
+.quest-clear > strong { color: #8df5d1; }
+.expedition-instrument { margin-top: 11px; }
+.instrument-controls { align-items: end; }
+.instrument-controls label { display: grid; gap: 6px; flex: 1 1 130px; color: #ffe3b4; font-size: .86em; }
+.instrument-controls select { padding: 8px; min-height: 44px; width: 100%; background: #10192e; border: 1px solid #6d7c9e; border-radius: 5px; color: #f1f5ff; font: inherit; }
+.expedition-readings { list-style: none; margin: 9px 0 0; padding: 0; display: grid; gap: 5px; }
+.expedition-readings li { padding: 5px 9px; background: #0e1933; border-left: 2px solid #e7aa80; font-size: .88em; overflow-wrap: anywhere; }
+.expedition-readings li[data-pass='true'] { border-color: #7ae4ba; }
+.world-board.spellbook { width: min(92vw, 640px); max-height: 90svh; }
+.world-board details { border-bottom: 1px solid #ffffff22; padding: 9px 0; }
+.world-board summary { cursor: pointer; }
+.academy {
+  min-height: 100svh; background: #0c1224; color: #ece5d3;
+  font-family: 'Nunito Sans Variable', sans-serif;
+}
+.academy-header {
+  display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 15px;
+  min-height: 200px; padding: 36px max(5vw, 20px) 25px;
+  background: linear-gradient(90deg, #10182ce8, #10182c62), url('../art/act-archive.webp') center 47%/cover;
+  border-bottom: 1px solid #71623d;
+}
+.academy-header p { margin: 0; color: #ffdf99; }
+.academy-header h1 { margin: 0; font: 56px/.98 'Jersey 10', Georgia, serif; color: #ffe6a5; }
+.academy-main { width: min(1100px, 95%); padding: 24px 0 48px; margin: auto; }
+.library-search, .library-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+.library-search label { display: grid; gap: 5px; flex: auto; }
+.library-search input, .library-search select {
+  color: #fff4d6; background: #10192e; border: 1px solid #7b7180; border-radius: 5px;
+  padding: 10px; width: 100%; font: inherit; min-height: 42px;
+}
+.academy-btn, .library-region button {
+  border: 1px solid #807553; background: #151c33; color: #ffe6a5; border-radius: 5px;
+  min-height: 42px; padding: 8px 13px; cursor: pointer; font: inherit;
+}
+.academy-btn:hover, .library-region button:hover { background: #222f4d; }
+.library-region h2 { margin-bottom: 10px; font-family: Georgia, serif; color: #ffe6a5; }
+.library-region > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 8px; }
+.library-region button { display: flex; align-items: center; text-align: left; gap: 9px; }
+.library-region button span { color: #9cd9dd; white-space: nowrap; }
+.result-count { color: #bac7df; }
+.academy .depth-viewer, .academy-paper {
+  margin-top: 15px; padding: clamp(14px, 4vw, 40px); width: 100%; overflow: hidden;
+  background: #f1e6cb; color: #282237; border-radius: 7px;
+}
+.academy .depth-body, .academy-paper { overflow-wrap: anywhere; }
+.academy .depth-body table, .academy-paper table { display: block; overflow: auto; }
+.academy pre, .academy .katex-display { overflow-x: auto; }
+.academy-paper a { color: #263a73; }
+@media (max-width: 740px) {
+  .atlas-scene { min-height: 310px; }
+  .atlas-expedition .quest-hud .location { max-width: 63%; }
+  .atlas-expedition .location span { display: block; margin-top: 4px; max-width: 23ch; }
+  .academy-header h1 { font-size: 44px; }
+}

@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent, ReactNode } from 'react';
-import { explain, loadJourney, quests, saveJourney } from './quests';
+import type { ReactNode } from 'react';
+import { explain, quests } from './quests';
 import type { Quest } from './quests';
+import { Dialogue, SpellEditor } from './Dialogue';
+import { loadJourney, saveJourney } from './journey';
+import BellwoodRoad from './BellwoodRoad';
+import { canTravel, isRoadSpell, locations, roadQuests } from './bellwood';
+import type { RoadPlace, RoadSave } from './bellwood';
 import { Icon, Scene } from './Scene';
 import { Ward } from './Ward';
 import { useMagic } from './magic';
-import type { Reading, Spell } from './magic';
+import type { Reading, RoadSpell, Spell } from './magic';
 import { chime } from './music';
 import '@fontsource/jersey-10/latin-400.css';
 import '@fontsource-variable/nunito-sans';
@@ -22,56 +27,10 @@ const lessons: Record<Spell, ReactNode> = {
     Try my spell. I think I missed a step…</>,
 };
 
-function SpellEditor({ quest, busy, cast, reading }: {
-  quest: Quest; busy: boolean; cast: (code: string) => void; reading?: Reading;
-}) {
-  const [code, setCode] = useState(quest.starter);
-  const input = useRef<HTMLTextAreaElement>(null);
-  const first = useRef(true);
-  const rows = quest.starter.split('\n').length;
-  const example = reading && Object.entries(reading.values)[0];
-  function keyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey || (rows === 1 && !e.shiftKey))) {
-      e.preventDefault();
-      if (!busy) cast(code);
-    } else if (e.key === 'Enter' && rows > 1 && !e.shiftKey) {
-      const el = e.currentTarget;
-      if (code.slice(0, el.selectionStart).trimEnd().endsWith(':')) {
-        e.preventDefault();
-        el.setRangeText('\n    ', el.selectionStart, el.selectionEnd, 'end');
-        setCode(el.value);
-      }
-    }
-  }
-  return <form className="spell-form" onSubmit={e => { e.preventDefault(); if (!busy) cast(code); }}>
-    <div className="incantation">
-      {quest.setup && <div className="given">
-        {example ? example[0] + ' = ' + JSON.stringify(example[1]) : quest.setup}<small>From Sage</small>
-      </div>}
-      <div className="spell-line">
-        <span aria-hidden="true">❯</span>
-        <textarea ref={input} rows={Math.min(6, Math.max(rows, code.split('\n').length))} aria-label="Python spell"
-          readOnly={busy} value={code} maxLength={300} spellCheck={false} autoCapitalize="off" autoCorrect="off"
-          onChange={e => setCode(e.target.value)} onKeyDown={keyDown}
-          onFocus={e => {
-            if (first.current && quest.id === 'demon') {
-              const el = e.target;
-              requestAnimationFrame(() => { if (el.value === quest.starter) el.setSelectionRange(7, 12); });
-            }
-            first.current = false;
-          }} />
-        <button className="reset-code" type="button" aria-label="Restore starter spell" disabled={busy}
-          title="Restore starter spell" onClick={() => { setCode(quest.starter); input.current?.focus(); }}>
-          <Icon name="reset" />
-        </button>
-      </div>
-    </div>
-    <button type="submit" className="cast-btn" disabled={busy}><Icon name="wand" />{busy ? 'Casting…' : 'Cast spell'}</button>
-  </form>;
-}
-
-function Book({ level, current, wisp, onClose, jump, onCoast }: {
+function Book({ level, current, wisp, road, onClose, jump, onCoast, travel, onLibrary, onCampaign, onWorkshop, onExpeditions }: {
   level: number; current: number; wisp: boolean; onClose: () => void; jump: (at: number) => void; onCoast: () => void;
+  road: RoadSave; travel: (place: RoadPlace) => void;
+  onLibrary: () => void; onCampaign: () => void; onWorkshop: () => void; onExpeditions: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -95,20 +54,36 @@ function Book({ level, current, wisp, onClose, jump, onCoast }: {
           {quest.example && <pre>{quest.example}</pre>}
         </details>}
       </div>)}
+      {level === quests.length && <>
+        <p><strong>Bellwood Road</strong></p>
+        <button className="other-route" onClick={() => travel(road.place)}>Continue Bellwood Road <Icon name="arrow" /></button>
+        <div className="road-book">
+          {(Object.keys(roadQuests) as RoadSpell[]).filter(id => canTravel(id, road)).map((id) =>
+            <div className="entry" key={id}>
+              <button className="book-quest" onClick={() => travel(id)}>
+                <Icon name={road.cleared.includes(id) ? 'check' : 'wand'} />
+                <span>{roadQuests[id].name}<small>{roadQuests[id].skill}</small></span>
+                <b>{road.cleared.includes(id) ? 'Replay' : 'Visit'}</b>
+              </button>
+              {road.cleared.includes(id) && <details>
+                <summary>What I learned</summary>
+                <p>{roadQuests[id].insight}</p>
+                <pre>{roadQuests[id].answer}</pre>
+              </details>}
+            </div>
+          )}
+        </div>
+      </>}
       <p>{wisp ? '✦ Moon wisp found. It travels with you.' : 'A villager whispers, “Have you looked at the moon?”'}</p>
+      <div className="road-actions">
+        <button className="other-route" onClick={onLibrary}>Open the Library <Icon name="arrow" /></button>
+        <button className="other-route" onClick={onWorkshop}>Visit the Workshop <Icon name="arrow" /></button>
+        <button className="other-route" onClick={onExpeditions}>Open the Expedition Atlas <Icon name="arrow" /></button>
+        {road.cleared.includes('toll') && <button className="other-route" onClick={onCampaign}>Continue The Second Bell <Icon name="arrow" /></button>}
+      </div>
       <button className="other-route" onClick={onCoast}>Explore the Attention Route <Icon name="arrow" /></button>
     </div>
   </dialog>;
-}
-
-function Dialogue({ children, hint }: { children: ReactNode; hint?: ReactNode }) {
-  return <section className="dialogue" aria-label="Sage’s guidance">
-    <div className="sage-frame"><div className="sprite sage-sprite" role="img" aria-label="Sage" /></div>
-    <div className="dialogue-body">
-      <header><h2>Sage</h2><span className="rule" />{hint}</header>
-      {children}
-    </div>
-  </section>;
 }
 
 function Encounter({ quest, wisp, discover, play, onWin, onNext, cast, busy, setBusy }: {
@@ -222,12 +197,17 @@ function Encounter({ quest, wisp, discover, play, onWin, onNext, cast, busy, set
   </>;
 }
 
-export default function Adventure({ onCoast }: { onCoast: () => void }) {
-  const cast = useMagic();
+export default function Adventure({ active, onCoast, onLibrary, onCampaign, onWorkshop, onExpeditions }: {
+  active: boolean; onCoast: () => void; onLibrary: () => void; onCampaign: () => void; onWorkshop: () => void;
+  onExpeditions: () => void;
+}) {
+  const cast = useMagic(active);
   const [busy, setBusy] = useState(false);
   const [journey, setJourney] = useState(loadJourney);
   const [at, setAt] = useState(journey.cleared);
+  const [drafts, setDrafts] = useState<Partial<Record<RoadSpell, string>>>({});
   const [book, setBook] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
   const quest = quests[at];
   const vault = quest && at >= 3;
   useEffect(() => saveJourney(journey), [journey]);
@@ -237,12 +217,24 @@ export default function Adventure({ onCoast }: { onCoast: () => void }) {
     window.scrollTo(0, 0);
   }
   const leave = () => { setBook(false); onCoast(); };
+  const study = () => { setBook(false); onLibrary(); };
+  const expedition = () => { setBook(false); onCampaign(); };
+  function travel(place: RoadPlace) {
+    if (busy || journey.cleared < quests.length || !canTravel(place, journey.road)) return;
+    setJourney(state => ({ ...state, road: { ...state.road, place } }));
+    jump(quests.length);
+    requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
+  }
+  function play(sound: Parameters<typeof chime>[0]) {
+    if (journey.sound) chime(sound);
+  }
+  const place = journey.road.place;
 
-  return <main className={'emberfall' + (vault ? ' vault' : '')}>
+  return <main className={'emberfall' + (vault ? ' vault' : '') + (!quest ? ' bellwood' : '')}>
     <header className="quest-hud">
       <div className="location">
-        <h1><Icon name="pin" />{vault ? 'The Sunken Vault' : 'Emberfall Village'}</h1>
-        <span>{quest ? 'Quest ' + (at + 1) + ' · ' + quest.name : 'Chapter complete'}</span>
+        <h1 tabIndex={-1} ref={heading}><Icon name="pin" />{quest ? (vault ? 'The Sunken Vault' : 'Emberfall Village') : locations[place]}</h1>
+        <span>{quest ? 'Quest ' + (at + 1) + ' · ' + quest.name : isRoadSpell(place) ? roadQuests[place].objective : 'Bellwood Road'}</span>
       </div>
       <nav aria-label="Game controls">
         <button className="hud-btn" disabled={busy} onClick={() => setBook(true)}><Icon name="book" />Spellbook</button>
@@ -255,21 +247,21 @@ export default function Adventure({ onCoast }: { onCoast: () => void }) {
     </header>
     {quest ? <Encounter key={at} quest={quest} wisp={journey.wisp} cast={cast} busy={busy} setBusy={setBusy}
       discover={() => setJourney(j => ({ ...j, wisp: true }))}
-      play={sound => { if (journey.sound) chime(sound); }}
+      play={play}
       onWin={() => setJourney(j => ({ ...j, cleared: Math.max(j.cleared, at + 1) }))}
       onNext={() => jump(at + 1)} />
-      : <>
-        <Scene won={false} wisp={journey.wisp} effect="" />
-        <Dialogue>
-          <p><strong>Emberfall is safe.</strong> You’ve learned five skills, from speaking a spell to training a neural network.
-            A boat waits for us on the coast. Or shall we tell the tale again?</p>
-          <div className="closing">
-            <button className="cast-btn" onClick={leave}>Sail to the Attention Route <Icon name="arrow" /></button>
-            <button className="text-btn" onClick={() => jump(0)}>Replay the story</button>
-          </div>
-        </Dialogue>
-      </>}
-    {book && <Book level={journey.cleared} current={at} wisp={journey.wisp}
-      onClose={() => setBook(false)} jump={jump} onCoast={leave} />}
+      : <BellwoodRoad road={journey.road} wisp={journey.wisp} busy={busy} setBusy={setBusy}
+        travel={travel} cast={cast} play={play} onCoast={leave} onCampaign={expedition} drafts={drafts}
+        draft={(id, source) => setDrafts(previous => ({ ...previous, [id]: source }))}
+        clear={id => setJourney(state => ({
+          ...state, road: { ...state.road, cleared: [...new Set([...state.road.cleared, id])] },
+        }))}
+        clue={item => setJourney(state => ({
+          ...state, road: { ...state.road, clues: [...new Set([...state.road.clues, item])] },
+        }))} />}
+    {book && <Book level={journey.cleared} current={at} wisp={journey.wisp} road={journey.road}
+      onClose={() => setBook(false)} jump={jump} travel={travel} onCoast={leave}
+      onLibrary={study} onCampaign={expedition} onWorkshop={() => { setBook(false); onWorkshop(); }}
+      onExpeditions={() => { setBook(false); onExpeditions(); }} />}
   </main>;
 }

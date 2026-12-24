@@ -79,21 +79,3 @@ export function explain(quest: Spell, readings: Reading[]) {
   return 'At heat ' + values.heat + ' we need to ' + target + '. ' +
     (values.heat === 5 ? 'The trap starts at 5. Does > include 5 itself?' : 'Check which branch runs for this heat.');
 }
-
-const KEY = 'aiatlas:emberfall:v1';
-export function loadJourney() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
-    return {
-      cleared: Number.isInteger(saved.cleared) ? Math.min(quests.length, Math.max(0, saved.cleared)) : 0,
-      wisp: saved.wisp === true,
-      sound: saved.sound !== false,
-    };
-  } catch {
-    return { cleared: 0, wisp: false, sound: true };
-  }
-}
-
-export function saveJourney(journey: ReturnType<typeof loadJourney>) {
-  try { localStorage.setItem(KEY, JSON.stringify(journey)); } catch { /* Private mode can be memory-only. */ }
-}

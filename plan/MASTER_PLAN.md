@@ -22,7 +22,7 @@ By the last expedition, you can build the intelligence that has guided you throu
 | Which subjects exist at each depth? | [Content index](CONTENT_INDEX.md) |
 | How should a fresh Claude or Codex session begin? | [Working handoff](KICKOFF_PROMPT.md) |
 
-**Current baseline.** AI Atlas is an open-source, browser-first learning adventure. The [Attention Route](../web/README.md) has five stops. The Silent Lighthouse has a signal experiment, an executable Python trial and a persistent road unlock. Attention also offers five readable depths. [The Last Ferry and the actor–critic exercise](../volumes/AppendixA_Agent_Layer.md#a4-multi-agent-orchestration) run from the curriculum. The first-time player study, expanded map, companion, Sage service, Workshop and multiplayer features are future stages.
+**Current baseline.** AI Atlas is an open-source browser RPG with an end-to-end solo story. Emberfall and Bellwood Road use executable Python, and the [campaign](CAMPAIGN.md) gives all 115 lessons an encounter and a Library entry. The earlier [Attention Route](../web/README.md) offers its Python trial independently. Learner studies, more detailed instruments, live Sage authoring and multiplayer are future stages.
 
 **First decision to test.** Can a new player cast a spell without coaching, adapt it when an enemy changes, and explain a later victory in their own words? Test that before expanding to all 115 concepts.
 
@@ -81,7 +81,7 @@ The player navigates five places. The **World** hosts the campaign, the **Worksh
 
 ## Campaign and curriculum
 
-[The second bell](CAMPAIGN.md) is the proposed story. The player follows Nia’s missing brother through a world where an enchanted bell erases voices. By the ending the player can build a Sage capable of examining a disputed claim, making a correction and helping somebody else learn. [Bellwood Road](BELLWOOD_ROAD.md) fills the beginner gap before array programming.
+[The Second Bell](CAMPAIGN.md) is the story. The player follows Nia’s missing brother through a world where an enchanted bell erases voices. In the finale the player equips an apprentice with rules for evidence, recovery and reviewing corrections. [Bellwood Road](BELLWOOD_ROAD.md) fills the beginner gap before array programming.
 
 | Act | Regions in travel order | Full lesson designs | What changes |
 | --- | --- | ---: | --- |
@@ -111,6 +111,8 @@ In the [framework workshops](../volumes/AppendixA_Agent_Layer.md#a5-agent-framew
 - **Rewards** favor tools, travel, personal keepsakes and new dialogue. A clear grants the lasting world change once. A repeat can reveal a new clue without paying the same reward twice. Hints cost nothing and a failure never consumes a scarce resource.
 
 ### Your companion
+
+The Workshop’s playable apprentice uses code the player verified in seven lessons. It connects source selection, timely evidence, dispatch recovery, memory, scouting, independent evaluation and tool limits. The rescue rehearsal and its standalone Python export use local fixtures. Connectors for hosted models fit behind those same interfaces in a future service.
 
 Your apprentice begins with a notebook and a habit of making plausible mistakes. Teach it by building capabilities in the Workshop. Each upgrade has an observable test and a way to inspect or undo it.
 

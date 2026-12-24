@@ -1,6 +1,6 @@
 # Bellwood Road | Chapter design and implementation brief
 
-**Proposed next release · 23 December 2026** · [Campaign](CAMPAIGN.md) · [Build order](BUILD_PLAN.md)
+**Playable Chapter I opening** · [Campaign](CAMPAIGN.md) · [Build order](BUILD_PLAN.md)
 
 This chapter follows the five playable Emberfall encounters. It bridges the jump from printing a spell to working with arrays in [0.1](../volumes/Part0_Prerequisites_Tooling.md). These are new introductory exercises. Keep their evidence separate from completing the full Python for ML lesson.
 
@@ -133,4 +133,4 @@ The empty ledger is valid. On failure restore the wagon before the disputed char
 | Art and feedback | [Scene](../web/src/rpg/Scene.tsx), [battle styles](../web/src/rpg/emberfall.css) | Inn, road and camp backgrounds, Nia and Pip portraits, distinct wagon tags, phantom collector, paid and unpaid lantern states. Reuse existing hero, Sage, wisp, speech and audio controls. Make every state legible without color or sound. |
 | Regression | [Web guide](../web/README.md) | Play from a clean profile and a completed Emberfall save at 360 px and desktop width. Test keyboard, touch, motion reduction, a failed cast, reload at camp, expert rescue, secret, return, older route and full replay. |
 
-**First merge target** · Inn, signpost and BR1 with the saved route choice and index-error feedback. Ship the remaining road encounters behind that working loop. Keep the existing end screen as a fallback until the inn can safely resume an older save.
+**Implementation** · The inn, five encounters, hidden wagon, toll and bakery return are available from a completed Emberfall save. The launch house is the chapter ending. The suggested time and delayed learning effect still need learner observations.

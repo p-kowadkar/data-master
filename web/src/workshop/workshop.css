@@ -1,0 +1,72 @@
+.atlas-workshop .academy-header {
+  background: linear-gradient(90deg, #10182cec, #10182c6e), url('../art/forge.webp') center 45%/cover;
+}
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: clamp(12px, 3vw, 30px);
+  margin-top: 18px;
+}
+.bench-description, .bench-editor {
+  border: 1px solid #76654a;
+  border-radius: 8px;
+  min-width: 0;
+  padding: clamp(14px, 2.4vw, 22px);
+  background: #141c33;
+}
+.bench-description h2 { margin: 0 0 10px; font: 36px/1 'Jersey 10', Georgia, serif; color: #ffe2a8; }
+.bench-description .camp-topic { margin: 0 0 5px; color: #c4d2e9; }
+.bench-example, .bench-feedback details, .bench-help {
+  border: 1px solid #75684f;
+  border-radius: 5px;
+  background: #0b162c;
+  margin-top: 10px;
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+}
+.bench-example p, .bench-feedback p { margin: 7px 0 0; }
+.bench-help summary, .bench-feedback summary { cursor: pointer; font-weight: 700; color: #ffe0a0; }
+.bench-editor label { display: block; margin-bottom: 6px; color: #f4dfb3; font-weight: 700; }
+.bench-editor textarea {
+  color: #e0faf4;
+  background: #071221;
+  border: 1px solid #6b8798;
+  border-radius: 5px;
+  padding: 12px;
+  min-height: 210px;
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  font: 15px/1.5 Consolas, monospace;
+  tab-size: 4;
+  display: block;
+}
+.atlas-workshop pre { margin: 8px 0 0; white-space: pre-wrap; color: #baf3e4; font: 14px/1.5 Consolas, monospace; }
+.atlas-workshop code { color: #baf3e4; }
+.bench-editor .library-actions { margin-top: 11px; }
+.atlas-workshop .bench-primary { background: #f0c66a; color: #271529; border-color: #ffe39a; font-weight: 800; }
+.atlas-workshop .bench-primary:hover { background: #ffdf96; }
+.bench-editor button:disabled { opacity: .50; cursor: wait; }
+.bench-feedback { padding: 4px 0; }
+.bench-feedback > p strong { color: #9fefcf; }
+.bench-filters, .bench-share { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 15px; margin-top: 13px; }
+.bench-share input {
+  min-width: 0; flex: 1 1 140px; color: #fff4d6; background: #10192e;
+  border: 1px solid #7b7180; border-radius: 5px; padding: 10px; font: inherit;
+}
+.atlas-workshop .library-region small { color: #a4edc4; margin-left: auto; }
+.bench-apprentice-link { margin-left: 8px; }
+.apprentice-project h2 { margin-bottom: 4px; color: #ffe1a2; font: 38px/1 'Jersey 10', Georgia, serif; }
+.apprentice-project > p { max-width: 65ch; }
+.apprentice-modules { list-style: none; padding: 0; display: grid; gap: 8px; }
+.apprentice-modules li {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  border: 1px solid #65718d; border-radius: 6px; background: #141c33; padding: 9px 12px;
+}
+.apprentice-modules small { display: block; color: #c8d8e8; }
+.apprentice-project .academy-btn:disabled { opacity: .55; cursor: default; }
+@media (max-width: 680px) {
+  .workbench { grid-template-columns: minmax(0, 1fr); }
+  .bench-description h2 { font-size: 31px; }
+  .bench-editor textarea { font-size: 16px; }
+}

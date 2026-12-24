@@ -16,7 +16,7 @@ Write future encounters around a character in trouble, a skill Sage can demonstr
 
 ## After Emberfall
 
-The next planned chapter is [Bellwood Road](BELLWOOD_ROAD.md). Its inn, road, camp, phantom toll keeper and changed return case establish how the player travels between encounters. The [full campaign](CAMPAIGN.md) carries the same loop into all fourteen regions. The existing coastal route remains directly accessible from the spellbook.
+In [Bellwood Road](BELLWOOD_ROAD.md), the inn, road, camp and phantom toll keeper establish how the player travels between encounters. The bakery returns to the same ledger with a different rule. The [full campaign](CAMPAIGN.md) carries the same loop into all fourteen regions.
 
 ## The coastal expedition
 

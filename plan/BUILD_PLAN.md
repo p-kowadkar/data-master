@@ -12,12 +12,17 @@
 
 ## Baseline
 
-**23 December 2026** · The browser build includes Emberfall and the existing coast. Bellwood Road, the 115 expanded lesson quests, the automated Sage service and shared-world play are designs. The [quest catalogue](CAMPAIGN.md) and [next chapter](BELLWOOD_ROAD.md) describe the target.
+The browser build includes Emberfall, Bellwood Road, the coast, and The Second Bell through the finale. Bellwood Road leads to the Launchpad. The 115 curriculum encounters use authored incident outcomes and 31 local instruments. The Library exposes 575 depths from the original volumes. The delivery table records the intended expansions in simulation depth, tooling and services.
 
 | Stage | Status | Evidence in the repository |
 | Emberfall | Playable solo | [Story and controls](../web/src/rpg/Adventure.tsx), [ward](../web/src/rpg/Ward.tsx), [Python exercises](../web/src/rpg/spells.py), [tests](../web/tools/test_spells.py) |
-| Campaign catalogue | Design coverage checked | [115 lesson designs](CAMPAIGN.md) and [volume comparison](../web/tools/validate_campaign.py) |
-| Bellwood Road | Next build | [Five encounter briefs, a secret and a return](BELLWOOD_ROAD.md) |
+| Second Bell campaign | Playable solo | [115 lesson encounter cases](../web/src/campaign/cases.txt), [instruments](../web/src/campaign/labs.ts), [quest catalogue](CAMPAIGN.md) and [coverage check](../web/tools/validate_campaign.py) |
+| Library | All 115 lessons and 575 depths available | [Search and lesson reader](../web/src/campaign/Library.tsx) |
+| Workshop | Playable solo | [115 Python challenges](../web/src/workshop/exercises.txt), [14 changed return patrols](../web/src/workshop/returns.txt), local drafts, private challenge links and portfolio exports |
+| Apprentice project | Playable solo | [Seven player-written components](../web/src/workshop/Apprentice.tsx), [six integrated rescue scenarios](../web/src/workshop/project.py) and portable Python export |
+| Expedition Atlas | Playable browser game | [Fourteen seeded dungeons](../web/src/expedition/Expeditions.tsx), alternate trails, gear, shared scenarios, journal and final expedition |
+| Crew dispatch | Playable with shared briefings or solo | [Navigator and lookout](../web/src/expedition/Crew.tsx) solve the same stale-report case through private links and report codes |
+| Bellwood Road | Playable solo | [Travel and encounters](../web/src/rpg/BellwoodRoad.tsx), [spell checks](../web/src/rpg/road.py), [fixtures](BELLWOOD_ROAD.md) |
 | --- | --- | --- |
 | A · Source to screen | Implemented | [Parser](../pipeline/parse_nodes.py), [extractor](../web/tools/extract_depths.py), [depth viewer](../web/src/atlas/DepthViewer.tsx) and [Attention depth file](../web/public/depths/attention.json) |
 | B · Local numerical execution | Implemented | [Pyodide and NumPy](../web/src/atlas/pyodide.ts) load on demand. The original test recorded roughly 6.85 seconds cold and 1 ms warm on one machine. Remeasure on target devices. |
@@ -46,13 +51,21 @@ Ship vertical slices that a player can finish. A release starts at a saved desti
 | 7 · Full catalogue | All primary and optional lesson quests can be completed and replayed | Fill remaining side stories alongside each act. At release compare shipped manifests against all 115 IDs, play through the story from a fresh profile and exercise every optional quest independently. |
 | Ongoing · Sage and community | Reviewed rumors, shared cases, then optional cooperative restorations | H can begin with one saved source after the first packs. J requires replay and consent controls. Offer solo paths throughout. Defer simultaneous multiplayer until a specific encounter benefits from it. |
 
-### Immediate backlog
+### Bellwood Road implementation checklist
 
 1. **Save compatibility and inn.** Write migration tests first. Give current finishers the inn welcome and preserve the old coast entrance. Let a new player start in the demon fight without a registration or planning screen.
 2. **One route and one spell.** Deliver the signpost with a short walk, bindings for the new list operations and one useful out-of-range response. Verify the sign moves only after success. Check touch, keyboard and reduced motion.
 3. **One optional discovery.** Add Nia, the owner lookup, the drawing and its two discovery paths. Let a player return to the road without opening a checklist.
 4. **Practice and boss.** Add lamp iteration, the apprentice’s return-value exercise, the toll ledger and the bakery variation. Cover silent success, missing keys, repeated charges and equivalent solutions.
 5. **Playtest and scale.** Offer an unprompted playthrough to a beginner and an experienced programmer. Record which action they try first, where they ask for help and whether they adapt the rule later. Fix misleading feedback and unreachable states before copying the mechanic to other regions.
+
+**Browser verification.** The production chapter ran from legacy Emberfall saves through the toll and bakery. The checks covered old clear counts 0–5, the fresh opening through Traptrix, finding the hidden wagon with and without a wisp, wrong spells, ledger playback, session drafts, reload at camp, narrow layouts and a Python runtime restart. Learner observations are pending.
+
+**Campaign verification.** A production playthrough started at the Bellwood launch house, completed all 61 story encounters and all 54 side encounters, replayed the ferry, exported the apprentice’s report and restored the ending after reload. The journal retained all 115 clears. An additional browser check loaded all 575 lesson depths and enumerated the configurations of all 31 lesson instruments and the ferry return. Each instrument had passing and failing configurations. The Library search and glossary were checked on a narrow viewport.
+
+**Workshop verification.** The production Pyodide worker passed 392 expectations across 115 lesson scrolls and 14 return patrols. A desktop and mobile playthrough checked wrong and correct submissions, draft reload, a verified spell clearing its encounter, a changed patrol and returning to Emberfall. The apprentice passed six integration incidents inside the game and after exporting and running its Python program outside the browser.
+
+**Expedition verification.** The test suite enumerates valid and invalid decisions for 10,808 generated rooms. It completes both routes in each district and both final expedition routes. Manual browser play covered the map, paid costs after a miss, found a hidden cache, cleared both boss phases, reviewed the miss in the Journal, combined the navigator and lookout reports, dispatched a valid crew, and reached the ending of a linked final expedition.
 
 ### Proposed runtime and saves
 
@@ -166,6 +179,8 @@ Pilot the Great Context Collapse, then a guild city with individually testable j
 **Acceptance.** Two players can contribute independently, restore the same city and replay the event later. A solo player can reach the same outcome. A public export omits private notes and answer keys. Shared competitive results need independent verification before they are trusted.
 
 ### K · Become the Sage
+
+The coding route is available from the finale and the Workshop. It assembles seven verified Python spells, runs six rescue incidents and exports a single reproducible Python program. The dialogue route remains available with its smaller report export.
 
 Use the [final expedition](MASTER_PLAN.md#the-final-expedition--become-the-sage) as the integration test. Supply a self-contained source bundle, tools, budget and held-out cases. The player's system must cite evidence, handle uncertainty, reject a false claim, recover from failure and leave another player a solvable challenge.
 

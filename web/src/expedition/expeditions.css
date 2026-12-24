@@ -1,0 +1,222 @@
+.voyage {
+  --route-ink: #fff2d4;
+  --route-subtle: #c4d6e2;
+  --route-gold: #ffd288;
+  --route-teal: #94f2cd;
+  min-height: 100svh;
+  padding-bottom: 38px;
+  color: var(--route-ink);
+  background: #0a1225;
+  font-family: 'Nunito Sans Variable', system-ui, sans-serif;
+}
+.voyage :where(h1, h2, h3, p) { margin: 0; }
+.voyage :where(button, select, input):focus-visible { outline: 2px solid #94f2cd; outline-offset: 3px; }
+.voyage h1, .voyage h2 { font: 400 42px/.93 'Jersey 10', Georgia, serif; }
+.voyage h3 { font: 400 26px/1 'Jersey 10', Georgia, serif; color: #ffda9f; }
+.voyage-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px max(3vw, 18px);
+  background: #101a2f;
+  border-bottom: 1px solid #bb945a72;
+  position: relative;
+  z-index: 2;
+}
+.voyage-brand, .voyage-top nav, .voyage-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.voyage-brand svg { color: #ffd288; width: 28px; height: 28px; }
+.voyage-brand p { color: var(--route-gold); font-weight: 750; font-size: 13px; margin-bottom: 3px; }
+.voyage-primary, .voyage-secondary, .voyage-link, .voyage-routes button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  min-height: 41px;
+  padding: 8px 13px;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 700;
+}
+.voyage :where(button):disabled { opacity: .55; cursor: default; }
+.voyage-secondary { background: #15243b; color: #ffddb0; border: 1px solid #a17c59; }
+.voyage-secondary:hover:enabled, .voyage-secondary[aria-pressed='true'] { background: #294058; color: white; border-color: #ffdb9f; }
+.voyage-primary { background: linear-gradient(#ffe3a0, #ffba62); color: #33212b; border: 1px solid #ffde93; box-shadow: 0 3px #945235; }
+.voyage-primary:hover:enabled { background: #ffe3a0; }
+.voyage-link { color: #a6f2e2; border: 0; padding-inline: 2px; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+.voyage-map {
+  min-height: clamp(340px, 64vh, 675px);
+  margin: 0 auto;
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  overflow: auto;
+  background: #132f48;
+  border-bottom: 1px solid #536279;
+}
+.voyage-map-caption {
+  position: sticky;
+  left: 0;
+  width: min(100%, 100vw);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 10px max(3vw, 16px);
+  background: #091a2de8;
+  border-bottom: 1px solid #b79869;
+  font-size: 14px;
+  pointer-events: none;
+}
+.voyage-map-caption strong { color: var(--route-teal); }
+.voyage-markers {
+  position: relative;
+  min-width: 740px;
+  min-height: clamp(340px, 64vh, 675px);
+  background: linear-gradient(180deg, #11192f42, transparent 20%, transparent 75%, #0b142967),
+    url('../art/expedition-map.webp') center center / 100% 100%;
+}
+.voyage-markers button {
+  font: 400 21px/1 'Jersey 10', Georgia, serif;
+  color: #fff1c7;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 2;
+  isolation: isolate;
+}
+.voyage-markers button:hover, .voyage-markers button[aria-pressed='true'] { z-index: 4; }
+.map-pin {
+  width: 30px; height: 30px;
+  display: grid; place-items: center;
+  background: #102542; border: 2px solid #ffd891; border-radius: 9px;
+  color: #ffda93; box-shadow: 0 0 16px #401c17bf;
+}
+.map-label {
+  white-space: nowrap;
+  background: #0b1b32ee; padding: 4px 7px 5px;
+  border: 1px solid #a1875c; border-radius: 4px;
+}
+.voyage-markers button[aria-pressed='true'] .map-pin, .voyage-markers button:hover .map-pin {
+  background: #ffe0a2; color: #251a32; box-shadow: 0 0 0 5px #ffdc7c3b, 0 0 21px #fcb754;
+}
+.voyage-markers button[data-restored='true']:not([aria-pressed='true']) .map-pin { color: #affbdd; border-color: #8eefc4; background: #123b47; }
+.voyage-card {
+  width: min(1070px, calc(100% - 34px));
+  margin: 18px auto 0;
+  padding: clamp(16px, 3vw, 28px);
+  background: #14213a;
+  border: 1px solid #b78c61;
+  border-radius: 8px;
+  box-shadow: 0 5px 18px #0207167a, inset 0 0 0 3px #1a2944;
+}
+.voyage-card > header {
+  display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;
+  margin-bottom: 12px;
+}
+.voyage-card > p { margin-bottom: 12px; max-width: 75ch; }
+.voyage-kicker { color: #b8d9e9; font-weight: 750; font-size: 13px; margin-bottom: 6px !important; }
+.voyage-card label { display: grid; gap: 4px; color: var(--route-subtle); font-size: 14px; min-width: 0; }
+.voyage-card :where(select, input) {
+  min-height: 41px; width: 100%; padding: 7px 10px; color: #fff0d5; border-radius: 5px;
+  background: #0e172c; border: 1px solid #8190a0; font: inherit;
+}
+.voyage-card .voyage-actions { align-items: flex-end; }
+.voyage-hint { color: #c5e0f0; margin: 10px 0 0; font-size: 14px; }
+.voyage-share { margin-top: 12px; }
+.voyage-share summary { cursor: pointer; color: #ffe0a7; }
+.voyage-share label, .crew-briefing p { margin: 8px 0; }
+.daily-expedition h2 { font-size: 29px; }
+.dungeon-stage {
+  height: clamp(235px, 44vh, 485px);
+  background: linear-gradient(180deg, #11152a22 59%, #0a1225), url('../art/act-isles.webp') center 54% / cover;
+  position: relative;
+}
+.expedition-region-2 .dungeon-stage, .expedition-region-3 .dungeon-stage {
+  background-image: linear-gradient(180deg, #11152a22 59%, #0a1225), url('../art/crypt.webp');
+}
+.expedition-region-4 .dungeon-stage, .expedition-region-A .dungeon-stage {
+  background-image: linear-gradient(180deg, #11152a22 59%, #0a1225), url('../art/coast.webp');
+}
+.expedition-region-5 .dungeon-stage, .expedition-region-6 .dungeon-stage {
+  background-image: linear-gradient(180deg, #11152a22 59%, #0a1225), url('../art/act-archive.webp');
+}
+.expedition-region-7 .dungeon-stage, .expedition-region-8 .dungeon-stage, .expedition-region-9 .dungeon-stage {
+  background-image: linear-gradient(180deg, #11152a22 59%, #0a1225), url('../art/act-city.webp');
+}
+.expedition-region-10 .dungeon-stage, .expedition-region-11 .dungeon-stage, .expedition-region-12 .dungeon-stage {
+  background-image: linear-gradient(180deg, #11152a22 59%, #0a1225), url('../art/act-frontier.webp');
+}
+.dungeon-cast {
+  width: min(100%, 950px); margin-inline: auto; position: absolute;
+  inset: auto 0 47px;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding: 0 13%;
+}
+.dungeon-cast .sprite { width: clamp(95px, 19vw, 230px); filter: drop-shadow(0 7px 4px #060b21b3); }
+.dungeon-hidden { visibility: hidden; }
+.dungeon-banished { opacity: .18; }
+.dungeon-bolt {
+  position: absolute; top: 37%; left: 42%; font-size: 40px; color: #aceeea;
+  text-shadow: 0 0 23px #5beef0; animation: expedition-hit .6s ease-out both;
+}
+@keyframes expedition-hit { 0% { transform: translateX(-60px); opacity: .2; } 70% { opacity: 1; } 100% { transform: translateX(90px); opacity: 0; } }
+.voyage-vitals {
+  position: absolute; bottom: 4px; inset-inline: 0;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+}
+.voyage-vitals span { padding: 5px 9px; border: 1px solid #b19875; border-radius: 5px; background: #101a2fed; font-size: 14px; }
+.voyage-vitals b { color: #ffcf87; }
+.voyage-path { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 15px; padding: 0; list-style: none; }
+.voyage-path li { display: flex; align-items: center; gap: 4px; font-size: 14px; border: 1px solid #627894; padding: 5px 8px; border-radius: 5px; }
+.voyage-path li[data-state='current'] { border-color: #ffdb96; color: #ffdb96; }
+.voyage-path li[data-state='passed'] { border-color: #83ac9c; color: #afe7c9; }
+.voyage-path svg { width: 14px; }
+.voyage-routes, .crew-briefing { display: flex; flex-wrap: wrap; gap: 10px; }
+.voyage-routes button {
+  align-items: start; flex-direction: column; text-align: left; flex: 1 1 245px;
+  color: #fff1cd; background: #0e1b36; border: 1px solid #9f815d;
+}
+.voyage-routes button:hover { background: #26354c; }
+.voyage-routes strong { font-size: 20px; }
+.voyage-routes span { color: #cfddf0; }
+.voyage-target { color: #ffdf9d; font-weight: 750; margin-top: 6px !important; }
+.voyage-evidence { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 12px 0; }
+.voyage-evidence li { background: #0d192c; border: 1px solid #516986; padding: 7px 9px; border-radius: 5px; }
+.dungeon-controls { display: flex; flex-wrap: wrap; gap: 9px; align-items: flex-end; margin: 12px 0; }
+.dungeon-controls label { flex: 1 1 130px; }
+.voyage-report {
+  background: #342739; border: 1px solid #d49383; border-radius: 6px; padding: 10px 13px; margin: 12px 0;
+}
+.voyage-report[data-pass='true'] { background: #153a42; border-color: #8be0c3; }
+.voyage-note { color: #a8ead0; }
+.voyage-import { max-width: 420px; margin: 10px 0; }
+.museum, .crew-briefing > div { padding: 13px; border: 1px solid #768397; border-radius: 5px; background: #101b30; }
+.museum { margin: 14px 0; }
+.museum summary { cursor: pointer; color: #ffdeb2; padding-top: 8px; }
+.voyage-replays { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.crew-briefing { margin-top: 13px; }
+.crew-briefing > div { flex: 1 1 220px; }
+.crew-briefing ul { padding-left: 17px; margin: 7px 0 0; }
+@media (max-width: 670px) {
+  .voyage-top { align-items: flex-start; flex-direction: column; }
+  .voyage-top nav { gap: 6px; }
+  .voyage h1, .voyage h2 { font-size: 34px; }
+  .voyage-markers { min-width: 680px; }
+  .voyage-map-caption { padding: 6px 9px; font-size: 12px; }
+  .voyage-markers button { font-size: 17px; }
+  .map-pin { width: 24px; height: 24px; }
+  .dungeon-stage { min-height: 235px; }
+  .voyage-card :where(select, input) { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dungeon-bolt { animation: none; opacity: 0; }
+}

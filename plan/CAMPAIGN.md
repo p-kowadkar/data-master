@@ -1,10 +1,10 @@
 # AI Atlas | The second bell
 
-**Campaign design · 23 December 2026** · [Master plan](MASTER_PLAN.md) · [Next playable chapter](BELLWOOD_ROAD.md) · [Build order](BUILD_PLAN.md) · [Written curriculum](CONTENT_INDEX.md)
+**Campaign design · 23 December 2026** · [Master plan](MASTER_PLAN.md) · [Bellwood Road chapter](BELLWOOD_ROAD.md) · [Build order](BUILD_PLAN.md) · [Written curriculum](CONTENT_INDEX.md)
 
-**Playable now** · Five Emberfall encounters, the moon wisp, the spellbook, the five coastal missions and the lighthouse return. The coast already exercises parts of 1.1, 4.2, 4.4, 4.7 and 4.8. The first four spells build basic Python fluency and Traptrix previews 3.1. A preview leaves the rest of a lesson open.
+**Playable now** · Emberfall, Bellwood Road, the coastal route, and an end-to-end version of The Second Bell. Every numbered lesson has an encounter and a Library entry with its five depths. The launch house leads to the first region. The journal offers side quests and the ferry return. The campaign ends at Become the Sage.
 
-**Proposed campaign** · Four acts, fourteen regions and 115 primary quest designs, one per full lesson. The source ID is the stable link to the volume. Each row describes a target for development, including rows that extend a current encounter. The story paths form the shorter route through the campaign. The remaining rows support side stories, optional dungeons and research challenges. Each release needs specific fixtures, success thresholds, failure dialogue and a changed return case before its quests can ship.
+**Quest catalogue** · Four acts, fourteen regions and 115 full lesson encounters. The source ID links each encounter to its original volume. The story paths form the shorter route. The table describes the intended depth of each encounter. The current implementation combines compact authored decisions with live numerical and routing instruments. In the Library, every lesson includes its original notes, equations, research and examples.
 
 [Act I · The bell that forgot](#act-i--the-bell-that-forgot) · [Act II · The drowned archive](#act-ii--the-drowned-archive) · [Act III · The city of borrowed voices](#act-iii--the-city-of-borrowed-voices) · [Act IV · The second bell](#act-iv--the-second-bell)
 

@@ -1,0 +1,72 @@
+import { useRef, useState } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
+import type { Reading } from './magic';
+import { Icon } from './Scene';
+
+export function SpellEditor({ quest, busy, cast, reading, draft, onDraft, inputs }: {
+  quest: { id: string; starter: string; setup?: string }; busy: boolean; cast: (code: string) => void;
+  reading?: Reading; draft?: string; onDraft?: (source: string) => void; inputs?: string;
+}) {
+  const [local, setLocal] = useState(quest.starter);
+  const code = draft ?? local;
+  const setCode = onDraft ?? setLocal;
+  const input = useRef<HTMLTextAreaElement>(null);
+  const first = useRef(true);
+  const rows = quest.starter.split('\n').length;
+  const multiLine = rows > 1 || code.includes('\n');
+  const example = reading && Object.entries(reading.values)[0];
+  function keyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey || (!multiLine && !e.shiftKey))) {
+      e.preventDefault();
+      if (!busy) cast(code);
+    } else if (e.key === 'Enter' && multiLine && !e.shiftKey) {
+      const el = e.currentTarget;
+      const line = code.slice(0, el.selectionStart).split('\n').pop() ?? '';
+      const spaces = line.match(/^ */)?.[0] ?? '';
+      if (spaces || line.trimEnd().endsWith(':')) {
+        e.preventDefault();
+        const indent = spaces + (line.trimEnd().endsWith(':') ? '    ' : '');
+        el.setRangeText('\n' + indent, el.selectionStart, el.selectionEnd, 'end');
+        setCode(el.value);
+      }
+    }
+  }
+  return <form className="spell-form" onSubmit={e => { e.preventDefault(); if (!busy) cast(code); }}>
+    <div className="incantation">
+      {inputs && <pre className="road-inputs">{inputs}</pre>}
+      {quest.setup && <div className="given">
+        {example ? example[0] + ' = ' + JSON.stringify(example[1]) : quest.setup}<small>From Sage</small>
+      </div>}
+      <div className="spell-line">
+        <span aria-hidden="true">❯</span>
+        <textarea ref={input} rows={Math.min(inputs ? 9 : 6, Math.max(rows, code.split('\n').length))} aria-label="Python spell"
+          wrap={inputs ? 'off' : undefined}
+          readOnly={busy} value={code} maxLength={inputs ? 420 : 300} spellCheck={false} autoCapitalize="off" autoCorrect="off"
+          onChange={e => setCode(e.target.value)} onKeyDown={keyDown}
+          onFocus={e => {
+            if (first.current && quest.id === 'demon') {
+              const el = e.target;
+              requestAnimationFrame(() => { if (el.value === quest.starter) el.setSelectionRange(7, 12); });
+            }
+            first.current = false;
+          }} />
+        <button className="reset-code" type="button" aria-label="Restore starter spell" disabled={busy}
+          title="Restore starter spell" onClick={() => { setCode(quest.starter); input.current?.focus(); }}>
+          <Icon name="reset" />
+        </button>
+      </div>
+    </div>
+    <button type="submit" className="cast-btn" disabled={busy}><Icon name="wand" />{busy ? 'Casting…' : 'Cast spell'}</button>
+  </form>;
+}
+
+export function Dialogue({ children, hint, speaker = 'Sage' }: { children: ReactNode; hint?: ReactNode; speaker?: 'Sage' | 'Nia' | 'Pip' }) {
+  return <section className="dialogue" aria-label={speaker + "’s dialogue"}>
+    <div className="sage-frame"><div className={speaker === "Sage" ? "sprite sage-sprite" : "road-portrait " + speaker.toLowerCase()} role="img" aria-label={speaker} /></div>
+    <div className="dialogue-body">
+      <header><h2>{speaker}</h2><span className="rule" />{hint}</header>
+      {children}
+    </div>
+  </section>;
+}
+

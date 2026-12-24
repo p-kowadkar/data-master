@@ -1,0 +1,168 @@
+.bellwood {
+  background: #081324;
+  padding-bottom: clamp(24px, 4vh, 50px);
+}
+.bellwood-scene { min-height: 360px; }
+.bellwood-scene::before {
+  height: 155%;
+  background-image: linear-gradient(180deg, #04081220 55%, #081324 98%), url('../art/bell-road.webp');
+}
+.bellwood-scene.back-inn::before {
+  background-image: linear-gradient(180deg, #04081220 55%, #081324 98%), url('../art/bell-inn.webp');
+}
+.bellwood-scene.back-camp::before {
+  background-image: linear-gradient(180deg, #04081220 55%, #081324 98%), url('../art/bell-camp.webp');
+}
+.bellwood-scene .stage-actors { bottom: 10%; }
+.bellwood-scene .player { left: 28%; }
+.bellwood-scene .road-figure { left: 73%; }
+.road-figure.figure-phantom, .road-figure.figure-wagon { width: calc(var(--size) * 1.2); }
+.road-sprite, .road-portrait {
+  aspect-ratio: 1;
+  background: url('../art/bell-people.webp') no-repeat;
+  background-size: 200% 200%;
+}
+.road-sprite.nia { background-position: left top; }
+.road-sprite.pip { background-position: right top; }
+.road-sprite.phantom { background-position: left bottom; }
+.road-sprite.wagon { background-position: right bottom; }
+.road-portrait {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 100%;
+}
+.road-portrait.pip { background-position: right top; }
+.road-figure.figure-phantom { animation: hover-imp 2.4s ease-in-out infinite; }
+.saved .road-figure.figure-phantom { animation: defeat .5s .15s both; }
+.road-victory {
+  position: absolute;
+  top: 65%;
+  left: 48%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  border: 2px solid #ffe098;
+  width: 68px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #ffe098;
+  background: #172730;
+  box-shadow: 0 0 30px #ffe59c6b;
+  animation: victory .35s both;
+}
+.road-victory svg { width: 32px; height: 32px; }
+.stage-sign {
+  position: absolute;
+  top: 46%;
+  left: 52%;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 35px;
+  border: 2px solid #ba8b56;
+  background: #573838;
+  color: #ffdc83;
+  box-shadow: 0 3px #241c36;
+  transform: rotate(163deg);
+  transition: transform .45s;
+}
+.saved .stage-sign { transform: rotate(-16deg); }
+.lit-caravan { position: absolute; inset: 50% 10% auto; text-align: center; color: #fff7b6; }
+.lit-caravan span { position: absolute; text-shadow: 0 0 12px #fb0, 0 0 25px #fb0; animation: gleam 1.8s infinite; }
+.lit-caravan .left { left: 32%; }
+.lit-caravan .middle { left: 51%; top: 18px; }
+.lit-caravan .right { left: 66%; top: 42px; }
+.paper-lantern {
+  position: absolute;
+  color: #ffd787;
+  text-shadow: 0 0 12px #ffd377;
+  left: 16%;
+  bottom: 40%;
+  font-style: normal;
+  animation: hover-imp 3s ease-in-out infinite;
+}
+.scene-choices {
+  position: absolute;
+  bottom: 17px;
+  justify-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: min(90%, 1050px);
+}
+.emberfall .scene-choices button, .emberfall .paper-controls button:not(.text-btn) {
+  padding: 5px 13px;
+  min-height: 40px;
+  border: 1px solid #dbb67d;
+  border-radius: 6px;
+  background: #101831f3;
+  color: #fff0c2;
+  font-size: .87em;
+}
+.road-actions, .road-route, .trace-controls, .paper-controls, .fare-practice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px 17px;
+  margin-top: 12px;
+}
+.road-route { border-top: 1px solid #d4b48244; padding-top: 7px; }
+.road-route button { min-height: 31px; }
+.road-inputs {
+  padding: 8px 12px;
+  white-space: pre-wrap;
+  color: #c9d7ed;
+  background: #253253;
+  border-bottom: 1px solid #526081;
+  font: .83em/1.4 Consolas, monospace;
+  border-radius: 5px 5px 0 0;
+}
+.wagon-cards { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 0; }
+.emberfall .wagon-cards > * {
+  display: grid;
+  gap: 1px;
+  padding: 5px 12px;
+  border: 1px solid #7782ac;
+  background: #101730;
+  color: #e5eefa;
+  border-radius: 5px;
+  text-align: center;
+}
+.wagon-cards small { color: #bbcce5; font-size: .76em; }
+.emberfall .wagon-cards .chosen, .emberfall .wagon-cards [aria-pressed='true'] {
+  border-color: #6af1d6;
+  background: #193551;
+}
+.emberfall .wagon-cards .disputed { border-color: #ffa591; background: #542536; }
+.case-review, .trace-controls, .fare-practice { font-size: .88em; }
+.case-review { margin-top: 11px; }
+.case-review summary { cursor: pointer; color: var(--sun); }
+.trace-controls { color: #bdcce9; }
+.fare-practice select {
+  margin-left: 5px;
+  background: #111931;
+  color: #fff3cd;
+  font: inherit;
+  border: 1px solid #8d9cbd;
+  border-radius: 4px;
+  padding: 4px;
+}
+.road-book { margin-top: 9px; }
+.bellwood .spell-form { margin-top: 14px; }
+.bellwood .spell-line textarea { font-size: 17px; line-height: 1.38; }
+@media (max-width: 740px) {
+  .bellwood-scene { min-height: 330px; }
+  .bellwood .location span { display: block; max-width: 25ch; line-height: 1.25; margin-top: 4px; }
+  .bellwood-scene .stage-actors { bottom: 21%; }
+  .bellwood-scene .stage-actors:only-child { bottom: 8%; }
+  .scene-choices { bottom: 12px; gap: 5px; }
+  .emberfall .scene-choices button { min-height: 34px; padding: 4px 9px; font-size: 13px; }
+  .bellwood .road-portrait { top: 5px; }
+  .bellwood .spell-line textarea { font-size: 16px; }
+  .road-victory { width: 48px; top: 66%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .saved .road-figure.figure-phantom { visibility: hidden; }
+}

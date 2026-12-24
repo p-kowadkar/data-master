@@ -1,4 +1,4 @@
-"""Check the design catalogue against the curriculum. Does not certify gameplay."""
+"""Check curriculum coverage in the campaign catalogue and encounter cases."""
 
 import re
 import sys
@@ -67,12 +67,32 @@ def check(catalogue, sources):
     return len(regions), len(seen), len(story)
 
 
+def check_cases(path, sources):
+    expected = {node["id"] for source in sources for node in parse_file(source)}
+    found = set()
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line or line.startswith("#"):
+            continue
+        fields = [field.strip() for field in line.split("|")]
+        if len(fields) != 6 or not all(fields):
+            raise ValueError(f"{path.name}:{number} needs an ID, incident, two moves and both outcomes")
+        key = fields[0]
+        if key not in expected or key in found:
+            raise ValueError(f"{path.name}:{number} repeats or uses an unknown lesson ID {key}")
+        if fields[2] == fields[4] or fields[3] == fields[5]:
+            raise ValueError(f"{path.name}:{number} needs distinct moves and outcomes")
+        found.add(key)
+    if missing := expected - found:
+        raise ValueError("Missing encounter cases for " + ", ".join(sorted(missing)))
+
+
 if __name__ == "__main__":
     catalogue = (ROOT / "plan" / "CAMPAIGN.md").read_text(encoding="utf-8")
     sources = sorted(VOLUMES.glob("Part*.md")) + sorted(VOLUMES.glob("AppendixA_*.md"))
     try:
         regions, total, story = check(catalogue, sources)
+        check_cases(ROOT / "web" / "src" / "campaign" / "cases.txt", sources)
     except ValueError as exc:
         sys.exit(str(exc))
-    print(f"Campaign design verified for {regions} regions and {total} full lessons "
+    print(f"Campaign catalogue and encounter cases verified for {regions} regions and {total} full lessons "
           f"({story} story, {total - story} optional).")
