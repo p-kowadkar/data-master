@@ -1,0 +1,68 @@
+.ml-frost, .ml-chime, .ml-snow, .ml-hedge { display: block; width: 100%; }
+.ml-frost text, .ml-chime text, .ml-snow text, .ml-hedge text { fill: #bbcce5; font: 700 6px 'Nunito Sans Variable', sans-serif; }
+/* The snow labels set their own anchor, which a rule here would override. */
+.ml-frost text, .ml-chime text, .ml-hedge text { text-anchor: middle; }
+
+.ml-frost .ml-frost-head { fill: #8b97bf; font-size: 5.4px; }
+.ml-frost-came, .ml-frost-bite { fill: none; stroke: #dff3ff; stroke-width: .9; stroke-linecap: round; }
+.ml-frost-clear { fill: #ffcb6b; }
+.ml-frost-divide { stroke: #fff3c8; stroke-width: .7; stroke-dasharray: 2 2; }
+.ml-frost-cell rect { fill: #17424f; stroke: #0b1026; stroke-width: .6; }
+.ml-frost-cell.missed rect { fill: #b4584c; }
+.ml-frost-cell.wasted rect { fill: #a67a24; }
+.ml-frost-cover { fill: #dfe6ff; stroke: #0b1026; stroke-width: .5; }
+.ml-frost .ml-frost-old { fill: #8b97bf; }
+.ml-frost .ml-frost-new { fill: #fff3c8; font-size: 7px; font-weight: 900; }
+.ml-frost-goal { fill: none; stroke: #fff3c8; stroke-width: .8; stroke-dasharray: 2 1.4; }
+.ml-frost-pick { fill: none; stroke: #6af1d6; stroke-width: 1.3; }
+.ml-frost-pick.missed { stroke: #ffa591; }
+.ml-frost .ml-frost-note { fill: #fff3c8; font-size: 6.6px; }
+.ml-frost .ml-frost-note.right { fill: #6af1d6; }
+.ml-frost .ml-frost-note.missed { fill: #ffa591; }
+
+.ml-beam { stroke: #8a6a3a; stroke-width: 3; stroke-linecap: round; }
+.ml-bell path, .ml-bell circle { fill: #8fb0ff; stroke: #0b1026; stroke-width: .7; }
+.ml-bell.plain path, .ml-bell.plain circle { fill: #e0bd6a; }
+.ml-bell.right path, .ml-bell.right circle { fill: #6af1d6; }
+.ml-bell.missed path, .ml-bell.missed circle { fill: #ffa591; }
+.ml-bell.covered path, .ml-bell.covered circle { fill: #3d4a7c; stroke: #6af1d6; }
+.ml-bell.empty path, .ml-bell.empty circle { fill: none; stroke: #59658f; stroke-dasharray: 2 1.6; }
+.ml-chime .ml-bell text { fill: #101735; font-size: 7px; font-weight: 900; }
+.ml-chime .ml-bell.covered text { fill: #fff; }
+.ml-to-hide { fill: none; stroke: #ffcb6b; stroke-width: .9; stroke-dasharray: 2.4 1.8; }
+.ml-chime .ml-row-name { text-anchor: start; font-weight: 800; }
+.ml-chime .ml-index { fill: #8b97bf; font-size: 5.2px; }
+.ml-card rect { fill: #17214a; stroke: #6af1d6; stroke-width: 1; }
+.ml-card.missed rect { fill: #4a2233; stroke: #ffa591; }
+.ml-card.empty rect { fill: none; stroke: #59658f; stroke-dasharray: 2 1.6; }
+.ml-chime .ml-card > text:not(.ml-index) { fill: #fff; font-size: 7.5px; font-weight: 900; }
+.ml-chime .ml-more { fill: #ffcb6b; text-anchor: end; }
+.ml-chime .ml-left { text-anchor: start; }
+.ml-chime .ml-more.missed { fill: #ffa591; }
+
+.ml-band { fill: #6af1d62e; stroke: #6af1d6; stroke-width: .6; }
+.ml-band.missed { fill: #ffa59133; stroke: #ffa591; }
+.ml-truth { stroke: #ffcb6b; stroke-width: 1.6; }
+.ml-average { stroke: #8fb0ff; stroke-width: 1.2; stroke-dasharray: 3 2; }
+/* A dark edge keeps each number readable where it crosses a line or the band. */
+.ml-snow text { paint-order: stroke; stroke: #141b38; stroke-width: 2.2px; stroke-linejoin: round; }
+.ml-snow .ml-band-note { fill: #ffa591; }
+.ml-snow .ml-truth-name { fill: #ffcb6b; }
+.ml-snow .ml-average-name { fill: #8fb0ff; }
+.ml-lean path { stroke: #fff3c8; stroke-width: 1; fill: #fff3c8; }
+.ml-wobble { stroke: #7782ac; stroke-width: .8; }
+.ml-flake { fill: none; stroke: #f2f8ff; stroke-width: 1.2; stroke-linecap: round; }
+
+.ml-ground { stroke: #8a6a3a; stroke-width: 1.4; }
+.ml-bush path { fill: #2f7a55; stroke: #0b1026; stroke-width: .8; }
+.ml-bush.unrun path { fill: none; stroke: #59658f; stroke-dasharray: 2 1.6; }
+.ml-hedge .ml-bush.unrun text { fill: #66729c; }
+.ml-hedge .ml-round { fill: #8b97bf; }
+.ml-hedge .ml-hedge-title { text-anchor: start; }
+.ml-shears path { fill: none; stroke: #dfe6ff; stroke-width: 1; }
+.ml-shears circle { fill: none; stroke: #dfe6ff; stroke-width: .9; }
+.ml-shears .ml-cut { stroke: #fff3c8; stroke-dasharray: 3 2; }
+.ml-wanted { fill: none; stroke: #fff3c8; stroke-width: .9; stroke-dasharray: 2 1.6; }
+.ml-jar path { fill: #6af1d6; stroke: #0b1026; stroke-width: .7; }
+.ml-jar.missed path { fill: #ffa591; }
+.ml-hedge .ml-hedge-none { fill: #ffa591; }

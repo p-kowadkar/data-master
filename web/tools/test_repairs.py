@@ -99,6 +99,14 @@ class SandboxTests(unittest.TestCase):
         body = "    b = a.copy()\n    b.sort(reverse=True)\n    b.reverse()\n    a.sort()\n    return b[0]"
         self.assertTrue(self.check(body)["checks"][0]["ok"])
 
+    def test_items_can_be_changed_in_place(self):
+        body = ("    b = a.copy()\n    d = {'k': 1}\n    b[1] += 3\n    b[b.pop()] -= 1\n"
+                "    d['k'] *= 4\n    return b[0] + d['k']")
+        self.assertTrue(check_workshop("def solve(a):\n" + body, ["a"], [[[[5, 9, 0]], 8]])["checks"][0]["ok"])
+        self.assertIn("slice", self.check("    a[0:1] += [3]\n    return 1")["error"])
+        self.assertIn("list", self.check("    b = 'ab'\n    b[0] += 'c'\n    return 1")["checks"][0]["error"])
+        self.assertIn("small", self.check("    a[0] += 10 ** 60\n    a[0] *= a[0]\n    return 1")["checks"][0]["error"])
+
     def test_a_missing_helper_is_named(self):
         self.assertIn("log2", self.check("    return log2(a[0])")["error"])
         self.assertIn("call itself", self.check("    return solve(a)")["error"])

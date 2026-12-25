@@ -1,0 +1,73 @@
+{
+  "2.1": {
+    "shortcuts": [
+      "nights = range(len(frost))\ncosts = []\nfor rule in calls:\n    cost = 0\n    for i in nights:\n        came = frost[i]\n        said = rule[i]\n        if came and not said:\n            cost += miss\n        if said and not came:\n            cost += waste\n    costs.append(cost)\nreturn costs.index(min(costs))",
+      "nights = range(studied)\ncosts = []\nfor rule in calls:\n    cost = 0\n    for i in nights:\n        came = frost[i]\n        said = rule[i]\n        if came and not said:\n            cost += miss\n        if said and not came:\n            cost += waste\n    costs.append(cost)\nreturn costs.index(min(costs))",
+      "nights = range(studied - 1, len(frost))\ncosts = []\nfor rule in calls:\n    cost = 0\n    for i in nights:\n        came = frost[i]\n        said = rule[i]\n        if came and not said:\n            cost += miss\n        if said and not came:\n            cost += waste\n    costs.append(cost)\nreturn costs.index(min(costs))",
+      "nights = range(studied + 1, len(frost))\ncosts = []\nfor rule in calls:\n    cost = 0\n    for i in nights:\n        came = frost[i]\n        said = rule[i]\n        if came and not said:\n            cost += miss\n        if said and not came:\n            cost += waste\n    costs.append(cost)\nreturn costs.index(min(costs))",
+      "nights = range(studied, len(frost))\ncosts = []\nfor rule in calls:\n    cost = 0\n    for i in nights:\n        came = frost[i]\n        said = rule[i]\n        if came and not said:\n            cost += 1\n        if said and not came:\n            cost += 1\n    costs.append(cost)\nreturn costs.index(min(costs))",
+      "nights = range(studied, len(frost))\ncosts = []\nfor rule in calls:\n    cost = 0\n    for i in nights:\n        came = frost[i]\n        said = rule[i]\n        if came and not said:\n            cost += miss\n        if said and not came:\n            cost += waste\n    costs.append(cost)\nbest = 0\nfor i in range(len(costs)):\n    if costs[i] <= costs[best]:\n        best = i\nreturn best",
+      "nights = range(studied, len(frost))\ncosts = []\nfor rule in calls:\n    cost = 0\n    for i in nights:\n        came = frost[i]\n        said = rule[i]\n        if came and not said:\n            cost += miss\n        if said and not came:\n            cost += waste\n    costs.append(cost)\nreturn min(costs)",
+      "nights = range(studied, len(frost))\ncosts = []\nfor rule in calls:\n    cost = 0\n    for i in nights:\n        came = frost[i]\n        said = rule[i]\n        if came and not said:\n            cost += waste\n        if said and not came:\n            cost += miss\n    costs.append(cost)\nreturn costs.index(min(costs))",
+      "return 1",
+      "costs = []\nfor rule in calls:\n    cost = 0\n    for i in range(studied, len(frost) - 1):\n        came = frost[i]\n        said = rule[i]\n        if came and not said:\n            cost += miss\n        if said and not came:\n            cost += waste\n    costs.append(cost)\nreturn costs.index(min(costs))",
+      "costs = []\nfor rule in calls:\n    cost = 0\n    for i in range(len(frost) - studied, len(frost)):\n        came = frost[i]\n        said = rule[i]\n        if came and not said:\n            cost += miss\n        if said and not came:\n            cost += waste\n    costs.append(cost)\nreturn costs.index(min(costs))"
+    ],
+    "alternatives": [
+      "best = 0\nlow = None\nfor n in range(len(calls)):\n    cost = 0\n    for said, came in zip(calls[n][studied:], frost[studied:]):\n        if said != came:\n            cost += miss if came else waste\n    if low is None or cost < low:\n        low = cost\n        best = n\nreturn best",
+      "costs = [sum(miss if f and not c else waste if c and not f else 0 for c, f in zip(rule[studied:], frost[studied:])) for rule in calls]\nreturn costs.index(min(costs))"
+    ]
+  },
+  "2.2": {
+    "shortcuts": [
+      "return [notes, [notes[i] for i in hidden]]",
+      "puzzle = notes.copy()\nfor i in hidden:\n    puzzle[i] = \"?\"\nreturn [puzzle, notes]",
+      "puzzle = [\"?\" if i in hidden else notes[i] for i in range(len(notes))]\nreturn [puzzle, [notes[i] for i in sorted(hidden)]]",
+      "puzzle = [notes[i] for i in range(len(notes)) if i not in hidden]\nreturn [puzzle, [notes[i] for i in hidden]]",
+      "puzzle = notes.copy()\nfor i in hidden:\n    puzzle[i] = \"?\"\nreturn puzzle",
+      "puzzle = notes.copy()\nfor i in hidden:\n    puzzle[i] = \"?\"\nreturn [puzzle, [puzzle[i] for i in hidden]]",
+      "puzzle = [\"?\" for n in notes]\nreturn [puzzle, [notes[i] for i in hidden]]",
+      "gone = [notes[i] for i in hidden]\npuzzle = [\"?\" if n in gone else n for n in notes]\nreturn [puzzle, gone]",
+      "puzzle = [\"?\" if i in hidden else n for i, n in enumerate(notes)]\nreturn [puzzle, hidden]"
+    ],
+    "alternatives": [
+      "answers = [notes[i] for i in hidden]\nfor i in hidden:\n    notes[i] = \"?\"\nreturn [notes, answers]",
+      "puzzle = [\"?\" if i in hidden else n for i, n in enumerate(notes)]\nanswers = [notes[i] for i in hidden]\nreturn [puzzle, answers]",
+      "puzzle = list(notes)\nanswers = []\nfor i in hidden:\n    answers.append(puzzle[i])\n    puzzle[i] = \"?\"\nreturn [puzzle, answers]"
+    ]
+  },
+  "2.3": {
+    "shortcuts": [
+      "n = len(guesses)\nmean = sum(guesses) / n\nbias_sq = (mean - truth) ** 2\ntotal = 0\nfor g in guesses:\n    total += (g - truth) ** 2\nreturn [bias_sq, total / n]",
+      "n = len(guesses)\nmean = sum(guesses) / n\nbias_sq = (mean - truth) ** 2\ntotal = 0\nfor g in guesses:\n    total += (g - mean) ** 2\nreturn [bias_sq, total / max(1, n - 1)]",
+      "n = len(guesses)\nmean = sum(guesses) / n\nbias_sq = abs(mean - truth)\ntotal = 0\nfor g in guesses:\n    total += (g - mean) ** 2\nreturn [bias_sq, total / n]",
+      "n = len(guesses)\nmean = sum(guesses) / n\nbias_sq = (mean - truth) ** 2\ntotal = 0\nfor g in guesses:\n    total += (g - mean) ** 2\nreturn [total / n, bias_sq]",
+      "n = len(guesses)\nmean = sum(guesses) / n\nmse = sum((g - truth) ** 2 for g in guesses) / n\nreturn [mse, sum((g - mean) ** 2 for g in guesses) / n]",
+      "n = len(guesses)\nmean = sum(guesses) / n\nreturn [(mean - truth) ** 2, sum(abs(g - mean) for g in guesses) / n]",
+      "mid = sorted(guesses)[len(guesses) // 2]\nreturn [(mid - truth) ** 2, sum((g - mid) ** 2 for g in guesses) / len(guesses)]",
+      "n = len(guesses)\nmean = sum(guesses) // n\nspread = sum((g - mean) ** 2 for g in guesses)\nreturn [(mean - truth) ** 2, spread / n]"
+    ],
+    "alternatives": [
+      "n = len(guesses)\nmean = sum(guesses) / n\nbias_sq = (mean - truth) ** 2\nmse = sum((g - truth) ** 2 for g in guesses) / n\nreturn [bias_sq, mse - bias_sq]",
+      "mean = sum(guesses) / len(guesses)\nspread = [(g - mean) ** 2 for g in guesses]\nreturn [(truth - mean) ** 2, sum(spread) / len(spread)]"
+    ]
+  },
+  "2.4": {
+    "shortcuts": [
+      "low = losses[0]\nkept = wait = 0\nn = len(losses)\nfor i in range(1, n):\n    kept = i\n    if losses[i] < low:\n        low = losses[i]\n        wait = 0\n    else:\n        wait += 1\n    if wait == patience:\n        break\nreturn kept",
+      "return losses.index(min(losses))",
+      "low = losses[0]\nkept = wait = 0\nn = len(losses)\nfor i in range(1, n):\n    if losses[i] < low:\n        low = losses[i]\n        kept = i\n    else:\n        wait += 1\n    if wait == patience:\n        break\nreturn kept",
+      "low = losses[0]\nkept = wait = 0\nn = len(losses)\nfor i in range(1, n):\n    if losses[i] <= low:\n        low = losses[i]\n        kept = i\n        wait = 0\n    else:\n        wait += 1\n    if wait == patience:\n        break\nreturn kept",
+      "low = losses[0]\nkept = wait = 0\nn = len(losses)\nfor i in range(1, n):\n    if losses[i] < low:\n        low = losses[i]\n        kept = i\n        wait = 0\n    else:\n        wait += 1\n    if wait > patience:\n        break\nreturn kept",
+      "low = losses[0]\nkept = wait = 0\nn = len(losses)\nfor i in range(1, n):\n    if losses[i] < losses[i - 1]:\n        low = losses[i]\n        kept = i\n        wait = 0\n    else:\n        wait += 1\n    if wait == patience:\n        break\nreturn kept",
+      "low = losses[0]\nkept = wait = 0\nn = len(losses)\nfor i in range(1, n):\n    if losses[i] < low:\n        low = losses[i]\n        kept = i\n        wait = 0\n    else:\n        wait += 1\n    if wait == patience:\n        return i\nreturn kept",
+      "return 0",
+      "best = 0\nfor i in range(1, len(losses)):\n    if losses[i] < losses[best]:\n        best = i\n    else:\n        break\nreturn best",
+      "return len(losses) - 1"
+    ],
+    "alternatives": [
+      "kept = 0\nfor i in range(1, len(losses)):\n    if losses[i] < losses[kept]:\n        kept = i\n    elif i - kept >= patience:\n        break\nreturn kept",
+      "best = 0\nwait = 0\ni = 1\nwhile i < len(losses) and wait < patience:\n    if losses[i] < losses[best]:\n        best = i\n        wait = 0\n    else:\n        wait += 1\n    i += 1\nreturn best"
+    ]
+  }
+}

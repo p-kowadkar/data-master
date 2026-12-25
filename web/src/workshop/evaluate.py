@@ -61,6 +61,13 @@ def calculate(name, left, right):
     return result
 
 
+def augment(name, container, key, value):
+    """`totals[k] += cost`, with the same limits as the rest of the arithmetic."""
+    if type(container) not in (list, dict):
+        raise ValueError("Change an item of a list or a dictionary.")
+    container[key] = calculate(name, container[key], value)
+
+
 BUILTINS = {
     "abs": abs, "all": all, "any": any, "bool": bool, "ceil": math.ceil, "dict": dict,
     "enumerate": enumerate, "exp": math.exp, "float": float, "int": int, "len": len,
@@ -78,8 +85,14 @@ class BindArithmetic(ast.NodeTransformer):
 
     def visit_AugAssign(self, node):
         self.generic_visit(node)
-        if not isinstance(node.target, ast.Name):
-            raise ValueError("Use an ordinary assignment when changing an indexed item.")
+        target = node.target
+        if isinstance(target, ast.Subscript) and not any(isinstance(part, ast.Slice) for part in ast.walk(target.slice)):
+            # One call, so the list and the position are each worked out only once.
+            name = ast.Constant(type(node.op).__name__)
+            call = ast.Call(ast.Name("_augment", ast.Load()), [name, target.value, target.slice, node.value], [])
+            return ast.copy_location(ast.Expr(call), node)
+        if not isinstance(target, ast.Name):
+            raise ValueError("Use an ordinary assignment when changing a slice.")
         operand = ast.Name(node.target.id, ast.Load())
         expression = self.build_call(node.op, operand, node.value)
         return ast.copy_location(ast.Assign(targets=[node.target], value=expression), node)
@@ -206,7 +219,7 @@ def call_solution(program, args):
             raise RuntimeError("The spell ran too many steps. Check where your loops stop.")
         return tick
 
-    scope = {"__builtins__": BUILTINS, "_calculate": calculate}
+    scope = {"__builtins__": BUILTINS, "_calculate": calculate, "_augment": augment}
     exec(program, scope)
     previous_trace = sys.gettrace()
     try:

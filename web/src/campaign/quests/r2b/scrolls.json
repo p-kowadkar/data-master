@@ -1,0 +1,123 @@
+{
+  "2.5": {
+    "scene": "archive",
+    "prompt": "The oracle’s almanac holds pages from the future. Each row is [farm, day, known]: known means its features existed at forecast time. Return, in order, the indexes fit to train on. Bar every row from a farm in test_farms, every row dated cutoff or later, and every row that is not known.",
+    "nudge": "Cast it as it is and watch which rows slip past the forecast day into training.",
+    "hints": ["Look at the rows dated cutoff or later, and at the old rows from a held-out farm. Either fact alone should bar a row, but your test line only bars it when both are true.", "In the line that sets test, change and to or."],
+    "skill": "Leak-free splits",
+    "insight": "Leakage is a common reason a model shines in testing and fails in use: it trained on rows from after the forecast moment, or on rows from the very farm, patient or user it is graded on. Split by time and by group to match how the model will be used. Which fences you need depends on what it has to generalize to.",
+    "victory": "Tomorrow’s Almanac loses its pages from the future. What is left can only say what was known then, and for the first time the oracle admits it is not sure.",
+    "starter": "def solve(rows, cutoff, test_farms):\n    train = []\n    for i in range(len(rows)):\n        row = rows[i]\n        farm, day, known = row\n        held = farm in test_farms\n        late = day >= cutoff\n        test = held and late\n        if known and not test:\n            train.append(i)\n    return train",
+    "answer": "def solve(rows, cutoff, test_farms):\n    train = []\n    for i in range(len(rows)):\n        row = rows[i]\n        farm, day, known = row\n        held = farm in test_farms\n        late = day >= cutoff\n        test = held or late\n        if known and not test:\n            train.append(i)\n    return train",
+    "cases": [
+      [[[["ash", 5, true], ["ash", 6, true], ["oak", 2, true]], 6, []], [0, 2]],
+      [[[["ivy", 9, true], ["elm", 1, true], ["fir", 3, true], ["elm", 8, true]], 8, ["elm"]], [2]],
+      [[[["a", 1, false], ["b", 1, true], ["c", 1, true], ["d", 1, true], ["c", 2, false], ["a", 4, true]], 5, ["b", "d"]], [2, 5]],
+      [[[["oak", 7, true], ["ash", 1, true]], 7, ["ash"]], []],
+      [[[["yew", 2, true], ["ash", 3, true], ["yew", 3, true], ["oak", 3, false]], 10, []], [0, 1, 2]]
+    ]
+  },
+  "2.6": {
+    "scene": "village",
+    "prompt": "Last winter’s records: risk is each home’s score and frost is 1 where it froze. A bar blankets every home at or above it, and fits if you have that many blankets. Return the fitting risk score that reaches the most frosted homes (even if that is none), the highest if tied. If no score fits, return None.",
+    "nudge": "Cast it as it is and see which frosted homes are left out in the cold.",
+    "hints": ["Frost is rare here, so a bar that warms almost nobody still agrees with frost on most homes. Look at what score counts.", "Count only the homes that get a blanket and did freeze: change w == f to w and f."],
+    "skill": "Choosing a threshold",
+    "insight": "When the event is rare, accuracy mostly rewards staying quiet. If each alert costs something, a team can pick the threshold on validation data by how many real events it catches within its alert budget, then check it on fresh data. The usual 0.5 only suits well calibrated probabilities when both mistakes cost the same, and any bar that fit last winter still needs watching.",
+    "victory": "The Last Blanket goes to a door the quiet rule would have passed by. When the frost comes, that family is already warm.",
+    "parameters": ["risk", "frost", "blankets"],
+    "known": [
+      [[[0.95, 0.6, 0.5, 0.35, 0.3, 0.2, 0.15, 0.1, 0.05, 0.02], [0, 1, 0, 0, 0, 1, 0, 0, 0, 0], 6], 0.2],
+      [[[0.9, 0.8, 0.2, 0.1], [1, 1, 0, 0], 3], 0.8],
+      [[[0.9, 0.7, 0.4, 0.2, 0.1], [0, 0, 1, 0, 0], 3], 0.4]
+    ],
+    "starter": "def solve(risk, frost, blankets):\n    best, top = None, -1\n    for bar in sorted(risk):\n        warm = [r >= bar\n            for r in risk]\n        if sum(warm) > blankets:\n            continue\n        pairs = zip(warm, frost)\n        score = sum(w == f\n            for w, f in pairs)\n        if score >= top:\n            best = bar\n            top = score\n    return best",
+    "answer": "def solve(risk, frost, blankets):\n    best, top = None, -1\n    for bar in sorted(risk):\n        warm = [r >= bar\n            for r in risk]\n        if sum(warm) > blankets:\n            continue\n        pairs = zip(warm, frost)\n        score = sum(w and f\n            for w, f in pairs)\n        if score >= top:\n            best = bar\n            top = score\n    return best",
+    "cases": [
+      [[[0.9, 0.9, 0.4], [1, 0, 0], 1], null],
+      [[[0.2, 0.7, 0.5, 0.9, 0.1], [0, 1, 0, 1, 0], 5], 0.7],
+      [[[0.3, 0.6, 0.6, 0.1], [0, 0, 1, 0], 2], 0.6],
+      [[[0.9, 0.1], [1, 0], 0], null],
+      [[[0.9, 0.7, 0.6, 0.5, 0.2], [1, 0, 0, 1, 0], 4], 0.5],
+      [[[0.9, 0.6, 0.3], [0, 0, 1], 2], 0.9],
+      [[[0.97, 0.9, 0.85, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.25, 0.2], [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], 11], 0.2]
+    ]
+  },
+  "2.7": {
+    "scene": "bell-road",
+    "prompt": "The jury guesses how sweet each tree is, starting at 0. Jurors speak in turn, each putting every tree on side 0 or side 1. For each side, a juror averages sugar minus guess there and adds rate times that to those guesses. Return the final guesses in tree order. Each juror uses both sides.",
+    "nudge": "Cast it as it is and follow the guesses as each juror takes a turn.",
+    "hints": ["One juror alone does well. Watch what the second does: it argues for the whole sweetness again, though the jury already said most of it. Look at miss.", "Make miss what is left over: miss = [y - g for y, g in zip(sugar, guess)]."],
+    "skill": "Gradient boosting",
+    "insight": "Each new juror fits what the jury still gets wrong, which is the core of gradient boosting with squared error. Libraries such as XGBoost and LightGBM also learn where to split, grow deeper trees and add regularization, and they remain strong choices for tables of data. Here the splits were handed to you.",
+    "victory": "The Orchard Jury reaches its verdict. No juror had to judge the whole orchard, only what the others had still missed.",
+    "parameters": ["sugar", "splits", "rate"],
+    "known": [
+      [[[8, 6, 2, 4], [[0, 0, 1, 1]], 1], [7.0, 7.0, 3.0, 3.0]],
+      [[[8, 6, 2, 4], [[0, 0, 1, 1], [0, 1, 1, 0]], 1], [8.0, 6.0, 2.0, 4.0]],
+      [[[10, 2], [[0, 1], [0, 1]], 0.5], [7.5, 1.5]]
+    ],
+    "starter": "def solve(sugar, splits, rate):\n    guess = [0] * len(sugar)\n    for side in splits:\n        miss = sugar\n        sums = [0, 0]\n        seen = [0, 0]\n        pairs = zip(side, miss)\n        for s, m in pairs:\n            sums[s] = sums[s] + m\n            seen[s] = seen[s] + 1\n        both = zip(guess, side)\n        guess = [g + rate\n            * sums[s] / seen[s]\n            for g, s in both]\n    return guess",
+    "answer": "def solve(sugar, splits, rate):\n    guess = [0] * len(sugar)\n    for side in splits:\n        miss = [y - g for y, g\n            in zip(sugar, guess)]\n        sums = [0, 0]\n        seen = [0, 0]\n        pairs = zip(side, miss)\n        for s, m in pairs:\n            sums[s] = sums[s] + m\n            seen[s] = seen[s] + 1\n        both = zip(guess, side)\n        guess = [g + rate\n            * sums[s] / seen[s]\n            for g, s in both]\n    return guess",
+    "cases": [
+      [[[4, 8, 6], [[0, 1, 1], [0, 0, 1], [1, 0, 1]], 0.5], [4.03125, 6.5625, 5.15625]],
+      [[[5, 5, 9], [], 1], [0, 0, 0]],
+      [[[3, 7, 11, 7], [[0, 1, 1, 0], [0, 0, 1, 1], [0, 1, 1, 0]], 1], [3.0, 7.0, 11.0, 7.0]],
+      [[[20, 4], [[1, 0], [1, 0], [1, 0]], 0.25], [11.5625, 2.3125]],
+      [[[6, 2, 7, 1], [[1, 0, 1, 0], [1, 1, 0, 0]], 1], [6.5, 1.5, 6.5, 1.5]],
+      [[[9, 1, 2, 8], [[0, 0, 0, 1], [1, 0, 1, 1]], 1], [5.0, 1.0, 5.0, 9.0]]
+    ]
+  },
+  "2.8a": {
+    "scene": "gate",
+    "prompt": "Snow has whitened every coat, so judge by stride. The lists in lamb and trails say where prints fell, in order, equally many in each. A stride is the gap from one print to the next. Return the index of the trail whose strides differ least from the lamb’s, by summed squared differences. First wins a tie.",
+    "nudge": "Cast it as it is and see whose prints your spell follows.",
+    "hints": ["Your spell prefers a trail that walked over the same ground. Where a print fell says where the animal was, not how it walks.", "For each i from 1, compare lamb[i] - lamb[i - 1] with t[i] - t[i - 1], square the difference and add it up."],
+    "skill": "Choosing a representation",
+    "insight": "What you measure decides what looks alike. Positions change with where the walk happened, while strides stay the same, so they carry the gait. Many modern systems learn their representations instead of hand building them, but the aim is the same: keep what identifies a thing and drop what does not.",
+    "victory": "The Wolf in Wool cannot borrow a lamb’s stride, and the true trail stands out in the snow. Then the Eternal Winter raises a gale, and the lamb wanders on.",
+    "parameters": ["lamb", "trails"],
+    "known": [
+      [[[0, 2, 3, 5], [[1, 4, 8, 13], [20, 22, 23, 25]]], 1],
+      [[[10, 11, 13, 14], [[10, 11, 13, 14], [0, 5, 10, 15]]], 0],
+      [[[3, 4, 6], [[3, 7, 11], [3, 5, 6], [50, 51, 53]]], 2]
+    ],
+    "starter": "def solve(lamb, trails):\n    costs = []\n    for t in trails:\n        pairs = zip(lamb, t)\n        cost = sum((a - b) ** 2\n            for a, b in pairs)\n        costs.append(cost)\n    best = min(costs)\n    return costs.index(best)",
+    "answer": "def solve(lamb, trails):\n    costs = []\n    steps = range(1, len(lamb))\n    for t in trails:\n        cost = 0\n        for i in steps:\n            j = i - 1\n            a = lamb[i] - lamb[j]\n            b = t[i] - t[j]\n            cost += (a - b) ** 2\n        costs.append(cost)\n    best = min(costs)\n    return costs.index(best)",
+    "cases": [
+      [[[5, 6, 8], [[0, 4, 8], [40, 41, 43], [9, 10, 12]]], 1],
+      [[[0, 1, 4, 5], [[7, 9, 10, 12], [30, 31, 33, 34]]], 1],
+      [[[1, 3, 5, 7], [[1, 6, 8, 10], [20, 24, 27, 30]]], 1],
+      [[[0, 1, 4], [[10, 13, 14], [20, 22, 24]]], 1],
+      [[[2, 5, 9], [[2, 4, 6], [2, 7, 8], [60, 63, 67], [2, 6, 9]]], 2],
+      [[[8, 11, 14, 16], [[19, 25, 31, 35], [29, 34, 37, 43], [10, 13, 16, 23]]], 1]
+    ]
+  },
+  "2.8": {
+    "scene": "gate",
+    "first": "2.8a",
+    "foe": {"name": "The Eternal Winter", "art": "winter", "fallen": "winter-fallen"},
+    "prompt": "The lamb has wandered on. Now lamb and every trail are counts of [hops, lopes], and walking farther only makes them bigger. Return the index of the trail whose direction is most like the lamb’s: the highest cosine similarity. Neither lamb nor any trail is all zeros.",
+    "nudge": "Cast it as it is and compare where the arrows point with how long they are.",
+    "hints": ["Your spell keeps choosing a long trail. A bigger count makes a bigger dot product, even when the arrow points elsewhere.", "Divide each dot product by the trail’s own length, sqrt(sum(b * b for b in t)), before comparing."],
+    "skill": "Cosine similarity",
+    "insight": "Vector search often compares directions, with cosine similarity or with the dot product of vectors scaled to length 1, which ranks them the same way. A raw dot product also rewards length. Use it only when length carries meaning, as some embedding models intend.",
+    "victory": "The lamb steps out from behind the Wolf in Wool, small and very loud. The Eternal Winter cracks along her trail, and water runs beneath the snow.",
+    "parameters": ["lamb", "trails"],
+    "known": [
+      [[[4, 1], [[3, 1], [20, 18]]], 0],
+      [[[1, 3], [[6, 2], [2, 7]]], 1],
+      [[[2, 2], [[30, 5], [3, 4], [2, 9]]], 1]
+    ],
+    "starter": "def solve(lamb, trails):\n    scores = []\n    for t in trails:\n        pairs = zip(lamb, t)\n        dot = sum(a * b\n            for a, b in pairs)\n        scores.append(dot)\n    best = max(scores)\n    return scores.index(best)",
+    "answer": "def solve(lamb, trails):\n    scores = []\n    for t in trails:\n        pairs = zip(lamb, t)\n        dot = sum(a * b\n            for a, b in pairs)\n        size = sqrt(sum(\n            b * b for b in t))\n        scores.append(dot / size)\n    best = max(scores)\n    return scores.index(best)",
+    "cases": [
+      [[[5, 0], [[9, 9], [1, 0], [7, 1]]], 1],
+      [[[3, 4], [[4, 3], [30, 41], [3, 9]]], 1],
+      [[[1, 5], [[10, 2], [30, 30], [12, 40], [1, 4]]], 3],
+      [[[7, 1], [[2, 0], [40, 35], [3, 3]]], 0],
+      [[[2, 3], [[1, 19], [28, 19], [5, 21]]], 2],
+      [[[8, 4], [[29, 1], [25, 25], [13, 18]]], 1]
+    ]
+  }
+}

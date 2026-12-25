@@ -1,0 +1,111 @@
+{
+  "2.1": {
+    "scene": "village",
+    "prompt": "The oracle kept several frost rules. calls[r] is rule r’s call for each night (1 means cover); frost marks the nights it froze. The rules learned from the first studied nights. A missed frost costs miss, a wasted cover costs waste. Return r for the rule cheapest on the nights they never studied. Ties go to the earlier rule.",
+    "nudge": "Cast it as it is and watch which rule your spell trusts, and how that rule fares past the dashed line.",
+    "parameters": ["calls", "frost", "studied", "miss", "waste"],
+    "starter": "def solve(calls, frost, studied,\n          miss, waste):\n    end = len(frost)\n    nights = range(end)\n    paid = []\n    for rule in calls:\n        cost = 0\n        for i in nights:\n            came = frost[i]\n            said = rule[i]\n            if came and not said:\n                cost += miss\n            if said and not came:\n                cost += waste\n        paid.append(cost)\n    best = min(paid)\n    return paid.index(best)",
+    "answer": "def solve(calls, frost, studied,\n          miss, waste):\n    end = len(frost)\n    nights = range(studied, end)\n    paid = []\n    for rule in calls:\n        cost = 0\n        for i in nights:\n            came = frost[i]\n            said = rule[i]\n            if came and not said:\n                cost += miss\n            if said and not came:\n                cost += waste\n        paid.append(cost)\n    best = min(paid)\n    return paid.index(best)",
+    "hints": [
+      "The rule you trust can look cheap because of nights it had already seen. Check which nights your loop adds up.",
+      "Score only the unseen nights. Change the nights line to range(studied, end)."
+    ],
+    "known": [
+      [[[[1, 0, 1, 0, 0, 1, 0], [1, 1, 0, 0, 1, 0, 1], [1, 1, 1, 1, 1, 1, 1]], [1, 0, 1, 0, 1, 0, 0], 4, 5, 2], 1],
+      [[[[1, 0, 0, 0, 0, 0], [1, 0, 0, 1, 1, 1]], [1, 0, 0, 1, 0, 0], 3, 9, 1], 1],
+      [[[[1, 1, 0, 0, 1, 1, 0], [1, 1, 1, 1, 1, 1, 1], [0, 1, 1, 0, 1, 0, 0]], [0, 1, 1, 0, 1, 1, 0], 5, 3, 3], 0]
+    ],
+    "cases": [
+      [[[[0, 0, 0, 1, 1], [1, 0, 1, 0, 0]], [1, 0, 1, 1, 0], 3, 4, 4], 0],
+      [[[[0, 1, 0, 0, 1, 0, 0], [1, 1, 1, 1, 1, 1, 1], [1, 0, 0, 0, 1, 0, 1]], [0, 1, 0, 0, 1, 0, 1], 3, 6, 2], 2],
+      [[[[1, 0, 0, 1, 1, 0], [1, 0, 1, 1, 0, 0], [0, 0, 0, 0, 1, 0]], [1, 0, 1, 1, 0, 0], 3, 6, 4], 1],
+      [[[[1, 0, 0, 1, 0, 1], [1, 0, 1, 1, 1, 1], [1, 0, 0, 0, 0, 0], [0, 0, 0, 1, 0, 0]], [1, 0, 0, 1, 0, 0], 2, 3, 5], 3],
+      [[[[1, 0, 1, 1, 1, 1], [1, 0, 0, 0, 0, 0], [1, 1, 1, 1, 0, 0], [1, 0, 0, 0, 0, 0]], [1, 0, 1, 0, 0, 0], 2, 10, 1], 2]
+    ],
+    "skill": "Judging on unseen data",
+    "insight": "A model can memorize its examples, score perfectly on them and still fail on the next one, so compare candidates on data they did not learn from. The score that picked the winner then flatters it a little, so keep other data aside for the final number.",
+    "victory": "The Frost Oracle’s perfect memory stops counting as proof. The valley trusts a rule tried on nights it never studied, and the first village digs its doors out of the snow."
+  },
+  "2.2": {
+    "scene": "bell-inn",
+    "prompt": "Three apprentices get labels, tracks to group, or rewards. The fourth has only a chime record, so she makes her own drill. Return [puzzle, answers]. puzzle is notes with \"?\" at every position listed in hidden. answers are the real notes from those positions, in hidden’s order. hidden may be empty.",
+    "nudge": "Cast it as it is and compare the answer key with the record above it.",
+    "parameters": ["notes", "hidden"],
+    "starter": "def solve(notes, hidden):\n    puzzle = notes\n    for i in hidden:\n        puzzle[i] = \"?\"\n    answers = []\n    for i in hidden:\n        answers.append(notes[i])\n    return [puzzle, answers]",
+    "answer": "def solve(notes, hidden):\n    puzzle = notes.copy()\n    for i in hidden:\n        puzzle[i] = \"?\"\n    answers = []\n    for i in hidden:\n        answers.append(notes[i])\n    return [puzzle, answers]",
+    "hints": [
+      "The puzzle looks right, but the answer key is all question marks. Think about what puzzle = notes really makes.",
+      "puzzle = notes is a second name for the same list, so hiding a note erases it. Write puzzle = notes.copy()."
+    ],
+    "known": [
+      [[["E", "G", "C", "F"], [1, 3]], [["E", "?", "C", "?"], ["G", "F"]]],
+      [[["A", "B", "D"], []], [["A", "B", "D"], []]],
+      [[["D", "C", "A", "E", "B"], [4, 0]], [["?", "C", "A", "E", "?"], ["B", "D"]]]
+    ],
+    "cases": [
+      [[["C"], [0]], [["?"], ["C"]]],
+      [[["G", "A", "G", "A"], [2]], [["G", "A", "?", "A"], ["G"]]],
+      [[["F", "E", "D", "C", "B"], [3, 1, 2]], [["F", "?", "?", "?", "B"], ["C", "E", "D"]]],
+      [[["C", "C", "D"], [1]], [["C", "?", "D"], ["C"]]],
+      [[["A", "E", "C", "G", "D", "F"], [5, 2]], [["A", "E", "?", "G", "D", "?"], ["F", "C"]]]
+    ],
+    "skill": "Self-supervised targets",
+    "insight": "Self-supervised learning cuts its targets out of raw data, which lets language models train on huge amounts of text without human labels. The targets must survive the hiding: in tensor code, a missing clone() can turn the answer key into mask tokens, and the model is then rewarded for predicting the mask.",
+    "victory": "The last of the Four Apprentices needs no teacher now. She hides a note, guesses it, and checks herself against a key she made from the record."
+  },
+  "2.3": {
+    "scene": "gate",
+    "prompt": "Nia grew one tree per resample of the harvest, and each guessed the snow depth at one farm. truth is the real depth. Return [bias_squared, variance]. bias_squared is the gap between the average guess and truth, squared. variance is the average squared gap between each guess and the average guess (divide by the count).",
+    "nudge": "Cast it as it is and watch the farm where every tree guesses the same depth.",
+    "parameters": ["guesses", "truth"],
+    "starter": "def solve(guesses, truth):\n    n = len(guesses)\n    mean = sum(guesses) / n\n    bias_sq = (mean - truth) ** 2\n    total = 0\n    for g in guesses:\n        total += (g - truth) ** 2\n    return [bias_sq, total / n]",
+    "answer": "def solve(guesses, truth):\n    n = len(guesses)\n    mean = sum(guesses) / n\n    bias_sq = (mean - truth) ** 2\n    total = 0\n    for g in guesses:\n        total += (g - mean) ** 2\n    return [bias_sq, total / n]",
+    "hints": [
+      "As first cast, the spell reports a variance of 9 for trees that all guess 5, which don’t wobble at all. Check what each guess is compared with.",
+      "Variance is the spread around the average guess, not around truth. Inside the loop, use (g - mean) ** 2."
+    ],
+    "known": [
+      [[[7, 10, 7], 8], [0.0, 2.0]],
+      [[[12, 15, 12], 9], [16.0, 2.0]],
+      [[[5, 5, 5, 5], 8], [9.0, 0.0]]
+    ],
+    "cases": [
+      [[[2, 12, 4, 14], 3], [25.0, 26.0]],
+      [[[6], 10], [16.0, 0.0]],
+      [[[3, 4], 5], [2.25, 0.25]],
+      [[[1, 2, 9], 8], [16.0, 12.666666666666666]],
+      [[[20, 23, 20, 24], 20], [3.0625, 3.1875]]
+    ],
+    "skill": "Bias and variance",
+    "insight": "Bias and variance call for different cures: averaging many trees grown on resamples mainly lowers variance and does little for bias, which is the core of bagging and random forests. Life is messier than this farm: you rarely know the true depth, and noisy readings add an error no model removes.",
+    "victory": "The Shape of Snow comes clear: leaning and shivering are two different troubles. Nia measures each on its own and prunes the tree that chased every flake."
+  },
+  "2.4": {
+    "scene": "bell-road",
+    "prompt": "The oracle trains round by round, and losses holds each round’s validation loss, counting from round 0. Save a copy of the weights when a round strictly beats every earlier one. Stop once patience rounds in a row fail to. Later rounds never run. Return the number of the round whose copy you hold.",
+    "nudge": "Cast it as it is and see which round’s weights end up in the witch’s jar.",
+    "parameters": ["losses", "patience"],
+    "starter": "def solve(losses, patience):\n    low = losses[0]\n    kept = wait = 0\n    n = len(losses)\n    for i in range(1, n):\n        kept = i\n        if losses[i] < low:\n            low = losses[i]\n            wait = 0\n        else:\n            wait += 1\n        if wait == patience:\n            break\n    return kept",
+    "answer": "def solve(losses, patience):\n    low = losses[0]\n    kept = wait = 0\n    n = len(losses)\n    for i in range(1, n):\n        if losses[i] < low:\n            low = losses[i]\n            kept = i\n            wait = 0\n        else:\n            wait += 1\n        if wait == patience:\n            break\n    return kept",
+    "hints": [
+      "Your jar always holds the last round that ran, even after the loss climbed. Look at when your spell sets kept.",
+      "kept = i saves over your copy every round. Move that line inside if losses[i] < low, next to low = losses[i]."
+    ],
+    "known": [
+      [[[8, 4, 6, 9], 2], 1],
+      [[[9, 7, 5, 4], 2], 3],
+      [[[8, 9, 4, 5, 6, 3], 2], 2]
+    ],
+    "cases": [
+      [[[5, 5, 4], 1], 0],
+      [[[7, 8, 6, 9, 5, 9, 9, 4], 2], 4],
+      [[[9, 7, 8, 6, 7, 5, 6], 2], 5],
+      [[[6, 4, 4, 4, 3], 3], 4],
+      [[[5, 3, 8, 7, 9, 2], 2], 1],
+      [[[9, 6, 7, 8, 7, 5], 4], 5]
+    ],
+    "skill": "Early stopping",
+    "insight": "Stopping early holds back overfitting, but you get the best round only if you saved it: Keras EarlyStopping, for one, keeps the last weights unless you set restore_best_weights=True. Validation loss is noisy, which is why patience waits, and a score used to pick a round still needs a final check on fresh data.",
+    "victory": "The Hedge Witch puts down her shears and hands you the best jar, not the newest one. The oracle stops memorizing every last snowflake."
+  }
+}

@@ -86,7 +86,7 @@ A repair is finished when:
 | 5 | Transformer Empire: 4.1 to 4.4, 4.6 to 4.9 and 4.11 | Done |
 | 6 | Neural side quests: 3.4 to 3.6 and 3.9 to 3.11 | Done |
 | 7 | Launchpad and Mathematical Isles: 0.1 to 1.6 | Done |
-| 8 | Machine Learning Lands: 2.1 to 2.8 | Planned |
+| 8 | Machine Learning Lands: 2.1 to 2.8 | Done |
 | 9 | Language Modeling Reach: 5.1 to 5.8 | Planned |
 | 10 | Alignment Frontier: 6.1 to 6.12 | Planned |
 | 11 | Inference Coast and Efficiency Expanse: 7.1 to 8.7 | Planned |
