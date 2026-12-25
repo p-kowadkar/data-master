@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { Dialogue } from '../rpg/Dialogue';
 import { Icon } from '../rpg/Scene';
 import { chime } from '../rpg/music';
@@ -16,6 +17,8 @@ const storageKey = 'aiatlas:campaign:v1';
 type Save = {
   cleared: string[]; relics: string[]; current: string; sound: boolean; drafts: Record<string, string>;
   patrols: Record<string, Patrol>;
+  /** The spells that won the finale, by phase. They are the apprentice's rules. */
+  commission: Record<string, string>;
 };
 
 function readSave(): Save {
@@ -28,33 +31,41 @@ function readSave(): Save {
         cleared,
         patrols: readPatrols(saved.patrols, cleared, id => repairs.has(id), Date.now()),
         relics: regions.map(region => region.id).filter(id => saved.relics.includes(id)),
-        current: allowed.has(saved.current) ? saved.current : '',
+        // A finale phase is not a place of its own. Open the fight it belongs to.
+        current: phases('capstone').includes(saved.current) ? 'capstone' : allowed.has(saved.current) ? saved.current : '',
         sound: saved.sound !== false,
         drafts: Object.fromEntries(Object.entries(saved.drafts ?? {}).flatMap(([id, code]) =>
           repairs.has(id) && typeof code === 'string' ? [[id, code.slice(0, 3600)]] : [])),
+        commission: Object.fromEntries(Object.entries(saved.commission ?? {}).flatMap(([id, code]) =>
+          phases('capstone').includes(id) && cleared.includes(id) && typeof code === 'string' && code.trim()
+            ? [[id, code.slice(0, 3600)]] : [])),
       };
     }
   } catch { /* Playable with storage unavailable. */ }
-  return { cleared: [], relics: [], current: '', sound: true, drafts: {}, patrols: {} };
+  return { cleared: [], relics: [], current: '', sound: true, drafts: {}, patrols: {}, commission: {} };
 }
 
 function remember(save: Save) {
   try { localStorage.setItem(storageKey, JSON.stringify(save)); } catch { /* In-memory session. */ }
 }
 
-const capstone: Lab = {
-  task: 'Sage hands you an empty spellbook. Give your apprentice rules for evidence, recovery and publication. Your design must survive three incidents at once.',
-  fields: [
-    { name: 'When sources disagree', options: ['Trust the first report', 'Check the dated original and admit uncertainty'] },
-    { name: 'After a dispatch timeout', options: ['Resend under a new identity', 'Check the existing dispatch by ID first'] },
-    { name: 'Before amending the Library', options: ['Publish the draft immediately', 'Require an independent test and editorial review'] },
-  ],
-  check: ([evidence, recovery, review]) => [
-    { name: 'The missing pier', output: evidence ? 'Found yesterday’s route was stale. No current route is claimed.' : 'Yesterday’s route was copied as today’s.', pass: !!evidence },
-    { name: 'The lost reply', output: recovery ? 'The first dispatch was found and reused. One ticket exists.' : 'A second ticket was written for the same passenger.', pass: !!recovery },
-    { name: 'The demon’s correction', output: review ? 'The correction and its source went to review with a reproducing case.' : 'The draft changed the Library before anyone checked it.', pass: !!review },
-  ],
-};
+/** Downloads the apprentice's rules as the player wrote them. */
+function keepReport(commission: Record<string, string>) {
+  const report = {
+    version: 2,
+    quest: 'Become the Sage',
+    rules: phases('capstone').map(id => {
+      const { skill, prompt, known, cases } = repairs.get(id)!;
+      return { decision: skill, rule: prompt, spell: commission[id], casesPassed: known.length + cases.length };
+    }),
+  };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'emberfall-sage-commission.json';
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 const relicStories: Record<string, string> = {
   '0': 'In the copper plate, Nia finds an old drawing of the first bell.',
@@ -71,6 +82,14 @@ const relicStories: Record<string, string> = {
   '11': 'A clerk kept the original correction under the witness stand.',
   'A': 'A bottle names a different stale pier. You can replay the second crossing now.',
   '12': 'On the back of the recovered page is a blank space for a new author.',
+};
+
+// The plan's prose is also the game's. Leave out what it says to its own authors.
+const told = (text: string) => text.replace(/ See the \[.*?\]\(.*?\)[^.]*\./, '').replace(/the player['’]s own/, 'your own');
+// Encounters that are not lessons open with their own words, not their region's.
+const openings: Record<string, string> = {
+  capstone: 'A boat is back from past the edge of the charts with a claim nobody can agree on, and a lesser demon is at the door with a correction. Sage says the next page is yours to write. Teach your apprentice three rules, one at a time.',
+  'ferry-return': 'A bottle washed up with a different warning, so yesterday’s sailing order will not do. Read today’s harbor before you send the ferry out again.',
 };
 
 const encounters = () => {
@@ -95,9 +114,9 @@ function SoundButton({ enabled, change }: { enabled: boolean; change: () => void
   </button>;
 }
 
-function QuestBoard({ cleared, next, relics, patrols, close, open, patrol }: {
+function QuestBoard({ cleared, next, relics, patrols, close, open, patrol, report }: {
   cleared: Set<string>; next?: string; relics: string[]; patrols: Record<string, Patrol>; close: () => void;
-  open: (id: string) => void; patrol: (id: string) => void;
+  open: (id: string) => void; patrol: (id: string) => void; report: ReactNode;
 }) {
   const now = Date.now();
   const due = duePatrols(patrols, now);
@@ -112,7 +131,7 @@ function QuestBoard({ cleared, next, relics, patrols, close, open, patrol }: {
     <div>
       <header><h2 id="expedition-title">Expedition journal</h2>
         <button aria-label="Close journal" onClick={close}><Icon name="close" /></button></header>
-      <p>{lessons.filter(lesson => cleared.has(lesson.id)).length} / {lessons.length} lesson encounters cleared · {relics.length} relics found</p>
+      <p>{lessons.filter(lesson => cleared.has(lesson.id)).length} / {lessons.length} lesson encounters cleared · {relics.length} {relics.length === 1 ? 'relic' : 'relics'} found</p>
       {due.length > 0 ? <section className="patrols" aria-labelledby="patrols-title">
         <h3 id="patrols-title">Patrols ready · {due.length}</h3>
         <p>Write a cleared spell again from a blank scroll. Doing it days later is what shows it stuck.</p>
@@ -139,14 +158,17 @@ function QuestBoard({ cleared, next, relics, patrols, close, open, patrol }: {
           {relics.includes(region.id) && <p>{relicStories[region.id]}</p>}
         </details>;
       })}
-      {relics.includes('A') && <button className="text-btn" onClick={() => open('ferry-return')}>Return to the ferry</button>}
-      {!next && <button className="text-btn" onClick={() => open('capstone')}>Become the Sage</button>}
+      <div className="road-actions">
+        {relics.includes('A') && <button className="text-btn" onClick={() => open('ferry-return')}>Return to the ferry</button>}
+        {!next && <button className="text-btn" onClick={() => open('capstone')}>Become the Sage</button>}
+        {report}
+      </div>
     </div>
   </dialog>;
 }
 
 // Encounters that are still choices keep their old backdrops.
-const backdrops: Record<string, string> = { capstone: 'bell-inn', '4.4': 'coast', 'A.4': 'coast', '4.7': 'forge', '7.3': 'forge' };
+const backdrops: Record<string, string> = { '4.4': 'coast', 'A.4': 'coast', '4.7': 'forge', '7.3': 'forge' };
 const foes = import.meta.glob<string>('../art/foes/*.webp', { eager: true, query: '?url', import: 'default' });
 const foeArt = (name: string) => 'url(' + foes['../art/foes/' + name + '.webp'] + ')';
 
@@ -172,31 +194,14 @@ function Stage({ region, lessonId, restored, health, wisp, secret }: {
   </div>;
 }
 
-function Instrument({ lab, onClear, play, exportReport }: {
-  lab: Lab; onClear: () => void; play: (sound: Parameters<typeof chime>[0]) => void; exportReport?: boolean;
+function Instrument({ lab, onClear, play }: {
+  lab: Lab; onClear: () => void; play: (sound: Parameters<typeof chime>[0]) => void;
 }) {
   const [inputs, choose] = useState(lab.fields.map(() => 0));
   const [readings, setReadings] = useState<Reading[]>();
-  const [tested, setTested] = useState<number[]>();
-  function keepReport() {
-    if (!tested || !readings) return;
-    const artifact = {
-      version: 1,
-      quest: 'Become the Sage',
-      rules: lab.fields.map((field, i) => ({ decision: field.name, rule: field.options[tested[i]] })),
-      evidence: readings,
-    };
-    const url = URL.createObjectURL(new Blob([JSON.stringify(artifact, null, 2)], { type: 'application/json' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'emberfall-sage-commission.json';
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
   return <form className="expedition-instrument" onSubmit={event => {
     event.preventDefault();
     const run = lab.check(inputs);
-    setTested(inputs);
     setReadings(run);
     const success = run.length > 0 && run.every(reading => reading.pass);
     play(success ? 'clear' : 'miss');
@@ -216,8 +221,6 @@ function Instrument({ lab, onClear, play, exportReport }: {
     {readings && <ul className="expedition-readings" aria-label="Test results" aria-live="polite">{readings.map(reading =>
       <li key={reading.name} data-pass={reading.pass}><strong>{reading.pass ? 'Pass' : 'Miss'} · {reading.name}</strong> {reading.output}</li>
     )}</ul>}
-    {exportReport && readings?.every(reading => reading.pass) &&
-      <button type="button" className="text-btn" onClick={keepReport}>Save the apprentice’s report</button>}
   </form>;
 }
 
@@ -227,7 +230,7 @@ function SceneActions({ lesson, lab, display, win, play }: {
   const [result, setResult] = useState('');
   return <>
     {lesson && <p>{lesson.brief}</p>}
-    {lab ? <Instrument lab={lab} onClear={win} play={play} exportReport={lab === capstone} />
+    {lab ? <Instrument lab={lab} onClear={win} play={play} />
       : lesson && <div className="scene-actions" aria-label={display + ' actions'}>
         {lesson.options.map(option => <button className="quest-move" key={option.action} onClick={() => {
           setResult(option.works ? '' : option.result);
@@ -271,7 +274,7 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
   const next = story.find(id => !cleared.has(id));
   const lesson = lessons.find(entry => entry.id === current);
   const region = regions.find(entry => entry.id === (current === 'ferry-return' ? 'A' : lesson?.region)) ?? regions[regions.length - 1];
-  const lab = current === 'capstone' ? capstone : labs[current];
+  const lab = labs[current];
   const fight = phases(current);
   const repairId = fight[Math.max(0, step)];
   const repair = repairs.get(repairId);
@@ -304,7 +307,10 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
       const record = previous.patrols[id];
       const patrols = !repairs.has(id) ? previous.patrols
         : { ...previous.patrols, [id]: patrol && record ? patrolled(record, patrol.assisted, now) : record ?? firstPatrol(now) };
-      return { ...previous, patrols, cleared: [...new Set([...previous.cleared, id])] };
+      // The draft is the spell just cast. A patrol keeps its own, so it leaves the report alone.
+      const commission = !patrol && phases('capstone').includes(id) && previous.drafts[id]
+        ? { ...previous.commission, [id]: previous.drafts[id] } : previous.commission;
+      return { ...previous, patrols, commission, cleared: [...new Set([...previous.cleared, id])] };
     });
   }
   function startPatrol(id: string) {
@@ -336,6 +342,8 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
     setSecret(relicStories[region.id]);
   }
 
+  const reportButton = phases('capstone').every(id => save.commission[id]) &&
+    <button className="text-btn" onClick={() => keepReport(save.commission)}>Save the apprentice’s report</button>;
   const lessonLearned = repair && <p className="insight"><strong>{repair.skill}</strong> · {repair.insight}</p>;
   const patrolDue = duePatrols(save.patrols, Date.now()).filter(id => id !== patrol?.id)[0];
   const patrolRecord = patrol && save.patrols[patrol.id];
@@ -360,14 +368,16 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
     <strong>{current === 'capstone' ? 'You became the Sage' : 'Encounter cleared'}</strong>
     {workshopVerified && current === requested && !turn && !repair && <p>Your verified Workshop spell takes effect.</p>}
     {current === 'capstone'
-      ? <p>Nia lights the new bell. Arin’s name returns to the village register. Your apprentice keeps the first correction and waits for a traveler to challenge it.</p>
-      : <p>{repair?.victory ?? (restored && showExit ? region.exit
+      ? <><p>{repair?.victory}</p>
+        <p>Nia lights the new bell. Arin’s name returns to the village register. Your apprentice keeps the first correction and waits for a traveler to challenge it.</p></>
+      : <p>{repair?.victory ?? (restored && showExit ? told(region.exit)
         : lesson?.options.find(option => option.works)?.result ?? 'The ferry sails within the deadline.')}</p>}
     {lessonLearned}
     <div className="road-actions">
       {current !== 'capstone' && <button className="cast-btn" onClick={() => open(next ?? 'capstone')}>
-        {next ? 'Continue the story' : 'Start the finale'} <Icon name="arrow" />
+        {next ? 'Continue the story' : cleared.has('capstone') ? 'Replay the finale' : 'Start the finale'} <Icon name="arrow" />
       </button>}
+      {current === 'capstone' && reportButton}
       <button className="text-btn" onClick={() => setJournal(true)}>See the journal</button>
       <button className="text-btn" onClick={() => reset()}>Replay</button>
     </div>
@@ -375,7 +385,7 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
 
   return <main className="emberfall atlas-expedition" data-lesson={current}>
     <header className="quest-hud">
-      <div className="location"><h1><Icon name="pin" />{region.name}</h1><span>{patrol ? 'Patrol · ' : ''}{exercise}</span></div>
+      <div className="location"><h1><Icon name="pin" />{current === 'capstone' ? 'Emberfall Inn' : region.name}</h1><span>{patrol ? 'Patrol · ' : ''}{exercise}</span></div>
       <nav aria-label="Expedition controls">
         <button className="hud-btn" onClick={() => setJournal(true)}><Icon name="book" />Journal
           {waitingPatrols > 0 && <b className="due-count" aria-label={waitingPatrols + ' patrols ready'}>{waitingPatrols}</b>}
@@ -383,9 +393,9 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
         <SoundButton enabled={save.sound} change={() => update(previous => ({ ...previous, sound: !previous.sound }))} />
       </nav>
     </header>
-    <Stage key={region.id} region={region} lessonId={current} restored={won} health={1 - (step + Number(struck)) / fight.length} wisp={wisp}
+    <Stage key={region.id} region={region} lessonId={current} restored={won || returnedToEnding} health={1 - (step + Number(struck)) / fight.length} wisp={wisp}
       secret={restored && !wonRelic ? recoverRelic : undefined} />
-    <Dialogue speaker={intro || won || struck || returnedToEnding ? 'Nia' : 'Sage'} hint={!won && !struck && !intro && (lesson || repair)
+    <Dialogue speaker={intro || won || struck || returnedToEnding ? 'Nia' : 'Sage'} hint={!won && !struck && !intro && !returnedToEnding && (lesson || repair)
       ? <button className="hint-btn" aria-expanded={hint > 0} onClick={() => {
         const help = (hint + 1) % (repair ? 4 : 2);
         if (help && patrol) setPatrol({ ...patrol, assisted: true });
@@ -395,13 +405,14 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
       </button> : undefined}>
       {intro ? <>
         <p className="act-label">{region.act}</p>
-        <p>{region.intro}</p>
+        <p>{openings[current] ?? told(region.intro)}</p>
         <button className="cast-btn journey-next" onClick={() => setIntro(false)}>Begin the encounter <Icon name="arrow" /></button>
       </> : returnedToEnding ? <div className="quest-clear">
         <strong>You became the Sage</strong>
         <p>Arin is home. The bell calls travelers to the inn, where your apprentice keeps the record of what happened.</p>
         <div className="road-actions">
           <button className="cast-btn" onClick={() => setJournal(true)}>Open the journal <Icon name="book" /></button>
+          {reportButton}
           <button className="text-btn" onClick={() => reset()}>Replay the finale</button>
         </div>
       </div> : <>
@@ -427,6 +438,6 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
       </div>
     </Dialogue>
     {journal && <QuestBoard cleared={cleared} next={next} relics={save.relics} patrols={save.patrols}
-      close={() => setJournal(false)} open={open} patrol={startPatrol} />}
+      close={() => setJournal(false)} open={open} patrol={startPatrol} report={reportButton} />}
   </main>;
 }

@@ -1,0 +1,1015 @@
+{
+  "capstone-1": {
+    "scene": "bell-inn",
+    "prompt": "The boat’s claim starts an argument: the notes disagree. Each is [day, kind, pier]. Return the pier from the \"original\" with the latest day. Ignore every \"copy\" (old news under a new date) and any original whose day is None. With no dated original, return \"unsure\".",
+    "nudge": "Cast it as it is and watch which note your apprentice ends up believing.",
+    "parameters": [
+      "notes"
+    ],
+    "starter": "def solve(notes):\n    pier = notes[0][2]\n    latest = 0\n    for day, kind, place in notes:\n        if day and day > latest:\n            latest = day\n            pier = place\n    return pier",
+    "answer": "def solve(notes):\n    pier = \"unsure\"\n    latest = 0\n    for day, kind, place in notes:\n        if kind != \"original\":\n            continue\n        if day and day > latest:\n            latest = day\n            pier = place\n    return pier",
+    "hints": [
+      "A newer date on a copy does not make its news any newer. Then look at what your spell names when nothing should count.",
+      "Start with pier = \"unsure\", and skip any note whose kind is not \"original\" before you compare days."
+    ],
+    "known": [
+      [
+        [
+          [
+            [
+              2,
+              "original",
+              "North"
+            ],
+            [
+              5,
+              "original",
+              "East"
+            ],
+            [
+              9,
+              "copy",
+              "North"
+            ]
+          ]
+        ],
+        "East"
+      ],
+      [
+        [
+          [
+            [
+              3,
+              "original",
+              "West"
+            ],
+            [
+              1,
+              "original",
+              "North"
+            ]
+          ]
+        ],
+        "West"
+      ],
+      [
+        [
+          [
+            [
+              null,
+              "original",
+              "North"
+            ],
+            [
+              6,
+              "copy",
+              "East"
+            ]
+          ]
+        ],
+        "unsure"
+      ]
+    ],
+    "cases": [
+      [
+        [
+          [
+            [
+              7,
+              "copy",
+              "West"
+            ],
+            [
+              4,
+              "original",
+              "North"
+            ],
+            [
+              8,
+              "copy",
+              "West"
+            ],
+            [
+              9,
+              "copy",
+              "West"
+            ]
+          ]
+        ],
+        "North"
+      ],
+      [
+        [
+          [
+            [
+              null,
+              "original",
+              "East"
+            ]
+          ]
+        ],
+        "unsure"
+      ],
+      [
+        [
+          [
+            [
+              4,
+              "original",
+              "East"
+            ],
+            [
+              6,
+              "original",
+              "West"
+            ],
+            [
+              2,
+              "original",
+              "North"
+            ]
+          ]
+        ],
+        "West"
+      ],
+      [
+        [
+          [
+            [
+              5,
+              "copy",
+              "North"
+            ],
+            [
+              3,
+              "copy",
+              "East"
+            ]
+          ]
+        ],
+        "unsure"
+      ],
+      [
+        [
+          [
+            [
+              null,
+              "original",
+              "West"
+            ],
+            [
+              2,
+              "original",
+              "East"
+            ],
+            [
+              3,
+              "copy",
+              "West"
+            ]
+          ]
+        ],
+        "East"
+      ]
+    ],
+    "skill": "Evidence you can trace",
+    "insight": "A retrieval system that ranks by date or counts matching pages can be fooled, because a repost gets a new timestamp and ten copies are still one source. Trace a claim to its original and say so when you can’t. This puzzle labels the originals for you; real pipelines have to work them out, and a newer source is not always right.",
+    "victory": "Your apprentice sets the echoes aside and trusts the newest note it can trace. Where there is none, it says so, and Sage writes that down as the first rule in the new book."
+  },
+  "capstone-2": {
+    "scene": "bell-inn",
+    "first": "capstone-1",
+    "prompt": "The ferry office goes quiet. A timeout means no reply came, not that nothing was written. book maps each ticket id the office holds to a passenger. timed_out lists [id, passenger] orders, some twice. One passenger may hold two ids, for two trips. Send only ids the office lacks, once each. Return them as a list, in timed_out order.",
+    "nudge": "Cast it as it is and count the tickets, especially for anyone who travels twice.",
+    "parameters": [
+      "book",
+      "timed_out"
+    ],
+    "starter": "def solve(book, timed_out):\n    sent = []\n    for key, name in timed_out:\n        if name not in book.values():\n            book[key] = name\n            sent.append(key)\n    return sent",
+    "answer": "def solve(book, timed_out):\n    sent = []\n    for key, name in timed_out:\n        if key not in book:\n            book[key] = name\n            sent.append(key)\n    return sent",
+    "hints": [
+      "Someone with an old ticket never gets their new one. Look at what your spell asks the office before it sends.",
+      "The office knows an order by its id, not by a name. Test key not in book."
+    ],
+    "known": [
+      [
+        [
+          {
+            "A1": "Nia"
+          },
+          [
+            [
+              "A1",
+              "Nia"
+            ],
+            [
+              "B2",
+              "Arin"
+            ]
+          ]
+        ],
+        [
+          "B2"
+        ]
+      ],
+      [
+        [
+          {
+            "A1": "Nia"
+          },
+          [
+            [
+              "B7",
+              "Nia"
+            ]
+          ]
+        ],
+        [
+          "B7"
+        ]
+      ],
+      [
+        [
+          {},
+          [
+            [
+              "C3",
+              "Pip"
+            ],
+            [
+              "C3",
+              "Pip"
+            ]
+          ]
+        ],
+        [
+          "C3"
+        ]
+      ]
+    ],
+    "cases": [
+      [
+        [
+          {
+            "A1": "Nia",
+            "B2": "Arin"
+          },
+          [
+            [
+              "B2",
+              "Arin"
+            ],
+            [
+              "A1",
+              "Nia"
+            ]
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          {},
+          [
+            [
+              "D4",
+              "Nia"
+            ],
+            [
+              "E5",
+              "Nia"
+            ],
+            [
+              "D4",
+              "Nia"
+            ]
+          ]
+        ],
+        [
+          "D4",
+          "E5"
+        ]
+      ],
+      [
+        [
+          {
+            "F6": "Pip"
+          },
+          [
+            [
+              "G7",
+              "Pip"
+            ],
+            [
+              "H8",
+              "Arin"
+            ],
+            [
+              "G7",
+              "Pip"
+            ]
+          ]
+        ],
+        [
+          "G7",
+          "H8"
+        ]
+      ],
+      [
+        [
+          {
+            "J1": "Nia"
+          },
+          [
+            [
+              "K2",
+              "Arin"
+            ],
+            [
+              "K2",
+              "Arin"
+            ],
+            [
+              "J1",
+              "Nia"
+            ],
+            [
+              "L3",
+              "Arin"
+            ]
+          ]
+        ],
+        [
+          "K2",
+          "L3"
+        ]
+      ],
+      [
+        [
+          {
+            "M4": "Arin"
+          },
+          []
+        ],
+        []
+      ],
+      [
+        [
+          {},
+          [
+            [
+              "N7",
+              "Pip"
+            ],
+            [
+              "B5",
+              "Nia"
+            ],
+            [
+              "N7",
+              "Pip"
+            ]
+          ]
+        ],
+        [
+          "N7",
+          "B5"
+        ]
+      ]
+    ],
+    "skill": "Idempotent retries",
+    "insight": "A timeout says the reply did not arrive, not that the work did not happen, so a blind retry can book, charge or send twice. Give each intended action one id and check it before repeating. In real systems the server has to make that check and write in one step, or two retries racing each other can both get through.",
+    "victory": "The office finds one ticket for every journey and not one more. Your apprentice has learned to ask before it repeats itself, and Sage turns to a clean page for the last rule."
+  },
+  "capstone": {
+    "scene": "bell-inn",
+    "first": "capstone-2",
+    "prompt": "A lesser demon knocks with a correction. history lists the Library’s versions, oldest first. checks lists [kind, who, passed]. Add text as the newest version only if a \"test\" and a \"review\" both passed, each by someone other than author. Never erase or change an old version. Return the history.",
+    "nudge": "Cast it as it is, then look at who signed each check and what became of the old page.",
+    "parameters": [
+      "history",
+      "author",
+      "text",
+      "checks"
+    ],
+    "starter": "def solve(history, author, text, checks):\n    passed = []\n    for kind, who, ok in checks:\n        if ok:\n            passed.append(kind)\n    tested = \"test\" in passed\n    reviewed = \"review\" in passed\n    if tested and reviewed:\n        history[-1] = text\n    return history",
+    "answer": "def solve(history, author, text, checks):\n    passed = []\n    for kind, who, ok in checks:\n        if ok and who != author:\n            passed.append(kind)\n    tested = \"test\" in passed\n    reviewed = \"review\" in passed\n    if tested and reviewed:\n        history.append(text)\n    return history",
+    "hints": [
+      "Two things go wrong: the demon gets to vouch for itself, and an old line vanishes. Watch who signs each check, and what happens to the last version.",
+      "Count a check only when ok and who != author, and use history.append(text) instead of history[-1] = text."
+    ],
+    "known": [
+      [
+        [
+          [
+            "Pier 2 is open"
+          ],
+          "demon",
+          "Pier 3 is open",
+          [
+            [
+              "test",
+              "demon",
+              true
+            ],
+            [
+              "review",
+              "Nia",
+              true
+            ]
+          ]
+        ],
+        [
+          "Pier 2 is open"
+        ]
+      ],
+      [
+        [
+          [
+            "Pier 2 is open"
+          ],
+          "demon",
+          "Pier 3 is open",
+          [
+            [
+              "test",
+              "Arin",
+              true
+            ],
+            [
+              "review",
+              "Nia",
+              true
+            ]
+          ]
+        ],
+        [
+          "Pier 2 is open",
+          "Pier 3 is open"
+        ]
+      ],
+      [
+        [
+          [
+            "Pier 2 is open"
+          ],
+          "demon",
+          "All piers open",
+          [
+            [
+              "test",
+              "Arin",
+              false
+            ],
+            [
+              "review",
+              "Nia",
+              true
+            ]
+          ]
+        ],
+        [
+          "Pier 2 is open"
+        ]
+      ]
+    ],
+    "cases": [
+      [
+        [
+          [
+            "Tide at dawn",
+            "Tide at noon"
+          ],
+          "Pip",
+          "Tide at dusk",
+          [
+            [
+              "review",
+              "Arin",
+              true
+            ],
+            [
+              "test",
+              "Nia",
+              true
+            ]
+          ]
+        ],
+        [
+          "Tide at dawn",
+          "Tide at noon",
+          "Tide at dusk"
+        ]
+      ],
+      [
+        [
+          [
+            "Bell rang once"
+          ],
+          "demon",
+          "Bell rang twice",
+          [
+            [
+              "test",
+              "Arin",
+              true
+            ],
+            [
+              "review",
+              "demon",
+              true
+            ]
+          ]
+        ],
+        [
+          "Bell rang once"
+        ]
+      ],
+      [
+        [
+          [
+            "Road is clear"
+          ],
+          "demon",
+          "Road is shut",
+          [
+            [
+              "test",
+              "demon",
+              true
+            ],
+            [
+              "test",
+              "Arin",
+              true
+            ],
+            [
+              "review",
+              "Nia",
+              true
+            ]
+          ]
+        ],
+        [
+          "Road is clear",
+          "Road is shut"
+        ]
+      ],
+      [
+        [
+          [
+            "Road is clear"
+          ],
+          "demon",
+          "Road is shut",
+          [
+            [
+              "test",
+              "demon",
+              true
+            ],
+            [
+              "test",
+              "Arin",
+              false
+            ],
+            [
+              "review",
+              "Nia",
+              true
+            ]
+          ]
+        ],
+        [
+          "Road is clear"
+        ]
+      ],
+      [
+        [
+          [
+            "Arin is lost"
+          ],
+          "Nia",
+          "Arin is home",
+          [
+            [
+              "test",
+              "Arin",
+              true
+            ],
+            [
+              "test",
+              "Pip",
+              true
+            ]
+          ]
+        ],
+        [
+          "Arin is lost"
+        ]
+      ],
+      [
+        [
+          [
+            "Arin is lost"
+          ],
+          "Nia",
+          "Arin is home",
+          [
+            [
+              "review",
+              "Arin",
+              true
+            ],
+            [
+              "review",
+              "Pip",
+              true
+            ]
+          ]
+        ],
+        [
+          "Arin is lost"
+        ]
+      ],
+      [
+        [
+          [
+            "Seal is red"
+          ],
+          "demon",
+          "Seal is blue",
+          []
+        ],
+        [
+          "Seal is red"
+        ]
+      ],
+      [
+        [
+          [
+            "Gate is open"
+          ],
+          "Pip",
+          "Gate is shut",
+          [
+            [
+              "test",
+              "Pip",
+              true
+            ],
+            [
+              "review",
+              "Nia",
+              true
+            ]
+          ]
+        ],
+        [
+          "Gate is open"
+        ]
+      ],
+      [
+        [
+          [
+            "Lamp is lit"
+          ],
+          "demon",
+          "Lamp is out",
+          [
+            [
+              "test",
+              "Arin",
+              true
+            ],
+            [
+              "review",
+              "Nia",
+              true
+            ],
+            [
+              "test",
+              "demon",
+              true
+            ]
+          ]
+        ],
+        [
+          "Lamp is lit",
+          "Lamp is out"
+        ]
+      ]
+    ],
+    "skill": "Checked and versioned changes",
+    "insight": "An author that tests or reviews its own change tends to repeat its own blind spot, so keep the checker apart from the author, and keep old versions so a bad change can be traced and undone. Real pipelines add permissions and records of sources. Two agents built on the same model can still share a mistake, so independence is a matter of degree.",
+    "victory": "The demon’s word now waits for someone else’s proof, and every old page stays on the shelf. Sage closes the notebook and slides it across the table to you.",
+    "foe": {
+      "name": "The Corrector",
+      "art": "corrector",
+      "fallen": "corrector-fallen"
+    }
+  },
+  "ferry-return": {
+    "scene": "coast",
+    "prompt": "Yesterday’s crew, today’s harbor. plans maps each name to its ticks at North, East, West. Scouts leave together. Once all are back, one warned pier (0 North, 1 East, 2 West), unknown which, proves stale and is scouted again, same ticks. Checking costs 1 tick. Return the name of the plan sure to finish by deadline, or \"hold\". At most one is.",
+    "nudge": "Cast it as it is and follow the slowest way today’s crossing can go.",
+    "parameters": [
+      "plans",
+      "warned",
+      "deadline"
+    ],
+    "starter": "def solve(plans, warned, deadline):\n    for name, ticks in plans.items():\n        again = ticks[warned[0]]\n        end = max(ticks) + again + 1\n        if end <= 8:\n            return name\n    return \"hold\"",
+    "answer": "def solve(plans, warned, deadline):\n    for name, ticks in plans.items():\n        slow = [ticks[p] for p in warned]\n        end = max(ticks) + max(slow) + 1\n        if end <= deadline:\n            return name\n    return \"hold\"",
+    "hints": [
+      "Your spell still lives in yesterday. Check which warned pier it plans a second trip for, and which deadline it compares against.",
+      "Take the slowest second trip with max([ticks[p] for p in warned]), and compare end with deadline, not 8."
+    ],
+    "known": [
+      [
+        [
+          {
+            "ABC": [
+              2,
+              2,
+              4
+            ],
+            "ACB": [
+              2,
+              4,
+              2
+            ],
+            "CBA": [
+              3,
+              2,
+              4
+            ]
+          },
+          [
+            0,
+            1
+          ],
+          7
+        ],
+        "ABC"
+      ],
+      [
+        [
+          {
+            "ABC": [
+              2,
+              2,
+              4
+            ],
+            "ACB": [
+              2,
+              4,
+              2
+            ],
+            "CBA": [
+              3,
+              2,
+              4
+            ]
+          },
+          [
+            0,
+            2
+          ],
+          7
+        ],
+        "ACB"
+      ],
+      [
+        [
+          {
+            "ABC": [
+              2,
+              2,
+              4
+            ],
+            "ACB": [
+              2,
+              4,
+              2
+            ],
+            "CBA": [
+              3,
+              2,
+              4
+            ]
+          },
+          [
+            1,
+            2
+          ],
+          7
+        ],
+        "hold"
+      ]
+    ],
+    "cases": [
+      [
+        [
+          {
+            "ABC": [
+              5,
+              4,
+              3
+            ],
+            "BCA": [
+              4,
+              6,
+              5
+            ]
+          },
+          [
+            0,
+            1
+          ],
+          11
+        ],
+        "ABC"
+      ],
+      [
+        [
+          {
+            "ABC": [
+              2,
+              2,
+              4
+            ],
+            "ACB": [
+              2,
+              4,
+              2
+            ]
+          },
+          [
+            2
+          ],
+          7
+        ],
+        "ACB"
+      ],
+      [
+        [
+          {
+            "ACB": [
+              2,
+              4,
+              2
+            ],
+            "ABC": [
+              2,
+              2,
+              4
+            ]
+          },
+          [
+            0,
+            1
+          ],
+          8
+        ],
+        "ABC"
+      ],
+      [
+        [
+          {
+            "CAB": [
+              3,
+              4,
+              2
+            ],
+            "BAC": [
+              3,
+              4,
+              4
+            ]
+          },
+          [
+            0,
+            2
+          ],
+          8
+        ],
+        "CAB"
+      ],
+      [
+        [
+          {
+            "ABC": [
+              2,
+              2,
+              4
+            ],
+            "CBA": [
+              3,
+              2,
+              4
+            ]
+          },
+          [
+            0,
+            1,
+            2
+          ],
+          8
+        ],
+        "hold"
+      ],
+      [
+        [
+          {
+            "BCA": [
+              3,
+              3,
+              3
+            ],
+            "CAB": [
+              2,
+              2,
+              2
+            ]
+          },
+          [
+            2,
+            0
+          ],
+          5
+        ],
+        "CAB"
+      ],
+      [
+        [
+          {
+            "ABC": [
+              2,
+              3,
+              2
+            ],
+            "ACB": [
+              2,
+              2,
+              3
+            ]
+          },
+          [
+            2,
+            1
+          ],
+          6
+        ],
+        "hold"
+      ],
+      [
+        [
+          {
+            "CBA": [
+              2,
+              2,
+              6
+            ],
+            "ABC": [
+              3,
+              3,
+              3
+            ]
+          },
+          [
+            0,
+            1
+          ],
+          8
+        ],
+        "ABC"
+      ],
+      [
+        [
+          {
+            "BCA": [
+              2,
+              4,
+              2
+            ],
+            "CAB": [
+              3,
+              3,
+              3
+            ]
+          },
+          [
+            0,
+            1,
+            2
+          ],
+          8
+        ],
+        "CAB"
+      ]
+    ],
+    "skill": "Replanning from current facts",
+    "insight": "A plan is only as good as the facts it was built on, and a reused one can quietly outlive them. Budget for the slowest retry you might have to make, not the one you happened to see last time. This harbor allows one retry with known durations; real calls have uncertain ones, so teams also set timeouts and fallbacks.",
+    "victory": "The ferry makes its second crossing on today’s warning, with every report checked. This time the crew read the harbor before trusting yesterday."
+  }
+}

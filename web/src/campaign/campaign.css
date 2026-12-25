@@ -105,6 +105,8 @@
 .encounter-result { border-left: 2px solid #eeaa73; padding: 5px 10px; background: #6e473538; }
 .quest-clear { margin: 15px 0 5px; padding: 12px 15px; border: 1px solid #4d9a89; border-radius: 6px; background: #122a3a; }
 .quest-clear > strong { color: #8df5d1; }
+.quest-clear p + p { margin-top: 8px; }
+.atlas-expedition pre.answer { margin: 10px 0; }
 .expedition-instrument { margin-top: 11px; }
 .instrument-controls { align-items: end; }
 .instrument-controls label { display: grid; gap: 6px; flex: 1 1 130px; color: #ffe3b4; font-size: .86em; }
@@ -187,6 +189,8 @@
 .academy .depth-body table, .academy-paper table { display: block; overflow: auto; }
 .academy pre, .academy .katex-display { overflow-x: auto; }
 .academy-paper a { color: #263a73; }
+/* A long signature wraps at any width, so no code is ever cut off. */
+.atlas-expedition .spell-line textarea { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 740px) {
   .atlas-scene { min-height: 310px; }
   .replay, .replay.visor, .repair-won { grid-template-columns: 1fr; }
@@ -194,7 +198,8 @@
   .replay.visor figure { width: min(100%, 200px); }
   .repair-won .replay-side { text-align: center; }
   .atlas-expedition .spell-line { position: relative; }
-  .atlas-expedition .spell-line textarea { white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* The room at the bottom keeps the reset button off the end of the last line. */
+  .atlas-expedition .spell-line textarea { padding-bottom: 34px; }
   .atlas-expedition .spell-line > span { display: none; }
   .atlas-expedition .reset-code { position: absolute; bottom: 8px; right: 5px; background: #080d22; }
   .atlas-expedition .quest-hud .location { max-width: 63%; }

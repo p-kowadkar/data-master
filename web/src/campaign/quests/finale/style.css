@@ -1,0 +1,37 @@
+.fin-art { display: block; width: 100%; }
+.fin-art text { fill: #bbcce5; font: 800 6px 'Nunito Sans Variable', sans-serif; text-anchor: middle; }
+.fin-art text.fin-start { text-anchor: start; }
+.fin-art text.fin-end { text-anchor: end; }
+.fin-art text.fin-small { font-size: 5px; font-weight: 700; }
+.fin-rule { fill: none; stroke: #7782ac; stroke-width: .7; }
+
+/* Notes on a line of days */
+.fin-sheet { fill: #f1e6cb; stroke: #0b1026; stroke-width: .7; }
+.fin-sheet.copy { fill: #17214a; stroke: #8fb0ff; stroke-dasharray: 2 1.5; }
+.fin-art text.fin-sheet-name { fill: #282237; font-size: 6.4px; }
+.fin-art text.fin-sheet-name.copy { fill: #bbcce5; }
+.fin-wax { fill: #c0392f; stroke: #7a1d17; stroke-width: .6; }
+.fin-ring { fill: none; stroke: var(--tone); stroke-width: 1.4; }
+.fin-sign { fill: var(--tone); }
+.fin-art text.fin-sign-text { fill: var(--ink); font-size: 7px; font-weight: 900; }
+
+/* Tickets, seals and Library pages: solid when real, dashed when waiting, missing or self-signed */
+.fin-stub, .fin-seal, .fin-page { fill: var(--tone); stroke: #0b1026; stroke-width: .7; }
+.fin-art text.fin-stub-id { fill: var(--ink); font-size: 7.2px; font-weight: 900; }
+.fin-art text.fin-stub-line { fill: var(--ink); font-size: 5.2px; }
+.fin-art text.fin-seal-text { fill: var(--ink); font-size: 5.6px; font-weight: 900; }
+.fin-art text.fin-page-text { fill: var(--ink); }
+.fin-open .fin-stub, .fin-open .fin-seal, .fin-open .fin-page { fill: #0b1230; stroke: var(--tone); stroke-width: 1; stroke-dasharray: 2.5 2; }
+.fin-art .fin-open text.fin-stub-id, .fin-art .fin-open text.fin-stub-line,
+.fin-art .fin-open text.fin-seal-text, .fin-art .fin-open text.fin-page-text { fill: #e3e9ff; }
+
+/* The harbor */
+.fin-sea { fill: #12325a; }
+.fin-wave { fill: none; stroke: #3f6fa8; stroke-width: .8; }
+.fin-post { fill: #8a6a45; stroke: #3b2a1c; stroke-width: .6; }
+.fin-pennant { fill: #ffa591; }
+.fin-badge { fill: #17214a; stroke: #8fb0ff; stroke-width: 1; }
+.fin-badge.marked { stroke: #ffa591; stroke-dasharray: 2.5 1.5; }
+.fin-hull { fill: var(--tone); stroke: #0b1026; stroke-width: .8; }
+.fin-sail { fill: #f1e6cb; stroke: #0b1026; stroke-width: .6; }
+.fin-rope { fill: none; stroke: #c49c60; stroke-width: 1; }

@@ -1,0 +1,71 @@
+{
+  "capstone-1": {
+    "shortcuts": [
+      "return notes[0][2]",
+      "for day, kind, place in notes:\n    if kind == \"original\" and day:\n        return place\nreturn \"unsure\"",
+      "pier = \"unsure\"\nfor day, kind, place in notes:\n    if kind == \"original\" and day:\n        pier = place\nreturn pier",
+      "votes = {}\nfor day, kind, place in notes:\n    votes[place] = votes.get(place, 0) + 1\nreturn max(votes, key=votes.get)",
+      "pier = notes[0][2]\nlatest = 0\nfor day, kind, place in notes:\n    if kind == \"original\" and day and day > latest:\n        latest = day\n        pier = place\nreturn pier",
+      "latest = 0\nnewest = None\nfor note in notes:\n    if note[0] and note[0] > latest:\n        latest = note[0]\n        newest = note\nif newest and newest[1] == \"original\":\n    return newest[2]\nreturn \"unsure\"",
+      "return \"unsure\"",
+      "found = [p for d, k, p in notes if k == \"original\" and d]\nif found:\n    return found[-1]\nreturn \"unsure\""
+    ],
+    "alternatives": [
+      "dated = []\nfor day, kind, place in notes:\n    if kind == \"original\" and day is not None:\n        dated.append([day, place])\nif not dated:\n    return \"unsure\"\nreturn max(dated)[1]",
+      "real = sorted([(n[0], n[2]) for n in notes if n[1] == \"original\" and n[0]])\nreturn real[-1][1] if real else \"unsure\""
+    ]
+  },
+  "capstone-2": {
+    "shortcuts": [
+      "return [key for key, name in timed_out]",
+      "return []",
+      "sent = []\nfor key, name in timed_out:\n    if key not in book:\n        sent.append(key)\nreturn sent",
+      "sent = []\nfor key, name in timed_out:\n    if key not in sent:\n        sent.append(key)\nreturn sent",
+      "sent = []\nfor key, name in timed_out:\n    if name not in book.values():\n        book[key] = name\n        sent.append(key)\nreturn sent",
+      "sent = []\nnames = []\nfor key, name in timed_out:\n    if key not in book and name not in names:\n        names.append(name)\n        sent.append(key)\nreturn sent",
+      "sent = set()\nfor key, name in timed_out:\n    if key not in book:\n        sent.add(key)\nreturn sorted(sent)"
+    ],
+    "alternatives": [
+      "sent = []\nfor key, name in timed_out:\n    if key not in book and key not in sent:\n        sent.append(key)\nreturn sent",
+      "held = set(book)\nsent = []\nfor order in timed_out:\n    if order[0] not in held:\n        held.add(order[0])\n        sent.append(order[0])\nreturn sent",
+      "new = {key: name for key, name in timed_out if key not in book}\nreturn list(new)"
+    ]
+  },
+  "capstone": {
+    "shortcuts": [
+      "return history",
+      "good = [kind for kind, who, ok in checks if ok and who != author]\nif \"test\" in good and \"review\" in good:\n    history[-1] = text\nreturn history",
+      "good = [kind for kind, who, ok in checks if ok]\nif \"test\" in good and \"review\" in good:\n    history.append(text)\nreturn history",
+      "good = [kind for kind, who, ok in checks if ok and who != author]\nif \"test\" in good or \"review\" in good:\n    history.append(text)\nreturn history",
+      "good = [kind for kind, who, ok in checks if ok and who != author]\nif len(good) >= 2:\n    history.append(text)\nreturn history",
+      "good = [kind for kind, who, ok in checks if who != author]\nif \"test\" in good and \"review\" in good:\n    history.append(text)\nreturn history",
+      "for kind, who, ok in checks:\n    if who == author or not ok:\n        return history\nif len(checks) >= 2:\n    history.append(text)\nreturn history",
+      "good = [kind for kind, who, ok in checks if ok and who != author]\nif \"test\" in good and \"review\" in good:\n    return [text]\nreturn history",
+      "good = [kind for kind, who, ok in checks if ok and who != \"demon\"]\nif \"test\" in good and \"review\" in good:\n    history.append(text)\nreturn history",
+      "seen = {}\nfor kind, who, ok in checks:\n    seen[kind] = ok and who != author\nif seen.get(\"test\") and seen.get(\"review\"):\n    history.append(text)\nreturn history"
+    ],
+    "alternatives": [
+      "good = set(kind for kind, who, ok in checks if ok and who != author)\nif \"test\" in good and \"review\" in good:\n    return history + [text]\nreturn history",
+      "tested = False\nreviewed = False\nfor kind, who, ok in checks:\n    if who == author or not ok:\n        continue\n    if kind == \"test\":\n        tested = True\n    if kind == \"review\":\n        reviewed = True\nnew = list(history)\nif tested and reviewed:\n    new.append(text)\nreturn new"
+    ]
+  },
+  "ferry-return": {
+    "shortcuts": [
+      "return \"ABC\"",
+      "for name, ticks in plans.items():\n    if max(ticks) + ticks[warned[0]] + 1 <= deadline:\n        return name\nreturn \"hold\"",
+      "for name, ticks in plans.items():\n    if max(ticks) + max([ticks[p] for p in warned]) + 1 <= 8:\n        return name\nreturn \"hold\"",
+      "for name, ticks in plans.items():\n    if max(ticks) + 1 <= deadline:\n        return name\nreturn \"hold\"",
+      "for name, ticks in plans.items():\n    if max(ticks) + sum([ticks[p] for p in warned]) + 1 <= deadline:\n        return name\nreturn \"hold\"",
+      "for name, ticks in plans.items():\n    if max(ticks) + max([ticks[p] for p in warned]) <= deadline:\n        return name\nreturn \"hold\"",
+      "for name, ticks in plans.items():\n    if max(ticks) + max([ticks[p] for p in warned]) + 1 < deadline:\n        return name\nreturn \"hold\"",
+      "for name, ticks in plans.items():\n    if 2 * max(ticks) + 1 <= deadline:\n        return name\nreturn \"hold\"",
+      "for name, ticks in plans.items():\n    if max(ticks) + max(ticks[warned[0]], ticks[warned[-1]]) + 1 <= 7:\n        return name\nreturn \"hold\"",
+      "for name, ticks in plans.items():\n    if 2 * max([ticks[p] for p in warned]) + 1 <= deadline:\n        return name\nreturn \"hold\"",
+      "for name, ticks in plans.items():\n    if max(ticks) + max(ticks[warned[0]], ticks[warned[-1]]) + 1 <= deadline:\n        return name\nreturn \"hold\""
+    ],
+    "alternatives": [
+      "for name in plans:\n    ticks = plans[name]\n    worst = 0\n    for pier in warned:\n        worst = max(worst, ticks[pier])\n    if max(ticks) + worst + 1 <= deadline:\n        return name\nreturn \"hold\"",
+      "safe = [name for name, ticks in plans.items() if all([max(ticks) + ticks[p] + 1 <= deadline for p in warned])]\nreturn safe[0] if safe else \"hold\""
+    ]
+  }
+}

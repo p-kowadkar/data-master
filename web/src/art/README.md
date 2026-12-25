@@ -45,6 +45,8 @@ Boss art lives in `foes/`. `foes/giant.webp` and `foes/giant-stairs.webp` are dr
 
 The other regions' bosses and their beaten forms are drawn the same way by `draw_foes_a.py` to `draw_foes_d.py` in `tools/`. Each beaten form leaves a ledge where Nia stands.
 
+The finale's lesser demon, The Corrector, is drawn by `draw_foes_e.py`: `foes/corrector.webp` and `foes/corrector-fallen.webp`. It passes its own correction with two sock puppets of itself and rubs out the old page. Beaten, it waits for someone else to sign the test and the review while the shelf keeps every version. Run `python tools/draw_foes_e.py src/art` from `web/`.
+
 ## Attention Route artwork
 
 The built-in image generation tool produced the five original illustrations. The game uses WebP copies.

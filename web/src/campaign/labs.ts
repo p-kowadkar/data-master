@@ -374,9 +374,4 @@ export const labs: Record<string, Lab> = {
       ];
     },
   },
-  'ferry-return': {
-    task: 'The warning now names North and West. Times are unchanged: North 2/3/3, East 4/2/4, West 4/2/4. Finish within seven ticks under either stale report.',
-    fields: [field('North', 'Scout A', 'Scout B', 'Scout C'), field('East', 'Scout A', 'Scout B', 'Scout C'), field('West', 'Scout A', 'Scout B', 'Scout C')],
-    check: (piers) => dispatch(piers, [0, 2]),
-  },
 };
