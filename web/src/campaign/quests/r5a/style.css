@@ -1,0 +1,56 @@
+/* 5.1 The blindfold: a row for each slot, a tile for each word the scribe may read. */
+.r5a-blindfold, .r5a-vocab, .r5a-ink { display: block; width: 100%; }
+.r5a-blindfold text { fill: #dfe6ff; font: 800 6px 'Nunito Sans Variable', sans-serif; }
+.r5a-blindfold .r5a-head { fill: #8b97bf; font-size: 5.4px; }
+.r5a-blindfold .r5a-pad { fill: #8b97bf; }
+.r5a-seen { fill: #8fb0ff; }
+.r5a-blank { fill: none; stroke: #8fb0ff; stroke-width: .7; stroke-dasharray: 1.6 1.2; }
+.r5a-hidden { fill: #0b1230; stroke: #38446e; stroke-width: .5; }
+.r5a-band { stroke: #59658f; stroke-width: 1.2; }
+.r5a-next { fill: none; stroke: #ffcb6b; stroke-width: 1; }
+.r5a-arrow { fill: none; stroke: #7782ac; stroke-width: .8; }
+.r5a-guess { fill: var(--tone); stroke: #0b1026; stroke-width: .5; }
+.r5a-blindfold .r5a-said { fill: var(--ink); text-anchor: middle; }
+.r5a-blindfold .r5a-slip { fill: var(--tone); font-size: 5.6px; }
+
+/* 5.2 The press: each page is a sheet with its closest rival marked and a stamp. */
+.r5a-press { display: grid; gap: 6px; font-size: .82em; }
+.r5a-press p { margin: 0 !important; }
+.r5a-sheet { padding: 6px 8px; border-radius: 5px; border: 2px solid var(--tone); background: #121a3a; }
+.r5a-folio { border: 2px solid #ffcb6b; background: #2a2038; }
+.r5a-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 900; color: #fff3c8; }
+.r5a-stamp { padding: 0 6px; border-radius: 3px; background: var(--tone); color: var(--ink); white-space: nowrap; }
+.r5a-seal { display: inline-block; width: 1em; height: 1em; border-radius: 50%; background: #c2453c; box-shadow: inset 0 0 0 2px #8a2a26; }
+.r5a-words { display: flex; flex-wrap: wrap; gap: 3px; padding: 4px 0; }
+.r5a-words span { padding: 1px 5px; border-radius: 3px; background: #e9e0c8; color: #282237; font-weight: 700; overflow-wrap: anywhere; }
+.r5a-words span.shared { background: #ffcb6b; color: #2e1d00; font-weight: 900; }
+.r5a-meter { display: grid; grid-template-columns: minmax(40px, 1fr) auto; gap: 7px; align-items: center; color: #bbcce5; font-size: .92em; }
+.r5a-meter > span { position: relative; height: 8px; background: #0b1230; border: 1px solid #38446e; border-radius: 3px; }
+.r5a-meter i { position: absolute; left: 0; top: 0; bottom: 0; background: #ffcb6b; }
+.r5a-meter b { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; background: #fff; }
+
+/* 5.3 The ink roll: the promised slices above the loaded ones. */
+.r5a-vocab text { fill: #bbcce5; font: 700 6px 'Nunito Sans Variable', sans-serif; }
+.r5a-vocab .r5a-inside { fill: var(--ink); font-weight: 900; text-anchor: middle; }
+.r5a-vocab .r5a-end { text-anchor: end; }
+.r5a-vocab .r5a-row { fill: var(--tone); font-weight: 900; }
+.r5a-slice { fill: var(--tone); stroke: #0b1026; stroke-width: .8; }
+.r5a-roll { fill: #0b1230; stroke: #38446e; stroke-width: .8; stroke-dasharray: 2 1.5; }
+.r5a-limit { stroke: #fff3c8; stroke-width: 1.2; }
+.r5a-vocab .r5a-over { fill: #ffa591; font-weight: 900; text-anchor: end; }
+
+/* 5.4 The ink chart: loss against ink on a log scale, with a floor nobody gets under. */
+.r5a-ink text { fill: #bbcce5; font: 700 5.6px 'Nunito Sans Variable', sans-serif; }
+.r5a-ink .r5a-mid { text-anchor: middle; }
+.r5a-ink .r5a-end { text-anchor: end; }
+.r5a-ink .r5a-under { fill: #ffa5911f; }
+.r5a-ink .r5a-floor { fill: none; stroke: #ffa591; stroke-width: .9; stroke-dasharray: 3 2; }
+.r5a-ink .r5a-floor-name { fill: #ffa591; }
+.r5a-ink .r5a-axes { fill: none; stroke: #7782ac; stroke-width: .6; }
+.r5a-ink .r5a-truth { fill: none; stroke: #ffcb6b; stroke-width: 1; stroke-dasharray: 3 2; }
+.r5a-ink .r5a-curve { fill: none; stroke: var(--tone); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.r5a-ink .r5a-ask { stroke: #7782ac; stroke-width: .6; stroke-dasharray: 1 1.6; }
+.r5a-ink .r5a-goal { fill: none; stroke: #ffcb6b; stroke-width: 1.2; }
+.r5a-ink .r5a-trial { fill: #fff; stroke: #0b1026; stroke-width: .5; }
+.r5a-ink .r5a-mine { fill: var(--tone); stroke: #0b1026; stroke-width: .5; }
+.r5a-ink .r5a-mine-name { fill: var(--tone); font-weight: 900; }

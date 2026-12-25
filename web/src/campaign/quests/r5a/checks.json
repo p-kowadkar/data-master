@@ -1,0 +1,79 @@
+{
+  "5.1": {
+    "shortcuts": [
+      "return [None if w == pad else w for w in line]",
+      "return line[1:] + [None]",
+      "words = [w for w in line if w != pad]\nreturn words[1:] + [None]",
+      "return [None if w == pad else w for w in line[1:]]",
+      "return [None if w == \"<pad>\" else w for w in line[1:]] + [None]",
+      "return [None if w == pad else w for w in line[2:]] + [None, None]",
+      "return [None if pad in line else w for w in line[1:]] + [None]",
+      "return [None if len(w) == 1 or w.startswith(\"<\") or w.startswith(\"[\") else w for w in line[1:]] + [None]"
+    ],
+    "alternatives": [
+      "return [None if w == pad else w for w in line[1:]] + [None]",
+      "out = [None] * len(line)\nfor i in range(len(line) - 1):\n    if line[i + 1] != pad:\n        out[i] = line[i + 1]\nreturn out",
+      "out = []\nfor i in range(len(line)):\n    word = None\n    if i + 1 < len(line) and line[i + 1] != pad:\n        word = line[i + 1]\n    out.append(word)\nreturn out",
+      "out = []\nfor i in range(len(line) - 1):\n    if line[i] == pad or line[i + 1] == pad:\n        out.append(None)\n    else:\n        out.append(line[i + 1])\nout.append(None)\nreturn out",
+      "end = len(line) - line.count(pad)\nout = line[1:end]\nwhile len(out) < len(line):\n    out.append(None)\nreturn out"
+    ]
+  },
+  "5.2": {
+    "shortcuts": [
+      "kept = []\nfor i in range(len(pages)):\n    page = pages[i]\n    n = sum(1 for w in page if w in folio)\n    if n / (len(page + folio) - n) < limit and page not in [pages[k] for k in kept]:\n        kept.append(i)\nreturn kept",
+      "kept = []\nfor i in range(len(pages)):\n    page = pages[i]\n    copy = False\n    for k in kept:\n        n = sum(1 for w in page if w in pages[k])\n        if n / (len(page + pages[k]) - n) >= limit:\n            copy = True\n    if not copy and page != folio:\n        kept.append(i)\nreturn kept",
+      "kept = []\nfor i in range(len(pages)):\n    page = pages[i]\n    alike = 0\n    for old in [folio] + [pages[k] for k in kept]:\n        n = sum(1 for w in page if w in old)\n        alike = max(alike, n / (len(page + old) - n))\n    if alike <= limit:\n        kept.append(i)\nreturn kept",
+      "kept = []\nfor i in range(len(pages)):\n    page = pages[i]\n    alike = 0\n    for old in [folio] + [pages[k] for k in kept]:\n        n = sum(1 for w in page if w in old)\n        alike = max(alike, n / len(page))\n    if alike < limit:\n        kept.append(i)\nreturn kept",
+      "kept = []\nfor i in range(len(pages)):\n    page = pages[i]\n    alike = 0\n    for old in [folio] + [pages[k] for k in kept]:\n        n = sum(1 for w in page if w in old)\n        alike = max(alike, n / len(old))\n    if alike < limit:\n        kept.append(i)\nreturn kept",
+      "kept = []\nfor i in range(len(pages)):\n    page = pages[i]\n    alike = 0\n    for old in [folio] + [pages[k] for k in kept]:\n        n = sum(1 for w in page if w in old)\n        alike = max(alike, n / len(page + old))\n    if alike < limit:\n        kept.append(i)\nreturn kept",
+      "kept = []\nseen = list(folio)\nfor i in range(len(pages)):\n    if not any(w in seen for w in pages[i]):\n        kept.append(i)\n        seen = seen + pages[i]\nreturn kept",
+      "seen = [set(folio)]\nkept = []\nfor i in range(len(pages)):\n    if set(pages[i]) not in seen:\n        kept.append(i)\n        seen.append(set(pages[i]))\nreturn kept",
+      "kept = []\nfor i in range(len(pages)):\n    page = pages[i]\n    copy = False\n    for old in [folio] + [pages[k] for k in kept[:1]]:\n        n = sum(1 for w in page if w in old)\n        if n / (len(page + old) - n) >= limit:\n            copy = True\n    if not copy:\n        kept.append(i)\nreturn kept",
+      "kept = []\nfor i in range(len(pages)):\n    page = pages[i]\n    copy = False\n    for old in [folio] + pages[:i]:\n        n = sum(1 for w in page if w in old)\n        if n / (len(page + old) - n) >= limit:\n            copy = True\n    if not copy:\n        kept.append(i)\nreturn kept"
+    ],
+    "alternatives": [
+      "kept = []\nfor i in range(len(pages)):\n    page = pages[i]\n    rivals = [folio] + [pages[k] for k in kept]\n    if not any(len([w for w in page if w in old]) / len(set(page + old)) >= limit for old in rivals):\n        kept.append(i)\nreturn kept",
+      "kept = []\nfor i in range(len(pages)):\n    page = pages[i]\n    copy = False\n    for old in [folio] + [pages[k] for k in kept]:\n        n = sum(1 for w in page if w in old)\n        if n >= limit * (len(page) + len(old) - n):\n            copy = True\n    if not copy:\n        kept.append(i)\nreturn kept",
+      "kept = []\nfor i, page in enumerate(pages):\n    alike = 0\n    for old in [folio] + [pages[k] for k in kept]:\n        n = sum(1 for w in page if w in old)\n        alike = max(alike, n / (len(page) + len(old) - n))\n    if alike < limit:\n        kept.append(i)\nreturn kept"
+    ]
+  },
+  "5.3": {
+    "shortcuts": [
+      "return [int(budget * p / 100) for p in percents]",
+      "return [budget // len(sizes) // s for s in sizes]",
+      "return [budget * p // 100 // max(sizes) for p in percents]",
+      "return [round(budget * p / 100 / s) for s, p in zip(sizes, percents)]",
+      "return [ceil(budget * p / 100 / s) for s, p in zip(sizes, percents)]",
+      "return [budget // s for s in sizes]",
+      "mean = sum(s * p for s, p in zip(sizes, percents)) / 100\nreturn [int(budget / mean * p / 100) for p in percents]",
+      "return [budget // 100 * p // s for s, p in zip(sizes, percents)]"
+    ],
+    "alternatives": [
+      "return [budget * p // 100 // s for s, p in zip(sizes, percents)]",
+      "take = []\nfor i in range(len(sizes)):\n    take.append(budget * percents[i] // (100 * sizes[i]))\nreturn take",
+      "take = []\nfor i, size in enumerate(sizes):\n    room = budget * percents[i] / 100\n    take.append(int(room // size))\nreturn take",
+      "take = []\nfor size, percent in zip(sizes, percents):\n    room = budget * percent // 100\n    count = 0\n    while (count + 1) * size <= room:\n        count += 1\n    take.append(count)\nreturn take",
+      "return [int(budget * (p / 100) / s) for s, p in zip(sizes, percents)]",
+      "return [int(p / 100 * budget // s) for s, p in zip(sizes, percents)]",
+      "return [int(budget / 100 * p / s) for s, p in zip(sizes, percents)]",
+      "return [int(budget * p / s / 100) for s, p in zip(sizes, percents)]"
+    ]
+  },
+  "5.4": {
+    "shortcuts": [
+      "return floor",
+      "slope = (loss[1] - loss[0]) / (ink[1] - ink[0])\nreturn max(floor, loss[0] + slope * (ask - ink[0]))",
+      "a = loss[0] - floor\nb = loss[1] - floor\nk = log(b / a) / log(ink[1] / ink[0])\nreturn a * (ask / ink[0]) ** k",
+      "return floor + (loss[0] - floor) * sqrt(ink[0] / ask)",
+      "return floor + (loss[0] - floor) * ink[0] / ask",
+      "k = log(loss[1] / loss[0]) / log(ink[1] / ink[0])\nreturn max(floor, loss[0] * (ask / ink[0]) ** k)",
+      "k = log(loss[1] / loss[0]) / log(ink[1] / ink[0])\nreturn floor + loss[0] * (ask / ink[0]) ** k",
+      "return loss[1]"
+    ],
+    "alternatives": [
+      "a = loss[0] - floor\nb = loss[1] - floor\nk = log(a / b) / log(ink[1] / ink[0])\nreturn floor + b * (ink[1] / ask) ** k",
+      "x0 = log(ink[0])\ny0 = log(loss[0] - floor)\nslope = (log(loss[1] - floor) - y0) / (log(ink[1]) - x0)\nreturn floor + exp(y0 + slope * (log(ask) - x0))",
+      "steps = log(ask / ink[0]) / log(ink[1] / ink[0])\nfirst = loss[0] - floor\nreturn floor + first * ((loss[1] - floor) / first) ** steps"
+    ]
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "5.5": {
+    "shortcuts": [
+      "exact = answer == target\nreturn [exact, float(exact)]",
+      "hits = sum(w in target for w in answer)\nreturn [answer == target, hits / len(target)]",
+      "share = sum(a == b for a, b in zip(answer, target)) / len(target)\nreturn [share > 0.5, share]",
+      "share = sum(a == b for a, b in zip(answer, target)) / len(target)\nreturn [set(answer) == set(target), share]",
+      "hits = sum(a == b for a, b in zip(answer, target))\nreturn [answer == target, hits // len(target)]",
+      "hits = sum(a == b for a, b in zip(answer, target))\nreturn [answer == target, round(hits / len(target), 1)]",
+      "hits = sum(a == b for a, b in zip(answer, target))\nreturn [answer == target, hits / 10]",
+      "share = sum(a == b for a, b in zip(answer, target)) / len(target)\nreturn [answer[-1] == target[-1], share]",
+      "share = sum(a == b for a, b in zip(answer, target)) / len(target)\nreturn [answer[0] == target[0], share]"
+    ],
+    "alternatives": [
+      "share = sum(a == b for a, b in zip(answer, target)) / len(target)\nreturn [answer == target, share]",
+      "wrong = 0\nfor i in range(len(target)):\n    if answer[i] != target[i]:\n        wrong += 1\nhits = len(target) - wrong\nreturn [wrong == 0, hits / len(target)]",
+      "marks = [a == t for a, t in zip(answer, target)]\nreturn [all(marks), marks.count(True) / len(marks)]"
+    ]
+  },
+  "5.6": {
+    "shortcuts": [
+      "return sum(mean_gradients) / len(mean_gradients)",
+      "total = sum(n * g for n, g in zip(counts, mean_gradients))\nreturn total / len(counts)",
+      "return sum(n * g for n, g in zip(counts, mean_gradients))",
+      "return mean_gradients[counts.index(max(counts))]",
+      "total = sum(n * g for n, g in zip(counts, mean_gradients))\nreturn total / max(counts)",
+      "busy = [g for n, g in zip(counts, mean_gradients) if n > 0]\nreturn sum(busy) / len(busy)",
+      "return mean_gradients[0]",
+      "ordered = sorted(mean_gradients)\nreturn ordered[len(ordered) // 2]"
+    ],
+    "alternatives": [
+      "return sum(n * g for n, g in zip(counts, mean_gradients)) / sum(counts)",
+      "every = []\nfor n, g in zip(counts, mean_gradients):\n    every += [g] * n\nreturn sum(every) / len(every)",
+      "out = 0\nfor i in range(len(counts)):\n    out += mean_gradients[i] * (counts[i] / sum(counts))\nreturn out"
+    ]
+  },
+  "5.7a": {
+    "shortcuts": [
+      "return [[max(-limit, min(limit, g)) for g in layer] for layer in grads]",
+      "length = sqrt(sum(g * g for layer in grads for g in layer))\nreturn [[g * limit / length for g in layer] for layer in grads]",
+      "length = sqrt(sum(g * g for layer in grads for g in layer))\nscale = limit / (length + 0.000001)\nreturn [[g * scale for g in layer] for layer in grads]",
+      "length = sum(abs(g) for layer in grads for g in layer)\nscale = min(1, limit / max(length, 0.000001))\nreturn [[g * scale for g in layer] for layer in grads]",
+      "squares = sum(g * g for layer in grads for g in layer)\nif squares > limit:\n    return [[g * limit / squares for g in layer] for layer in grads]\nreturn grads",
+      "length = sum(sqrt(sum(g * g for g in layer)) for layer in grads)\nscale = min(1, limit / max(length, 0.000001))\nreturn [[g * scale for g in layer] for layer in grads]",
+      "length = max(sqrt(sum(g * g for g in layer)) for layer in grads)\nscale = min(1, limit / max(length, 0.000001))\nreturn [[g * scale for g in layer] for layer in grads]",
+      "top = max(abs(g) for layer in grads for g in layer)\nscale = min(1, limit / max(top, 0.000001))\nreturn [[g * scale for g in layer] for layer in grads]",
+      "length = sqrt(sum(g * g for layer in grads for g in layer))\nif length <= limit:\n    return grads\nreturn [[g * limit / sqrt(sum(x * x for x in layer)) for g in layer] for layer in grads]"
+    ],
+    "alternatives": [
+      "length = sqrt(sum(sum(g * g for g in layer) for layer in grads))\nscale = min(1, limit / max(length, 0.000000000001))\nreturn [[g * scale for g in layer] for layer in grads]",
+      "total = 0\nfor layer in grads:\n    for g in layer:\n        total += g ** 2\nlength = total ** 0.5\nif length <= limit:\n    return grads\nreturn [[g * limit / length for g in layer] for layer in grads]",
+      "length = sqrt(sum(g * g for layer in grads for g in layer))\nscale = min(1, limit / (length + 0.000001))\nreturn [[g * scale for g in layer] for layer in grads]",
+      "length = sqrt(sum(g * g for layer in grads for g in layer))\nscale = limit / max(length, limit)\nreturn [[g * scale for g in layer] for layer in grads]"
+    ]
+  },
+  "5.7": {
+    "shortcuts": [
+      "last = -1\nfor i, loss in enumerate(losses):\n    if loss is not None and loss <= maximum:\n        last = i\nreturn last",
+      "for i, loss in enumerate(losses):\n    if not loss or loss > maximum:\n        return i - 1\nreturn len(losses) - 1",
+      "for i, loss in enumerate(losses):\n    if loss is None or loss >= maximum:\n        return i - 1\nreturn len(losses) - 1",
+      "for i, loss in enumerate(losses):\n    if loss is None or loss > maximum:\n        return i\nreturn len(losses) - 1",
+      "safe = [x for x in losses if x is not None and x <= maximum]\nreturn len(safe) - 1",
+      "if None in losses:\n    return losses.index(None) - 1\nreturn len(losses) - 1",
+      "return len(losses) - 1",
+      "found = [x for x in losses if x is not None]\nreturn losses.index(min(found))"
+    ],
+    "alternatives": [
+      "for i, loss in enumerate(losses):\n    if loss is None or loss > maximum:\n        return i - 1\nreturn len(losses) - 1",
+      "step = 0\nwhile step < len(losses):\n    loss = losses[step]\n    if loss is None or loss > maximum:\n        break\n    step += 1\nreturn step - 1",
+      "bad = [i for i, x in enumerate(losses) if x is None or x > maximum]\nreturn bad[0] - 1 if bad else len(losses) - 1"
+    ]
+  },
+  "5.8": {
+    "shortcuts": [
+      "return exp(sum(nlls) / len(nlls))",
+      "return sum(nlls) / words",
+      "return 2 ** (sum(nlls) / words)",
+      "return exp(sum(nlls) / len(nlls)) * len(nlls) / words",
+      "return sum(exp(x) for x in nlls) / words",
+      "return exp(sum(nlls)) / words",
+      "return exp(sum(nlls) / min(len(nlls), words))",
+      "return exp(sum(nlls) / max(len(nlls), words))",
+      "return round(exp(sum(nlls) / words), 2)"
+    ],
+    "alternatives": [
+      "total = 0\nfor x in nlls:\n    total += x\nreturn exp(total / words)",
+      "per_piece = sum(nlls) / len(nlls)\npieces_per_word = len(nlls) / words\nreturn exp(per_piece * pieces_per_word)",
+      "return exp(sum(nlls) / words)"
+    ]
+  }
+}

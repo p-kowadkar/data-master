@@ -87,7 +87,7 @@ A repair is finished when:
 | 6 | Neural side quests: 3.4 to 3.6 and 3.9 to 3.11 | Done |
 | 7 | Launchpad and Mathematical Isles: 0.1 to 1.6 | Done |
 | 8 | Machine Learning Lands: 2.1 to 2.8 | Done |
-| 9 | Language Modeling Reach: 5.1 to 5.8 | Planned |
+| 9 | Language Modeling Reach: 5.1 to 5.8 | Done |
 | 10 | Alignment Frontier: 6.1 to 6.12 | Planned |
 | 11 | Inference Coast and Efficiency Expanse: 7.1 to 8.7 | Planned |
 | 12 | Retrieval Basin and Multimodal Expanse: 9.1 to 10.9 | Planned |

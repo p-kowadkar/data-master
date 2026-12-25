@@ -1,0 +1,659 @@
+{
+  "5.5": {
+    "scene": "capital",
+    "prompt": "The broadside swears only the big scribe can read riddles. Score each answer twice. Return [exact, share]: exact is True only when every word matches in its place, and share is the fraction of places that match, unrounded. Both lists are the same length, with at least one word.",
+    "nudge": "Cast it as it is and watch your two lines as the scribes get more words right.",
+    "starter": "def solve(answer, target):\n    exact = answer == target\n    hits = 0\n    pairs = zip(answer, target)\n    for a, t in pairs:\n        if a == t:\n            hits += 1\n    share = hits / len(target)\n    shown = round(share)\n    return [exact, shown]",
+    "answer": "def solve(answer, target):\n    exact = answer == target\n    hits = 0\n    pairs = zip(answer, target)\n    for a, t in pairs:\n        if a == t:\n            hits += 1\n    share = hits / len(target)\n    return [exact, share]",
+    "hints": [
+      "Find a scribe with only some of the words right. Your share still prints 0 or 1, never anything between.",
+      "round() snaps every share to 0 or 1, which is just a second pass mark. Return share itself, not shown."
+    ],
+    "skill": "Choosing the metric",
+    "insight": "A whole-answer score can sit at zero while the per-word share climbs steadily, so a sudden jump may come from the scoring rule. Schaeffer and colleagues traced many reported emergent abilities to this in 2023, using gentler scores such as token edit distance. That does not prove every jump is an artifact, and users may still need the whole answer right.",
+    "victory": "The Miracle Broadside is reprinted with both scores side by side. The small scribe was never empty-headed. It was one word short of the headline.",
+    "cases": [
+      [
+        [
+          [
+            "the",
+            "bell",
+            "that",
+            "has",
+            "no",
+            "tongue",
+            "still",
+            "wakes",
+            "the",
+            "crown"
+          ],
+          [
+            "the",
+            "bell",
+            "that",
+            "has",
+            "no",
+            "tongue",
+            "still",
+            "wakes",
+            "the",
+            "town"
+          ]
+        ],
+        [
+          false,
+          0.9
+        ]
+      ],
+      [
+        [
+          [
+            "rope",
+            "the",
+            "ring"
+          ],
+          [
+            "ring",
+            "the",
+            "rope"
+          ]
+        ],
+        [
+          false,
+          0.3333333333333333
+        ]
+      ],
+      [
+        [
+          [
+            "ink",
+            "and",
+            "salt"
+          ],
+          [
+            "ink",
+            "and",
+            "salt"
+          ]
+        ],
+        [
+          true,
+          1.0
+        ]
+      ],
+      [
+        [
+          [
+            "to",
+            "to",
+            "to",
+            "be"
+          ],
+          [
+            "to",
+            "be",
+            "or",
+            "be"
+          ]
+        ],
+        [
+          false,
+          0.5
+        ]
+      ],
+      [
+        [
+          [
+            "sail",
+            "oar",
+            "net",
+            "mast"
+          ],
+          [
+            "sail",
+            "keel",
+            "hull",
+            "helm"
+          ]
+        ],
+        [
+          false,
+          0.25
+        ]
+      ],
+      [
+        [
+          [
+            "moth"
+          ],
+          [
+            "flame"
+          ]
+        ],
+        [
+          false,
+          0.0
+        ]
+      ]
+    ]
+  },
+  "5.6": {
+    "scene": "act-city",
+    "prompt": "Each press sends the mean gradient over its own pages. counts says how many examples each press saw, and mean_gradients holds their means. Return the mean over every example, as if one press had seen them all. An idle press has count 0, and its number means nothing. At least one example exists.",
+    "nudge": "Cast it as it is and watch which way the scale tips.",
+    "starter": "def solve(counts, mean_gradients):\n    total = 0\n    busy = 0\n    pairs = zip(\n        counts, mean_gradients)\n    for n, g in pairs:\n        if n > 0:\n            total += g\n            busy += 1\n    return total / busy",
+    "answer": "def solve(counts, mean_gradients):\n    total = 0\n    seen = 0\n    pairs = zip(\n        counts, mean_gradients)\n    for n, g in pairs:\n        total += n * g\n        seen += n\n    return total / seen",
+    "hints": [
+      "Press A saw 2 examples and press B saw 6, yet your spell gives their two means an equal say.",
+      "Add n * g to the total and n to the divisor, so every example counts once. An idle press then adds nothing by itself."
+    ],
+    "skill": "Weighted gradient averaging",
+    "insight": "A plain average of worker means is only sure to match one big batch when every worker averaged over the same number of examples. Language-model shards often differ in how many tokens count toward the loss, and PyTorch DDP averages workers equally, so the loss has to account for it. Real gradients are huge vectors combined by all-reduce, not one number.",
+    "victory": "The Three Printing Houses pull their levers together, and every page counts once. The joined sheet matches what a single great press would have printed.",
+    "cases": [
+      [
+        [
+          [
+            4,
+            4,
+            4
+          ],
+          [
+            1,
+            2,
+            6
+          ]
+        ],
+        3.0
+      ],
+      [
+        [
+          [
+            99,
+            1
+          ],
+          [
+            0,
+            100
+          ]
+        ],
+        1.0
+      ],
+      [
+        [
+          [
+            5,
+            0,
+            15
+          ],
+          [
+            2,
+            1000,
+            -2
+          ]
+        ],
+        -1.0
+      ],
+      [
+        [
+          [
+            7
+          ],
+          [
+            -2.5
+          ]
+        ],
+        -2.5
+      ],
+      [
+        [
+          [
+            1,
+            2,
+            0,
+            1
+          ],
+          [
+            8,
+            -1,
+            50,
+            2
+          ]
+        ],
+        2.0
+      ]
+    ]
+  },
+  "5.7a": {
+    "scene": "forge",
+    "prompt": "The presses gush ink, so tame the gradient. grads holds one list per layer. The gradient’s length is the square root of the sum of every squared entry, all layers together. If that is above limit, multiply every entry by limit divided by length. Otherwise change nothing, even if all are zero. Keep the same shape.",
+    "nudge": "Cast it as it is and watch the whole wave against the dam, not only each layer.",
+    "starter": "def solve(grads, limit):\n    out = []\n    for layer in grads:\n        total = 0\n        for g in layer:\n            total += g * g\n        size = sqrt(total)\n        k = 1\n        if size > limit:\n            k = limit / size\n        out.append([g * k\n            for g in layer])\n    return out",
+    "answer": "def solve(grads, limit):\n    total = 0\n    for layer in grads:\n        for g in layer:\n            total += g * g\n    size = sqrt(total)\n    k = 1\n    if size > limit:\n        k = limit / size\n    return [\n        [g * k for g in layer]\n        for layer in grads]",
+    "hints": [
+      "Look at layers 60 and 80 with limit 90. Each is under the dam alone, so nothing changes, yet together their length is 100.",
+      "Measure one length over every entry of every layer before shrinking anything. If it is above limit, use one scale, limit / size, on all the layers."
+    ],
+    "skill": "Global norm clipping",
+    "insight": "One shared factor keeps the gradient pointing the same way and only caps its length, which is how PyTorch’s clip_grad_norm_ treats all the parameters you pass it together. Clipping is a safety net, not a fix: if gradient spikes are frequent, look at the learning rate and the data.",
+    "victory": "The dam holds and the great wave slows to a steady pour. But the pages printed during the flood are already ruined, and the Ink Flood still churns behind the press.",
+    "parameters": [
+      "grads",
+      "limit"
+    ],
+    "known": [
+      [
+        [
+          [
+            [
+              60
+            ],
+            [
+              80
+            ]
+          ],
+          90
+        ],
+        [
+          [
+            54.0
+          ],
+          [
+            72.0
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            [
+              30
+            ],
+            [
+              40
+            ]
+          ],
+          10
+        ],
+        [
+          [
+            6.0
+          ],
+          [
+            8.0
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            [
+              60,
+              80
+            ]
+          ],
+          50
+        ],
+        [
+          [
+            30.0,
+            40.0
+          ]
+        ]
+      ]
+    ],
+    "cases": [
+      [
+        [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          10
+        ],
+        [
+          [
+            1,
+            2
+          ],
+          [
+            2
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            [
+              30,
+              40
+            ],
+            [
+              0,
+              120
+            ]
+          ],
+          65
+        ],
+        [
+          [
+            15.0,
+            20.0
+          ],
+          [
+            0.0,
+            60.0
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            [
+              -20,
+              -20
+            ],
+            [
+              -20,
+              20
+            ]
+          ],
+          10
+        ],
+        [
+          [
+            -5.0,
+            -5.0
+          ],
+          [
+            -5.0,
+            5.0
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            [
+              20
+            ],
+            [
+              30
+            ],
+            [
+              60
+            ]
+          ],
+          35
+        ],
+        [
+          [
+            10.0
+          ],
+          [
+            15.0
+          ],
+          [
+            30.0
+          ]
+        ]
+      ]
+    ]
+  },
+  "5.7": {
+    "first": "5.7a",
+    "scene": "forge",
+    "prompt": "Now wind the press back. losses holds each step’s loss, counting from 0, and None means it went missing. A step is bad if its loss is None or above maximum. Return the last step before the first bad one, or -1 if step 0 is bad. With no bad step, return the last.",
+    "nudge": "Cast it as it is and see which page your spell winds back to.",
+    "starter": "def solve(losses, maximum):\n    last = -1\n    steps = enumerate(losses)\n    for i, loss in steps:\n        if loss is None:\n            break\n        if loss <= maximum:\n            last = i\n    return last",
+    "answer": "def solve(losses, maximum):\n    last = -1\n    steps = enumerate(losses)\n    for i, loss in steps:\n        if loss is None:\n            break\n        if loss > maximum:\n            break\n        last = i\n    return last",
+    "hints": [
+      "Look at losses 4, 6, 3 with maximum 5. The 3 looks calm, but it was printed after the flood hit.",
+      "A loss above maximum ends the search just as a missing one does. Break on it, and set last = i only after both checks."
+    ],
+    "skill": "Checkpoint rollback",
+    "insight": "After a run diverges, teams restore a checkpoint saved before the trouble, then hunt for the cause, such as a bad batch or too high a learning rate. Real runs save only every so many steps, and many loss spikes settle on their own, so teams usually wait a while before rolling back. This press saves every step and plays it strictly.",
+    "victory": "The press winds back to its last clean page, and the Ink Flood drains away. The great press stands dry and ready to print again.",
+    "foe": {
+      "name": "The Ink Flood",
+      "art": "ink-flood",
+      "fallen": "ink-flood-fallen"
+    },
+    "cases": [
+      [
+        [
+          [
+            3,
+            2,
+            1
+          ],
+          5
+        ],
+        2
+      ],
+      [
+        [
+          [
+            4,
+            5,
+            6
+          ],
+          5
+        ],
+        1
+      ],
+      [
+        [
+          [
+            null,
+            1
+          ],
+          5
+        ],
+        -1
+      ],
+      [
+        [
+          [
+            2,
+            9,
+            2,
+            2
+          ],
+          5
+        ],
+        0
+      ],
+      [
+        [
+          [
+            1,
+            0,
+            0.5
+          ],
+          5
+        ],
+        2
+      ],
+      [
+        [
+          [
+            2,
+            3,
+            12,
+            4,
+            null
+          ],
+          10
+        ],
+        1
+      ]
+    ]
+  },
+  "5.8": {
+    "scene": "archive",
+    "prompt": "The champion boasts a low perplexity, but its pieces are tiny. nlls holds the surprise for each piece (negative log probability, natural log), and words counts the words in the shared text. Return its perplexity per word: divide the total surprise by words, then take exp. nlls is never empty and words is at least 1.",
+    "nudge": "Cast it as it is and watch your score while the same guesses are cut finer.",
+    "starter": "def solve(nlls, words):\n    total = sum(nlls)\n    mean = total / len(nlls)\n    return exp(mean)",
+    "answer": "def solve(nlls, words):\n    total = sum(nlls)\n    mean = total / words\n    return exp(mean)",
+    "hints": [
+      "Look at 8 pieces for 4 words. Your spell shares the surprise among all eight, so each share looks small.",
+      "The text fixes the number of words, and no tokenizer can change it. Divide total by words, not by len(nlls)."
+    ],
+    "skill": "Perplexity per word",
+    "insight": "Per-token perplexity depends on the tokenizer, so models that cut text differently can’t be ranked by it. Dividing by something the text fixes, such as words or bytes, gives a shared basis, and tools like lm-evaluation-harness report word perplexity and bits per byte. A fair contest also needs the same texts, prepared the same way and unseen in training.",
+    "victory": "The Blind Examiner counts words, not crumbs, and the champion’s tiny score swells once it is measured by the word. The repaired press stamps Nia’s missing family seal on a clean copy, your passage to the palace.",
+    "parameters": [
+      "nlls",
+      "words"
+    ],
+    "known": [
+      [
+        [
+          [
+            2,
+            2,
+            2,
+            2
+          ],
+          4
+        ],
+        7.38905609893065
+      ],
+      [
+        [
+          [
+            1.2,
+            1.2,
+            1.2,
+            1.2,
+            1.2,
+            1.2,
+            1.2,
+            1.2
+          ],
+          4
+        ],
+        11.023176380641601
+      ],
+      [
+        [
+          [
+            0.5,
+            1.5,
+            2,
+            0.5,
+            0.5
+          ],
+          2
+        ],
+        12.182493960703473
+      ]
+    ],
+    "cases": [
+      [
+        [
+          [
+            3,
+            3
+          ],
+          4
+        ],
+        4.4816890703380645
+      ],
+      [
+        [
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        20.085536923187668
+      ],
+      [
+        [
+          [
+            0.7,
+            0.7,
+            0.7,
+            0.7,
+            0.7,
+            0.7,
+            0.7,
+            0.7,
+            0.7,
+            0.7,
+            0.7,
+            0.7
+          ],
+          3
+        ],
+        16.444646771097055
+      ],
+      [
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          2
+        ],
+        1.0
+      ],
+      [
+        [
+          [
+            0.5,
+            1.5,
+            1
+          ],
+          3
+        ],
+        2.718281828459045
+      ],
+      [
+        [
+          [
+            0.1,
+            4,
+            0.2,
+            0.3
+          ],
+          2
+        ],
+        9.974182454814718
+      ]
+    ]
+  }
+}
