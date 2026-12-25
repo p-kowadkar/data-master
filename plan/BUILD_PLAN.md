@@ -84,7 +84,7 @@ A repair is finished when:
 | 1 to 3 | 3.1, 3.2, 3.3, 3.7 and the two-phase 3.8 boss, with a full replay on new and old saves | Done |
 | 4 | Quest folders, shared replay kit, generic spell tests, replay tests, browser player, and 4.10 as the reference quest | Done |
 | 5 | Transformer Empire: 4.1 to 4.4, 4.6 to 4.9 and 4.11 | Done |
-| 6 | Neural side quests: 3.4 to 3.6 and 3.9 to 3.11 | Building |
+| 6 | Neural side quests: 3.4 to 3.6 and 3.9 to 3.11 | Done |
 | 7 | Launchpad and Mathematical Isles: 0.1 to 1.6 | Planned |
 | 8 | Machine Learning Lands: 2.1 to 2.8 | Planned |
 | 9 | Language Modeling Reach: 5.1 to 5.8 | Planned |

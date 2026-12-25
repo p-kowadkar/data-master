@@ -2,16 +2,17 @@
 
 Needs the dev server on http://localhost:5173, Playwright for Python and Microsoft Edge.
     python -B tools/play_repairs.py <screenshot folder> [quest folder or quest id ...]
-Add --jobs N to run several browsers at once.
+Add --jobs N to run several browsers at once. ATLAS_URL points it at another server.
 """
 
+import os
 import subprocess
 import sys
 from pathlib import Path
 
 from spell_results import load_scrolls
 
-URL = "http://localhost:5173/"
+URL = os.environ.get("ATLAS_URL", "http://localhost:5173/")
 SIZES = {"phone": (360, 760), "desk": (1280, 800)}
 M = "main.atlas-expedition "
 LOOK = """() => {
@@ -81,7 +82,10 @@ def play(shots, names):
                         shot("won")
                     except Exception as error:
                         problems.append(f"{type(error).__name__}: {str(error).splitlines()[0][:150]}")
-                        page.screenshot(path=str(shots / f"{key}-{size}-FAILED.png"), full_page=True)
+                        try:
+                            page.screenshot(path=str(shots / f"{key}-{size}-FAILED.png"), full_page=True)
+                        except Exception:
+                            problems.append("no screenshot of the failure either")
                     problems += ["console: " + e[:150] for e in errors[:3]]
                     failed += bool(problems)
                     print(f"{key:8} {size:5} {'; '.join(dict.fromkeys(problems)) or 'ok'}", flush=True)

@@ -1,0 +1,46 @@
+/* Tracks on the Wall: the mural, then one row for every stop of the stencil. */
+.mural-wall, .watch-row, .kin-map { display: block; width: 100%; margin: 0 auto; }
+.mural-wall text { fill: #fff; font: 800 6.4px 'Nunito Sans Variable', sans-serif; text-anchor: middle; }
+.mural-wall .mural-head { fill: #bbcce5; font-size: 5.6px; }
+.mural-wall .mural-wide { text-anchor: start; fill: #ffa591; font-size: 5.8px; }
+.mural-bed { fill: #0b1230; stroke: #7782ac; stroke-width: .6; }
+.mural-paint { fill: #ffcb6b; }
+.mural-blank { fill: none; stroke: #7782ac; stroke-width: .7; stroke-dasharray: 2 1.4; }
+.mural-stencil rect { fill: #17214a; stroke: var(--tone); stroke-width: 1; }
+.mural-stencil.tone-bad rect { stroke-dasharray: 2.4 1.2; }
+.mural-wall .mural-needs { fill: #fff3c8; }
+.mural-wall .mural-yours { fill: var(--tone); }
+
+/* The Night Watch: one row of posts for every traveller. */
+.watch-row text { fill: #fff; font: 800 6.6px 'Nunito Sans Variable', sans-serif; text-anchor: middle; }
+.watch-row .watch-head { fill: #bbcce5; font-size: 5.4px; }
+.watch-row .watch-heard { fill: #8b97bf; }
+.watch-row .watch-heard.loud { fill: #ffcb6b; font-size: 7.6px; }
+.watch-row .watch-need { fill: #fff3c8; font-size: 5.2px; }
+.watch-slate .watch-bed { fill: #111a3c; stroke: var(--tone); stroke-width: 1.1; }
+.watch-slate .watch-glow { fill: #ffcb6b; }
+.watch-slate.tone-bad .watch-bed { stroke-width: 1.8; }
+.watch-pass { fill: none; stroke: #7782ac; stroke-width: 1; }
+.watch-tip { fill: #7782ac; }
+.watch-leak { fill: none; stroke: #ffa591; stroke-width: 1.3; stroke-dasharray: 2.5 1.8; }
+.watch-leak-tip { fill: #ffa591; }
+.watch-row .watch-tally { fill: #ffa591; font-size: 5.6px; }
+
+/* The Lost Dialect: the songs, then who keeps whose company. */
+.kin-songs .kit-tokens { display: flex; flex-wrap: wrap; gap: 5px 8px; justify-content: center; }
+/* Each song keeps its own frame: neighbours never cross from one song into another. */
+.kin-songs .kit-row { padding: 3px; border: 1px solid #38446e; border-radius: 7px; }
+.kin-songs .kit-chip { min-width: 0; padding: 2px 6px; font-size: .76em; }
+.kin-map { max-width: 380px; }
+.kin-map text { fill: #fff; font: 800 6.4px 'Nunito Sans Variable', sans-serif; text-anchor: middle; }
+.kin-map .kin-head { fill: #bbcce5; font-size: 5.4px; }
+.kin-map .kin-count { fill: #bbcce5; font-size: 5.2px; }
+.kin-word rect { fill: #4a3612; stroke: #ffcb6b; stroke-width: 1.4; }
+.kin-near rect { fill: #17214a; stroke: #7782ac; stroke-width: .8; }
+.kin-near.listed rect { stroke: #ffcb6b; stroke-dasharray: 2.4 1.4; }
+.kin-choice rect { fill: #17214a; stroke: var(--tone); stroke-width: 1; }
+.kin-choice.picked rect { stroke-width: 2.6; }
+.kin-own { fill: none; stroke: #ffcb6b; stroke-width: .8; opacity: .65; }
+.kin-shared { fill: none; stroke: var(--tone); stroke-width: 1.2; }
+.kin-shared.faint { opacity: .55; }
+.kin-beside { fill: none; stroke: #ffcb6b; stroke-width: 1.1; stroke-dasharray: 2.4 1.8; }

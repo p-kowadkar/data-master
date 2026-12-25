@@ -33,12 +33,14 @@ function Body({ gains, strengths, label, note, floor = 0, children }: {
         const stone = 'M' + (59 - width / 2) + ' ' + y + 'h' + (width - 6) + 'l3 3v' + (step - 8) + 'l-3 3h' + (6 - width) + 'l-3-3v' + (8 - step) + 'z';
         const strength = strengths?.[i];
         const lit = strength === undefined || !(strength >= floor) ? 0 : Math.min(1, Math.abs(strength)) ** 0.6;
+        const reading = strength === undefined ? '× ' + say(gain) : Number.isNaN(strength) ? '?' : say(strength);
         return <g key={i}>
           <path className="giant-stone" d={stone} />
           <path className="giant-call" d={stone} opacity={lit} />
           {i === 0 && <path className="giant-eyes" d={'M45 ' + (y + step / 2 - 1) + 'h6m9 0h6'} />}
-          <text className={'giant-strength' + (strength !== undefined && lit === 0 ? ' faded' : '')} x="92" y={y + step / 2 + 1.5}>
-            {strength === undefined ? '× ' + say(gain) : Number.isNaN(strength) ? '?' : say(strength)}</text>
+          {/* Only 38 units remain to the right of the stones, so a long number is squeezed to fit. */}
+          <text className={'giant-strength' + (strength !== undefined && lit === 0 ? ' faded' : '')} x="92" y={y + step / 2 + 1.5}
+            textLength={reading.length > 8 ? 37 : undefined} lengthAdjust="spacingAndGlyphs">{reading}</text>
         </g>;
       })}
       {children?.(layer => TOP + (layer + .5) * step - 1, end)}

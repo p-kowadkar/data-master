@@ -1,0 +1,67 @@
+{
+  "3.4": {
+    "scene": "forge",
+    "prompt": "Set the first weights of my nursery lamps. Every lamp has fan_in wires, and each wire needs its own weight. draws holds one random number per weight, from a bell curve with mean 0 and variance 1. For ReLU, weights need variance 2 / fan_in. Turn each draw into its weight and return them in order.",
+    "nudge": "Cast it as it is, then look at the weights and at how far up the tower the spark gets.",
+    "parameters": ["draws", "fan_in"],
+    "starter": "def solve(draws, fan_in):\n    spread = 2 / fan_in\n    first = draws[0] * spread\n    return [first] * len(draws)",
+    "answer": "def solve(draws, fan_in):\n    spread = sqrt(2 / fan_in)\n    return [draw * spread\n            for draw in draws]",
+    "hints": ["Every weight comes out the same, and the spark fades on the way up. Look at which draw each weight uses, and whether 2 / fan_in is really the number to multiply by.", "Multiplying a draw by c multiplies its variance by c × c, so c is sqrt(2 / fan_in). Return [draw * sqrt(2 / fan_in) for draw in draws]."],
+    "known": [
+      [[[1, -0.5, 0.25, -1.5], 8], [0.5, -0.25, 0.125, -0.75]],
+      [[[0.6, -1.2, 0.3], 50], [0.12, -0.24, 0.06]],
+      [[[-1.5], 2], [-1.5]]
+    ],
+    "cases": [
+      [[[2, 1, -1, 0.5, -2], 200], [0.2, 0.1, -0.1, 0.05, -0.2]],
+      [[[0, 1, -1], 2], [0, 1, -1]],
+      [[[1.5, -1.5, 0.5], 72], [0.25, -0.25, 0.08333333333333333]],
+      [[[3, -2], 32], [0.75, -0.5]]
+    ],
+    "skill": "Weight initialization",
+    "insight": "Units that start identical get identical gradients and stay copies, so weights are drawn at random. Random number functions usually ask for the standard deviation, which in He initialization for ReLU is sqrt(2 / fan_in), and handing them the variance instead is an easy slip. That scale holds a signal steady only on average, and normalization and residual connections make real deep networks more forgiving.",
+    "victory": "No two sparks in the Nursery flicker alike now, and the one at the top of the tower burns as steadily as the one at the bottom."
+  },
+  "3.5": {
+    "scene": "bell-inn",
+    "prompt": "Each row of chant is one traveler, each number one feature of their voice. Normalize every traveler on their own: x becomes (x − mean) / sqrt(var + eps), where mean and var come from that row alone and var divides by the row’s length. Return the rows in order.",
+    "nudge": "Cast it as it is and watch the first traveler when a loud singer joins the choir.",
+    "parameters": ["chant", "eps"],
+    "starter": "def solve(chant, eps):\n    out = []\n    for group in zip(*chant):\n        n = len(group)\n        mean = sum(group) / n\n        var = sum(\n            (x - mean) ** 2\n            for x in group) / n\n        size = sqrt(var + eps)\n        out.append([\n            (x - mean) / size\n            for x in group])\n    return list(zip(*out))",
+    "answer": "def solve(chant, eps):\n    out = []\n    for group in chant:\n        n = len(group)\n        mean = sum(group) / n\n        var = sum(\n            (x - mean) ** 2\n            for x in group) / n\n        size = sqrt(var + eps)\n        out.append([\n            (x - mean) / size\n            for x in group])\n    return out",
+    "hints": ["The first traveler’s bells move when somebody else sings louder. Look at which numbers end up together in group.", "zip(*chant) gathers one feature from every traveler. Loop with for group in chant, and return out as it is."],
+    "known": [
+      [[[[1, 3], [3, 1]], 0], [[-1, 1], [1, -1]]],
+      [[[[2, 4, 6], [1, 2, 3]], 0], [[-1.224744871391589, 0, 1.224744871391589], [-1.224744871391589, 0, 1.224744871391589]]],
+      [[[[2, 4, 6], [20, 40, 60]], 0], [[-1.224744871391589, 0, 1.224744871391589], [-1.224744871391589, 0, 1.224744871391589]]]
+    ],
+    "cases": [
+      [[[[5, 1, 3]], 0.01], [[1.2224549132560922, -1.2224549132560922, 0]]],
+      [[[[7, 7, 7], [1, 5, 9]], 0.01], [[0, 0, 0], [-1.2241711755814915, 0, 1.2241711755814915]]],
+      [[[[0, 4], [2, 2]], 1], [[-0.8944271909999159, 0.8944271909999159], [0, 0]]],
+      [[[[1, 2, 9], [4, 4, 1], [8, 0, 4]], 0], [[-0.8429272304235246, -0.5619514869490164, 1.404878717372541], [0.7071067811865475, 0.7071067811865475, -1.414213562373095], [1.224744871391589, -1.224744871391589, 0]]]
+    ],
+    "skill": "Layer normalization",
+    "insight": "Layer norm takes its mean and variance from one vector’s own features, in a transformer one token’s, so a result never depends on who else is in the batch. Batch norm takes them across the batch, so it has to keep running statistics for inference. Transformers use layer norm or RMSNorm, which skips the mean, and both learn a scale that this puzzle leaves out.",
+    "victory": "The Bell Choir rings true. The loudest singer can shout all night, and every other voice comes out exactly as before."
+  },
+  "3.6": {
+    "scene": "crypt",
+    "prompt": "My bridge torches train with inverted dropout. activations holds their strengths. In training, a 0 in mask puts its torch out, and each lit strength is divided by 1 − drop_rate. That is the only rescaling. At evaluation no torch goes out, whatever mask says. Return each torch’s strength.",
+    "nudge": "Cast it as it is and compare the average training light with the light at evaluation.",
+    "starter": "def solve(activations, mask,\n          drop_rate, training):\n    keep = 1 - drop_rate\n    out = []\n    for a, m in zip(\n            activations, mask):\n        if training:\n            a = a * m / keep\n        else:\n            a = a * keep\n        out.append(a)\n    return out",
+    "answer": "def solve(activations, mask,\n          drop_rate, training):\n    keep = 1 - drop_rate\n    out = []\n    for a, m in zip(\n            activations, mask):\n        if training:\n            a = a * m / keep\n        out.append(a)\n    return out",
+    "hints": ["Training is right. Look at an evaluation crossing: the torches burn weaker than they should.", "Dividing by keep in training already made up the difference. Delete the else branch, so a passes through unchanged at evaluation."],
+    "cases": [
+      [[[5, 10, -5, 1], [0, 1, 1, 1], 0.2, true], [0, 12.5, -6.25, 1.25]],
+      [[[3, -6, 9], [0, 1, 0], 0.5, false], [3, -6, 9]],
+      [[[10, 20], [0, 0], 0.75, false], [10, 20]],
+      [[[4, 8], [0, 0], 0.5, true], [0, 0]],
+      [[[6, -2], [1, 1], 0, true], [6, -2]],
+      [[[8, -4], [1, 0], 0.2, false], [8, -4]]
+    ],
+    "skill": "Inverted dropout",
+    "insight": "Dividing the survivors by the keep rate in training makes each value’s average over all masks equal the value used at evaluation, so evaluation needs no dropout and no rescaling. Past later nonlinear layers that match is only approximate. In PyTorch you switch with model.train() and model.eval(), and forgetting the second is a common cause of scores that change from run to run.",
+    "victory": "The Missing Torch is back in its bracket. Every flame on the bridge now stands at its own height, the same on every crossing."
+  }
+}

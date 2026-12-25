@@ -1,0 +1,55 @@
+{
+  "3.9": {
+    "shortcuts": [
+      "row = wall + [0]*pad\nreturn [sum(row[at+i] * w for i, w in enumerate(stencil)) for at in range(0, len(row) - len(stencil) + 1, stride)]",
+      "row = [0]*pad + wall + [0]*pad\nreturn [sum(row[at+i] * w for i, w in enumerate(stencil)) for at in range(len(row) - len(stencil) + 1)]",
+      "row = [0]*pad + wall + [0]*pad\nreturn [sum(row[at+i] * w for i, w in enumerate(stencil)) for at in range(0, len(row) - len(stencil), stride)]",
+      "return [sum(wall[at+i] * w for i, w in enumerate(stencil)) for at in range(0, len(wall) - len(stencil) + 1, stride)]",
+      "row = [0]*(2*pad) + wall\nreturn [sum(row[at+i] * w for i, w in enumerate(stencil)) for at in range(0, len(row) - len(stencil) + 1, stride)]",
+      "edge = len(stencil) // 2\nrow = [0]*edge + wall + [0]*edge\nreturn [sum(row[at+i] * w for i, w in enumerate(stencil)) for at in range(0, len(row) - len(stencil) + 1, stride)]",
+      "row = [0]*pad + wall + [0]*pad\nreturn [sum(a*b for a, b in zip(row[at:], stencil)) for at in range(0, len(row), stride)]",
+      "row = [0]*pad + wall + [0]*pad\nback = stencil[::-1]\nreturn [sum(row[at+i] * w for i, w in enumerate(back)) for at in range(0, len(row) - len(back) + 1, stride)]"
+    ],
+    "alternatives": [
+      "row = [0]*pad + wall + [0]*pad\nsize = len(stencil)\nreturn [sum(row[at+i] * stencil[i] for i in range(size)) for at in range(0, len(row) - size + 1, stride)]",
+      "size = len(stencil)\nstops = (len(wall) + 2*pad - size) // stride + 1\nout = []\nfor n in range(stops):\n    total = 0\n    for i in range(size):\n        j = n*stride + i - pad\n        if 0 <= j < len(wall):\n            total += wall[j] * stencil[i]\n    out.append(total)\nreturn out",
+      "row = wall\nfor n in range(pad):\n    row = [0] + row + [0]\nscores = []\nat = 0\nwhile at + len(stencil) <= len(row):\n    scores.append(sum(a * b for a, b in zip(row[at:], stencil)))\n    at += stride\nreturn scores"
+    ]
+  },
+  "3.10": {
+    "shortcuts": [
+      "results = []\nfor heard in travellers:\n    state = 0\n    last = 0\n    for value in heard:\n        state = decay*last + value\n        last = value\n    results.append(state)\nreturn results",
+      "results = []\nstate = 0\nfor heard in travellers:\n    for value in heard:\n        state = decay*state + value\n    results.append(state)\nreturn results",
+      "results = []\nfor heard in travellers:\n    state = 0\n    for value in heard:\n        state = decay * (state + value)\n    results.append(state)\nreturn results",
+      "return [sum(heard) for heard in travellers]",
+      "results = []\nfor heard in travellers:\n    state = 0\n    for value in heard:\n        state = 0\n        state = decay*state + value\n    results.append(state)\nreturn results",
+      "results = []\nfor heard in travellers:\n    state = 0\n    for value in heard:\n        state = max(decay*state, value)\n    results.append(state)\nreturn results",
+      "results = []\nfor heard in travellers:\n    if heard:\n        state = 0\n        for value in heard:\n            state = decay*state + value\n        results.append(state)\nreturn results",
+      "results = []\nfor heard in travellers:\n    state = 0\n    for value in heard:\n        state = state + decay*value\n    results.append(state)\nreturn results",
+      "results = []\nlast = 0\nfor heard in travellers:\n    state = 0\n    for value in heard:\n        state = decay*last + value\n        last = state\n    results.append(state)\nreturn results",
+      "results = []\nfor heard in travellers:\n    state = 0\n    for value in heard:\n        state = decay*state + value\n        results.append(state)\nreturn results"
+    ],
+    "alternatives": [
+      "results = []\nfor heard in travellers:\n    n = len(heard)\n    results.append(sum(x * decay ** (n-1-i) for i, x in enumerate(heard)))\nreturn results",
+      "results = []\nfor heard in travellers:\n    total, weight = 0, 1\n    for value in reversed(heard):\n        total += weight * value\n        weight *= decay\n    results.append(total)\nreturn results"
+    ]
+  },
+  "3.11": {
+    "shortcuts": [
+      "near = {}\nfor song in songs:\n    for a, b in zip(song, song[1:]):\n        near[a] = near.get(a, []) + [b]\n        near[b] = near.get(b, []) + [a]\nbest = choices[0]\ntop = 0\nfor other in choices:\n    score = near.get(word, []).count(other)\n    if score > top:\n        best = other\n        top = score\nreturn best",
+      "near = {}\nfor song in songs:\n    for a, b in zip(song, song[1:]):\n        near[a] = near.get(a, []) + [b]\n        near[b] = near.get(b, []) + [a]\nbest = choices[0]\ntop = 0\nfor other in choices:\n    theirs = near.get(other, [])\n    score = len([w for w in near.get(word, []) if w in theirs])\n    if score > top:\n        best = other\n        top = score\nreturn best",
+      "near = {}\nfor song in songs:\n    for a, b in zip(song, song[1:]):\n        near[a] = near.get(a, []) + [b]\nmine = set(near.get(word, []))\nscores = [len([w for w in mine if w in near.get(c, [])]) for c in choices]\nreturn choices[scores.index(max(scores))]",
+      "near = {}\nfor song in songs:\n    for a, b in zip(song, song[1:]):\n        near[b] = near.get(b, []) + [a]\nmine = set(near.get(word, []))\nscores = [len([w for w in mine if w in near.get(c, [])]) for c in choices]\nreturn choices[scores.index(max(scores))]",
+      "near = {}\nfor song in songs:\n    for a in song:\n        near[a] = near.get(a, []) + [b for b in song if b != a]\nmine = set(near.get(word, []))\nscores = [len([w for w in mine if w in near.get(c, [])]) for c in choices]\nreturn choices[scores.index(max(scores))]",
+      "near = {}\nfor song in songs:\n    for a, b in zip(song, song[1:]):\n        near[a] = near.get(a, []) + [b]\n        near[b] = near.get(b, []) + [a]\nmine = set(near.get(word, []))\nbest = choices[0]\ntop = 0\nfor other in choices:\n    score = len([w for w in mine if w in near.get(other, [])])\n    if score >= top:\n        best = other\n        top = score\nreturn best",
+      "pairs = []\nfor s in songs:\n    for a, b in zip(s, s[1:]):\n        pairs.append((a, b))\n        pairs.append((b, a))\nscores = []\nfor c in choices:\n    scores.append(len({b for a, b in pairs if a == c}))\ni = scores.index(max(scores))\nreturn choices[i]",
+      "pairs = []\nfor s in songs:\n    for a, b in zip(s, s[1:]):\n        pairs.append((a, b))\n        pairs.append((b, a))\nscores = []\nfor c in choices:\n    theirs = {b for a, b in pairs if a == c}\n    scores.append(-1 if word in theirs else len(theirs))\ni = scores.index(max(scores))\nreturn choices[i]",
+      "pairs = []\nfor s in songs:\n    for a, b in zip(s, s[1:]):\n        pairs.append((a, b))\n        pairs.append((b, a))\nmine = [b for a, b in pairs if a == word]\nscores = []\nfor c in choices:\n    scores.append(len([w for w in mine if (c, w) in pairs]))\ni = scores.index(max(scores))\nreturn choices[i]"
+    ],
+    "alternatives": [
+      "near = {}\nfor song in songs:\n    for i, w in enumerate(song):\n        for j in [i-1, i+1]:\n            if 0 <= j < len(song):\n                found = near.get(w, set())\n                found.add(song[j])\n                near[w] = found\nmine = near.get(word, set())\nscores = [len([w for w in mine if w in near.get(c, set())]) for c in choices]\nreturn choices[scores.index(max(scores))]",
+      "kin = {}\nfor name in [word] + choices:\n    found = []\n    for song in songs:\n        for a, b in zip(song, song[1:]):\n            if a == name and b not in found:\n                found.append(b)\n            if b == name and a not in found:\n                found.append(a)\n    kin[name] = found\nbest = None\ntop = -1\nfor other in choices:\n    score = sum(1 for w in kin[other] if w in kin[word])\n    if score > top:\n        best, top = other, score\nreturn best",
+      "pairs = []\nfor s in songs:\n    for a, b in zip(s, s[1:]):\n        pairs.append((a, b))\n        pairs.append((b, a))\nmine = [b for a, b in pairs if a == word]\nscores = [len([w for w in set(mine) if (c, w) in pairs]) for c in choices]\nreturn choices[scores.index(max(scores))]"
+    ]
+  }
+}

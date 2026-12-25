@@ -30,7 +30,8 @@ export const tone = (check?: WorkshopCheck): Tone => !check ? 'cool' : check.ok 
 /** Why a spell has no usable answer, or '' when it has one of the right kind. */
 export function unusable(check: WorkshopCheck, fits: (value: unknown) => boolean, kind: string) {
   if (check.value === null) return 'Your spell sent nothing back. End it with return and an answer.';
-  return fits(check.value) ? '' : 'Your spell sent back ' + check.actual + '. This spell needs to return ' + kind + '.';
+  return fits(check.value) ? ''
+    : 'Your spell sent back ' + check.actual?.replace(/^A value/, 'a value') + '. This spell needs to return ' + kind + '.';
 }
 /** A case card's last line: the answer wanted before a cast, and what came back after one. */
 export function verdict(wanted: unknown, check?: WorkshopCheck) {

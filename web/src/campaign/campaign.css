@@ -113,9 +113,9 @@
 .expedition-readings li { padding: 5px 9px; background: #0e1933; border-left: 2px solid #e7aa80; font-size: .88em; overflow-wrap: anywhere; }
 .expedition-readings li[data-pass='true'] { border-color: #7ae4ba; }
 .repair-outcome { margin-top: 14px; scroll-margin: 16px; }
-.repair-won { display: grid; grid-template-columns: minmax(150px, 250px) 1fr; gap: 6px 22px; align-items: start; scroll-margin: 16px; }
+.repair-won { display: grid; grid-template-columns: minmax(200px, 340px) 1fr; gap: 6px 22px; align-items: start; scroll-margin: 16px; }
 .repair-won .quest-clear { margin-top: 12px; }
-.replay { display: grid; grid-template-columns: minmax(150px, 250px) 1fr; gap: 6px 20px; align-items: center; margin-top: 8px; }
+.replay { display: grid; grid-template-columns: minmax(180px, 320px) 1fr; gap: 6px 20px; align-items: center; margin-top: 8px; }
 .replay.visor { grid-template-columns: minmax(150px, 210px) 1fr; }
 .repair-won .replay { grid-template-columns: 1fr; margin-top: 8px; }
 .replay figure { margin: 0; }

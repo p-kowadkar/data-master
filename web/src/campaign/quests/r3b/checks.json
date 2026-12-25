@@ -1,0 +1,53 @@
+{
+  "3.4": {
+    "shortcuts": [
+      "return [draw * 2 / fan_in for draw in draws]",
+      "return [draws[0] * sqrt(2 / fan_in)] * len(draws)",
+      "return [draw * sqrt(1 / fan_in) for draw in draws]",
+      "return draws",
+      "return [sqrt(2 / fan_in) for draw in draws]",
+      "return [draw * sqrt(2 / len(draws)) for draw in draws]"
+    ],
+    "alternatives": [
+      "scale = (2 / fan_in) ** 0.5\nweights = []\nfor draw in draws:\n    weights.append(scale * draw)\nreturn weights",
+      "return [draw / sqrt(fan_in / 2) for draw in draws]",
+      "return [draw * sqrt(2) / sqrt(fan_in) for draw in draws]"
+    ]
+  },
+  "3.5": {
+    "shortcuts": [
+      "pool = [x for row in chant for x in row]\nmean = sum(pool) / len(pool)\nvar = sum((x - mean) ** 2 for x in pool) / len(pool)\nreturn [[(x - mean) / sqrt(var + eps) for x in row] for row in chant]",
+      "out = []\nfor row in chant:\n    mean = sum(row) / len(row)\n    var = sum((x - mean) ** 2 for x in row) / len(row)\n    out.append([(x - mean) / sqrt(var) for x in row])\nreturn out",
+      "out = []\nfor row in chant:\n    mean = sum(row) / len(row)\n    var = sum((x - mean) ** 2 for x in row) / len(row)\n    out.append([(x - mean) / (sqrt(var) + eps) for x in row])\nreturn out",
+      "out = []\nfor row in chant:\n    mean = sum(row) / len(row)\n    var = sum((x - mean) ** 2 for x in row) / (len(row) - 1)\n    out.append([(x - mean) / sqrt(var + eps) for x in row])\nreturn out",
+      "return [[x - sum(row) / len(row) for x in row] for row in chant]",
+      "first = chant[0]\nmean = sum(first) / len(first)\nvar = sum((x - mean) ** 2 for x in first) / len(first)\nreturn [[(x - mean) / sqrt(var + eps) for x in row] for row in chant]",
+      "out = []\nfor row in chant:\n    square = sum(x * x for x in row) / len(row)\n    out.append([x / sqrt(square + eps) for x in row])\nreturn out",
+      "out = []\nfor row in chant:\n    mean = sum(row) / len(row)\n    var = sum((x - mean) ** 2 for x in row) / len(row)\n    out.append([(x - mean) / sqrt(var + eps) for x in row])\nreturn list(zip(*out))",
+      "out = []\nfor row in chant:\n    n = len(chant)\n    mean = sum(row) / n\n    var = sum((x - mean) ** 2 for x in row) / n\n    out.append([(x - mean) / sqrt(var + eps) for x in row])\nreturn out"
+    ],
+    "alternatives": [
+      "out = []\nfor voice in chant:\n    mean = sum(voice) / len(voice)\n    gaps = [x - mean for x in voice]\n    var = sum(g * g for g in gaps) / len(voice)\n    out.append([g / (var + eps) ** 0.5 for g in gaps])\nreturn out",
+      "out = []\nfor voice in chant:\n    n = len(voice)\n    mean = sum(voice) / n\n    var = sum(x * x for x in voice) / n - mean * mean\n    out.append([(x - mean) / sqrt(var + eps) for x in voice])\nreturn out"
+    ]
+  },
+  "3.6": {
+    "shortcuts": [
+      "keep = 1 - drop_rate\nreturn [a * m / keep for a, m in zip(activations, mask)]",
+      "if training:\n    return [a * m for a, m in zip(activations, mask)]\nreturn activations",
+      "if training:\n    return [a * m for a, m in zip(activations, mask)]\nreturn [a * (1 - drop_rate) for a in activations]",
+      "if training:\n    return [a * m / drop_rate for a, m in zip(activations, mask)]\nreturn activations",
+      "if training:\n    return [a * m / (1 - drop_rate) for a, m in zip(activations, mask)]\nreturn [a * m for a, m in zip(activations, mask)]",
+      "if training:\n    return [a / (1 - drop_rate) for a in activations]\nreturn activations",
+      "if training and sum(mask) > 0:\n    kept = sum(mask) / len(mask)\n    return [a * m / kept for a, m in zip(activations, mask)]\nif training:\n    return [0 for a in activations]\nreturn activations",
+      "keep = 1 - drop_rate\nif training:\n    return [a * m / keep for a, m in zip(activations, mask)]\nif drop_rate < 0.5:\n    return [a * keep for a in activations]\nreturn activations",
+      "return activations"
+    ],
+    "alternatives": [
+      "if not training:\n    return activations\nkeep = 1 - drop_rate\nreturn [a * m / keep for a, m in zip(activations, mask)]",
+      "out = []\nfor i in range(len(activations)):\n    if training:\n        out.append(activations[i] * mask[i] / (1 - drop_rate))\n    else:\n        out.append(activations[i])\nreturn out",
+      "return [a * m / (1 - drop_rate) for a, m in zip(activations, mask)] if training else activations",
+      "if training:\n    keep = 1 - drop_rate\n    mask = [m / keep for m in mask]\nelse:\n    mask = [1 for m in mask]\nreturn [a * m for a, m in zip(activations, mask)]"
+    ]
+  }
+}
