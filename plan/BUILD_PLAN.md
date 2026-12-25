@@ -89,11 +89,11 @@ A repair is finished when:
 | 8 | Machine Learning Lands: 2.1 to 2.8 | Done |
 | 9 | Language Modeling Reach: 5.1 to 5.8 | Done |
 | 10 | Alignment Frontier: 6.1 to 6.12 | Done |
-| 11 | Inference Coast and Efficiency Expanse: 7.1 to 8.7 | 7.1 to 7.9 done |
+| 11 | Inference Coast and Efficiency Expanse: 7.1 to 8.7 | Done |
 | 12 | Retrieval Basin and Multimodal Expanse: 9.1 to 10.9 | Planned |
 | 13 | Evaluation Province and Agent Kingdoms: 11.1 to 11.5 and A.1 to A.10 | Planned |
 | 14 | Frontier Isles: 12.1 to 12.8 | Planned |
-| 15 | A two-phase boss with its own pixel art in every region | Art done. Fights built up to region 7. Left: 8.3, 9.3, 10.3, 11.5, A.9 and 12.6 |
+| 15 | A two-phase boss with its own pixel art in every region | Art done. Fights built up to region 8. Left: 9.3, 10.3, 11.5, A.9 and 12.6 |
 | 16 | Finale and ferry return as multi-phase repairs, then removal of the old labs | Finale and ferry done. The other labs go with the last region |
 | 17 | Patrols: rewrite a cleared spell from a blank scroll after a gap | Done |
 | 18 | Whole-game review: curriculum accuracy, phones, accessibility, old saves and full playthroughs | Planned |
@@ -121,12 +121,20 @@ Still to check by hand: sound, a real phone, screen readers and whether real pla
 - Part 7, section 7.3 calls RadixAttention vLLM's. It is SGLang's, as the same file says later. vLLM's feature is automatic prefix caching.
 - Part 7, section 7.7 says a stop string split across two tokens never triggers. vLLM checks stop strings against the decoded text, so that holds only for a token-by-token matcher. A quest reviewer's finding, to confirm.
 - Part 7, section 7.5 calls TGI a good default. A quest reviewer found that Hugging Face's TGI docs now say it is in maintenance mode. Confirm, then reword.
+- Part 8, section 8.1, level 5: the outlier demo does not work. With 64 weights and one at 50, the 99.5th percentile is about 34, so the clipped scale barely differs from the naive one (a reviewer ran it).
+- Part 8, section 8.3, level 3 says that as T goes to 1 soft targets carry nothing beyond hard ones. The teacher still gives a full distribution. The gradient is also shown with 1/T^2 where the exact one has 1/T.
+- Part 8, section 8.4: the 2x on A100 and H100 is the sparse-core peak, not the whole model. The hardware needs at least two zeros per four, not exactly two, and the level 5 code keeps ties.
+- Part 8, section 8.4, level 2 calls early layers the less critical ones to drop. A reviewer cites layer-pruning work finding the deeper ones are. To confirm.
+- Part 8, section 8.5: level 5 prints an ideal of 1.0 where its own formula gives 2.0 with top-2. Level 4 gives 160 experts, top-6, for DeepSeek-V2 and V3, which is V2 only.
+- Part 8, section 8.6, level 2 says TIES picks signs by majority vote. It uses the larger total magnitude.
+- Part 8, section 8.7, levels 1 and 2 say a KV cache grows with the square of the length ("2TB"). It grows linearly, as level 3 says.
 
 **Quests reviewers called thin or narrower than their CAMPAIGN.md row**, to deepen in sprint 18:
 
 - Near one-word fixes: 1.1, 2.2, 2.5 and 5.5.
 - Missing part of the lesson: 2.4 has no L2 versus weight decay, 5.6 no shipping limit, 5.7 no retry or recovery log, 5.8 no contaminated or mismatched texts.
 - Inference Coast: 7.1 takes the roll as an input, 7.2 skips the destination check, 7.3 never compares with an uncached run, 7.4 measures no memory traffic, 7.5 has no new arrivals or memory capacity, 7.7 skips the sampling controls.
+- Efficiency Expanse: 8.1 has no byte budget, 8.2 no dialect test set, 8.3 trains no pupil, and 8.4 models the runtime instead of showing a trace.
 
 **Drawing fixes for sprint 18.** The kit's Chart leaves almost no left margin, so a ring at the first point can cover the y-axis labels, and long negative labels run off the picture. r1b works around it in its own style.css. The kit's case cards also cut list answers to 14 characters, so different wrong answers can read alike, and a very long wrong answer makes a very long message.
 

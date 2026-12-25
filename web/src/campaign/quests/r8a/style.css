@@ -1,0 +1,28 @@
+.r8a-line { display: block; white-space: nowrap; }
+.r8a-svg text { fill: #dfe6ff; font: 800 5.4px 'Nunito Sans Variable', sans-serif; }
+.r8a-svg .r8a-soft { fill: #bbcce5; font-weight: 700; }
+.r8a-svg .r8a-tag { fill: #8b97bf; font-size: 4.4px; font-weight: 700; }
+.r8a-svg .r8a-warm { fill: #ffcb6b; }
+.r8a-svg .r8a-blue { fill: #8fb0ff; }
+.r8a-svg .r8a-value { fill: #fff3c8; }
+.r8a-svg .r8a-value.good { fill: #6af1d6; }
+.r8a-svg .r8a-value.bad, .r8a-svg .r8a-soft.bad { fill: #ffa591; }
+.r8a-bg { fill: #101735; stroke: #38446e; stroke-width: .8; }
+.r8a-axis { fill: none; stroke: #59658f; stroke-width: .6; }
+.r8a-ring { fill: none; stroke: #fff3c8; stroke-width: .9; }
+.r8a-dot { fill: #8fb0ff; }
+.r8a-dot.good { fill: #6af1d6; }
+.r8a-dot.bad { fill: #ffa591; }
+.r8a-skin { fill: #f0c9a0; }
+.r8a-cloth { fill: #59658f; }
+.r8a-gold { fill: #ffcb6b; stroke: #2e1d00; stroke-width: .4; }
+.r8a-shell { fill: none; stroke: #ffcb6b; stroke-width: 1.3; }
+.r8a-hole { fill: #101735; stroke: #ffa591; stroke-width: .8; stroke-dasharray: 2 1.200; }
+.r8a-before { fill: none; stroke: #8fb0ff; stroke-width: .8; stroke-dasharray: 2 1.400; }
+.r8a-bar { fill: #8fb0ff; }
+.r8a-bar.good { fill: #6af1d6; }
+.r8a-bar.bad { fill: #ffa591; }
+.r8a-goal { fill: none; stroke: #fff3c8; stroke-width: 1.3; }
+.r8a-track { fill: #0b1230; stroke: #38446e; stroke-width: .5; }
+.r8a-tome { fill: #8fb0ff; }
+.r8a-label { fill: #ffcb6b; }

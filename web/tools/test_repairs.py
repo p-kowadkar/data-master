@@ -140,6 +140,9 @@ class SandboxTests(unittest.TestCase):
         self.assertIsNone(self.check("    return None")["checks"][0]["value"])
         self.assertNotIn("value", self.check("    return range(3)")["checks"][0])
         self.assertNotIn("value", self.check("    return reversed(a)")["checks"][0])
+        for body in ("set(a)", "[1, set(a)]", "{'k': set(a)}"):
+            with self.subTest(body):
+                self.assertNotIn("value", self.check("    return " + body)["checks"][0])
 
 
 class SyntaxAdviceTests(unittest.TestCase):

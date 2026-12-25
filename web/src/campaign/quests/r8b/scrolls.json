@@ -1,0 +1,116 @@
+{
+  "8.4": {
+    "scene": "crypt",
+    "prompt": "The Hollow Statue only quickens when every block of four weights has two gaps. In each block, keep the two weights largest in size, sign aside, and set the other two to 0. Return the whole row in order. Its length divides by four, and no block repeats a size.",
+    "nudge": "Cast it as it is, then count the crossed stones in each block and see whether the engine does any less work.",
+    "parameters": ["row"],
+    "starter": "def solve(row):\n    half = len(row) // 2\n    s = sorted(row, key=abs)\n    cut = abs(s[half])\n    out = []\n    for w in row:\n        if abs(w) >= cut:\n            out.append(w)\n        else:\n            out.append(0)\n    return out",
+    "answer": "def solve(row):\n    out = []\n    n = len(row)\n    for i in range(0, n, 4):\n        four = row[i:i + 4]\n        s = sorted(four, key=abs)\n        cut = abs(s[2])\n        for w in four:\n            if abs(w) >= cut:\n                out.append(w)\n            else:\n                out.append(0)\n    return out",
+    "hints": [
+      "Look at the engine: half your row can be 0 while it still runs dense. Count the zeros inside each block of four, not across the whole row.",
+      "Loop i over range(0, len(row), 4), take four = row[i:i + 4], sort that slice alone by size, and cut at its third entry, abs(s[2])."
+    ],
+    "known": [
+      [[[5, -1, 2, -7]], [5, 0, 0, -7]],
+      [[[9, -8, 7, 6, 1, -2, 3, 4]], [9, -8, 0, 0, 0, 0, 3, 4]],
+      [[[8, 1, -9, 2, 3, -7, 4, 6]], [8, 0, -9, 0, 0, -7, 0, 6]]
+    ],
+    "cases": [
+      [[[-12, 11, -10, 9, 1, 2, -3, 4, -5, 8, 6, -7]], [-12, 11, 0, 0, 0, 0, -3, 4, 0, 8, 0, -7]],
+      [[[20, 1, -3, 2]], [20, 0, -3, 0]],
+      [[[-9, -8, 2, 1, 4, -6, 5, -3]], [-9, -8, 0, 0, 0, -6, 5, 0]],
+      [[[0.1, -0.2, 0.05, 0.3, 4, -5, 6, -7]], [0, -0.2, 0, 0.3, 0, 0, 6, -7]],
+      [[[0, 3, -1, 2, 50, 40, -60, 30]], [0, 3, 0, 2, 50, 0, -60, 0]]
+    ],
+    "skill": "2:4 pruning",
+    "insight": "A zero saves no time by itself, because a dense engine still multiplies it. NVIDIA’s sparse tensor cores, introduced with Ampere, skip work only when the zeros follow a fixed block pattern, chiefly two in every four, and a whole model usually speeds up by well under the twofold peak. Real pruning chooses these blocks along one axis of each weight matrix, and often fine-tunes afterward to win back quality.",
+    "victory": "Every course has its two gaps, and the Hollow Statue swings aside at half the effort. Nia carries the saddlebag scribe through."
+  },
+  "8.5": {
+    "scene": "village",
+    "prompt": "The Guild of Experts splits each order. gates[i] is master i’s share from the gate, room[i] their free benches. Pick the 2 largest shares among masters with room above 0, then rescale those to add to 1. Everyone else gets 0. With one free master, they take it all; with none, all zeros. Return one share per master.",
+    "nudge": "Cast it as it is and watch the order bar when a favourite master’s benches are full.",
+    "parameters": ["gates", "room"],
+    "starter": "def solve(gates, room):\n    pairs = [\n        (g, i) for i, g\n        in enumerate(gates)]\n    pairs.sort(reverse=True)\n    out = [0] * len(gates)\n    for g, i in pairs[:2]:\n        if room[i] > 0:\n            out[i] = g\n    total = sum(out)\n    if total == 0:\n        return out\n    return [\n        v / total for v in out]",
+    "answer": "def solve(gates, room):\n    pairs = [\n        (g, i) for i, g\n        in enumerate(gates)\n        if room[i] > 0]\n    pairs.sort(reverse=True)\n    out = [0] * len(gates)\n    for g, i in pairs[:2]:\n        out[i] = g\n    total = sum(out)\n    if total == 0:\n        return out\n    return [\n        v / total for v in out]",
+    "hints": [
+      "Find an order whose top master is full. Their work never moves to the next free master: at what point does your spell check room?",
+      "Full masters must be gone before you sort. Add if room[i] > 0 to the list that builds pairs, and pairs[:2] then holds only masters who can take work."
+    ],
+    "known": [
+      [[[0.5, 0.3, 0.2], [2, 1, 4]], [0.625, 0.375, 0]],
+      [[[0.6, 0.3, 0.1], [0, 2, 3]], [0, 0.75, 0.25]],
+      [[[0.5, 0.4, 0.08, 0.02], [0, 0, 1, 5]], [0, 0, 0.8, 0.2]]
+    ],
+    "cases": [
+      [[[0.1, 0.2, 0.3, 0.4], [1, 1, 1, 1]], [0, 0, 0.428571428571, 0.571428571429]],
+      [[[0.04, 0.7, 0.2, 0.06], [3, 0, 1, 2]], [0, 0, 0.769230769231, 0.230769230769]],
+      [[[0.45, 0.35, 0.2], [0, 0, 7]], [0, 0, 1]],
+      [[[0.6, 0.4], [0, 0]], [0, 0]],
+      [[[0.4, 0.35, 0.25], [1, 9, 9]], [0.533333333333, 0.466666666667, 0]],
+      [[[0.25, 0.1, 0.65], [1, 0, 1]], [0.277777777778, 0, 0.722222222222]],
+      [[[0.3, 0.25, 0.2, 0.15, 0.1], [0, 0, 0, 1, 2]], [0, 0, 0, 0.6, 0.4]]
+    ],
+    "skill": "Routing with capacity",
+    "insight": "Real capacity is counted over a whole batch of tokens, and rerouting like the Guild is only one rule for the overflow. Switch Transformer instead lets overflow tokens skip the experts through the residual path, and its authors found that rerouting them did not improve quality. A balancing loss during training helps stop one expert from drawing the whole crowd.",
+    "victory": "The Guild of Experts works through the rush, and the smallest village’s order reaches an open bench."
+  },
+  "8.6": {
+    "scene": "forge-pixel",
+    "prompt": "Two Wills in Iron were both forged from base: left learned one craft, right another. A will’s lesson is its weights minus base. Start from base and add both lessons, each scaled by lam, which may be any number. Return the new weights. If the three lists differ in length, return None.",
+    "nudge": "Cast it as it is and see whether your diamond lands on the ring when lam is 1.",
+    "parameters": ["base", "left", "right", "lam"],
+    "starter": "def solve(base, left, right,\n          lam):\n    n = len(base)\n    if len(left) != n:\n        return None\n    if len(right) != n:\n        return None\n    return [\n        (1 - lam) * a + lam * b\n        for a, b\n        in zip(left, right)]",
+    "answer": "def solve(base, left, right,\n          lam):\n    n = len(base)\n    if len(left) != n:\n        return None\n    if len(right) != n:\n        return None\n    return [\n        w + lam*(a - w + b - w)\n        for w, a, b in zip(\n            base, left, right)]",
+    "hints": [
+      "At lam = 1 your merge is just right’s weights, and left’s lesson is gone. Your spell slides between the two copies instead of adding what each one learned.",
+      "For each weight w with copies a and b, return w + lam * (a - w + b - w), looping over zip(base, left, right)."
+    ],
+    "known": [
+      [[[10, 20], [14, 20], [10, 26], 1], [14, 26]],
+      [[[1, 2, 3], [3, 2, 3], [1, 6, 3], 0.5], [2, 4, 3]],
+      [[[1, 2], [1, 3], [1, 2, 4], 0.5], null]
+    ],
+    "cases": [
+      [[[0, 5, -2], [2, 4, -2], [-1, 6, 1], 1], [1, 5, 1]],
+      [[[2, -4], [3, -4], [2, -1], 0.8], [2.8, -1.6]],
+      [[[7, 1], [9, 0], [3, 8], 0], [7, 1]],
+      [[[1], [2, 3], [3, 4], 1], null],
+      [[[4], [5], [4], 2], [6]],
+      [[[6, 0], [8, 0], [6, 4], -1], [4, -4]],
+      [[[1, 2], [1, 2], [1], 1], null],
+      [[[1, 2], [1], [1, 2], 1], null]
+    ],
+    "skill": "Task arithmetic",
+    "insight": "Task arithmetic adds each fine-tune’s change to the shared base, so both models must come from that base and have its shapes. Averaging the two tuned models is this recipe with lam at 0.5, which keeps only half of each change. Real merges tune the scale and test every skill afterward, because changes that pull against each other can cancel.",
+    "victory": "The Two Wills in Iron ring as one blade, and it still remembers both forges."
+  },
+  "8.7": {
+    "scene": "bell-road",
+    "prompt": "The Endless Ribbon arrives as chunks, each [name, signs], with travelers mixed together. Each traveler has their own memory, starting at 0. For each sign: memory = gain × memory + sign. Their next chunk carries on from it. Return a dict of every traveler’s final memory, even one who sent no signs.",
+    "nudge": "Cast it as it is and follow ann down the ribbon where her message comes in two pieces.",
+    "parameters": ["chunks", "gain"],
+    "starter": "def solve(chunks, gain):\n    states = {}\n    for name, signs in chunks:\n        h = 0\n        for x in signs:\n            h = gain * h + x\n        states[name] = h\n    return states",
+    "answer": "def solve(chunks, gain):\n    states = {}\n    for name, signs in chunks:\n        h = states.get(name, 0)\n        for x in signs:\n            h = gain * h + x\n        states[name] = h\n    return states",
+    "hints": [
+      "Look at a traveler’s second chunk. What memory does your spell start it from, and what did their first chunk leave behind?",
+      "Replace h = 0 with h = states.get(name, 0): a known traveler resumes, and a new one starts at 0."
+    ],
+    "known": [
+      [[[["ann", [4, 2]], ["bo", [8]]], 0.5], {"ann": 4, "bo": 8}],
+      [[[["ann", [4]], ["ann", [2]]], 0.5], {"ann": 4}],
+      [[[["ann", [8]], ["bo", [2, 6]], ["ann", [0, 1]]], 0.5], {"ann": 3, "bo": 7}]
+    ],
+    "cases": [
+      [[[["di", [1, 2]], ["ed", [10]], ["di", [3]], ["ed", []]], 1], {"di": 6, "ed": 10}],
+      [[[["fay", []], ["fay", [5]]], 0.5], {"fay": 5}],
+      [[[["gus", [6]], ["hal", [1]], ["ivy", [4, 4]]], 0.5], {"gus": 6, "hal": 1, "ivy": 6}],
+      [[[["jo", [16]], ["jo", [-2]], ["kit", [8]], ["jo", [1]]], 0.25], {"jo": 1.5, "kit": 8}],
+      [[[["lu", []]], 0.5], {"lu": 0}],
+      [[[["mo", [8]], ["mo", [4]], ["mo", [2]], ["mo", [1]]], 0.5], {"mo": 4}]
+    ],
+    "skill": "Recurrent state",
+    "insight": "Mamba and other state space layers keep a fixed-size state instead of a KV cache that grows with each token, so a server must carry that state across chunks of one conversation and never share it between users. Real states hold thousands of numbers in every layer, and Mamba’s update changes with each input. The price of a small memory is weaker exact recall of earlier tokens.",
+    "victory": "The Endless Ribbon runs on without a knot, and each traveler gets back their own story."
+  }
+}

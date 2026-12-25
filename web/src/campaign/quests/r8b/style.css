@@ -1,0 +1,78 @@
+/* 8.4: courses of four stones. A gold foot marks a weight that should stay. */
+.r8b-statue { display: grid; gap: 5px; }
+.r8b-course {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 3em; gap: 3px; padding: 4px;
+  border: 1px solid #38446e; border-radius: 6px; background: #0b1230;
+}
+.r8b-stone {
+  display: grid; place-content: center; justify-items: center; min-height: 36px; border-radius: 4px; border-bottom: 4px solid transparent;
+  background: #59658f; color: #fff; font-size: .82em; font-weight: 900; line-height: 1.15; text-align: center; overflow-wrap: anywhere;
+}
+.r8b-stone small { font-size: .82em; font-weight: 700; }
+.r8b-stone.goal { border-bottom-color: #ffcb6b; }
+.r8b-stone.kept { background: #8fb0ff; color: #0b1430; }
+.r8b-stone.hollow { background: transparent; color: #8b97bf; box-shadow: inset 0 0 0 1px #59658f; text-decoration: line-through; }
+.r8b-stone.changed { background: #ffa591; color: #35100c; }
+.r8b-stone.kept:not(.goal), .r8b-stone.hollow.goal { box-shadow: inset 0 0 0 2px #ffa591; }
+.r8b-gaps { display: grid; place-content: center; color: var(--tone); font-size: .72em; font-weight: 900; line-height: 1.15; text-align: center; }
+
+/* 8.5: one bench per master, then the order split between them. */
+.r8b-masters { display: grid; gap: 4px; }
+.r8b-master {
+  display: grid; justify-items: center; align-content: start; gap: 3px; min-width: 0; padding: 5px 2px;
+  border: 1px solid #38446e; border-radius: 6px; background: #0b1230;
+}
+.r8b-master.full { border: 2px dashed #ffa591; padding: 4px 1px; }
+.r8b-master small, .r8b-master span { max-width: 100%; text-align: center; overflow-wrap: anywhere; line-height: 1.2; }
+.r8b-master .r8b-id { color: #fff0c8; font-size: .8em; font-weight: 900; }
+.r8b-master small { color: #bbcce5; font-size: .72em; }
+.r8b-master .r8b-share { color: #fff3c8; font-size: .8em; font-weight: 900; }
+.r8b-master .r8b-column {
+  position: relative; display: block; width: 60%; max-width: 34px; height: 64px;
+  border: 1px solid #38446e; border-radius: 3px; background: #17214a;
+}
+.r8b-column i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--tone); transition: height .35s; }
+.r8b-column b { position: absolute; left: -4px; right: -4px; height: 3px; margin-bottom: -1.5px; background: #fff3c8; }
+.r8b-order {
+  position: relative; display: flex; height: 26px; border: 1px solid #38446e; border-radius: 4px;
+  background: repeating-linear-gradient(45deg, #0b1230 0 5px, #2b2148 5px 10px);
+}
+.r8b-order i {
+  display: grid; place-content: center; flex: 0 0 auto; overflow: hidden; background: var(--tone); color: var(--ink);
+  box-shadow: inset 0 0 0 1px #0b1026; font-size: .74em; font-style: normal; font-weight: 900; white-space: nowrap;
+}
+.r8b-order b { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; background: #fff3c8; }
+
+/* 8.6: each weight is a rail, with the two lessons laid head to tail. */
+.r8b-iron { display: block; width: 100%; }
+.r8b-iron text { fill: #bbcce5; font: 700 6px 'Nunito Sans Variable', sans-serif; }
+.r8b-iron .r8b-name { fill: #fff0c8; font-size: 7px; font-weight: 900; }
+.r8b-iron .r8b-said { fill: #fff3c8; font-weight: 900; }
+.r8b-iron .r8b-rail { stroke: #38446e; stroke-width: 1.2; }
+.r8b-iron .r8b-base { stroke: #bbcce5; stroke-width: 1; }
+.r8b-iron .r8b-lesson { fill: none; stroke: var(--tone); stroke-width: 2; }
+.r8b-iron .r8b-tip, .r8b-iron .r8b-mine { fill: var(--tone); stroke: #0b1026; stroke-width: .5; }
+.r8b-iron .r8b-goal { fill: none; stroke: #fff3c8; stroke-width: 1.3; }
+.r8b-iron rect.r8b-plate { fill: var(--tone); stroke: #0b1026; stroke-width: .8; }
+.r8b-key-left { color: #8fb0ff; }
+.r8b-key-right { color: #ffcb6b; }
+
+/* 8.7: the ribbon, one knot per chunk, coloured by traveler. */
+.r8b-ribbon { display: grid; }
+.r8b-ribbon + .kit-note { overflow-wrap: anywhere; }
+.r8b-knot {
+  display: grid; grid-template-columns: minmax(2.4em, 3.4em) minmax(0, 1fr) auto auto; gap: 6px; align-items: center;
+  padding: 5px 7px; border-left: 8px solid var(--who); border-bottom: 1px dashed #38446e; background: #0b1230;
+}
+.r8b-who-0 { --who: #8fb0ff; }
+.r8b-who-1 { --who: #ffcb6b; }
+.r8b-who-2 { --who: #d2a8ff; }
+.r8b-who-3 { --who: #7fd3e0; }
+.r8b-who { color: var(--who); font-size: .84em; font-weight: 900; overflow-wrap: anywhere; }
+.r8b-signs { color: #dfe6ff; font-size: .8em; overflow-wrap: anywhere; }
+.r8b-memory {
+  display: grid; justify-items: center; min-width: 3em; max-width: 5.5em; padding: 2px 4px; border-radius: 4px;
+  background: var(--tone); color: var(--ink); font-size: .82em; font-weight: 900; line-height: 1.2; overflow-wrap: anywhere;
+}
+.r8b-memory small { font-size: .76em; font-weight: 700; }
+.r8b-memory.tone-dim { background: transparent; border: 1px dashed #7782ac; }

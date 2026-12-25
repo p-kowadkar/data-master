@@ -1,0 +1,71 @@
+{
+  "8.1": {
+    "shortcuts": [
+      "return blocks",
+      "top = max(abs(w) for block in blocks for w in block)\nreturn [[round(w * 127 / top) * top / 127 for w in block] for block in blocks]",
+      "out = []\nfor block in blocks:\n    step = max(block) / 127\n    out.append([round(w / step) * step for w in block])\nreturn out",
+      "out = []\nfor block in blocks:\n    step = max(abs(w) for w in block) / 127\n    out.append([round(w / step) for w in block])\nreturn out",
+      "out = []\nfor block in blocks:\n    step = abs(block[0]) / 127\n    out.append([round(w / step) * step for w in block])\nreturn out",
+      "out = []\nfor block in blocks:\n    step = max(abs(w) for w in block) / 127\n    out.append([int(w / step) * step for w in block])\nreturn out",
+      "out = []\nfor block in blocks:\n    step = max(abs(w) for w in block) / 128\n    out.append([round(w / step) * step for w in block])\nreturn out",
+      "out = []\nfor block in blocks:\n    step = (max(block) - min(block)) / 255\n    out.append([round(w / step) * step if step else w for w in block])\nreturn out",
+      "top = 0\nout = []\nfor block in blocks:\n    top = max(top, max(abs(w) for w in block))\n    out.append([round(w / (top / 127)) * (top / 127) for w in block])\nreturn out"
+    ],
+    "alternatives": [
+      "out = []\nfor block in blocks:\n    step = max(max(block), -min(block)) / 127\n    row = []\n    for w in block:\n        row.append(step * round(w / step))\n    out.append(row)\nreturn out",
+      "out = []\nfor block in blocks:\n    top = max([abs(w) for w in block])\n    codes = [round(w * 127 / top) for w in block]\n    out.append([max(-127, min(127, c)) * top / 127 for c in codes])\nreturn out"
+    ]
+  },
+  "8.2": {
+    "shortcuts": [
+      "replies = []\nfor x, worn in travelers:\n    w = base[:]\n    if worn:\n        for i in range(len(b)):\n            for j in range(len(a)):\n                w[i][j] += b[i] * a[j]\n    replies.append([sum(v * u for v, u in zip(row, x)) for row in w])\nreturn replies",
+      "w = [row.copy() for row in base]\nreplies = []\nfor x, worn in travelers:\n    if worn:\n        for i in range(len(b)):\n            for j in range(len(a)):\n                w[i][j] += b[i] * a[j]\n    replies.append([sum(v * u for v, u in zip(row, x)) for row in w])\nreturn replies",
+      "replies = []\nfor x, worn in travelers:\n    push = sum(p * q for p, q in zip(a, x))\n    replies.append([sum(v * u for v, u in zip(row, x)) + lift * push for row, lift in zip(base, b)])\nreturn replies",
+      "return [[sum(v * u for v, u in zip(row, x)) for row in base] for x, worn in travelers]",
+      "replies = []\nfor x, worn in travelers:\n    push = sum(p * q for p, q in zip(a, x))\n    sign = 1 if worn else -1\n    replies.append([sum(v * u for v, u in zip(row, x)) + sign * lift * push for row, lift in zip(base, b)])\nreturn replies",
+      "replies = []\non = False\nfor x, worn in travelers:\n    on = on or worn\n    push = sum(p * q for p, q in zip(a, x))\n    replies.append([sum(v * u for v, u in zip(row, x)) + on * lift * push for row, lift in zip(base, b)])\nreturn replies",
+      "replies = []\nfor x, worn in travelers:\n    push = sum(x)\n    replies.append([sum(v * u for v, u in zip(row, x)) + worn * lift * push for row, lift in zip(base, b)])\nreturn replies",
+      "replies = []\nfor x, worn in travelers:\n    push = sum(p * q for p, q in zip(b, x))\n    replies.append([sum(v * u for v, u in zip(row, x)) + worn * lift * push for row, lift in zip(base, a)])\nreturn replies"
+    ],
+    "alternatives": [
+      "replies = []\nfor x, worn in travelers:\n    reply = [sum(v * u for v, u in zip(row, x)) for row in base]\n    if worn:\n        push = sum(p * q for p, q in zip(a, x))\n        reply = [r + lift * push for r, lift in zip(reply, b)]\n    replies.append(reply)\nreturn replies",
+      "replies = []\nfor x, worn in travelers:\n    w = [[v + worn * b[i] * a[j] for j, v in enumerate(row)] for i, row in enumerate(base)]\n    replies.append([sum(v * u for v, u in zip(row, x)) for row in w])\nreturn replies",
+      "replies = []\nfor x, worn in travelers:\n    for i in range(len(b)):\n        for j in range(len(a)):\n            base[i][j] += worn * b[i] * a[j]\n    replies.append([sum(v * u for v, u in zip(row, x)) for row in base])\n    for i in range(len(b)):\n        for j in range(len(a)):\n            base[i][j] -= worn * b[i] * a[j]\nreturn replies"
+    ]
+  },
+  "8.3a": {
+    "shortcuts": [
+      "e = [exp(z) for z in scores]\nreturn [v / sum(e) for v in e]",
+      "e = [exp(z * temp) for z in scores]\nreturn [v / sum(e) for v in e]",
+      "return [exp(z / temp) for z in scores]",
+      "e = [exp(z) for z in scores]\np = [(v / sum(e)) ** temp for v in e]\nreturn [v / sum(p) for v in p]",
+      "e = [exp(z) for z in scores]\ns = [exp(v / sum(e) / temp) for v in e]\nreturn [v / sum(s) for v in s]",
+      "top = max(scores)\ne = [exp(z - top / temp) for z in scores]\nreturn [v / sum(e) for v in e]",
+      "e = [exp(z / temp ** 2) for z in scores]\nreturn [v / sum(e) for v in e]",
+      "s = [z / temp for z in scores]\nreturn [v / sum(s) for v in s]",
+      "e = [exp(z / max(temp, 1)) for z in scores]\nreturn [v / sum(e) for v in e]"
+    ],
+    "alternatives": [
+      "e = [exp(z / temp) for z in scores]\nreturn [v / sum(e) for v in e]",
+      "e = [exp(z) for z in scores]\np = [(v / sum(e)) ** (1 / temp) for v in e]\nreturn [v / sum(p) for v in p]",
+      "s = [z / temp for z in scores]\ntop = max(s)\ntotal = log(sum([exp(v - top) for v in s]))\nreturn [exp(v - top - total) for v in s]"
+    ]
+  },
+  "8.3": {
+    "shortcuts": [
+      "truth = teacher.index(max(teacher))\nreturn [blend * p + (1 - blend) * int(i == truth) for i, p in enumerate(teacher)]",
+      "if max(teacher) > 0.9:\n    truth = teacher.index(max(teacher))\nreturn [blend * p + (1 - blend) * int(i == truth) for i, p in enumerate(teacher)]",
+      "if max(teacher) > 0.97:\n    truth = teacher.index(max(teacher))\nreturn [blend * p + (1 - blend) * int(i == truth) for i, p in enumerate(teacher)]",
+      "if teacher[truth] < 0.01:\n    truth = teacher.index(max(teacher))\nreturn [blend * p + (1 - blend) * int(i == truth) for i, p in enumerate(teacher)]",
+      "return [(1 - blend) * p + blend * int(i == truth) for i, p in enumerate(teacher)]",
+      "return [int(i == truth) for i in range(len(teacher))]",
+      "return teacher",
+      "return [blend * p + int(i == truth) for i, p in enumerate(teacher)]",
+      "return [p + (1 - blend) * int(i == truth) for i, p in enumerate(teacher)]"
+    ],
+    "alternatives": [
+      "out = [blend * p for p in teacher]\nout[truth] += 1 - blend\nreturn out",
+      "out = []\nfor i in range(len(teacher)):\n    share = blend * teacher[i]\n    if i == truth:\n        share = share + 1 - blend\n    out.append(share)\nreturn out"
+    ]
+  }
+}

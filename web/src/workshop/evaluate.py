@@ -33,7 +33,7 @@ OPERATIONS = {
 }
 SETS = (set, frozenset, type({}.keys()), type({}.items()))
 FILENAME = "<workshop>"
-COPIED = (bool, int, float, str, list, tuple, set, frozenset, dict)
+COPIED = (bool, int, float, str, list, tuple, dict)
 
 
 def bounded_range(*args):
@@ -216,10 +216,20 @@ def describe(value, depth=0):
     return "A value of type " + type(value).__name__
 
 
+def holds_set(value, depth=0):
+    """A set has no order, so a replay that listed one would describe an order the spell never chose."""
+    if type(value) in (set, frozenset):
+        return True
+    if depth >= 4 or type(value) not in (list, tuple, dict):
+        return False
+    items = list(value.values() if type(value) is dict else value)[:64]
+    return any(holds_set(item, depth + 1) for item in items)
+
+
 def plain(value, depth=0):
     """A bounded, JSON-safe copy of an answer, so a replay can draw it without reading Python's printout.
 
-    A range, generator or other value that cannot be copied comes back as None inside a list.
+    A range, set or other value that cannot be copied comes back as None inside a list.
     """
     if value is None or type(value) is bool:
         return value
@@ -233,8 +243,6 @@ def plain(value, depth=0):
         return None
     if type(value) in (list, tuple):
         return [plain(item, depth + 1) for item in value[:64]]
-    if type(value) in (set, frozenset):
-        return sorted((plain(item, depth + 1) for item in list(value)[:64]), key=repr)
     if type(value) is dict:
         return {str(key)[:60]: plain(item, depth + 1) for key, item in list(value.items())[:64]}
     return None
@@ -316,7 +324,7 @@ def check_workshop(source, parameters, cases):
             ok = matches(actual, expected)
             result = {"ok": ok, "actual": describe(actual)[:280]}
             # Leave the value out when it cannot be copied, so only a real None reads as "nothing sent".
-            if actual is None or type(actual) in COPIED:
+            if actual is None or type(actual) in COPIED and not holds_set(actual):
                 result["value"] = plain(actual)
             check_results.append(result)
         except (ArithmeticError, IndexError, KeyError, NameError, TypeError, ValueError, RuntimeError, AttributeError) as error:
