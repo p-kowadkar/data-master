@@ -10,6 +10,8 @@ import type { Repair as Scroll } from './repairs';
 function explainError(error: string) {
   const name = error.match(/name '(\w+)' is not defined/)?.[1];
   if (name === 'true' || name === 'false') return 'Python writes ' + name[0].toUpperCase() + name.slice(1) + ' with a capital letter.';
+  const early = error.match(/cannot access local variable '(\w+)'/)?.[1];
+  if (early) return 'Your spell uses ' + early + ' before giving it a value. Set it on a line above.';
   if (error.includes('division by zero')) return 'Your spell divided by zero here.';
   if (name) return 'Sage can’t find anything named “' + name + '”. Check the spelling, or give it a value on an earlier line.';
   // The Workshop writes its own limits as sentences. Python's errors arrive as fragments.

@@ -25,6 +25,9 @@
 .atlas-scene[data-scene='3.7']::before {
   background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/forge-pixel.webp');
 }
+.atlas-scene[data-scene='3.8']::before {
+  background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/village.webp');
+}
 .atlas-scene[data-scene='4.7']::before, .atlas-scene[data-scene='7.3']::before {
   background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/forge.webp');
 }
@@ -32,6 +35,19 @@
   background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/bell-inn.webp');
 }
 .atlas-scene .atlas-traveler { left: 73%; }
+/* He stands behind the dialogue, so only his upper body fits on the stage. */
+@media (min-width: 741px) {
+  .atlas-scene[data-scene='3.8'] { min-height: max(360px, min(40vh, 24vw)); }
+}
+.giant { width: calc(var(--size) * 1.4); bottom: -52%; transition: translate .5s; }
+.giant::before { display: none; }
+.giant-body { aspect-ratio: 156 / 168; background: url('../art/giant.webp') center / 100% 100% no-repeat; image-rendering: pixelated; animation: hover-imp 5s ease-in-out infinite; }
+.giant.struck { translate: 0 7%; }
+.giant.struck .giant-body { filter: brightness(.78) saturate(.7); }
+.giant .foe-tag span { transition: transform .5s; }
+.giant.struck .foe-tag span { transform: scaleX(.5); }
+.giant-stairs { left: 74%; width: calc(var(--size) * 1.35); aspect-ratio: 156 / 116; background: url('../art/giant-stairs.webp') center / 100% 100% no-repeat; image-rendering: pixelated; animation: victory .5s both; }
+.atlas-scene[data-scene='3.8'] .atlas-traveler { left: calc(74% - var(--size) * .12); bottom: 44%; width: calc(var(--size) * .85); }
 .atlas-scene.restored::after {
   content: '';
   pointer-events: none;
@@ -90,6 +106,8 @@
 .replay-key .key-goal { border: 2px solid #fff3c8; border-radius: 50%; }
 .replay-key .key-dot { border-radius: 50%; background: #6af1d6; }
 .replay-key .key-dot.missed { background: #ffa591; }
+.replay-key .key-strike { color: #6af1d6; }
+.replay-key .key-strike.missed { color: #ffa591; }
 .replay-key .key-target { width: 1.2em; height: 3px; vertical-align: .25em; background: #ffcb6b; }
 .replay-axis { fill: none; stroke: #7782ac; stroke-width: .05; }
 .replay-goal { fill: none; stroke: #fff3c8; stroke-width: .12; }
@@ -124,6 +142,21 @@
 .crystals .replay-axis { stroke-width: .5; }
 .forge .replay-goal { stroke-width: 1; }
 .forge .replay-dot { stroke-width: .6; }
+.giant-layers text { fill: #bbcce5; font: 700 7px 'Nunito Sans Variable', sans-serif; text-anchor: middle; }
+.giant-stone { fill: #39416b; stroke: #0b1026; stroke-width: .8; }
+.giant-call { fill: #ffcb6b; }
+.giant-eyes { stroke: #0b1026; stroke-width: 2.6; }
+.giant-layers .giant-strength { fill: #fff3c8; text-anchor: start; font-weight: 900; }
+.giant-layers .giant-strength.faded { fill: #8b97bf; }
+.giant-layers .giant-note { fill: #fff3c8; font-size: 7.5px; }
+.giant-layers .replay-goal { stroke-width: 1; }
+.giant-strike { fill: #6af1d6; }
+.giant-strike.missed { fill: #ffa591; }
+.giant-around { fill: none; stroke: #7782ac; stroke-width: 1.6; stroke-dasharray: 2.5 2; }
+.giant-around.open { stroke: #6af1d6; stroke-dasharray: none; }
+.giant-tip { fill: #7782ac; }
+.giant-tip.open { fill: #6af1d6; }
+.giant-layers .giant-extra.open { fill: #6af1d6; }
 .forge-target { stroke: #ffcb6b; stroke-width: 2.4; }
 .forge-path { fill: none; stroke: #8fa0cc; stroke-width: 1.1; }
 .world-board.spellbook { width: min(92vw, 640px); max-height: 90svh; }
@@ -174,8 +207,12 @@
   .repair-won .replay-side { text-align: center; }
   .atlas-expedition .spell-line { position: relative; }
   .atlas-expedition .spell-line > span { display: none; }
-  .atlas-expedition .reset-code { position: absolute; top: 8px; right: 5px; background: #080d22; }
+  .atlas-expedition .reset-code { position: absolute; bottom: 8px; right: 5px; background: #080d22; }
   .atlas-expedition .quest-hud .location { max-width: 63%; }
   .atlas-expedition .location span { display: block; margin-top: 4px; max-width: 23ch; }
   .academy-header h1 { font-size: 44px; }
+}
+/* The longest signature has to fit on a small phone. A font under 16px would make iOS zoom in. */
+@media (max-width: 375px) {
+  .atlas-expedition .spell-line textarea { letter-spacing: -.03em; }
 }

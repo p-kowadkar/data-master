@@ -17,7 +17,9 @@ export type Replay = {
   View: (props: ReplayProps) => JSX.Element;
 };
 
-export const say = (value: number) => String(+value.toFixed(3)).replace('-', '−');
+/** Three decimals, or two significant digits for a number too small to survive them. */
+export const say = (value: number) => String(+(Math.abs(value) < 0.001 && Math.abs(value) > 1e-9
+  ? value.toPrecision(2) : value.toFixed(3))).replace('-', '−');
 /** The number a spell sent back, or NaN when it sent back something else. */
 export const numeric = (check?: WorkshopCheck) => check?.actual === undefined ? NaN : Number(check.actual);
 export const strange = (check: WorkshopCheck, wants = 'This spell needs to return a number.') => check.actual === 'None'

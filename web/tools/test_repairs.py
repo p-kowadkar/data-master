@@ -16,6 +16,11 @@ for line in (WEB / "src" / "workshop" / "exercises.txt").read_text(encoding="utf
     if line and not line.startswith("#"):
         key, signature, _, _, fixtures = line.split("|")
         SCROLLS[key] = (signature, json.loads(fixtures))
+# A boss's opening phase has no lesson of its own, so it brings its signature and cases.
+SCROLLS.update({key: (", ".join(scroll["parameters"]), scroll["known"]) for key, scroll in REPAIRS.items() if "known" in scroll})
+
+FADE = "{}\n    for gain in layer_gains:\n        {}\n        if signal < floor:\n            return layer\n        layer += 1\n    return -1"
+CHAIN = "signal = 1\n    for gain in layer_gains:\n        signal *= gain\n    "
 
 # Spells that look plausible and still have to fail.
 SHORTCUTS = {
@@ -32,6 +37,13 @@ SHORTCUTS = {
             "for target in batches:\n        grad = 0\n        weight -= rate * grad\n        grad += 2 * (weight - target)\n    return weight",
             "for target in batches:\n        weight = target\n    return weight",
             "return sum(batches) / len(batches) if batches else weight", "return weight"],
+    # No starting value, a start inside the loop, subtracting, counting a layer too early, the weakest layer.
+    "3.8a": [FADE.format("layer = 0", "signal *= gain"), FADE.format("layer = 0", "signal = 1\n        signal *= gain"),
+             FADE.format("signal = 1\n    layer = 0", "signal -= 1 - gain"), FADE.format("signal = 1\n    layer = 1", "signal *= gain"),
+             "low = min(layer_gains)\n    return layer_gains.index(low) if low < floor else -1", "return 1", "return -1"],
+    # Replacing the call instead of adding to it, adding when there is no path, doubling the start.
+    "3.8": [CHAIN + "return max(signal, int(skip))", CHAIN + "return 1 if skip else signal", CHAIN + "return signal + 1",
+            CHAIN + "return signal * 2 if skip else signal", "return int(skip)"],
 }
 # Different routes to a working spell.
 ALTERNATIVES = {
@@ -43,6 +55,9 @@ ALTERNATIVES = {
     "3.7": ["for target in batches:\n        weight -= rate * 2 * (weight - target)\n    return weight",
             "grad = 0\n    for target in batches:\n        grad += 2 * (weight - target)\n        weight -= rate * grad\n        grad = 0\n    return weight",
             "for target in batches:\n        weight = weight + rate * 2 * (target - weight)\n    return weight"],
+    "3.8a": ["signal = 1\n    for i, gain in enumerate(layer_gains):\n        signal = signal * gain\n        if signal < floor:\n            return i\n    return -1",
+             "signal = 1\n    layer = 0\n    while layer < len(layer_gains):\n        signal *= layer_gains[layer]\n        if signal < floor:\n            return layer\n        layer += 1\n    return -1"],
+    "3.8": [CHAIN + "return signal + skip", CHAIN + "return signal + int(skip)", CHAIN + "return signal + 1 if skip else signal"],
 }
 
 

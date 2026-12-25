@@ -17,7 +17,7 @@ function readSave(): Save {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
     if (saved && Array.isArray(saved.cleared) && Array.isArray(saved.relics)) {
-      const allowed = new Set([...lessons.map(lesson => lesson.id), 'capstone', 'ferry-return']);
+      const allowed = new Set([...lessons.map(lesson => lesson.id), ...repairs.keys(), 'capstone', 'ferry-return']);
       return {
         cleared: [...new Set<string>(saved.cleared.filter((id: string) => allowed.has(id)))],
         relics: regions.map(region => region.id).filter(id => saved.relics.includes(id)),
@@ -106,15 +106,19 @@ function QuestBoard({ cleared, next, relics, close, open }: {
   </dialog>;
 }
 
-function Stage({ region, lessonId, restored, wisp, secret }: {
-  region: Region; lessonId: string; restored: boolean; wisp: boolean; secret?: () => void;
+function Stage({ region, lessonId, restored, struck, wisp, secret }: {
+  region: Region; lessonId: string; restored: boolean; struck: boolean; wisp: boolean; secret?: () => void;
 }) {
   const act = region.act.split(' ')[1];
+  const giant = lessonId === '3.8';
   return <div className={'battlefield atlas-scene act-' + act + (restored ? ' restored' : '')} data-scene={lessonId}>
     <div className="stage-actors" aria-hidden="true">
       <div className="actor player"><div className="sprite hero-sprite" />{wisp && <i className="wisp" />}</div>
-      <div className="actor atlas-traveler"><div className="road-sprite nia" /></div>
-      {restored && <span className="road-victory"><Icon name="check" /></span>}
+      {giant && (restored ? <div className="actor giant-stairs" /> : <div className={'actor opponent giant' + (struck ? ' struck' : '')}>
+        <div className="foe-tag">The Vanishing Giant<span /></div><div className="giant-body" />
+      </div>)}
+      {(!giant || restored) && <div className="actor atlas-traveler"><div className="road-sprite nia" /></div>}
+      {restored && !giant && <span className="road-victory"><Icon name="check" /></span>}
     </div>
     {secret && <button className="atlas-secret" onClick={secret} aria-label="Inspect the glint">✧</button>}
   </div>;
@@ -209,12 +213,19 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
   const [won, setWon] = useState(workshopVerified && !repairs.has(requested ?? ''));
   const [secret, setSecret] = useState('');
   const [turn, setTurn] = useState(0);
+  // A boss opens with a repair of its own. Leaving after that one resumes at the second.
+  const opening = (id: string) => {
+    const first = repairs.get(id)?.first;
+    return first && (save.cleared.includes(id) || !save.cleared.includes(first)) ? 'opening' : 'final';
+  };
+  const [phase, setPhase] = useState<'opening' | 'struck' | 'final'>(() => opening(current));
   const cleared = new Set(save.cleared);
   const next = story.find(id => !cleared.has(id));
   const lesson = lessons.find(entry => entry.id === current);
   const region = regions.find(entry => entry.id === (current === 'ferry-return' ? 'A' : lesson?.region)) ?? regions[regions.length - 1];
   const lab = current === 'capstone' ? capstone : labs[current];
-  const repair = repairs.get(current);
+  const repairId = phase === 'final' ? current : repairs.get(current)!.first!;
+  const repair = repairs.get(repairId);
   const exercise = lesson?.name ?? (current === 'ferry-return' ? 'The Last Ferry · Second Crossing' : 'Become the Sage');
   const restored = region.story.every(id => cleared.has(id));
   const wonRelic = save.relics.includes(region.id);
@@ -222,15 +233,18 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
   const returnedToEnding = current === 'capstone' && cleared.has('capstone') && turn === 0 && !won;
 
   useEffect(() => remember({ ...save, current }), [save, current]);
-  function reset() {
+  function reset(id = current) {
+    setPhase(opening(id));
     setWon(false);
     setHint(0);
     setSecret('');
     setTurn(i => i + 1);
   }
   function clear() {
-    setWon(true);
-    update(previous => ({ ...previous, cleared: [...new Set([...previous.cleared, current])] }));
+    if (phase === 'final') setWon(true);
+    else setPhase('struck');
+    const id = phase === 'final' ? current : repairId;
+    update(previous => ({ ...previous, cleared: [...new Set([...previous.cleared, id])] }));
   }
   function play(sound: Parameters<typeof chime>[0]) {
     if (save.sound) chime(sound);
@@ -241,7 +255,7 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
     setIntro(destination?.region !== region.id);
     select(id);
     setJournal(false);
-    reset();
+    reset(id);
     window.scrollTo(0, 0);
   }
 
@@ -251,20 +265,26 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
     setSecret(relicStories[region.id]);
   }
 
-  const victory = won && <div className="quest-clear" role="status">
+  const lessonLearned = repair && <p className="insight"><strong>{repair.skill}</strong> · {repair.insight}</p>;
+  const victory = phase === 'struck' ? <div className="quest-clear" role="status">
+    <strong>First phase won</strong>
+    <p>{repair?.victory}</p>
+    {lessonLearned}
+    <button className="cast-btn" onClick={() => { setPhase('final'); window.scrollTo(0, 0); }}>Start the second phase <Icon name="arrow" /></button>
+  </div> : won && <div className="quest-clear" role="status">
     <strong>{current === 'capstone' ? 'You became the Sage' : 'Encounter cleared'}</strong>
     {workshopVerified && current === requested && !turn && !repair && <p>Your verified Workshop spell takes effect.</p>}
     {current === 'capstone'
       ? <p>Nia lights the new bell. Arin’s name returns to the village register. Your apprentice keeps the first correction and waits for a traveler to challenge it.</p>
-      : <p>{restored && showExit ? region.exit : repair?.victory
-        ?? lesson?.options.find(option => option.works)?.result ?? 'The ferry sails within the deadline.'}</p>}
-    {repair && <p className="insight"><strong>{repair.skill}</strong> · {repair.insight}</p>}
+      : <p>{repair?.victory ?? (restored && showExit ? region.exit
+        : lesson?.options.find(option => option.works)?.result ?? 'The ferry sails within the deadline.')}</p>}
+    {lessonLearned}
     <div className="road-actions">
       {current !== 'capstone' && <button className="cast-btn" onClick={() => open(next ?? 'capstone')}>
         {next ? 'Continue the story' : 'Start the finale'} <Icon name="arrow" />
       </button>}
       <button className="text-btn" onClick={() => setJournal(true)}>See the journal</button>
-      <button className="text-btn" onClick={reset}>Replay</button>
+      <button className="text-btn" onClick={() => reset()}>Replay</button>
     </div>
   </div>;
 
@@ -276,9 +296,9 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
         <SoundButton enabled={save.sound} change={() => update(previous => ({ ...previous, sound: !previous.sound }))} />
       </nav>
     </header>
-    <Stage key={region.id} region={region} lessonId={current} restored={won} wisp={wisp}
+    <Stage key={region.id} region={region} lessonId={current} restored={won} struck={phase !== 'opening'} wisp={wisp}
       secret={restored && !wonRelic ? recoverRelic : undefined} />
-    <Dialogue speaker={intro || won || returnedToEnding ? 'Nia' : 'Sage'} hint={!won && !intro && lesson
+    <Dialogue speaker={intro || won || phase === 'struck' || returnedToEnding ? 'Nia' : 'Sage'} hint={!won && phase !== 'struck' && !intro && lesson
       ? <button className="hint-btn" aria-expanded={hint > 0} onClick={() => setHint((hint + 1) % (repair ? 4 : 2))}>
         <Icon name="hint" />{repair ? ['Hint', 'Another hint', 'Show spell', 'Back to spell'][hint] : 'Hint'}
       </button> : undefined}>
@@ -291,13 +311,13 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
         <p>Arin is home. The bell calls travelers to the inn, where your apprentice keeps the record of what happened.</p>
         <div className="road-actions">
           <button className="cast-btn" onClick={() => setJournal(true)}>Open the journal <Icon name="book" /></button>
-          <button className="text-btn" onClick={reset}>Replay the finale</button>
+          <button className="text-btn" onClick={() => reset()}>Replay the finale</button>
         </div>
       </div> : <>
-        {repair ? <Repair key={current + ':' + turn} id={current} scroll={repair} draft={save.drafts[current]}
-          onDraft={code => update(previous => ({ ...previous, drafts: { ...previous.drafts, [current]: code } }))}
-          help={hint} closeHelp={() => setHint(0)} carried={workshopVerified && current === requested && !turn}
-          won={won} onWin={clear} play={play}>{victory}</Repair>
+        {repair ? <Repair key={repairId + ':' + turn} id={repairId} scroll={repair} draft={save.drafts[repairId]}
+          onDraft={code => update(previous => ({ ...previous, drafts: { ...previous.drafts, [repairId]: code } }))}
+          help={hint} closeHelp={() => setHint(0)} carried={workshopVerified && repairId === requested && !turn}
+          won={won || phase === 'struck'} onWin={clear} play={play}>{victory}</Repair>
           : <SceneActions key={current + ':' + turn} lesson={lesson} lab={lab} display={exercise} play={play} win={clear} />}
         {hint > 0 && !repair && <p className="insight">Look for evidence that carries into another case. {lesson?.action}</p>}
         {!repair && victory}

@@ -12,7 +12,7 @@
 
 ## Baseline
 
-The browser build includes Emberfall, Bellwood Road, the coast, and The Second Bell through the finale. Bellwood Road leads to the Launchpad. The 115 curriculum encounters use authored incident outcomes, 29 local instruments and four Python repairs. The Library exposes 575 depths from the original volumes. The delivery table records the intended expansions in simulation depth, tooling and services.
+The browser build includes Emberfall, Bellwood Road, the coast, and The Second Bell through the finale. Bellwood Road leads to the Launchpad. The 115 curriculum encounters use authored incident outcomes, 28 local instruments and five Python repairs. The Library exposes 575 depths from the original volumes. The delivery table records the intended expansions in simulation depth, tooling and services.
 
 | Stage | Status | Evidence in the repository |
 | Emberfall | Playable solo | [Story and controls](../web/src/rpg/Adventure.tsx), [ward](../web/src/rpg/Ward.tsx), [Python exercises](../web/src/rpg/spells.py), [tests](../web/tools/test_spells.py) |
@@ -69,15 +69,15 @@ Ship vertical slices that a player can finish. A release starts at a saved desti
 
 ### Neural Territories rebuild
 
-The five story quests in region 3 are changing from choices to broken spells with changing cases and a replay of the player's own code.
+The five story quests in region 3 changed from choices to broken spells with changing cases and a replay of the player's own code.
 
 | Sprint | Quests | Status |
 | --- | --- | --- |
 | 1 | 3.1 The General’s Visor | Done |
 | 2 | 3.2 The Sleeping Gate, 3.3 A Message Backward, 3.7 The Smith’s Rhythm | Done |
-| 3 | 3.8 The Vanishing Giant in two phases, then a full replay with new and old saves | Planned |
+| 3 | 3.8 The Vanishing Giant in two phases, then a full replay with new and old saves | Done |
 
-The six side quests in the region keep their current choices for now. Automated browser play covered 3.1, 3.2, 3.3 and 3.7 at 1280 and 360 pixels wide. It checked the starter, shortcuts, syntax and name errors, an endless loop, hints, draft reload, keyboard casting, old and damaged saves, and Workshop spells carried into the story.
+The six side quests in the region keep their current choices for now. Automated browser play covered all five quests at 1280 and 360 pixels wide. It checked the starter, shortcuts, syntax and name errors, an endless loop, hints, draft reload, keyboard casting, old and damaged saves, and Workshop spells carried into the story. A new save then played all 61 story encounters and the finale at both widths. Saves from before the giant, during his fight and after beating him opened in the right place. Sound, a real phone and screen readers still need a check by hand.
 
 ### Proposed runtime and saves
 

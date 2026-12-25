@@ -36,7 +36,7 @@ def bounded_range(*args):
 
 
 def calculate(name, left, right):
-    if not all(type(value) in {float, int, str, list, tuple} for value in (left, right)):
+    if not all(type(value) in {float, int, bool, str, list, tuple} for value in (left, right)):
         raise ValueError("Use numbers, lists or strings in arithmetic.")
     if name == "Pow":
         if not isinstance(right, (int, float)) or abs(right) > 64:

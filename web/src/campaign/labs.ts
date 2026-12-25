@@ -149,14 +149,6 @@ export const labs: Record<string, Lab> = {
         ' wasted covers · ' + loss + ' coins', loss <= 1);
     }),
   },
-  '3.8': {
-    task: 'Eight layers scale the backward signal by 0.2 each. Make the gradient at the first gate at least 0.1. This toy instrument compares direct routes.',
-    fields: [field('Route', 'Eight weak updates in series', 'Direct identity skip around the chain')],
-    check: ([skip]) => [4, 8].map(depth => {
-      const gradient = .2 ** depth + skip;
-      return row(depth + ' layers', 'Gradient ≈ ' + gradient.toPrecision(3), gradient >= .1);
-    }),
-  },
   '4.2': {
     task: 'Find the echo pointing in the requested direction. Choose a similarity rule that still finds it when an unrelated echo grows louder.',
     fields: [field('Rank by', 'Raw dot product', 'Cosine similarity', 'Euclidean distance from the request')],
