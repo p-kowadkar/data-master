@@ -30,7 +30,7 @@ L_MAE = (1/|M|) * sum_{m in M} ||p_m - x_m||^2
 
 where p_m is the decoder prediction and x_m is the original normalized pixel value.
 
-Collapse prevention: contrastive -- need at least B negatives per positive (B ~ 4096-65536); MAE -- 75% masking rate prevents trivial interpolation; JEPA -- target encoder is EMA of online encoder (no gradient flows through target).
+Collapse prevention: contrastive -- the negatives in the denominator mean a constant embedding only reaches chance-level loss (there is no required minimum count, but more negatives tend to give better representations; SimCLR tried batches of 256-8192, MoCo queues of up to 65536); MAE -- 75% masking rate prevents trivial interpolation; JEPA -- target encoder is EMA of online encoder (no gradient flows through target).
 
 ### L4 -- Research & History
 - **SimCLR (Chen et al., 2020)**: showed contrastive SSL can match supervised ImageNet; identified projection head and data augmentation as critical.
@@ -316,7 +316,7 @@ where s_ij = (image_emb_i / ||image_emb_i||) . (text_emb_j / ||text_emb_j||).
 
 Temperature tau is a learnable parameter initialized to 0.07, so the logit scale 1/tau that multiplies the similarities starts at 1/0.07 (about 14.3). CLIP caps the logit scale at 100 (tau >= 0.01), and the released ViT-L/14 ends at that cap.
 
-Scaling: CLIP trains on 400M pairs; LAION-2B (2.3B pairs) powers OpenCLIP. Batch size: 32768 at scale -- critical because N^2 negatives per step is what makes CLIP work.
+Scaling: CLIP trains on 400M pairs; LAION-2B (2.3B pairs) powers OpenCLIP. Batch size: 32768 at scale -- large batches help because each image is contrasted with every other caption in the batch. SigLIP's pairwise sigmoid loss copes better than softmax with small batches.
 
 Zero-shot accuracy on ImageNet: CLIP ViT-L/14@336px achieves 76.2% top-1, comparable to ResNet-50 trained supervised on ImageNet, with no ImageNet training.
 

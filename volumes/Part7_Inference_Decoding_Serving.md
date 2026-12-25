@@ -194,7 +194,7 @@ for score, t1, t2 in beams:
 
 - Andrej Karpathy's minGPT sampling code -- cleanest possible implementation of each strategy
 - HuggingFace `GenerationConfig` docs -- maps each parameter to the underlying algorithm
-- "Decoding Strategies" blog post by Lilian Weng -- visualizes probability distributions under each strategy
+- "Controllable Neural Text Generation" blog post by Lilian Weng -- its "Decoding Strategies" section covers greedy, beam search, top-k and nucleus sampling
 
 ### Read-next
 
@@ -1123,7 +1123,7 @@ When you call an LLM API, the parameters that control generation are largely not
 
 ### L2 -- Engineer's mental model
 
-**`max_tokens` vs `max_completion_tokens`:** in standard LLMs, both mean the same thing (cap output length). The split exists for reasoning models (o-series, DeepSeek-R1) where `max_tokens` caps total tokens (thinking + response) and `max_completion_tokens` caps only the visible response. Setting `max_tokens` too low on a reasoning model truncates the chain-of-thought, degrading quality severely.
+**`max_tokens` vs `max_completion_tokens`:** both cap how many tokens the model generates. The split came with reasoning models: OpenAI deprecated `max_tokens` in favor of `max_completion_tokens`, which counts reasoning tokens as well as the visible response, and its o-series models reject `max_tokens`. Other APIs kept the `max_tokens` name, and what it covers depends on the provider: thinking included on DeepSeek and Anthropic, but only the answer for many thinking models on Alibaba's DashScope, so check the docs. Where thinking counts against the cap, a limit that is too low on a reasoning model gets spent on thinking and leaves a cut-off -- or completely empty -- response.
 
 **Stop sequences:** a list of strings; the model stops when it outputs any of them (the matched stop string is not included in the output). Used to: terminate at `"\n"` for single-line completions, terminate at `"<|end|>"` for structured templates, or signal turn-end in multi-turn simulations.
 
@@ -1133,7 +1133,7 @@ When you call an LLM API, the parameters that control generation are largely not
 
 **Echo (legacy OpenAI param):** returns logprobs for prompt tokens too, not just completion tokens. Useful for computing prompt perplexity.
 
-**n and best_of:** generate `n` independent completions per call; optionally return only the `best_of > n` candidates ranked by sequence log-probability. Effectively best-of-n sampling at the API level (see 6.9).
+**n and best_of:** generate `n` independent completions per call. With `best_of > n` (OpenAI's legacy Completions endpoint), the server generates `best_of` candidates and returns the `n` with the highest log-probability per token. Effectively best-of-n sampling at the API level (see 6.9).
 
 **Logit bias:** directly adjust logits for specific token IDs before sampling. Used to: prevent the model from generating specific tokens (`-100` bias = prohibit), increase the probability of specific tokens, steer generation toward or away from a vocabulary subset.
 
@@ -1167,7 +1167,7 @@ Setting bias_i = -inf (or -100 in practice) effectively masks token i.
 
 These parameters have been stable since the GPT-3 API (2020). The main addition over time has been logprobs (always available), logit_bias (GPT-3), and the splitting of `max_tokens`/`max_completion_tokens` for reasoning models (o1, late 2024).
 
-The `n` and `best_of` parameters connect to beam search and best-of-n reranking research -- selecting the highest log-probability completion from multiple samples was shown to improve quality at the cost of compute (Cobbe et al., 2021 on GSM8K).
+The `n` and `best_of` parameters connect to beam search and best-of-n reranking research -- picking the best of many sampled completions with a trained verifier was shown to improve quality at the cost of compute (Cobbe et al., 2021 on GSM8K).
 
 Seed reproducibility remains a known limitation of GPU-based inference: different hardware, batch configurations, and quantization levels can produce different outputs even with the same seed.
 
@@ -1258,19 +1258,19 @@ print()
 print("=== max_tokens vs max_completion_tokens (reasoning models) ===")
 print()
 rows = [
-    ("Standard LLM",        "max_tokens=500",     500, 0,   500),
-    ("Reasoning (safe)",    "max_completion=500", 500, 1000, 500),
-    ("Reasoning (risky)",   "max_tokens=500",     500, 0,   500),
-    ("Reasoning (correct)", "max_tokens=2000",    2000, 1500, 500),
+    ("Standard LLM",        "max_tokens=500",             500,  0,    500),
+    ("Reasoning (starved)", "max_completion_tokens=500",  500,  500,  0),
+    ("Reasoning (cut off)", "max_completion_tokens=1700", 1700, 1500, 200),
+    ("Reasoning (roomy)",   "max_completion_tokens=2500", 2500, 1500, 500),
 ]
-print("%-24s  %-22s  %-10s  %-12s  %-12s" % (
-    "Setup", "Param", "max_tokens", "Thinking", "Visible out"))
-print("-" * 84)
-for name, param, mt, think, vis in rows:
-    print("%-24s  %-22s  %-10d  %-12d  %-12d" % (name, param, mt, think, vis))
+print("%-22s  %-28s  %-6s  %-10s  %-12s" % (
+    "Setup", "Param", "Cap", "Thinking", "Visible out"))
+print("-" * 86)
+for name, param, cap, think, vis in rows:
+    print("%-22s  %-28s  %-6d  %-10d  %-12d" % (name, param, cap, think, vis))
 print()
-print("Key: reasoning model 'thinking' tokens consume max_tokens budget.")
-print("Set max_completion_tokens (not max_tokens) to cap only visible output.")
+print("Key: thinking and visible tokens share one cap (thinking + visible <= cap).")
+print("max_completion_tokens is not a visible-only limit, so leave room for both.")
 ```
 
 ### Common Misconceptions
@@ -1283,7 +1283,7 @@ print("Set max_completion_tokens (not max_tokens) to cap only visible output.")
 
 ### Papers
 
-- Brown et al. (2020) -- "Language Models are Few-Shot Learners." GPT-3 paper; first large-scale exposition of these API parameters.
+- Brown et al. (2020) -- "Language Models are Few-Shot Learners." GPT-3 paper; the first model served through OpenAI's API, where parameters like these became familiar.
 - Cobbe et al. (2021) -- "Training Verifiers to Solve Math Word Problems." Best-of-n sampling with a verifier; showed `n` parameter usage for quality improvement.
 
 ### Study materials

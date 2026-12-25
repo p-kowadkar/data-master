@@ -845,9 +845,9 @@ for attempt_num, (raw, issue) in enumerate(attempts):
 ### Papers
 - Willard & Louf, "Efficient Guided Generation for Large Language Models" (Outlines, 2023)
 - Beurer-Kellner et al., "Prompting Is Programming: A Query Language for Large Language Models" (LMQL, 2022)
-- Lundberg et al., "Guidance: A Guidance Language for Controlling LLMs" (2023)
 
 ### Study Materials
+- Guidance library (github.com/guidance-ai/guidance) -- the code and docs are the primary reference
 - Outlines library documentation (outlines-dev.github.io)
 - instructor Python library (python.useinstructor.com)
 - OpenAI structured outputs documentation
@@ -1011,13 +1011,13 @@ for row in [
     print("  {:<25s} {:>12s} {:>14s}  {:s}".format(*row))
 
 # Summarization compression estimate
-print("\nSummarization compression (10-turn history -> summary):")
+print("\nSummarization compression (5-turn history -> summary):")
 turns_example = [
     "User: My database is PostgreSQL 15",
     "AI: Got it, PostgreSQL 15.",
     "User: I need to optimize a slow query joining 3 tables",
     "AI: Can you share the query and EXPLAIN output?",
-    "User: Here is the query... [200 tokens of SQL]",
+    "User: Here is the query... [short SQL query]",
 ]
 raw_tokens = sum([8, 6, 14, 10, 40])
 summary_tokens = 18  # "User has PostgreSQL 15, working on optimizing a slow 3-table join."
@@ -1034,7 +1034,7 @@ print("  Compression: {:.1f}x".format(raw_tokens / summary_tokens))
 ### Study Materials
 - Mem0 open-source library documentation
 - LangChain memory modules documentation
-- Lilian Weng's "The Anatomy of Autonomy" blog post (memory section)
+- Lilian Weng's "LLM Powered Autonomous Agents" blog post (memory section)
 
 ### Common Misconceptions
 - "A 1M-token context window eliminates the need for memory systems" -- compute cost at 1M tokens is enormous; an external memory system with top-5 retrieval is orders of magnitude cheaper for most use cases.

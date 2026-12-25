@@ -145,8 +145,8 @@ for row in benchmarks:
 - Jimenez et al., "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?" (2023)
 
 ### Study Materials
-- LMSYS Chatbot Arena leaderboard (chat.lmsys.org)
-- Papers With Code benchmarks page
+- Chatbot Arena leaderboard (arena.ai/leaderboard; formerly LMSYS Chatbot Arena, then LMArena)
+- Papers with Code benchmarks (the revival at paperswithcode.co; Meta retired the original paperswithcode.com in July 2025)
 - Anthropic "Evaluating AI Systems" documentation
 
 ### Common Misconceptions
@@ -188,7 +188,7 @@ x_hat = W_dec f + b_dec
 L = ||x - x_hat||^2 + lambda * ||f||_1
 ```
 
-The L1 penalty forces sparsity -- only a few of the M features fire for any given input. Polysemanticity becomes detectable when a single neuron in the original network fires for multiple unrelated concepts (a single direction activates different SAE features for different inputs).
+The L1 penalty forces sparsity -- only a few of the M features fire for any given input. Polysemanticity shows up as a single neuron in the original network firing for multiple unrelated concepts; the SAE can pull these apart, because the inputs that drive that neuron activate different SAE features (each a direction that puts some weight on the neuron).
 
 Activation steering: h_steered = h + alpha * v_steer, where v_steer is the mean difference between activations on positive vs. negative contrastive examples for the target concept.
 
@@ -670,7 +670,7 @@ Under null (no watermark), each token is independently green with probability ga
 
 Decision threshold: reject null (call it watermarked) if z > z_alpha. At z_alpha = 4.0: false positive rate about 0.0032% (far right tail of normal). Detection rate depends on text length and delta (bias strength).
 
-Expected green proportion under watermark: gamma + (1-gamma) * F(delta, temperature) where F is the softmax-scaling function. For delta=2.0 and temperature=1.0, F ~ 0.3, so green proportion ~ 0.5 + 0.5*0.3 = 0.65 instead of 0.5 for gamma=0.5.
+Expected green proportion under watermark: above gamma, by an amount that depends on delta and on how peaked the model's next-token distribution is (a near-certain token gets picked whatever its colour). When no token dominates, it approaches e^delta * gamma / (e^delta * gamma + 1 - gamma), about 0.88 for delta=2.0 and gamma=0.5. Real text has many low-entropy spots, so it comes out lower: Kirchenbauer et al. measured an average of 159.5 green tokens out of 200 (about 0.80) with OPT-1.3B, instead of 0.5 unwatermarked. The L5 toy's logits are random noise with no dominant token, so it lands near the 0.88 figure (about 91% on its 99 tokens).
 
 ### L4 -- Research & History
 - **Kirchenbauer et al., "A Watermark for LLMs" (2023)**: statistical watermarking via red-green vocabulary split; publicly available code.

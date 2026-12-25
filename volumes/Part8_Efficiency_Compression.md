@@ -559,7 +559,7 @@ print("  MSE vs original: {:.4f}".format(reconstruction_mse(W_small, W_24)))
 ## 8.5 Mixture of Experts (MoE)
 
 ### L1 -- 5-Minute Intuition
-Instead of every input passing through the same feed-forward network, MoE routes each token to a small subset of "expert" FFN layers -- say 2 out of 8. Total parameters go up (you have 8 FFNs instead of 1) but active compute per token stays the same as a dense model with 1 FFN. You get a model with 8x more knowledge capacity at 1-2x the compute cost. The catch: all experts must fit in GPU memory, and routing must be balanced -- if tokens pile up on one expert, compute gets uneven.
+Instead of every input passing through the same feed-forward network, MoE routes each token to a small subset of "expert" FFN layers -- say 2 out of 8. Total parameters go up (you have 8 FFNs instead of 1) but only the selected experts run: with experts the size of the dense FFN, top-1 routing costs the same FFN compute as the dense model and top-2 costs twice as much, not 8x. You get a model with 8x more knowledge capacity at 1-2x the compute cost. The catch: all experts must fit in GPU memory, and routing must be balanced -- if tokens pile up on one expert, compute gets uneven.
 
 ### L2 -- Engineer's Model
 A gating network produces a score per expert, selects the top-k (typically k=2), and computes a weighted sum of expert outputs:
@@ -605,7 +605,7 @@ This loss is differentiable through P_e (gate probabilities) but not through f_e
 - **Mixtral 8x7B (Mistral, 2023)**: open-weight MoE, 2 active experts from 8; outperforms Llama 2 70B at 1/6 the active compute.
 - **DeepSeek-V2/V3 (2024)**: fine-grained MoE with shared experts next to routed ones (the DeepSeekMoE design); V2 has 160 routed experts (top-6), V3 has 256 (top-8).
 
-**Common misconception**: "MoE models are 8x cheaper to run than their parameter count suggests." True for compute, not for memory -- you still load all expert weights into VRAM (or need complex offloading). MoE is a compute/memory tradeoff.
+**Common misconception**: "MoE models are 8x cheaper to run than their parameter count suggests." With top-2 of 8 experts the expert compute is 4x lower than running all of them (8x only with top-1), and the saving is in compute, not memory -- you still load all expert weights into VRAM (or need complex offloading). MoE is a compute/memory tradeoff.
 
 ### L5 -- Runnable Python
 
@@ -685,7 +685,7 @@ print("\nLoad balance loss: {:.4f}  (lower = more balanced)".format(lb_loss))
 print("Ideal (perfectly uniform): {:.4f}".format(2.0))  # = top-k, since the f_e sum to k
 
 # MoE vs dense parameter efficiency
-print("\nParameter comparison: MoE vs Dense (same active compute):")
+print("\nParameter comparison: MoE (top-2) vs Dense:")
 n_e = 8
 d_m = 4096
 d_ff = 16384  # typical 4x expansion
@@ -694,7 +694,7 @@ moe_total_params = n_e * dense_params
 moe_active_params = 2 * dense_params  # top-2 experts active
 print("  Dense FFN params:       {:>12,}".format(dense_params))
 print("  MoE total params:       {:>12,}  ({}x dense)".format(moe_total_params, n_e))
-print("  MoE active params:      {:>12,}  ({}x dense, same as top-{} experts)".format(moe_active_params, 2, 2))
+print("  MoE active params:      {:>12,}  ({}x dense: only the top-{} experts run)".format(moe_active_params, 2, 2))
 print("  Knowledge capacity:     {:>12,}  params per forward pass budget".format(moe_total_params))
 ```
 
@@ -1000,7 +1000,7 @@ for seq_len in [1024, 8192, 65536, 1048576]:
 print("\nInference cost scaling (single layer, per new token):")
 print("{:>14s}  {:>16s}  {:>18s}".format("Architecture", "Compute/token", "Memory/token grows"))
 print("{:>14s}  {:>16s}  {:>18s}".format("Attention", "O(N * d)", "Yes (O(N))"))
-print("{:>14s}  {:>16s}  {:>18s}".format("SSM/Mamba", "O(d_state)", "No (O(1))"))
+print("{:>14s}  {:>16s}  {:>18s}".format("SSM/Mamba", "O(d * d_state)", "No (O(1))"))
 print("{:>14s}  {:>16s}  {:>18s}".format("Linear Attn", "O(d^2)", "No (O(1))"))
 ```
 

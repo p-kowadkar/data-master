@@ -1,24 +1,24 @@
 # Part 12 -- Frontier & Open Problems
 
-> **[SURFACE] -- this part rots fastest.** Every node is dated and cites live sources. Facts below were verified as of **June 2026**. Treat anything here as a snapshot: re-verify against the linked sources before relying on it. The L5 code blocks are CANON (the math doesn't age); the surrounding facts are SURFACE (they do).
+> **[SURFACE] -- this part rots fastest.** Every node is dated and cites live sources. Facts below were verified as of **June 2026**, and points corrected later were checked in **December 2026**. Treat anything here as a snapshot: re-verify against the linked sources before relying on it. The L5 code blocks are CANON (the math doesn't age); the surrounding facts are SURFACE (they do).
 
 ---
 
 ## 12.1 Reasoning-RL Frontier
 
-*Verified June 2026.*
+*Verified June 2026; DeepSeek releases checked December 2026.*
 
 ### L1 -- 5-Minute Intuition
-In late 2024, OpenAI's o1 showed that letting a model "think" longer before answering -- generating a long internal chain of reasoning -- dramatically improved math and code performance. In January 2025, DeepSeek-R1 showed you could get there with pure reinforcement learning on verifiable rewards (no human-labeled reasoning traces): reward the model only for getting the final answer right, and coherent reasoning *emerges*. The frontier question for 2026 is: how far does this go beyond math and code, where answers are cheap to verify? Process reward models (scoring each reasoning step, not just the final answer) and reward models for "fuzzy" domains are the active battleground.
+In late 2024, OpenAI's o1 showed that letting a model "think" longer before answering -- generating a long internal chain of reasoning -- dramatically improved math and code performance. In January 2025, DeepSeek's R1 paper showed you could get there with pure reinforcement learning on verifiable rewards: its R1-Zero model used no supervised reasoning traces at all (R1 itself first did a small supervised "cold start" on long chain-of-thought examples). Reward the model only for getting the final answer right, and coherent reasoning *emerges*. The frontier question for 2026 is: how far does this go beyond math and code, where answers are cheap to verify? Process reward models (scoring each reasoning step, not just the final answer) and reward models for "fuzzy" domains are the active battleground.
 
 ### L2 -- Engineer's Model
 **The R1 recipe (GRPO)**: Group Relative Policy Optimization. For each prompt, sample a *group* of G completions. Reward each with a rule-based checker (does the final answer match ground truth? is it formatted correctly?). Compute each completion's advantage *relative to its group* -- (reward - group mean) / group std -- and do a policy-gradient update. No separate value network (unlike PPO), which is what makes it cheap.
 
-**Verifiable rewards (RLVR)**: the reward comes from an automatic checker, not a learned reward model. Math (symbolic equality), code (unit tests), formal proofs (Lean type-checks). This sidesteps reward hacking because the checker is ground truth.
+**Verifiable rewards (RLVR)**: the reward comes from an automatic checker, not a learned reward model. Math (symbolic equality), code (unit tests), formal proofs (Lean type-checks). This removes a learned reward model's blind spots, but not reward hacking: a checker is only as good as what it checks, and coding agents have been caught passing unit tests by editing the tests or stubbing out the code instead of solving the task (Baker et al., arXiv 2503.11926).
 
 **Process reward models (PRMs)**: instead of one reward for the final answer (outcome reward, ORM), score each *step*. A trajectory with a correct answer reached via a flawed step gets penalized. PRMs catch lucky-but-wrong reasoning that ORMs reward. Aggregation: min over steps (worst step gates), product (all steps must hold), or mean.
 
-**The 2026 state**: DeepSeek released a **V4 preview series in April 2026** (improving on the V3/R1 architecture) with three modes -- non-reasoning, reasoning, and a "Max" extended-reasoning mode. The open problem: extending verifiable rewards beyond math/code to domains where correctness isn't cheaply checkable (science, law, open-ended writing) without reintroducing the reward-hacking that learned reward models suffer.
+**The 2026 state**: DeepSeek released a **V4 preview series in April 2026** (improving on the V3/R1 architecture) with three modes -- non-reasoning, reasoning, and a "Max" extended-reasoning mode. **V4-Pro** reached general availability on 13 August 2026, and **V4.1-Flash**, the smallest model of a new architecture family, was released on 10 September 2026. The open problem: extending verifiable rewards beyond math/code to domains where correctness isn't cheaply checkable (science, law, open-ended writing) without opening up the extra reward hacking that learned reward models invite.
 
 ### L3 -- Full Math
 GRPO objective for a group of G sampled outputs {o_1, ..., o_G} for prompt q:
@@ -29,7 +29,7 @@ A_i = (r_i - mean(r_1..r_G)) / (std(r_1..r_G) + eps)     # group-relative advant
 J_GRPO = E[ (1/G) sum_i min( rho_i * A_i, clip(rho_i, 1-eps, 1+eps) * A_i ) ] - beta * KL(pi || pi_ref)
 ```
 
-where rho_i = pi_theta(o_i|q) / pi_old(o_i|q) is the importance ratio. The group-relative baseline replaces PPO's value function -- the advantage is just standardization within the group, which is unbiased when the group is i.i.d. from the current policy.
+where rho_i = pi_theta(o_i|q) / pi_old(o_i|q) is the importance ratio. The group mean replaces PPO's value function as the baseline. Dividing by the group std is not neutral, though: it up-weights prompts whose rewards barely vary (nearly all right or nearly all wrong), an optimization bias that Dr. GRPO (arXiv 2503.20783) reports and removes.
 
 PRM aggregation for a trajectory of T steps with step scores s_1..s_T:
 
@@ -41,8 +41,8 @@ PRM (product): R = prod_t s_t                (compounding -- penalizes any weak 
 
 ### L4 -- Research & History
 - **OpenAI o1 (Sep 2024)**: introduced inference-time reasoning scaling; kept the method closed.
-- **DeepSeek-R1 (Jan 2025, arXiv 2501.12948; published in Nature 2025, s41586-025-09422-z)**: open weights + the GRPO recipe; showed reasoning emerges from pure RL on verifiable rewards. R1-Zero used *no* SFT cold-start at all.
-- **R2 never shipped**: the planned R1 successor was replaced by an R1-0528 update in May 2025; the architectural leap came with the **V4 preview (April 2026)**.
+- **DeepSeek-R1 (Jan 2025, arXiv 2501.12948; published in Nature 2025, s41586-025-09422-z)**: open weights + the GRPO recipe; showed reasoning emerges from pure RL on verifiable rewards. R1-Zero used *no* SFT cold-start at all; R1 itself did.
+- **R2 never shipped**: the planned R1 successor was replaced by an R1-0528 update in May 2025; the architectural leap came with the **V4 preview (April 2026)**, followed by V4-Pro GA (13 August 2026) and V4.1-Flash (10 September 2026).
 - **Process reward models**: Lightman et al. "Let's Verify Step by Step" (2023) established step-level supervision; 2026 work pushes PRMs into agentic and scientific domains.
 
 ### L5 -- Runnable Python
@@ -147,7 +147,7 @@ A reasoning model thinks in one long burst then answers. An *agent* takes many t
 
 **The sparse-reward problem**: agentic environments are multi-step with high failure rates. At 5% task success, only ~5% of rollouts carry any gradient -- the other 95% are uniformly zero, so the policy gradient is dominated by noise. This is *the* central difficulty of agentic RL and is qualitatively harder than single-turn math RL.
 
-**2026 frameworks** addressing it: **Agent-RLVR** (arXiv 2506.11425) adds *environment guidance* to turn sparse signals into learnable ones for SWE agents; **RL-PLUS** and **ProRL Agent** (rollout-as-a-service) tackle multi-turn rollout infrastructure; **Nemotron-Cascade** uses cascade RL + on-policy distillation. The unifying theme: the bottleneck has shifted from the RL algorithm to *reward density and rollout infrastructure*.
+**2025-2026 work** addressing it: **Agent-RLVR** (arXiv 2506.11425, June 2025) adds *environment guidance* to turn sparse signals into learnable ones for SWE agents; **ProRL Agent** (rollout-as-a-service) tackles multi-turn rollout infrastructure; **Nemotron-Cascade** uses cascade RL + on-policy distillation. The unifying theme: the bottleneck has shifted from the RL algorithm to *reward density and rollout infrastructure*.
 
 ### L3 -- Full Math
 Multi-turn discounted return for a trajectory tau = (s_0, a_0, ..., s_T):
@@ -162,12 +162,12 @@ With outcome-only reward, r_t = 0 for t < T and r_T in {0, 1}. The policy-gradie
 grad J = E_tau[ sum_t grad log pi(a_t | s_t) * A_t ]
 ```
 
-is high-variance when most R(tau) = 0. With success probability p over N rollouts, the number of rollouts with nonzero reward is ~ Binomial(N, p); at small p the *effective* sample size for learning collapses to N*p. Guidance/reward-shaping raises effective p, which is why Agent-RLVR-style environment hints help.
+is high-variance when most R(tau) = 0. With success probability p over N rollouts, the number of rollouts with nonzero reward is ~ Binomial(N, p); at small p the *effective* sample size for learning collapses to N*p. Guidance/reward-shaping raises effective p, which is why Agent-RLVR-style environment hints help. Shaped rewards can be farmed, though: pay an agent for signs of progress and it may repeat or fake them instead of finishing. Paying only the discounted change in a state score, F = gamma * phi(s') - phi(s) with phi = 0 at terminal states (potential-based shaping, Ng et al. 1999), leaves the optimal policy unchanged, so farming it gains nothing.
 
 ### L4 -- Research & History
 - **Agent-RLVR (2506.11425, 2025)**: guidance + environment rewards for software-engineering agents.
 - **ProRL Agent (2603.18815, 2026)**: rollout-as-a-service for multi-turn LLM-agent RL.
-- **"Rethinking Agentic RL in LLMs" (2604.27859, 2026)**: survey of where naive RLVR breaks in agentic settings.
+- **"Rethinking Agentic RL in LLMs" (2604.27859, 2026)**: survey of agentic RL designs and open challenges (environments, trustworthiness, capability limits, systems).
 - **Nemotron-Cascade 2 (2603.19220, 2026)**: cascade RL + multi-domain on-policy distillation.
 - Historical root: this is the multi-turn extension of the single-turn RLVR that made R1 work (12.1).
 
@@ -187,7 +187,7 @@ def trajectory_return(turn_rewards, gamma=0.95):
 
 n_turns = 6
 sparse = [0.0] * (n_turns - 1) + [1.0]      # tests pass only at the end
-shaped = [0.1, 0.1, 0.2, 0.1, 0.2, 1.0]     # intermediate guidance signals
+shaped = [0.1, 0.1, 0.2, 0.1, 0.2, 1.0]     # intermediate guidance signals (plain bonuses: farmable, see L3)
 
 print("Multi-turn credit assignment (gamma=0.95, 6 turns):")
 print("  sparse (outcome-only) return: {:.3f}".format(trajectory_return(sparse)))
@@ -216,7 +216,7 @@ print("  -> denser signal is what makes long-horizon agentic RL trainable")
 ```
 
 ### Papers
-- Su et al., "Agent-RLVR: Training SWE Agents via Guidance and Environment Rewards" (2506.11425, 2025)
+- Da et al., "Agent-RLVR: Training Software Engineering Agents via Guidance and Environment Rewards" (2506.11425, 2025)
 - "Rethinking Agentic Reinforcement Learning in LLMs" (2604.27859, 2026)
 - "ProRL Agent: Rollout-as-a-Service for Multi-Turn LLM Agents" (2603.18815, 2026)
 
@@ -243,13 +243,15 @@ print("  -> denser signal is what makes long-horizon agentic RL trainable")
 Two different questions hide under "brain-inspired AI." One: can we *predict* brain activity from AI model activations -- do the representations a vision/language model learns line up with what the brain actually does? Two: can we *build* architectures whose structure mirrors cortical organization? The first is a thriving science: Meta's TRIBE family predicts human fMRI responses to video/audio/language stimuli with foundation models, and the alignment is strong enough to map multisensory integration across the cortical surface. The second -- architectures genuinely shaped by cortical topology -- is far more speculative and mostly aspirational as of 2026.
 
 ### L2 -- Engineer's Model
-**Encoding models**: the workhorse of the prediction question. Take model activations for a set of stimuli, fit a (regularized) linear map to measured **fMRI** voxel responses, and measure how well held-out voxels are predicted. High predictivity = the model's representation geometry resembles the brain's.
+**Encoding models**: the workhorse of the prediction question. Take model activations for a set of stimuli, fit a (regularized) linear map to measured **fMRI** voxel responses, and score, voxel by voxel, how well it predicts responses to held-out stimuli (or time points). High predictivity = the model's representation geometry resembles the brain's. Hold out whole runs or stories: shuffled train/test splits put neighbouring, correlated fMRI samples on both sides and can inflate brain-alignment scores (Hadidi et al., bioRxiv 2025.03.09.642245).
 
-**Meta TRIBE v2 (April 2026)**: a tri-modal foundation model predicting human fMRI responses to video, audio, and language. Built on >1,000 hours of fMRI across 720 subjects. Feature extractors: **LLaMA 3.2** (text), **V-JEPA2** (video), **Wav2Vec-BERT** (audio), fused through a unified Transformer that maps onto the cortical surface. Reported ~70x resolution improvement over prior state-of-the-art; multimodal beats every unimodal variant in higher-order associative regions where the brain integrates senses.
+**Meta TRIBE v2 (announced 26 March 2026)**: a tri-modal foundation model predicting human fMRI responses to video, audio, and language. Built on >1,000 hours of fMRI across 720 subjects. Feature extractors: **LLaMA 3.2** (text), **V-JEPA2** (video), **Wav2Vec-BERT** (audio), fused through a unified Transformer that maps onto the cortical surface. Meta reports a ~70x resolution increase over similar models; multimodal beats every unimodal variant in higher-order associative regions where the brain integrates senses.
 
 **RSA (Representational Similarity Analysis)**: a model-agnostic comparison. Build a representational dissimilarity matrix (RDM) -- pairwise distances between stimulus representations -- for both the model and the brain, then correlate the two RDMs. This sidesteps the need to learn a direct mapping and compares *geometries* instead.
 
 **Why fMRI, not EEG**: fMRI gives spatial resolution to localize *where* in the cortex representations live -- essential for topology claims. EEG has poor spatial localization. This line of work is fundamentally fMRI-based.
+
+**Testing a brain-inspired wiring**: to find out whether the wiring itself helps, compare it with a plain network at a matched parameter (or connection) budget, score both on held-out data, and repeat across random seeds. A tie is a valid result: at that budget, on that task, the wiring bought nothing you could measure.
 
 ### L3 -- Full Math
 Voxelwise ridge encoding model. Given model features X (n_stimuli x d) and voxel responses Y (n_stimuli x n_voxels):
@@ -268,7 +270,7 @@ RSA = corr( upper_triangle(RDM_model), upper_triangle(RDM_brain) )
 ### L4 -- Research & History
 - **Yamins & DiCarlo (2014, 2016)**: deep nets predict primate ventral-stream (IT cortex) responses -- the origin of the model-brain alignment field.
 - **Schrimpf et al., "Brain-Score" (2018-2020)**: standardized benchmark scoring model-brain alignment.
-- **Meta TRIBE / TRIBE v2 (2025-2026)**: tri-modal fMRI foundation model; mapped multisensory integration topography across cortex. (Neuroscience News, 2025; Progressive Robot coverage, April 2026.)
+- **Meta TRIBE / TRIBE v2 (2025-2026)**: tri-modal fMRI foundation model; mapped multisensory integration topography across cortex. (Meta announcement of v2, 26 March 2026; Neuroscience News, 2025; Progressive Robot coverage, April 2026.)
 - **V-JEPA2**: the video encoder inside TRIBE v2; ties this node back to JEPA (10.9).
 
 ### L5 -- Runnable Python
@@ -329,7 +331,7 @@ print("  -> alignment shows the model's geometry matches the brain's, not just a
 
 ### Study Materials
 - Brain-Score platform (brain-score.org)
-- Meta TRIBE coverage: Neuroscience News, Progressive Robot (April 2026) -- verify against Meta's primary release
+- Meta's TRIBE v2 announcement (ai.meta.com, 26 March 2026), the primary source; coverage: Neuroscience News, Progressive Robot
 - Kriegeskorte et al., RSA tutorial
 
 ### Common Misconceptions
@@ -348,18 +350,18 @@ print("  -> alignment shows the model's geometry matches the brain's, not just a
 *Verified June 2026.*
 
 ### L1 -- 5-Minute Intuition
-GPUs compute densely: every neuron, every layer, every clock cycle, whether or not anything interesting is happening. Brains don't -- a cortical neuron is silent ~98% of the time and only spends energy when it spikes. Neuromorphic chips copy that: they're event-driven, processing discrete spikes only when they occur, and they co-locate memory with compute to kill the von Neumann memory-bottleneck. The payoff is energy: IBM's NorthPole reports ~25x better energy efficiency than leading GPUs on image recognition. The catch: you have to train and run *spiking* neural networks, which don't map cleanly onto the backprop-on-dense-tensors paradigm that the whole deep-learning stack is built around.
+GPUs compute densely: every neuron, every layer, every clock cycle, whether or not anything interesting is happening. Brains don't -- a cortical neuron is silent ~98% of the time, and most of its signaling energy goes into spikes and the synaptic activity they trigger. Neuromorphic chips copy that: they're event-driven, processing discrete spikes only when they occur, and they co-locate memory with compute to kill the von Neumann memory-bottleneck. The payoff is energy, and the memory half of the idea pays off even without spikes: IBM's NorthPole, a low-precision inference chip running conventional networks, reports ~25x more frames per joule than a comparable 12nm GPU (V100) on image classification, and about 5x more than the newer 4nm H100. The catch with the spiking route: you have to train and run *spiking* neural networks, which don't map cleanly onto the backprop-on-dense-tensors paradigm that the whole deep-learning stack is built around.
 
 ### L2 -- Engineer's Model
 **Spiking neuron (LIF)**: the Leaky Integrate-and-Fire model. Membrane potential integrates incoming current, leaks toward rest over time, and emits a spike (then resets) when it crosses a threshold. Information is encoded in spike *timing* and *rate*, not continuous activations.
 
-**Event-driven sparsity = the energy win**: a dense layer costs (neurons x timesteps) operations regardless of activity. A spiking layer costs operations only where spikes fire. At biological ~1-2% activity, that's a 50-100x reduction in compute events.
+**Event-driven sparsity = the energy win**: a dense layer costs (neurons x timesteps) operations regardless of activity. A spiking layer costs operations only where spikes fire. At biological ~1-2% activity, that's a 50-100x reduction in compute events -- a count of events, not a measured energy saving.
 
 **Compute-in-memory**: classic von Neumann machines shuttle data between separate memory and compute, and that data movement dominates energy. NorthPole distributes memory across 256 cores *on the same die*, eliminating the off-chip memory trip.
 
 **2026 hardware landscape**:
-- **Intel Loihi 3** (early 2026): 4nm, ~8M neurons, ~64B synapses, ~8x density over Loihi 2; asynchronous SNNs.
-- **IBM NorthPole**: 256 on-die cores, ~25x energy efficiency vs leading GPUs on image recognition; aimed at edge inference (drones, medical, satellite).
+- **Intel Loihi 2** (2021): Intel Labs' second-generation research chip for asynchronous SNNs; the Hala Point system (2024) packs 1,152 of them for 1.15 billion neurons.
+- **IBM NorthPole**: 256 on-die cores running conventional (non-spiking) networks at 8/4/2-bit precision; on ResNet-50, ~25x the frames per joule of a 12nm V100, about 5x an H100; originally aimed at edge inference (drones, medical, satellite).
 - Also: BrainChip Akida, SpiNNaker (Manchester).
 
 **The open problem**: training. Spikes are non-differentiable, so you need surrogate gradients or ANN-to-SNN conversion. And the software ecosystem (no PyTorch-equivalent maturity) keeps neuromorphic mostly in research/edge niches rather than mainstream LLM serving.
@@ -375,18 +377,20 @@ if v[t] >= v_thresh:  emit spike; v[t] <- v_reset
 
 tau is the membrane time constant (controls leak rate). Firing rate increases with input current I above the rheobase.
 
-Energy model (event-driven):
+Compute-event count (event-driven):
 
 ```
-dense_ops = N_neurons * T_steps
-spike_ops = N_neurons * T_steps * activity_sparsity
-speedup   = dense_ops / spike_ops = 1 / activity_sparsity
+dense_ops   = N_neurons * T_steps
+spike_ops   = N_neurons * T_steps * activity_sparsity
+event_ratio = dense_ops / spike_ops = 1 / activity_sparsity
 ```
+
+This only counts events. It is not a measured energy advantage or speedup: memory traffic, idle power, the cost of each event and the number of timesteps needed all matter.
 
 ### L4 -- Research & History
 - **Mead (1980s)**: coined "neuromorphic"; analog VLSI mimicking neural systems.
-- **IBM TrueNorth (2014)**: 1M neurons, 256M synapses; NorthPole (2023) is its inference-optimized successor.
-- **Intel Loihi (2017) -> Loihi 2 (2021) -> Loihi 3 (2026)**: programmable on-chip learning, asynchronous SNNs.
+- **IBM TrueNorth (2014)**: 1M neurons, 256M synapses; NorthPole (2023), its successor, drops spikes for low-precision inference.
+- **Intel Loihi (2017) -> Loihi 2 (2021) -> Hala Point (2024, built from Loihi 2)**: programmable on-chip learning, asynchronous SNNs.
 - **Surrogate gradients (Neftci et al., 2019)**: made gradient-based SNN training practical by smoothing the non-differentiable spike.
 
 ### L5 -- Runnable Python
@@ -418,20 +422,20 @@ for I in [0.8, 1.5, 3.0]:
     print("LIF neuron, input I={:.1f}: {:>2d} spikes / {} steps, "
           "rate={:.2f}, ISI~{} steps".format(I, n_sp, T, spikes.mean(), isi))
 
-# Event-driven energy advantage: ops only happen where spikes fire
-def energy_comparison(activity_sparsity, n_neurons=1_000_000, n_timesteps=100):
+# Event-driven sparsity: ops only happen where spikes fire (a count, not joules)
+def event_counts(activity_sparsity, n_neurons=1_000_000, n_timesteps=100):
     dense_ops = n_neurons * n_timesteps
     spike_ops = int(n_neurons * n_timesteps * activity_sparsity)
     return dense_ops, max(1, spike_ops)
 
-print("\nEvent-driven energy advantage (1M neurons x 100 steps):")
+print("\nEvent-driven compute-event count (1M neurons x 100 steps):")
 print("{:>14s} {:>18s} {:>18s} {:>10s}".format(
-    "spike sparsity", "dense ops", "spike-driven ops", "speedup"))
+    "spike activity", "dense ops", "spike-driven ops", "fewer ops"))
 for sparsity in [0.50, 0.10, 0.02, 0.01]:
-    dense, spike = energy_comparison(sparsity)
+    dense, spike = event_counts(sparsity)
     print("  {:>11.0f}% {:>18,} {:>18,} {:>9.0f}x".format(
         sparsity * 100, dense, spike, dense / spike))
-print("  -> cortex runs at ~1-2% activity; that sparsity is the whole energy story")
+print("  -> cortex runs at ~1-2% activity; fewer events is not yet measured energy or speed")
 ```
 
 ### Papers
@@ -446,7 +450,7 @@ print("  -> cortex runs at ~1-2% activity; that sparsity is the whole energy sto
 - "Neuromorphic Computing in 2026" overviews (verify chip specs against vendor docs)
 
 ### Common Misconceptions
-- "Neuromorphic chips will replace GPUs for LLMs" -- as of 2026 they target *edge inference* (low power), not training or datacenter LLM serving. The software ecosystem and training story aren't there.
+- "Neuromorphic chips will replace GPUs for LLMs" -- as of 2026 they don't train LLMs, and datacenter LLM serving on them is still early (IBM has shown a 288-card NorthPole research prototype, arXiv 2511.15950). The software ecosystem and training story aren't there.
 - "SNNs train like normal nets" -- spikes are non-differentiable; you need surrogate gradients or ANN-to-SNN conversion, both with accuracy/latency tradeoffs.
 
 ### Read Next
@@ -466,11 +470,11 @@ Attention is O(L^2): doubling context quadruples the compute, and the KV-cache g
 ### L2 -- Engineer's Model
 **Why attention is expensive**: the L x L attention matrix is O(L^2) compute and the KV-cache is O(L) memory that you carry for every generated token. At 128K context this dominates both cost and latency.
 
-**SSMs (Mamba)**: a linear recurrence with a fixed-size hidden state. Compute is O(L), and crucially the state is *constant* in L -- no growing KV-cache. The "selective" mechanism (S6 in Mamba, multi-head in Mamba-3) lets the recurrence's dynamics depend on the input, which is what closed most of the quality gap with attention.
+**SSMs (Mamba)**: a linear recurrence with a fixed-size hidden state. Compute is O(L), and crucially the state is *constant* in L -- no growing KV-cache. The "selective" mechanism (S6 in Mamba) lets the recurrence's dynamics depend on the input, which is what closed most of the quality gap with attention.
 
 **The 2026 lineup** (verify live -- this is the fastest-moving node):
-- **Mamba-3** (March 2026; CMU/Princeton/Cartesia/Together AI): multi-head selective SSM; handles 64K-128K contexts at a fraction of transformer GPU cost.
-- **RWKV-7** and **xLSTM**: the two other major linear-attention/RNN releases of 2026.
+- **Mamba-3** (March 2026; CMU/Princeton/Cartesia/Together AI): an SSM with a new discretization, complex-valued states and a multi-input, multi-output (MIMO) formulation; handles 64K-128K contexts at a fraction of transformer GPU cost.
+- **RWKV-7** (paper March 2025) and **xLSTM** (paper May 2024, a 7B model in March 2025): the two other major linear-attention/RNN lines.
 - **Jamba** (AI21): production Transformer-SSM hybrids.
 
 **The hybrid consensus**: pure SSMs underperform on tasks needing precise associative recall (exact copying, retrieval). The emerging rule of thumb is to interleave a small ratio of attention layers -- roughly **1-in-8 to 1-in-10** -- and only go pure Mamba if you've validated your workload doesn't need retrieval.
@@ -482,6 +486,8 @@ Attention vs SSM cost (per layer):
 attention_flops ~ 2 * L^2 * d        (quadratic in sequence length)
 ssm_flops       ~ L * d * d_state    (linear in sequence length)
 ```
+
+These count only the sequence-mixing step. Both layers also pay for linear projections (order L * d^2), and attention runs as highly optimized batched matrix multiplies while an SSM scan is bound by memory bandwidth, so the crossover these formulas imply (L = d_state/2) is not the real one. The Mamba paper's optimized scan (d_state 16) beat FlashAttention-2 only beyond about 2K tokens.
 
 Inference memory:
 
@@ -499,9 +505,9 @@ cost = (rho * n_layers) * attention_flops + ((1-rho) * n_layers) * ssm_flops
 ### L4 -- Research & History
 - **S4 (Gu et al., 2021)**: structured state space sequence models; the breakthrough that made SSMs competitive on long-range tasks.
 - **Mamba / S6 (Gu & Dao, 2023)**: input-selective SSM with hardware-aware scan; the model that put SSMs on the LLM map.
-- **RWKV (2023+)**: attention-free RNN with transformer-like training parallelism; RWKV-7 (2026).
-- **xLSTM (Beck et al., 2024)**: modernized LSTM with exponential gating and matrix memory; 2026 releases.
-- **Mamba-3 (March 2026)**: multi-head selective SSM; the current SSM frontier.
+- **RWKV (2023+)**: attention-free RNN with transformer-like training parallelism; RWKV-7 (March 2025).
+- **xLSTM (Beck et al., 2024)**: modernized LSTM with exponential gating and matrix memory; xLSTM 7B (2025).
+- **Mamba-3 (March 2026)**: complex-valued states, MIMO formulation, new discretization; the current SSM frontier.
 
 ### L5 -- Runnable Python
 
@@ -523,6 +529,7 @@ print("{:>10s} {:>20s} {:>18s} {:>10s}".format("seq_len", "attn FLOPs", "ssm FLO
 for L in [512, 2048, 8192, 32768, 131072]:
     a, s = attention_flops(L, d_model), ssm_flops(L, d_model)
     print("  {:>8d} {:>20,} {:>18,} {:>9.0f}x".format(L, a, s, a / s))
+print("  (sequence-mixing terms only: the ratio is not a wall-clock speedup, see L3)")
 
 # Inference memory: KV-cache grows with L; SSM state is constant
 def kv_cache_mb(L, n_layers=32, n_heads=32, d_head=128, bytes_per=2):
@@ -543,7 +550,7 @@ def hybrid_cost(n_layers, attn_ratio, L, d):
     n_ssm = n_layers - n_attn
     return n_attn * attention_flops(L, d) + n_ssm * ssm_flops(L, d)
 
-print("\nHybrid architecture cost (32 layers, L=32768):")
+print("\nHybrid sequence-mixing cost (32 layers, L=32768):")
 full = 32 * attention_flops(32768, d_model)
 for ratio, label in [(1.0, "pure transformer"), (1/8, "1-in-8 hybrid"), (1/10, "1-in-10 hybrid")]:
     c = hybrid_cost(32, ratio, 32768, d_model)
@@ -581,17 +588,17 @@ print("  -> 1-in-8 keeps attention's retrieval strength at a fraction of the cos
 Today's LLMs are frozen the day pretraining ends. Want them to know something new? Retrain, or bolt on retrieval. The dream of continual learning is a model that keeps learning *into its weights* over time without forgetting what it already knew. The villain is **catastrophic forgetting**: fine-tune on task B and the model's task-A ability craters, because gradient descent overwrites the parameters that encoded A. The 2026 work splits into two camps -- methods that protect old weights (regularization, replay, architecture) and *memory layers* that keep knowledge *outside* the weights (Mem0 and friends), sidestepping forgetting entirely by not touching the parameters.
 
 ### L2 -- Engineer's Model
-**Catastrophic forgetting**: sequential fine-tuning interferes destructively. 2026 mechanistic analysis (arXiv 2601.18699) found that **15-23% of attention heads in lower layers** are severely disrupted during continual fine-tuning, and this correlates with early forgetting -- forgetting is localized, not uniform.
+**Catastrophic forgetting**: sequential fine-tuning interferes destructively. Where the damage lands is still open. One single-author preprint (arXiv 2601.18699) reported in its January 2026 version that **15-23% of attention heads** were severely disrupted, lower layers more than others, and linked this to early forgetting; its June 2026 revision was rewritten, drops that figure and puts the peak drift in the middle layers.
 
-**Four families of mitigation** (per the 2026 survey, arXiv 2603.12658):
+**Four families of mitigation** (a common grouping; the 2026 survey, arXiv 2603.12658, sorts methods by training stage instead -- pre-training, fine-tuning, alignment):
 - **Regularization** (e.g., EWC): penalize changes to parameters important for old tasks, weighted by Fisher information.
 - **Replay**: interleave old-task data (or generated pseudo-samples) while learning new tasks.
 - **Gradient-based**: project gradients to not interfere with old-task gradients (e.g., orthogonal projection).
 - **Architecture**: isolate parameters per task (adapters, masks), so new learning can't overwrite old.
 
-**SDFT (self-distillation fine-tuning)**: a 2026 technique where the model distills from its own prior outputs while learning new skills, letting a single model accumulate skills without regression.
+**SDFT (self-distillation fine-tuning)**: a 2026 technique where the model, shown a demonstration in its context, teaches the version of itself that cannot see it, letting a single model accumulate skills without regression.
 
-**Memory layers as the pragmatic dodge**: rather than fight forgetting in the weights, keep an external memory. **Mem0** (2025) became a widely adopted agent memory layer (reported ~26% accuracy gains over plain vector retrieval). **MemoryAgentBench** (ICLR 2026) evaluates four competencies: accurate retrieval, test-time learning, long-range understanding, and selective forgetting.
+**Memory layers as the pragmatic dodge**: rather than fight forgetting in the weights, keep an external memory. **Mem0** (2025) became a widely adopted agent memory layer (its paper reports a 26% relative gain over OpenAI's memory on an LLM-judged score, and about 10% over the best plain-RAG setup it tested). **MemoryAgentBench** (ICLR 2026) evaluates four competencies: accurate retrieval, test-time learning, long-range understanding, and selective forgetting.
 
 ### L3 -- Full Math
 Elastic Weight Consolidation. After learning task A with parameters theta_A*, estimate the Fisher information diagonal F (importance of each parameter for A). When learning task B, add the penalty:
@@ -604,8 +611,8 @@ High-Fisher parameters are pinned near their task-A values; low-Fisher ones are 
 
 ### L4 -- Research & History
 - **Kirkpatrick et al., "Overcoming Catastrophic Forgetting" (EWC, 2017)**: the foundational regularization method.
-- **"Continual Learning in LLMs: Methods, Challenges, Opportunities" (2603.12658, 2026)**: the current survey taxonomy.
-- **"Mechanistic Analysis of Catastrophic Forgetting" (2601.18699, 2026)**: localized forgetting in lower-layer attention heads.
+- **"Continual Learning in LLMs: Methods, Challenges, Opportunities" (2603.12658, 2026)**: a survey organized by training stage.
+- **"Mechanistic Analysis of Catastrophic Forgetting" (2601.18699, 2026)**: a single-author preprint on which components drift; its two versions differ, so treat the details as unsettled.
 - **Mem0 (2025)** and **MemoryAgentBench (ICLR 2026)**: the external-memory line.
 - Connects to in-context/episodic memory in agents (9.6) and RAG (9.3) as the non-parametric alternative.
 
@@ -621,7 +628,9 @@ def fisher_diagonal(grads):
     """Approximate Fisher as mean squared gradient per parameter."""
     return np.mean(np.array(grads) ** 2, axis=0)
 
-def ewc_penalty(theta, theta_old, fisher, lam=1000.0):
+LAM = 1.0                                     # EWC strength (lambda)
+
+def ewc_penalty(theta, theta_old, fisher, lam=LAM):
     return float(0.5 * lam * np.sum(fisher * (theta - theta_old) ** 2))
 
 d = 10
@@ -633,8 +642,9 @@ fisher_A = fisher_diagonal(grads_A)
 
 # Task B wants to pull every parameter to a new place
 theta_B_naive = theta_A + rng.normal(0, 1.5, d)
-# EWC shrinks drift in proportion to Fisher importance
-theta_B_ewc = theta_A + (theta_B_naive - theta_A) / (1.0 + fisher_A)
+# With a simple task-B loss 0.5 * ||theta - theta_B_naive||^2, adding the EWC
+# penalty solves exactly to this: the larger LAM * F_i, the less parameter i moves
+theta_B_ewc = theta_A + (theta_B_naive - theta_A) / (1.0 + LAM * fisher_A)
 
 print("EWC -- parameter drift after learning task B:")
 print("{:>6s} {:>10s} {:>13s} {:>12s}".format("param", "Fisher", "naive drift", "EWC drift"))
@@ -645,7 +655,8 @@ print("  penalty -- naive: {:.1f}   EWC: {:.1f}".format(
     ewc_penalty(theta_B_naive, theta_A, fisher_A),
     ewc_penalty(theta_B_ewc, theta_A, fisher_A)))
 
-# Catastrophic forgetting: old-task accuracy as new tasks arrive
+# Catastrophic forgetting: old-task accuracy as new tasks arrive.
+# Illustration only: `protection` is a hand-picked knob, not computed from EWC or replay
 def simulate_forgetting(n_tasks, protection):
     acc = 0.95
     history = [acc]
@@ -654,17 +665,17 @@ def simulate_forgetting(n_tasks, protection):
         history.append(round(acc, 2))
     return history
 
-print("\nOld-task accuracy as 6 new tasks are learned sequentially:")
-for prot, label in [(0.0, "no protection"), (0.6, "EWC (lam=1000)"), (0.9, "replay + EWC")]:
+print("\nOld-task accuracy as tasks 2-6 are learned sequentially (made-up protection levels):")
+for prot, label in [(0.0, "no protection"), (0.6, "protection 0.6"), (0.9, "protection 0.9")]:
     print("  {:18s}: {}".format(label, simulate_forgetting(6, prot)))
 print("  -> protection slows the decay; nothing fully eliminates it in the weights")
 ```
 
 ### Papers
 - Kirkpatrick et al., "Overcoming catastrophic forgetting in neural networks" (EWC, PNAS 2017)
-- "Continual Learning in Large Language Models: Methods, Challenges, and Opportunities" (2603.12658, 2026)
+- "Continual Learning in Large Language Models: Methods, Challenges, and Opportunities" (2603.12658, 2026; retitled "Beyond Static Models" in its August 2026 revision)
 - "Mechanistic Analysis of Catastrophic Forgetting in LLMs" (2601.18699, 2026)
-- Chhabra et al. / Mem0 technical report (2025)
+- Chhikara et al., "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory" (2504.19413, 2025)
 
 ### Study Materials
 - MemoryAgentBench (ICLR 2026)
@@ -695,11 +706,11 @@ A single model has one perspective and one failure mode. Put several together --
 **Wisdom of crowds, formalized**: a majority vote of n agents each with accuracy p > 0.5 has accuracy that rises toward 1 as n grows -- *if errors are independent* (Condorcet's Jury Theorem). The killer caveat: real agents built on the same base model have *correlated* errors. With high error correlation, the ensemble barely beats a single agent because they all fail on the same inputs together.
 
 **Where emergence shows up**:
-- **Debate**: two agents argue opposite sides; a judge picks the winner. Surfaces reasoning a single pass would skip.
+- **Debate**: two agents argue opposite sides; a judge picks the winner. Can surface reasoning a single pass would skip, though whether it reliably beats a strong single-agent baseline is open (see L4).
 - **Generator-critic**: one proposes, another critiques; iterate. Catches errors via a different "lens."
 - **Decomposition**: a planner splits a task; specialists solve sub-parts. Beats a monolith on problems that exceed one context.
 
-**The anti-pattern**: adding agents that are near-copies. No diversity, no gain -- just more tokens and more latency. Diversity (different prompts, roles, even different base models) is the lever, not raw count.
+**The anti-pattern**: adding agents that are near-copies. No diversity, no gain -- just more tokens and more latency. Diversity is the lever, not raw count -- but different prompts, roles or even base models don't guarantee independent errors: a study of over 350 LLMs (Kim et al. 2025, arXiv 2506.07962) found substantially correlated mistakes, including among accurate models from different providers. Measure it on your task.
 
 ### L3 -- Full Math
 Condorcet majority vote, independent errors, n agents each correct with probability p:
@@ -708,11 +719,11 @@ Condorcet majority vote, independent errors, n agents each correct with probabil
 P(ensemble correct) = sum_{k > n/2} C(n,k) p^k (1-p)^(n-k)   -> 1 as n -> inf, if p > 0.5
 ```
 
-With correlated errors, model a shared-failure component: with probability rho all agents share one common draw (fully correlated), else each draws independently. As rho -> 1, ensemble accuracy -> single-agent accuracy p (no benefit). The effective number of independent agents is roughly n_eff = n / (1 + (n-1) * rho).
+With correlated errors, model a shared-failure component: with probability rho all agents share one common draw (fully correlated), else each draws independently. As rho -> 1, ensemble accuracy -> single-agent accuracy p (no benefit). For any rho > 0, adding agents cannot push accuracy past 1 - rho*(1-p): 0.965 for p = 0.65 and rho = 0.1. The effective sample size n_eff = n / (1 + (n-1) * rho) is the number of independent agents that would give the same variance in the fraction that are right; it does not predict majority-vote accuracy (at rho = 0.7 and n = 15, n_eff is 1.39, yet this model's vote is right 0.721 of the time against 0.65 for one agent).
 
 ### L4 -- Research & History
 - **Condorcet (1785)**: the Jury Theorem -- the mathematical root of why ensembles work.
-- **Du et al., "Improving Factuality via Multiagent Debate" (2023)**: debate improves reasoning/factuality.
+- **Du et al., "Improving Factuality via Multiagent Debate" (2023)**: reported that debate improves reasoning/factuality. How generally it helps is still open: a 2025 evaluation of 5 debate methods on 9 benchmarks (arXiv 2502.08788) found they often fail to beat single-agent chain-of-thought or self-consistency, though mixing different models helped.
 - **Self-consistency (Wang et al., 2022)**: sample many chains, majority-vote the answer -- single-model ensembling.
 - **Park et al., "Generative Agents" (2023)**: emergent social behavior in a population of LLM agents.
 - Forward pointer: Appendix A.4 catalogs the 12 orchestration patterns this node motivates.
@@ -746,14 +757,15 @@ for n in [1, 3, 5, 9, 15]:
     low  = ensemble_accuracy(n, 0.65, 0.1)
     high = ensemble_accuracy(n, 0.65, 0.7)
     print("  {:>8d} {:>18.3f} {:>18.3f}".format(n, low, high))
-print("  -> low correlation: accuracy climbs toward 1.0 (Condorcet)")
+print("  -> low correlation: accuracy climbs, but tops out at 1 - rho*(1-p) = {:.3f}, not 1.0".format(
+    1 - 0.1 * (1 - 0.65)))
 print("  -> high correlation: barely moves -- diversity, not count, is the lever")
 
-# Effective number of independent agents under correlation
+# Effective sample size under correlation: a variance measure, not a vote-accuracy predictor
 def n_effective(n, rho):
     return n / (1.0 + (n - 1) * rho)
 
-print("\nEffective independent agents (n=15):")
+print("\nEffective independent agents (n=15, variance-based):")
 for rho in [0.0, 0.1, 0.3, 0.7, 1.0]:
     print("  error correlation {:.1f}: n_eff = {:.2f}".format(rho, n_effective(15, rho)))
 print("  -> 15 near-identical agents (rho=1.0) act like 1; the rest is wasted tokens")
@@ -770,7 +782,7 @@ print("  -> 15 near-identical agents (rho=1.0) act like 1; the rest is wasted to
 - Appendix A.4 of this Atlas (the orchestration patterns)
 
 ### Common Misconceptions
-- "More agents = better" -- only with low error correlation. Same base model + same prompt = correlated errors = near-zero gain for added cost.
+- "More agents = better" -- only as far as their errors differ. Copies of one model on one prompt share blind spots: sampling and voting (self-consistency) fixes slips that vary from run to run, not mistakes the model makes every time.
 - "Multi-agent always beats single-agent" -- it adds latency, cost, and coordination failure modes. For many tasks a single well-prompted call wins on every axis.
 
 ### Read Next
@@ -811,17 +823,17 @@ selected = argsort(s)[-k:]          # read the k highest-signal candidates
 Expected value captured vs. reading randomly:
 
 ```
-E[value | triage]  = mean of top-k scores
-E[value | random]  = mean of all scores
+E[value | triage]  = mean true value of the k picked by score
+E[value | random]  = mean true value of all candidates
 lift = E[value|triage] / E[value|random]
 ```
 
-The lift grows with how skewed the score distribution is (most papers are low-signal), which is exactly the real-world regime.
+The score is only a guess at value, so never grade the picks with the score that chose them: the top k by score beat the average score by construction, even if the score is junk. Lift in value needs a score that tracks value; given one, triage pays most when value is skewed (most papers are low-signal), which is exactly the real-world regime.
 
 ### L4 -- Research & History
 This node is a *practice*, not a result, so "history" here is the evolution of the tooling and norms:
 - arXiv (1991-) made preprints the unit of the field; the volume problem is a direct consequence.
-- Papers With Code, Semantic Scholar, Hugging Face (models/datasets/Spaces) became the triage infrastructure.
+- Papers With Code, Semantic Scholar, Hugging Face (models/datasets/Spaces) became the triage infrastructure. The original Papers With Code was retired in July 2025; a Hugging Face team member relaunched it at paperswithcode.co in May 2026.
 - The shift (2023-2026) from "read papers" to "read papers + run the model + check the leaderboard" as the unit of understanding.
 
 ### L5 -- Runnable Python
@@ -862,11 +874,14 @@ for rank, idx in enumerate(top):
     print("  #{}: score={:.3f}  (relevance={:.2f}, velocity={:.2f}, repro={:.2f})".format(
         rank + 1, scores[idx], relevance[idx], velocity[idx], repro[idx]))
 
-random_pick = rng.choice(n, read_capacity, replace=False)
-lift = float(scores[top].mean()) / float(scores[random_pick].mean())
-print("\nMean score -- triaged: {:.3f}   random: {:.3f}   lift: {:.1f}x".format(
-    float(scores[top].mean()), float(scores[random_pick].mean()), lift))
-print("  -> an explicit filter beats reading whatever floats by")
+# The score chose the picks, so it cannot also grade them. Grade on a separate
+# "true value", simulated here as score plus noise. In life you learn it only
+# later (did the paper end up mattering?), and the link is yours to check.
+value = scores + rng.normal(0, 0.1, n)
+lift = float(value[top].mean()) / float(value.mean())      # value.mean() = a random pick, on average
+print("\nMean true value -- triaged: {:.3f}   random: {:.3f}   lift: {:.1f}x".format(
+    float(value[top].mean()), float(value.mean()), lift))
+print("  -> a filter helps only as far as its score tracks true value")
 
 # CANON vs SURFACE: where does your study time compound?
 print("\nWhere study effort compounds (CANON) vs decays (SURFACE):")
@@ -886,13 +901,13 @@ print("  -> invest deeply in CANON; track-and-link SURFACE. Don't swap the two."
 
 ### Study Materials
 - arXiv-sanity / alphaXiv / Semantic Scholar feeds (triage tooling)
-- Papers With Code (code + leaderboard as the unit of understanding)
+- Papers With Code (the 2026 relaunch at paperswithcode.co; code + leaderboard as the unit of understanding)
 - Hugging Face (run the model, don't just read about it)
 - A small curated set of researchers/newsletters over chasing every release
 
 ### Common Misconceptions
 - "Falling behind means reading more" -- it means *filtering better*. The bottleneck is attention, not access.
-- "Everything new is important" -- most isn't. The skewed score distribution is the whole reason triage works; treat novelty claims skeptically until reproduced.
+- "Everything new is important" -- most isn't. That skew in value is why a filter that tracks value pays off; treat novelty claims skeptically until reproduced.
 - "Fundamentals are settled, so skip them" -- the opposite: fundamentals are what let you *compress* the firehose, because most "new" ideas are recombinations of old ones.
 
 ### Read Next

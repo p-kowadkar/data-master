@@ -245,7 +245,7 @@ is the integral of recall(p) over the filled span, not the raw token count.
 
 ### L4 -- Research & History
 - **Liu et al., "Lost in the Middle" (2023, arXiv 2307.03172)**: showed LLM performance on multi-document QA and key-value retrieval is U-shaped in the position of the relevant info -- strong when it sits at the start or end of the context, markedly worse when buried in the middle. The empirical bedrock for why position, not just inclusion, matters.
-- **Karpathy backs "context engineering" (June 2025)**: endorses a term already in use ([Shopify's Tobi Lütke had praised it days earlier](https://simonwillison.net/2025/Jun/27/context-engineering/)), frames it as the art of filling the window with the right info for the next step; popularizes the LLM-as-CPU / context-as-RAM OS metaphor. Shifts industry vocabulary from "prompt engineering" to "context engineering."
+- **Karpathy backs "context engineering" (June 2025)**: endorses a term already in use ([Shopify's Tobi Lütke had praised it days earlier](https://simonwillison.net/2025/Jun/27/context-engineering/)), frames it as the art of filling the window with the right info for the next step. Shifts industry vocabulary from "prompt engineering" to "context engineering." The LLM-as-CPU / context-as-RAM OS metaphor often quoted alongside is not in this post: he was already sketching it as the "LLM OS" in late 2023, and returned to it in "Software Is Changing (Again)", a talk given a week earlier.
 - **LangChain "Context Engineering for Agents" (2025)**: formalizes the Write / Select / Compress / Isolate taxonomy as the working framework practitioners use to reason about agent memory. Source: blog.langchain.com/context-engineering-for-agents (verified June 2026).
 - **LangChain 1.0 middleware (2025)**: ships first-class hooks for context-engineering control, so assembly logic is a configurable layer rather than ad-hoc string plumbing. Docs: docs.langchain.com/oss/python/langchain/context-engineering (verified June 2026).
 - **Gartner declares 2026 "the year of context"**: signals the move from clever single prompts to context as durable infrastructure. See thecontextgraph.co/memos/context-engineering-2026-from-tweet-to-infrastructure (verified June 2026).
@@ -344,7 +344,8 @@ print("  takeaway: w/s/c/i kept most of the value while fitting the window")
 
 ### Papers
 - Liu, Lin, Hewitt, Paranjape, Bevilacqua, Petroni, Liang, "Lost in the Middle: How Language Models Use Long Contexts" (2023, arXiv 2307.03172).
-- Karpathy, "Context engineering" framing (June 2025, X/Twitter; LLM-as-CPU, context-as-RAM OS metaphor).
+- Karpathy, "Context engineering" framing (June 2025, X/Twitter; the "delicate art and science" definition): https://x.com/karpathy/status/1937902205765607626
+- Karpathy, "Software Is Changing (Again)" (talk, YC AI Startup School, June 2025; the LLM-as-CPU, context-window-as-memory OS metaphor): https://www.youtube.com/watch?v=LCEmiRjPEtQ
 
 ### Study Materials
 - LangChain, "Context Engineering for Agents" -- the Write/Select/Compress/Isolate framework: https://blog.langchain.com/context-engineering-for-agents/ (verified June 2026).

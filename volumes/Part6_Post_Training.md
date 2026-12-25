@@ -424,7 +424,7 @@ where δ_t = r_t + γV(s_{t+1}) - V(s_t) is the TD error and λ ∈ [0, 1] contr
 
 **Importance sampling.** PPO's ratio r_t = π_new/π_old is an importance sampling correction. When the policy changes, trajectories sampled under π_old are reweighted by r_t to estimate expectations under π_new. The clipping prevents r_t from drifting far from 1.0, keeping the importance weights reliable.
 
-**Why REINFORCE alone fails for LLMs.** With sequences of 512-2048 tokens and a single end-of-sequence reward, variance is catastrophically high. Variance ∝ sequence_length². GAE + critic + PPO are all necessary to make gradient estimates usable. Even then, RLHF training is significantly less stable than SFT.
+**Why REINFORCE alone fails for LLMs.** With sequences of 512-2048 tokens and a single end-of-sequence reward, variance is catastrophically high, and it grows with sequence length. Making the gradient estimates usable takes variance reduction, starting with a baseline. PPO with a critic and GAE is the classic recipe, not the only one: GRPO (node 6.10) keeps the clipping but has no critic or GAE, and uses the average reward of a group of sampled answers as the baseline. Even then, RLHF training is significantly less stable than SFT.
 
 ---
 
@@ -434,7 +434,7 @@ where δ_t = r_t + γV(s_{t+1}) - V(s_t) is the TD error and λ ∈ [0, 1] contr
 
 **PPO (Schulman et al., 2017).** Designed for continuous control in robotics. The clipped objective replaced an earlier constraint-based approach (TRPO) that required expensive second-order optimization. PPO's simplicity made it the default RL algorithm in most frameworks.
 
-**PPO for NLP (Stiennon et al., 2020).** The first successful application of PPO to language model fine-tuning was "Learning to summarize with human feedback." Used REINFORCE + KL penalty initially, then PPO. This was the direct precursor to InstructGPT.
+**PPO for NLP (Ziegler et al., 2019; Stiennon et al., 2020).** Ziegler et al. used PPO to fine-tune GPT-2 against a reward model learned from human comparisons ("Fine-Tuning Language Models from Human Preferences"). "Learning to summarize with human feedback" (Stiennon et al.) scaled that approach to models of up to 6.7B parameters, using PPO with a KL penalty toward the supervised model. This was the direct precursor to InstructGPT.
 
 ---
 
@@ -517,7 +517,8 @@ print("  PPO always takes the min: beneficial large updates are cut off, prevent
 
 - Williams, R.J. -- Simple Statistical Gradient-Following Algorithms for Connectionist Reinforcement Learning. *Machine Learning*, 1992. REINFORCE; the foundational policy gradient algorithm.
 - Schulman, J., et al. -- Proximal Policy Optimization Algorithms. arXiv:1707.06347, 2017. PPO; clipped surrogate objective; became the standard RL algorithm for RLHF.
-- Stiennon, N., et al. -- Learning to summarize with human feedback. *NeurIPS 2020*. arXiv:2009.01325. First successful PPO application to LLM fine-tuning; precursor to InstructGPT.
+- Ziegler, D.M., et al. -- Fine-Tuning Language Models from Human Preferences. arXiv:1909.08593, 2019. PPO on GPT-2 against a learned human-preference reward.
+- Stiennon, N., et al. -- Learning to summarize with human feedback. *NeurIPS 2020*. arXiv:2009.01325. Scaled PPO with human feedback to larger summarization models; precursor to InstructGPT.
 
 ---
 
@@ -697,7 +698,7 @@ print("Bradley-Terry recovers a consistent global ordering from these noisy pair
 ### Papers
 
 - Christiano, P., et al. -- Deep Reinforcement Learning from Human Preferences. *NeurIPS 2017*. arXiv:1706.03741. The foundational paper; showed human preference can train reward models.
-- Stiennon, N., et al. -- Learning to summarize with human feedback. *NeurIPS 2020*. arXiv:2009.01325. Applied RLHF to text summarization; first large-scale LLM application.
+- Stiennon, N., et al. -- Learning to summarize with human feedback. *NeurIPS 2020*. arXiv:2009.01325. Applied RLHF to text summarization at larger scale than Ziegler et al. (2019).
 - Cui, G., et al. -- UltraFeedback: Boosting Language Models with Scaled AI Feedback. arXiv:2310.01377, 2023. 64K preference pairs with GPT-4 as judge; widely used open-source preference dataset.
 
 ---
@@ -865,7 +866,7 @@ print("  4. Multi-criteria RM: explicit per-dimension scores (harder to game all
 
 - Ouyang, L., et al. -- Training language models to follow instructions with human feedback. arXiv:2203.02155, 2022. InstructGPT reward model; 6B RM on 33K comparisons.
 - Gao, L., et al. -- Scaling Laws for Reward Model Overoptimization. arXiv:2210.10760, 2022. Measures the overoptimization curve; shows larger RMs are more robust to hacking.
-- Stiennon, N., et al. -- Learning to summarize with human feedback. *NeurIPS 2020*. arXiv:2009.01325. First large-scale RM training for LLM alignment.
+- Stiennon, N., et al. -- Learning to summarize with human feedback. *NeurIPS 2020*. arXiv:2009.01325. Reward models trained on human comparisons of summaries, with a scaling study from 160M to 13B parameters.
 
 ---
 
@@ -1651,7 +1652,7 @@ Update the policy with a PPO-style clipped objective using these normalized adva
 
 **DeepSeek-R1 (2025).** The first open-source model with detailed RLVR training documentation. Used GRPO with math + code verifiable rewards. Showed that reasoning behavior emerged from pure RL without any explicit chain-of-thought supervision. Demonstrated that a 7B model with RLVR could match larger models on math benchmarks.
 
-**OpenAI o1 (2024).** OpenAI's o1 was the first commercially deployed RLVR model. The training details remain proprietary, but the key observable behaviors -- long thinking chains, improved math accuracy, performance scaling with inference compute -- align with RLVR.
+**OpenAI o1 (2024).** OpenAI's o1 showed that reinforcement learning on reasoning could ship in a commercial model. The training details remain proprietary, so calling it RLVR is an inference from the observable behaviors: long thinking chains, improved math accuracy, performance scaling with inference compute.
 
 **The reasoning vs. memorization debate.** Some researchers argue that RLVR models are doing sophisticated memorization and pattern matching, not "true reasoning." Evidence for reasoning: models generalize to novel problem structures. Evidence for pattern matching: performance drops sharply on problems that require abstraction beyond training data distribution.
 

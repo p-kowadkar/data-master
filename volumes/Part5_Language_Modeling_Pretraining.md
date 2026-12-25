@@ -845,7 +845,7 @@ print("This is the LLaMA insight: train small, deploy cheap.")
 
 ### Study materials
 
-- **Blog:** Lilian Weng, "The Scaling Hypothesis" (lilianweng.github.io) -- accessible survey of scaling law findings and their implications.
+- **Blog:** Lilian Weng, "Scaling Laws, Carefully" (lilianweng.github.io, June 2026) -- how the Kaplan and Chinchilla fits differ, why, and what changes when data runs short.
 - **Blog:** nostalgebraist, "Chinchilla's Wild Implications" (2022) -- the clearest walkthrough of the Chinchilla calculation and its consequences.
 - **Interactive:** The Scaling Laws Calculator (various, on GitHub) -- plug in a compute budget, get Chinchilla-optimal N and D.
 
