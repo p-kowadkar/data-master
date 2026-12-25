@@ -1,6 +1,6 @@
-import type { Fixture } from '../workshop/exercises';
-import { CaseCards, numberVerdict, numeric, say, strange } from './replay';
-import type { Replay, ReplayProps } from './replay';
+import type { Fixture } from '../../../workshop/exercises';
+import { CaseCards, numberVerdict, numeric, say, strange } from '../../replay';
+import type { Replay, ReplayProps } from '../../replay';
 
 const TURN = 0.1;
 const signed = (value: number) => (value > 0 ? '+' : '') + say(value);

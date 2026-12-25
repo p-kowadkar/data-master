@@ -1,7 +1,7 @@
-import type { WorkshopCheck } from '../rpg/magic';
-import type { Fixture } from '../workshop/exercises';
-import { CaseCards, numberVerdict, numeric, say, strange } from './replay';
-import type { Replay, ReplayProps } from './replay';
+import type { WorkshopCheck } from '../../../rpg/magic';
+import type { Fixture } from '../../../workshop/exercises';
+import { CaseCards, numberVerdict, numeric, say, strange } from '../../replay';
+import type { Replay, ReplayProps } from '../../replay';
 
 const order = ([[weight, targets, rate]]: Fixture) => ({ weight: Number(weight), targets: targets as number[], rate: Number(rate) });
 const agree = (a: number, b: number) => Math.abs(a - b) < 1e-6;

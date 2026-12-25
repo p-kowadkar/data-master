@@ -1,6 +1,6 @@
-import type { WorkshopCheck } from '../rpg/magic';
-import { CaseCards, strange } from './replay';
-import type { Replay, ReplayProps } from './replay';
+import type { WorkshopCheck } from '../../../rpg/magic';
+import { CaseCards, strange } from '../../replay';
+import type { Replay, ReplayProps } from '../../replay';
 
 const SIZE = 20;
 const says = (check?: WorkshopCheck) => check?.actual === 'True' ? 'Trap' : check?.actual === 'False' ? 'Safe' : 'No answer';

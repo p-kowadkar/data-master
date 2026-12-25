@@ -1,0 +1,14 @@
+{
+  "4.10": {
+    "shortcuts": [
+      "return untied * bytes_per_weight",
+      "return (untied + tied) * 2",
+      "return untied + tied * bytes_per_weight",
+      "return (untied + tied * 2) * bytes_per_weight"
+    ],
+    "alternatives": [
+      "return untied * bytes_per_weight + tied * bytes_per_weight",
+      "total = 0\nfor part in [untied, tied]:\n    total += part * bytes_per_weight\nreturn total"
+    ]
+  }
+}

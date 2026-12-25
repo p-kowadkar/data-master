@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import type { Fixture } from '../workshop/exercises';
-import { CaseCards, numberVerdict, numeric, say, strange } from './replay';
-import type { Replay, ReplayProps } from './replay';
+import type { Fixture } from '../../../workshop/exercises';
+import { CaseCards, numberVerdict, numeric, say, strange } from '../../replay';
+import type { Replay, ReplayProps } from '../../replay';
 
 const TOP = 13;
 const WIDTHS = [48, 60, 66, 62, 56, 64, 58, 62];

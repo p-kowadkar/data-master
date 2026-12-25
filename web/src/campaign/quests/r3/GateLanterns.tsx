@@ -1,7 +1,7 @@
-import type { WorkshopCheck } from '../rpg/magic';
-import type { Fixture } from '../workshop/exercises';
-import { CaseCards, numberVerdict, numeric, say, strange } from './replay';
-import type { Replay, ReplayProps } from './replay';
+import type { WorkshopCheck } from '../../../rpg/magic';
+import type { Fixture } from '../../../workshop/exercises';
+import { CaseCards, numberVerdict, numeric, say, strange } from '../../replay';
+import type { Replay, ReplayProps } from '../../replay';
 
 const EDGE = 5;
 const NUDGE = 0.01;

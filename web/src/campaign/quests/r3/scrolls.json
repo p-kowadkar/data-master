@@ -11,7 +11,8 @@
     "cases": [[[0.9, 0.2], true], [[0.1, 0.7], true], [[0.8, 0.9], false], [[0.3, 0.1], false]],
     "skill": "Hidden neurons",
     "insight": "One neuron draws one straight line across the map. Two neurons draw two, and the traps live in the strip between them. No single line can do that.",
-    "victory": "The crack closes. Every trap on the bridge lights up through the visor, including the stones it had never seen."
+    "victory": "The crack closes. Every trap on the bridge lights up through the visor, including the stones it had never seen.",
+    "scene": "crypt"
   },
   "3.2": {
     "prompt": "The gate is half asleep. A push, where x is above 0, goes straight through. A pull, where x is below 0, gets no answer. Let pulls through too, shrunk by slope. At slope 0.1, a pull of −2 should arrive as −0.2.",
@@ -25,7 +26,8 @@
     "cases": [[[-4, 0.3], -1.2], [[2, 0.3], 2], [[-3, 0.2], -0.6]],
     "skill": "Leaky ReLU",
     "insight": "A lantern goes dark where the response is flat. Flat means a gradient of zero, so a neuron stuck there gets no correction and stops learning. ReLU is flat below zero. Leaky ReLU keeps a small slope there.",
-    "victory": "Five dark lanterns flicker on. The gate feels even the faintest pull now, and its hinges begin to move."
+    "victory": "Five dark lanterns flicker on. The gate feels even the faintest pull now, and its hinges begin to move.",
+    "scene": "gate-pixel"
   },
   "3.3": {
     "prompt": "Light x shines through two crystals and comes out as y = w2 * w1 * x. Nia can only turn the first one, w1. Send her a message: how much does y change for each step she turns it?",
@@ -53,7 +55,8 @@
     "cases": [[[5, [1], 0.25], 3], [[0, [2, 2, 2], 0.25], 1.75], [[2, [0, 4], 0.5], 4]],
     "skill": "The training loop",
     "insight": "Reset, measure, step. PyTorch adds each new gradient to the old one unless you clear it, so a training loop calls zero_grad, then backward, then step. Skip the reset and old batches keep steering the weight.",
-    "victory": "The hammer finds its beat. Wipe, measure, strike. Every blow answers the batch in front of him."
+    "victory": "The hammer finds its beat. Wipe, measure, strike. Every blow answers the batch in front of him.",
+    "scene": "forge-pixel"
   },
   "3.8a": {
     "prompt": "The giant swallows every call for help. A call starts at strength 1, and each stone layer multiplies it by that layer’s gain. Return the first layer, counting from 0, where the call drops below floor. If it never does, return -1.",
@@ -69,7 +72,8 @@
     "cases": [[[[0.05, 0.9], 0.1], 0], [[[0.5, 2, 0.5, 0.5], 0.4], 3], [[[0.7, 0.7, 0.7, 0.3], 0.4], 2]],
     "skill": "Vanishing gradients",
     "insight": "A gradient shrinks the same way on its trip back through a network. Eight layers of 0.2 leave 0.0000026 of it, so the layers at the far end barely learn.",
-    "victory": "Your strike lands on the right stone, and the giant staggers. But every stone below it is still dark, and the call is still stuck."
+    "victory": "Your strike lands on the right stone, and the giant staggers. But every stone below it is still dark, and the call is still stuck.",
+    "scene": "village"
   },
   "3.8": {
     "first": "3.8a",
@@ -84,6 +88,8 @@
     "cases": [[[[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5], true], 1.00390625], [[[0.5, 0.5], false], 0.25], [[[0.5, 0.5], true], 1.25]],
     "skill": "Residual connections",
     "insight": "Adding a layer’s input back to its output gives the gradient a path that no layer can shrink. That’s a residual connection. ResNet used it to train networks more than 100 layers deep, and transformers use it in every block.",
-    "victory": "The call slips past the dark stones and arrives at full strength. The giant kneels, and his layers settle into a staircase. The top step bears the seal from Sage’s notebook."
+    "victory": "The call slips past the dark stones and arrives at full strength. The giant kneels, and his layers settle into a staircase. The top step bears the seal from Sage’s notebook.",
+    "scene": "village",
+    "foe": {"name": "The Vanishing Giant", "art": "giant", "fallen": "giant-stairs"}
   }
 }

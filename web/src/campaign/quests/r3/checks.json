@@ -1,0 +1,93 @@
+{
+  "3.1": {
+    "shortcuts": [
+      "return left != right",
+      "return left + right == 1",
+      "return left + right > 1.5",
+      "return left + right >= 1 and not left + right >= 2",
+      "return True",
+      "return False",
+      "return left > 0.5",
+      "return int(left + right > 0.5) - int(left + right > 1.5)"
+    ],
+    "alternatives": [
+      "return round(left) != round(right)",
+      "return 0.5 < left + right < 1.5",
+      "if left > 0.5:\n    return right <= 0.5\nreturn right > 0.5"
+    ]
+  },
+  "3.2": {
+    "shortcuts": [
+      "return x if x > 0 else 0.1 * x",
+      "return x if x > 0 else -slope * x",
+      "return slope * x",
+      "return x",
+      "return x if x > 0 else -slope",
+      "return tanh(x)"
+    ],
+    "alternatives": [
+      "return max(x, slope * x)",
+      "return x if x >= 0 else x * slope",
+      "return x * (1 if x > 0 else slope)"
+    ]
+  },
+  "3.3": {
+    "shortcuts": [
+      "return w2 * w1 * x / w1",
+      "return w1 * x",
+      "return w2 * w1",
+      "return w2",
+      "return x",
+      "return w2 + x"
+    ],
+    "alternatives": [
+      "return w2 * x",
+      "return x * w2 * 1",
+      "return w2 * (w1 + 1) * x - w2 * w1 * x",
+      "return (w2 * (w1 + 0.001) * x - w2 * w1 * x) / 0.001"
+    ]
+  },
+  "3.7": {
+    "shortcuts": [
+      "grad = 0\nfor target in batches:\n    grad += 2 * (weight - target)\n    weight -= rate * grad\nreturn weight",
+      "for target in batches:\n    grad = 0\n    weight -= rate * grad\n    grad += 2 * (weight - target)\nreturn weight",
+      "for target in batches:\n    weight = target\nreturn weight",
+      "return sum(batches) / len(batches) if batches else weight",
+      "return weight"
+    ],
+    "alternatives": [
+      "for target in batches:\n    weight -= rate * 2 * (weight - target)\nreturn weight",
+      "grad = 0\nfor target in batches:\n    grad += 2 * (weight - target)\n    weight -= rate * grad\n    grad = 0\nreturn weight",
+      "for target in batches:\n    weight = weight + rate * 2 * (target - weight)\nreturn weight"
+    ]
+  },
+  "3.8a": {
+    "shortcuts": [
+      "layer = 0\nfor gain in layer_gains:\n    signal *= gain\n    if signal < floor:\n        return layer\n    layer += 1\nreturn -1",
+      "layer = 0\nfor gain in layer_gains:\n    signal = 1\n    signal *= gain\n    if signal < floor:\n        return layer\n    layer += 1\nreturn -1",
+      "signal = 1\nlayer = 0\nfor gain in layer_gains:\n    signal -= 1 - gain\n    if signal < floor:\n        return layer\n    layer += 1\nreturn -1",
+      "signal = 1\nlayer = 1\nfor gain in layer_gains:\n    signal *= gain\n    if signal < floor:\n        return layer\n    layer += 1\nreturn -1",
+      "low = min(layer_gains)\nreturn layer_gains.index(low) if low < floor else -1",
+      "return 1",
+      "return -1"
+    ],
+    "alternatives": [
+      "signal = 1\nfor i, gain in enumerate(layer_gains):\n    signal = signal * gain\n    if signal < floor:\n        return i\nreturn -1",
+      "signal = 1\nlayer = 0\nwhile layer < len(layer_gains):\n    signal *= layer_gains[layer]\n    if signal < floor:\n        return layer\n    layer += 1\nreturn -1"
+    ]
+  },
+  "3.8": {
+    "shortcuts": [
+      "signal = 1\nfor gain in layer_gains:\n    signal *= gain\nreturn max(signal, int(skip))",
+      "signal = 1\nfor gain in layer_gains:\n    signal *= gain\nreturn 1 if skip else signal",
+      "signal = 1\nfor gain in layer_gains:\n    signal *= gain\nreturn signal + 1",
+      "signal = 1\nfor gain in layer_gains:\n    signal *= gain\nreturn signal * 2 if skip else signal",
+      "return int(skip)"
+    ],
+    "alternatives": [
+      "signal = 1\nfor gain in layer_gains:\n    signal *= gain\nreturn signal + skip",
+      "signal = 1\nfor gain in layer_gains:\n    signal *= gain\nreturn signal + int(skip)",
+      "signal = 1\nfor gain in layer_gains:\n    signal *= gain\nreturn signal + 1 if skip else signal"
+    ]
+  }
+}

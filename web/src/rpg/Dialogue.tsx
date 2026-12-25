@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import type { Reading } from './magic';
 import { Icon } from './Scene';
@@ -15,6 +15,18 @@ export function SpellEditor({ quest, busy, cast, reading, draft, onDraft, inputs
   const rows = quest.starter.split('\n').length;
   const multiLine = rows > 1 || code.includes('\n');
   const example = reading && Object.entries(reading.values)[0];
+  // A code scroll is as tall as its code, including the lines a narrow screen has to wrap.
+  function fit() {
+    const el = input.current;
+    if (!inputs || !el) return;
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 'px';
+  }
+  useLayoutEffect(fit, [code, inputs]);
+  useEffect(() => {
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  });
   function keyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey || (!multiLine && !e.shiftKey))) {
       e.preventDefault();

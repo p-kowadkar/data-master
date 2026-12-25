@@ -19,7 +19,7 @@ export type Cast = { quest: Spell; code: string } | { quest: 'ward'; hidden: num
 export type Reading = { values: Record<string, string | number>; spoken: string; target: string };
 export type Stone = { gems: [number, number]; trap: boolean; score: number; signals: number[] };
 export type Training = { examples: Stone[]; trials: (Stone & { actual: boolean })[]; bridge: Stone[][] };
-export type WorkshopCheck = { ok: boolean; actual?: string; error?: string };
+export type WorkshopCheck = { ok: boolean; actual?: string; value?: unknown; error?: string };
 export type ProjectCheck = WorkshopCheck & { title: string; expected?: string };
 export type Result = { error: string } | { readings: Reading[] } | { roadReadings: RoadReading[] } | Training
   | { checks: WorkshopCheck[] } | { projectChecks: ProjectCheck[] };

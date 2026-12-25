@@ -13,41 +13,70 @@
 .atlas-scene.act-IV::before {
   background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/act-frontier.webp');
 }
-.atlas-scene[data-scene='4.4']::before, .atlas-scene[data-scene='A.4']::before {
+.atlas-scene[data-scene='act-isles']::before {
+  background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/act-isles.webp');
+}
+.atlas-scene[data-scene='act-archive']::before {
+  background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/act-archive.webp');
+}
+.atlas-scene[data-scene='act-city']::before {
+  background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/act-city.webp');
+}
+.atlas-scene[data-scene='act-frontier']::before {
+  background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/act-frontier.webp');
+}
+.atlas-scene[data-scene='coast']::before {
   background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/coast.webp');
 }
-.atlas-scene[data-scene='3.1']::before {
+.atlas-scene[data-scene='crypt']::before {
   background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/crypt.webp');
 }
-.atlas-scene[data-scene='3.2']::before {
+.atlas-scene[data-scene='gate-pixel']::before {
   background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/gate-pixel.webp');
 }
-.atlas-scene[data-scene='3.7']::before {
+.atlas-scene[data-scene='forge-pixel']::before {
   background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/forge-pixel.webp');
 }
-.atlas-scene[data-scene='3.8']::before {
-  background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/village.webp');
-}
-.atlas-scene[data-scene='4.7']::before, .atlas-scene[data-scene='7.3']::before {
+.atlas-scene[data-scene='forge']::before {
   background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/forge.webp');
 }
-.atlas-scene[data-scene='capstone']::before {
+.atlas-scene[data-scene='village']::before {
+  background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/village.webp');
+}
+.atlas-scene[data-scene='bell-inn']::before {
   background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/bell-inn.webp');
 }
-.atlas-scene .atlas-traveler { left: 73%; }
-/* He stands behind the dialogue, so only his upper body fits on the stage. */
-@media (min-width: 741px) {
-  .atlas-scene[data-scene='3.8'] { min-height: max(360px, min(40vh, 24vw)); }
+.atlas-scene[data-scene='bell-road']::before {
+  background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/bell-road.webp');
 }
-.giant { width: calc(var(--size) * 1.4); bottom: -52%; transition: translate .5s; }
-.giant::before { display: none; }
-.giant-body { aspect-ratio: 156 / 168; background: url('../art/giant.webp') center / 100% 100% no-repeat; image-rendering: pixelated; animation: hover-imp 5s ease-in-out infinite; }
-.giant.struck { translate: 0 7%; }
-.giant.struck .giant-body { filter: brightness(.78) saturate(.7); }
-.giant .foe-tag span { transition: transform .5s; }
-.giant.struck .foe-tag span { transform: scaleX(.5); }
-.giant-stairs { left: 74%; width: calc(var(--size) * 1.35); aspect-ratio: 156 / 116; background: url('../art/giant-stairs.webp') center / 100% 100% no-repeat; image-rendering: pixelated; animation: victory .5s both; }
-.atlas-scene[data-scene='3.8'] .atlas-traveler { left: calc(74% - var(--size) * .12); bottom: 44%; width: calc(var(--size) * .85); }
+.atlas-scene[data-scene='bell-camp']::before {
+  background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/bell-camp.webp');
+}
+.atlas-scene[data-scene='capital']::before {
+  background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/capital.webp');
+}
+.atlas-scene[data-scene='archive']::before {
+  background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/archive.webp');
+}
+.atlas-scene[data-scene='gate']::before {
+  background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/gate.webp');
+}
+.atlas-scene[data-scene='expedition-map']::before {
+  background-image: linear-gradient(#080e2320 50%, #080e23 99%), url('../art/expedition-map.webp');
+}
+.atlas-scene .atlas-traveler { left: 73%; }
+/* A boss stands behind the dialogue, so only the upper body fits on the stage. */
+@media (min-width: 741px) {
+  .atlas-scene:has(.foe, .fallen) { min-height: max(360px, min(40vh, 24vw)); }
+}
+.foe { width: calc(var(--size) * 1.4); bottom: -52%; transition: translate .5s; }
+.foe::before { display: none; }
+.foe-body { aspect-ratio: 156 / 168; background: center bottom / contain no-repeat; image-rendering: pixelated; animation: hover-imp 5s ease-in-out infinite; }
+.foe.struck { translate: 0 7%; }
+.foe.struck .foe-body { filter: brightness(.78) saturate(.7); }
+.foe .foe-tag span { transition: transform .5s; }
+.fallen { left: 74%; width: calc(var(--size) * 1.35); aspect-ratio: 156 / 116; background: center bottom / contain no-repeat; image-rendering: pixelated; animation: victory .5s both; }
+.atlas-scene .atlas-traveler.atop { left: calc(74% - var(--size) * .12); bottom: 44%; width: calc(var(--size) * .85); }
 .atlas-scene.restored::after {
   content: '';
   pointer-events: none;
@@ -114,51 +143,6 @@
 .replay-dot { fill: #6af1d6; stroke: #0b1026; stroke-width: .06; }
 .replay-dot.missed { fill: #ffa591; }
 .replay-gap { stroke: #ffa591; stroke-width: .08; stroke-dasharray: .2 .15; }
-.visor-blank { fill: #101730; stroke: #7782ac; stroke-width: .12; stroke-dasharray: .5 .4; }
-.visor-safe { fill: #17485a; }
-.visor-trap { fill: #a8407c; }
-.visor-stone { fill: #fff3c8; stroke: #0b1026; stroke-width: .3; }
-.visor-stone.missed { fill: #ffa591; }
-.visor-stone .visor-focus { fill: none; stroke: #fff; stroke-width: .28; }
-.gate-awake, .gate-asleep { fill: none; stroke: #ffcb6b; stroke-width: .2; stroke-linecap: round; }
-.gate-asleep { stroke: #59658f; stroke-dasharray: .01 .34; }
-.gate-lantern { fill: #171f3d; stroke: #7782ac; stroke-width: .08; }
-.gate-lantern.lit { fill: #ffdc70; stroke: #fff3c0; }
-.gate-glow { fill: #ffad4770; }
-.crystals text, .forge text { fill: #bbcce5; font: 700 7px 'Nunito Sans Variable', sans-serif; text-anchor: middle; }
-.crystals .crystal-value, .forge .forge-value { fill: #fff3c8; font-size: 8px; font-weight: 900; }
-.crystals .crystal-label { text-anchor: start; font-size: 6.4px; }
-.crystal-beam { fill: none; stroke: #ffcb6b; stroke-width: 1.6; }
-.crystal { fill: #17485a; stroke: #6af1d6; stroke-width: 1; }
-.crystal-lamp { fill: #ffdc70; stroke: #fff3c0; stroke-width: .8; }
-.crystal-message { fill: none; stroke: #7782ac; stroke-width: 1.2; stroke-dasharray: 2.5 2; }
-.crystal-message.right { stroke: #6af1d6; stroke-dasharray: none; }
-.crystal-message.missed { stroke: #ffa591; stroke-dasharray: none; }
-.crystals .crystal-note.right { fill: #6af1d6; }
-.crystals .crystal-note.missed, .forge .forge-value.missed { fill: #ffa591; }
-.crystal-bar { stroke: #ffcb6b; stroke-width: 4; }
-.crystal-bar.right { stroke: #6af1d6; }
-.crystal-bar.missed { stroke: #ffa591; }
-.crystals .replay-axis { stroke-width: .5; }
-.forge .replay-goal { stroke-width: 1; }
-.forge .replay-dot { stroke-width: .6; }
-.giant-layers text { fill: #bbcce5; font: 700 7px 'Nunito Sans Variable', sans-serif; text-anchor: middle; }
-.giant-stone { fill: #39416b; stroke: #0b1026; stroke-width: .8; }
-.giant-call { fill: #ffcb6b; }
-.giant-eyes { stroke: #0b1026; stroke-width: 2.6; }
-.giant-layers .giant-strength { fill: #fff3c8; text-anchor: start; font-weight: 900; }
-.giant-layers .giant-strength.faded { fill: #8b97bf; }
-.giant-layers .giant-note { fill: #fff3c8; font-size: 7.5px; }
-.giant-layers .replay-goal { stroke-width: 1; }
-.giant-strike { fill: #6af1d6; }
-.giant-strike.missed { fill: #ffa591; }
-.giant-around { fill: none; stroke: #7782ac; stroke-width: 1.6; stroke-dasharray: 2.5 2; }
-.giant-around.open { stroke: #6af1d6; stroke-dasharray: none; }
-.giant-tip { fill: #7782ac; }
-.giant-tip.open { fill: #6af1d6; }
-.giant-layers .giant-extra.open { fill: #6af1d6; }
-.forge-target { stroke: #ffcb6b; stroke-width: 2.4; }
-.forge-path { fill: none; stroke: #8fa0cc; stroke-width: 1.1; }
 .world-board.spellbook { width: min(92vw, 640px); max-height: 90svh; }
 .world-board details { border-bottom: 1px solid #ffffff22; padding: 9px 0; }
 .world-board summary { cursor: pointer; }
@@ -206,6 +190,7 @@
   .replay.visor figure { width: min(100%, 200px); }
   .repair-won .replay-side { text-align: center; }
   .atlas-expedition .spell-line { position: relative; }
+  .atlas-expedition .spell-line textarea { white-space: pre-wrap; overflow-wrap: anywhere; }
   .atlas-expedition .spell-line > span { display: none; }
   .atlas-expedition .reset-code { position: absolute; bottom: 8px; right: 5px; background: #080d22; }
   .atlas-expedition .quest-hud .location { max-width: 63%; }

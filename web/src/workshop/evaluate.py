@@ -165,6 +165,27 @@ def describe(value, depth=0):
     return "A value of type " + type(value).__name__
 
 
+def plain(value, depth=0):
+    """A bounded, JSON-safe copy of an answer, so a replay can draw it without reading Python's printout."""
+    if value is None or type(value) is bool:
+        return value
+    if type(value) is int:
+        return value if abs(value) <= 10**12 else float(value)
+    if type(value) is float:
+        return value if math.isfinite(value) else str(value)
+    if type(value) is str:
+        return value[:200]
+    if depth >= 4:
+        return None
+    if type(value) in (list, tuple):
+        return [plain(item, depth + 1) for item in value[:64]]
+    if type(value) in (set, frozenset):
+        return sorted((plain(item, depth + 1) for item in list(value)[:64]), key=repr)
+    if type(value) is dict:
+        return {str(key)[:60]: plain(item, depth + 1) for key, item in list(value.items())[:64]}
+    return None
+
+
 def call_solution(program, args):
     budget = 6000
 
@@ -239,7 +260,7 @@ def check_workshop(source, parameters, cases):
         try:
             actual = call_solution(program, args)
             ok = matches(actual, expected)
-            check_results.append({"ok": ok, "actual": describe(actual)[:280]})
+            check_results.append({"ok": ok, "actual": describe(actual)[:280], "value": plain(actual)})
         except (ArithmeticError, IndexError, KeyError, NameError, TypeError, ValueError, RuntimeError, AttributeError) as error:
             check_results.append({"ok": False, "error": str(error)[:180] or type(error).__name__})
 

@@ -148,5 +148,5 @@ def stairs(path):
 
 if __name__ == "__main__":
     out = Path(sys.argv[1])
-    giant(out / "giant.webp")
-    stairs(out / "giant-stairs.webp")
+    giant(out / "foes" / "giant.webp")
+    stairs(out / "foes" / "giant-stairs.webp")

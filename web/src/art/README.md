@@ -41,7 +41,7 @@ The built-in image generation tool produced these original assets. The game uses
 
 `gate-pixel.webp` and `forge-pixel.webp` are cropped from the Attention Route paintings below, reduced to 400 pixels wide with a small palette, and enlarged four times. This matches the pixel characters standing in front of them.
 
-`giant.webp` and `giant-stairs.webp` are drawn by [draw_giant.py](../../tools/draw_giant.py). Run `python tools/draw_giant.py src/art` from `web/` to redraw them. It needs Pillow.
+Boss art lives in `foes/`. `foes/giant.webp` and `foes/giant-stairs.webp` are drawn by [draw_giant.py](../../tools/draw_giant.py). Run `python tools/draw_giant.py src/art` from `web/` to redraw them. It needs Pillow.
 
 ## Attention Route artwork
 

@@ -1,0 +1,63 @@
+.replay.wide { grid-template-columns: minmax(0, 1fr); }
+.replay.wide figure { width: 100%; justify-self: stretch; }
+.replay figure { min-width: 0; }
+.replay figure > * + * { margin-top: 8px; }
+.tone-good { --tone: #6af1d6; --ink: #062a26; }
+.tone-bad { --tone: #ffa591; --ink: #35100c; }
+.tone-warm { --tone: #ffcb6b; --ink: #2e1d00; }
+.tone-cool { --tone: #8fb0ff; --ink: #0b1430; }
+.tone-dim { --tone: #59658f; --ink: #e3e9ff; }
+.tone-plain { --tone: #dfe6ff; --ink: #101735; }
+.kit-name { color: #bbcce5; font-size: .78em; font-weight: 800; overflow-wrap: anywhere; }
+.kit-note { margin: 6px 0 0 !important; font-size: .8em; color: #bbcce5; }
+
+.kit-bars, .kit-lanes { display: grid; gap: 5px; }
+.kit-bar, .kit-lane { display: grid; grid-template-columns: minmax(3.5em, 28%) minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.kit-lane { grid-template-columns: minmax(3.5em, 24%) minmax(0, 1fr); }
+.kit-track { position: relative; height: 15px; background: #0b1230; border: 1px solid #38446e; border-radius: 3px; }
+.kit-bar .kit-track i { position: absolute; top: 0; bottom: 0; background: var(--tone); transition: width .35s, left .35s; }
+.kit-track b { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; background: #fff3c8; }
+.kit-track em { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #7782ac; }
+.kit-value { min-width: 3.4em; font-size: .82em; font-weight: 900; color: #fff3c8; text-align: right; }
+.kit-value small { display: block; font-weight: 600; color: #bbcce5; }
+.kit-lane .kit-track { height: 22px; }
+.kit-lane .kit-track i {
+  position: absolute; top: 1px; bottom: 1px; overflow: hidden; border-radius: 2px; background: var(--tone); color: var(--ink);
+  font: 800 .7em/18px 'Nunito Sans Variable', sans-serif; text-align: center; white-space: nowrap; box-shadow: inset 0 0 0 1px #0b1026;
+}
+.kit-lane .kit-track i.marked { box-shadow: inset 0 0 0 2px #fff; }
+.kit-marks { margin: 2px 0 0 !important; font-size: .76em; color: #bbcce5; }
+
+.kit-tokens { display: grid; gap: 7px; }
+.kit-row { display: grid; gap: 3px; }
+.kit-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.kit-chip {
+  display: inline-grid; justify-items: center; min-width: 26px; max-width: 100%; padding: 4px 7px; border-radius: 5px;
+  background: var(--tone); color: var(--ink); font-size: .82em; font-weight: 900; line-height: 1.2;
+  overflow-wrap: anywhere; white-space: pre-wrap;
+}
+.kit-chip small { font-weight: 700; font-size: .84em; opacity: .85; }
+.kit-chip.tone-dim { background: transparent; border: 1px dashed var(--tone); }
+.kit-chip.marked { box-shadow: 0 0 0 2px #0b1026, 0 0 0 4px #fff3c8; margin: 3px; }
+.kit-empty { font-size: .8em; color: #8b97bf; font-style: italic; }
+
+.kit-matrix { border-collapse: separate; border-spacing: 2px; margin: 0 auto; max-width: 100%; }
+.kit-matrix th { padding: 1px 4px; color: #bbcce5; font-size: .74em; font-weight: 800; overflow-wrap: anywhere; }
+.kit-matrix td { position: relative; min-width: 28px; height: 28px; padding: 2px 4px; text-align: center; border: 1px solid #38446e; border-radius: 3px; }
+.kit-matrix td i { position: absolute; inset: 0; background: var(--tone); }
+.kit-matrix td span { position: relative; font-size: .76em; font-weight: 900; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.kit-matrix td.marked { border: 2px solid #fff3c8; }
+
+.kit-chart, .kit-plane, .kit-flow { display: block; width: 100%; margin: 0 auto; }
+.kit-chart text, .kit-plane text, .kit-flow text { fill: #bbcce5; font: 700 5px 'Nunito Sans Variable', sans-serif; }
+.kit-plane text { font-size: 6.5px; fill: #fff3c8; }
+.kit-axis { fill: none; stroke: #7782ac; stroke-width: .6; }
+.kit-chart .kit-axis-name { fill: #8b97bf; }
+.kit-line { fill: none; stroke: var(--tone); stroke-width: 1.6; stroke-linecap: round; }
+.kit-line.dashed { stroke-dasharray: 3 2.5; }
+.kit-rule { stroke: var(--tone); stroke-width: .8; stroke-dasharray: 2 2; }
+.kit-chart circle, .kit-plane circle, .kit-plane g > path:not(.kit-line), .kit-flow g > path:not(.kit-line) { fill: var(--tone); }
+.kit-chart circle.ring, .kit-plane circle.ring { fill: none; stroke: #fff3c8; stroke-width: 1.2; }
+.kit-node rect { fill: #17214a; stroke: var(--tone); stroke-width: 1.4; }
+.kit-flow .kit-node text { fill: #fff; font-size: 6px; font-weight: 900; }
+.kit-flow .kit-node .kit-sub { fill: #bbcce5; font-size: 4.6px; font-weight: 700; }

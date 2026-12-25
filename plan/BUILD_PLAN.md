@@ -67,17 +67,50 @@ Ship vertical slices that a player can finish. A release starts at a saved desti
 
 **Expedition verification.** The test suite enumerates valid and invalid decisions for 10,808 generated rooms. It completes both routes in each district and both final expedition routes. Manual browser play covered the map, paid costs after a miss, found a hidden cache, cleared both boss phases, reviewed the miss in the Journal, combined the navigator and lookout reports, dispatched a valid crew, and reached the ending of a linked final expedition.
 
-### Neural Territories rebuild
+### Every quest a broken spell
 
-The five story quests in region 3 changed from choices to broken spells with changing cases and a replay of the player's own code.
+All 115 lessons become repairs: the player fixes Python, and a replay shows what their own function did. The two-button choices and slider instruments are removed once nothing uses them.
 
-| Sprint | Quests | Status |
+A repair is finished when:
+
+- The prompt states the exact rule. The starter is a believable mistake that runs, passes some visible cases and fails others.
+- Hidden cases, at least three known shortcuts and one other correct answer are checked by the tests.
+- The replay is built from the player's results, explains the selected case in words and survives errors and strange values.
+- The insight agrees with the source volume, and says so when the puzzle is simpler than current practice.
+- It plays at 360 and 1280 pixels wide without cut-off text or console errors.
+
+| Sprint | Scope | Status |
 | --- | --- | --- |
-| 1 | 3.1 The General’s Visor | Done |
-| 2 | 3.2 The Sleeping Gate, 3.3 A Message Backward, 3.7 The Smith’s Rhythm | Done |
-| 3 | 3.8 The Vanishing Giant in two phases, then a full replay with new and old saves | Done |
+| 1 to 3 | 3.1, 3.2, 3.3, 3.7 and the two-phase 3.8 boss, with a full replay on new and old saves | Done |
+| 4 | Quest folders, shared replay kit, generic spell tests, replay tests, browser player, and 4.10 as the reference quest | Done |
+| 5 | Transformer Empire: 4.1 to 4.4, 4.6 to 4.9 and 4.11 | Next |
+| 6 | Neural side quests: 3.4 to 3.6 and 3.9 to 3.11 | Planned |
+| 7 | Launchpad and Mathematical Isles: 0.1 to 1.6 | Planned |
+| 8 | Machine Learning Lands: 2.1 to 2.8 | Planned |
+| 9 | Language Modeling Reach: 5.1 to 5.8 | Planned |
+| 10 | Alignment Frontier: 6.1 to 6.12 | Planned |
+| 11 | Inference Coast and Efficiency Expanse: 7.1 to 8.7 | Planned |
+| 12 | Retrieval Basin and Multimodal Expanse: 9.1 to 10.9 | Planned |
+| 13 | Evaluation Province and Agent Kingdoms: 11.1 to 11.5 and A.1 to A.10 | Planned |
+| 14 | Frontier Isles: 12.1 to 12.8 | Planned |
+| 15 | A two-phase boss with its own pixel art in every region | Planned |
+| 16 | Finale and ferry return as multi-phase repairs, then removal of the old labs | Planned |
+| 17 | Patrols: rewrite a cleared spell from a blank scroll after a gap | Planned |
+| 18 | Whole-game review: curriculum accuracy, phones, accessibility, old saves and full playthroughs | Planned |
 
-The six side quests in the region keep their current choices for now. Automated browser play covered all five quests at 1280 and 360 pixels wide. It checked the starter, shortcuts, syntax and name errors, an endless loop, hints, draft reload, keyboard casting, old and damaged saves, and Workshop spells carried into the story. A new save then played all 61 story encounters and the finale at both widths. Saves from before the giant, during his fight and after beating him opened in the right place. Sound, a real phone and screen readers still need a check by hand.
+Transformer Empire puzzles that were checked against the Python sandbox before building:
+
+| Quest | Broken spell | Repair |
+| --- | --- | --- |
+| 4.1 The Word Toll | Takes the first vocabulary piece that fits | Take the longest piece that fits, and return None when nothing fits |
+| 4.3 The Backward Procession | Penalizes a score by absolute place | Penalize by distance from the listener, as ALiBi does. Most current models use RoPE, and the insight says so |
+| 4.4 The Silent Lighthouse, phase 1 | Keeps only the value of the loudest score | Blend values with a stable softmax |
+| 4.4 The Silent Lighthouse, phase 2 | Attention without scaling | Divide the dot products by the square root of the key size |
+| 4.9 The Unfinished Oath | Never feeds the new word back | Use each new word as the next input until the stop word or the limit |
+
+Still to check by hand: sound, a real phone, screen readers and whether real players find the clues fair.
+
+**Neural Territories verification.** Automated browser play covered all five quests at 1280 and 360 pixels wide. It checked the starter, shortcuts, syntax and name errors, an endless loop, hints, draft reload, keyboard casting, old and damaged saves, and Workshop spells carried into the story. A new save then played all 61 story encounters and the finale at both widths. Saves from before the giant, during his fight and after beating him opened in the right place. Sound, a real phone and screen readers still need a check by hand.
 
 ### Proposed runtime and saves
 
