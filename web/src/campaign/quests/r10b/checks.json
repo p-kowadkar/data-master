@@ -1,0 +1,66 @@
+{
+  "10.4": {
+    "shortcuts": [
+      "blur = [sum(c) / len(patches) for c in zip(*patches)]\nreturn [[sum(w * x for w, x in zip(row, blur)) for row in weights]] + question",
+      "whole = [sum(c) for c in zip(*patches)]\nreturn [[sum(w * x for w, x in zip(row, whole)) for row in weights]] + question",
+      "return patches + question",
+      "return question + [[sum(w * x for w, x in zip(row, p)) for row in weights] for p in patches]",
+      "return [[sum(w * x for w, x in zip(row, p)) for row in weights] for p in patches]",
+      "return [[sum(w * x for w, x in zip(col, p)) for col in zip(*weights)] for p in patches] + question",
+      "tokens = []\nfor t in [[sum(w * x for w, x in zip(row, p)) for row in weights] for p in patches]:\n    if t not in tokens:\n        tokens.append(t)\nreturn tokens + question",
+      "return [t for t in [[sum(w * x for w, x in zip(row, p)) for row in weights] for p in patches] if any(t)] + question",
+      "return sorted([[sum(w * x for w, x in zip(row, p)) for row in weights] for p in patches]) + question",
+      "return [[sum(w * x for w, x in zip(row, p)) for row in weights] for p in patches[:1]] * len(patches) + question",
+      "return [[[sum(w * x for w, x in zip(row, p)) for row in weights] for p in patches]] + question"
+    ],
+    "alternatives": [
+      "return [[sum(w * x for w, x in zip(row, p)) for row in weights] for p in patches] + question",
+      "tokens = question.copy()\nfor p in reversed(patches):\n    token = []\n    for row in weights:\n        total = 0\n        for k in range(len(p)):\n            total += row[k] * p[k]\n        token.append(total)\n    tokens.insert(0, token)\nreturn tokens",
+      "out = []\nfor i, p in enumerate(patches):\n    out.append([sum(row[k] * p[k] for k in range(len(row))) for row in weights])\nfor q in question:\n    out.append(q)\nreturn out"
+    ]
+  },
+  "10.5": {
+    "shortcuts": [
+      "left = 1 - betas[t]\nreturn [(x - sqrt(1 - left) * e) / sqrt(left) for x, e in zip(noisy, noise)]",
+      "left = 1\nfor b in betas:\n    left *= 1 - b\nreturn [(x - sqrt(1 - left) * e) / sqrt(left) for x, e in zip(noisy, noise)]",
+      "left = 1\nfor b in betas[:t]:\n    left *= 1 - b\nreturn [(x - sqrt(1 - left) * e) / sqrt(left) for x, e in zip(noisy, noise)]",
+      "left = 1 - sum(betas[:t + 1])\nreturn [(x - sqrt(1 - left) * e) / sqrt(left) for x, e in zip(noisy, noise)]",
+      "left = 1\nfor b in betas[:t + 1]:\n    left *= 1 - b\nreturn [x - sqrt(1 - left) * e for x, e in zip(noisy, noise)]",
+      "left = 1\nfor b in betas[:t + 1]:\n    left *= 1 - b\nreturn [(x - (1 - left) * e) / left for x, e in zip(noisy, noise)]",
+      "left = 1\nfor b in betas[:t + 1]:\n    left *= 1 - b\nb = betas[t]\nreturn [(x - b / sqrt(1 - left) * e) / sqrt(1 - b) for x, e in zip(noisy, noise)]",
+      "return [x - e for x, e in zip(noisy, noise)]",
+      "return noisy",
+      "return [x - betas[t] * e for x, e in zip(noisy, noise)]",
+      "left = (1 - betas[0]) ** (t + 1)\nreturn [(x - sqrt(1 - left) * e) / sqrt(left) for x, e in zip(noisy, noise)]",
+      "left = (1 - betas[t]) ** (t + 1)\nreturn [(x - sqrt(1 - left) * e) / sqrt(left) for x, e in zip(noisy, noise)]",
+      "left = 1 - betas[0]\nif t > 0:\n    left *= 1 - betas[t]\nreturn [(x - sqrt(1 - left) * e) / sqrt(left) for x, e in zip(noisy, noise)]",
+      "left = 1\nfor b in betas[:3]:\n    left *= 1 - b\nif t < 2:\n    left = 1\n    for b in betas[:t + 1]:\n        left *= 1 - b\nreturn [(x - sqrt(1 - left) * e) / sqrt(left) for x, e in zip(noisy, noise)]"
+    ],
+    "alternatives": [
+      "left = exp(sum(log(1 - b) for b in betas[:t + 1]))\nreturn [(x - sqrt(1 - left) * e) / sqrt(left) for x, e in zip(noisy, noise)]",
+      "left = 1\nfor i, b in enumerate(betas):\n    if i <= t:\n        left = left * (1 - b)\nout = []\nfor i in range(len(noisy)):\n    x = (noisy[i] - (1 - left) ** 0.5 * noise[i]) / left ** 0.5\n    out.append(max(-1, min(1, x)))\nreturn out",
+      "left = 1\ni = 0\nwhile i <= t:\n    left *= 1 - betas[i]\n    i += 1\nreturn [x / sqrt(left) - e * sqrt((1 - left) / left) for x, e in zip(noisy, noise)]"
+    ]
+  },
+  "10.6": {
+    "shortcuts": [
+      "song = []\nbegin = 0\nfor part in windows:\n    for s, w, ok in part:\n        song.append([begin + s, w if ok else \"?\"])\n    if song:\n        begin = song[-1][0]\nreturn song",
+      "song = []\nfor part in windows:\n    for s, w, ok in part:\n        song.append([s, w if ok else \"?\"])\nreturn song",
+      "song = []\nbegin = 0\nfor part in windows:\n    for s, w, ok in part:\n        song.append([begin + s, w if ok else \"?\"])\n    if part:\n        begin += 30\nreturn song",
+      "song = []\nbegin = 0\nfor part in windows:\n    for s, w, ok in part:\n        song.append([begin + s, w if ok else \"?\"])\n    if part:\n        begin += part[-1][0]\nreturn song",
+      "return [[i * 30 + s, w] for i, part in enumerate(windows) for s, w, ok in part]",
+      "return [[i * 30 + s, w] for i, part in enumerate(windows) for s, w, ok in part if ok]",
+      "song = []\nfor part in windows:\n    for s, w, ok in part:\n        song.append([len(song) * 30 + s, w if ok else \"?\"])\nreturn song",
+      "return [[(i + 1) * 30 + s, w if ok else \"?\"] for i, part in enumerate(windows) for s, w, ok in part]",
+      "return [[s, w if ok else \"?\"] for part in windows for s, w, ok in part]",
+      "return [[i + s, w if ok else \"?\"] for i, part in enumerate(windows) for s, w, ok in part]",
+      "return [[windows.index(part) * 30 + s, w if ok else \"?\"] for part in windows for s, w, ok in part]",
+      "return [[i * 30 + s, w if ok else None] for i, part in enumerate(windows) for s, w, ok in part]",
+      "out = [[i * 30 + s, w if ok else \"?\"] for i, part in enumerate(windows) for s, w, ok in part]\nout.reverse()\nreturn out"
+    ],
+    "alternatives": [
+      "return [[i * 30 + s, w if ok else \"?\"] for i, part in enumerate(windows) for s, w, ok in part]",
+      "song = []\nfor i in range(len(windows)):\n    for entry in windows[i]:\n        at = entry[0] + 30 * i\n        song.append((at, entry[1] if entry[2] else \"?\"))\nreturn song"
+    ]
+  }
+}

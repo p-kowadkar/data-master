@@ -1,0 +1,62 @@
+.r10a-chimes, .r10a-mural, .r10a-choirs, .r10a-pairs { display: block; width: 100%; max-width: 460px; margin-left: auto; margin-right: auto; }
+.r10a-chimes text, .r10a-mural text, .r10a-choirs text, .r10a-pairs text {
+  fill: #dfe6ff; font: 700 5.6px 'Nunito Sans Variable', sans-serif; text-anchor: middle;
+}
+.r10a-chimes .r10a-head, .r10a-mural .r10a-head, .r10a-choirs .r10a-head, .r10a-pairs .r10a-head { fill: #bbcce5; font-weight: 800; }
+.r10a-chimes .r10a-soft, .r10a-mural .r10a-soft, .r10a-choirs .r10a-soft, .r10a-pairs .r10a-soft { fill: #8b97bf; font-size: 5.2px; }
+.r10a-chimes .r10a-small, .r10a-mural .r10a-small, .r10a-choirs .r10a-small { font-size: 5.4px; }
+.r10a-pairs .r10a-end { text-anchor: end; }
+
+.r10a-tile rect { stroke-width: 1; }
+.r10a-open rect { fill: #24406a; stroke: #8fb0ff; }
+.r10a-veiled rect { fill: #4a3712; stroke: #ffcb6b; stroke-dasharray: 2.4 1.4; }
+.r10a-good rect { fill: #0d4a41; stroke: #6af1d6; }
+.r10a-bad rect { fill: #5a241e; stroke: #ffa591; }
+.r10a-gone rect { fill: none; stroke: #ffa591; stroke-dasharray: 2.4 1.4; }
+.r10a-idle rect { fill: #10173a; stroke: #59658f; stroke-dasharray: 2.4 1.4; }
+
+.r10a-mural g > rect { stroke: #0b1026; stroke-width: .6; }
+.r10a-glass rect { fill: #2b3766; }
+.r10a-loose rect { fill: #10173a; }
+.r10a-p0 rect { fill: #3552a8; }
+.r10a-p1 rect { fill: #8f5d17; }
+.r10a-p2 rect { fill: #1f7464; }
+.r10a-p3 rect { fill: #86347f; }
+.r10a-p4 rect { fill: #8c3345; }
+.r10a-p5 rect { fill: #55702a; }
+.r10a-mural .r10a-tag { fill: #fff3c8; font-size: 4.8px; font-weight: 900; text-anchor: start; }
+.r10a-lead { fill: none; stroke: #ffcb6b; stroke-width: 1.8; stroke-linecap: square; }
+
+.r10a-frame { fill: none; stroke: #ffcb6b; stroke-width: 1.2; }
+.r10a-frame.right { stroke: #6af1d6; stroke-width: 1.5; }
+.r10a-frame.missed { stroke: #ffa591; stroke-width: 1.5; stroke-dasharray: 2.6 1.5; }
+
+.r10a-grey { fill: #8d8a9c; }
+.r10a-hue0 { fill: #e0563c; }
+.r10a-hue1 { fill: #4d8fe0; }
+.r10a-hue2 { fill: #f2c94c; }
+.r10a-bird .r10a-beak { fill: #ffcb6b; }
+.r10a-grey .r10a-beak { fill: #c4c1d0; }
+.r10a-bird .r10a-eye { fill: #0b1026; }
+.r10a-tune path { fill: none; stroke: currentColor; stroke-width: .8; }
+.r10a-hue0 { color: #e0563c; }
+.r10a-hue1 { color: #4d8fe0; }
+.r10a-hue2 { color: #f2c94c; }
+
+.r10a-panel { fill: #10173a; stroke: #38446e; stroke-width: .8; }
+.r10a-lit rect, .r10a-unlit rect, .r10a-even rect { stroke: #0b1026; stroke-width: .6; }
+.r10a-lit rect { fill: #8f5d17; }
+.r10a-unlit rect { fill: #17214a; }
+.r10a-even rect { fill: #4a5378; }
+.r10a-choirs .r10a-big { fill: #fff3c8; font-size: 8.6px; font-weight: 900; }
+
+.r10a-score rect { fill: #17214a; stroke: #38446e; stroke-width: .8; }
+.r10a-pairs .r10a-score text { font-size: 6.4px; font-weight: 900; }
+.r10a-tick { fill: none; stroke: #ffcb6b; stroke-width: 1.8; stroke-linecap: round; }
+.r10a-pairs .r10a-claim { fill: #fff3c8; font-size: 6.8px; font-weight: 900; }
+.r10a-pairs .r10a-claim.right { fill: #6af1d6; }
+.r10a-pairs .r10a-claim.missed { fill: #ffa591; }
+.r10a-note { fill: #ffcb6b; color: #ffcb6b; }
+.r10a-note.right { fill: #6af1d6; color: #6af1d6; }
+.r10a-note.missed { fill: #ffa591; color: #ffa591; }
+.r10a-note path { fill: none; stroke: currentColor; stroke-width: 1; }

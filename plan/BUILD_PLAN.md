@@ -90,10 +90,10 @@ A repair is finished when:
 | 9 | Language Modeling Reach: 5.1 to 5.8 | Done |
 | 10 | Alignment Frontier: 6.1 to 6.12 | Done |
 | 11 | Inference Coast and Efficiency Expanse: 7.1 to 8.7 | Done |
-| 12 | Retrieval Basin and Multimodal Expanse: 9.1 to 10.9 | 9.1 to 9.6 done |
+| 12 | Retrieval Basin and Multimodal Expanse: 9.1 to 10.9 | Done |
 | 13 | Evaluation Province and Agent Kingdoms: 11.1 to 11.5 and A.1 to A.10 | Planned |
 | 14 | Frontier Isles: 12.1 to 12.8 | Planned |
-| 15 | A two-phase boss with its own pixel art in every region | Art done. Fights built up to region 9. Left: 10.3, 11.5, A.9 and 12.6 |
+| 15 | A two-phase boss with its own pixel art in every region | Art done. Fights built up to region 10. Left: 11.5, A.9 and 12.6 |
 | 16 | Finale and ferry return as multi-phase repairs, then removal of the old labs | Finale and ferry done. The other labs go with the last region |
 | 17 | Patrols: rewrite a cleared spell from a blank scroll after a gap | Done |
 | 18 | Whole-game review: curriculum accuracy, phones, accessibility, old saves and full playthroughs | Planned |
@@ -135,6 +135,15 @@ Still to check by hand: sound, a real phone, screen readers and whether real pla
 - Part 9, section 9.5 lists instructor among the token-masking libraries, then describes it as prompt, parse and retry.
 - Part 9, section 9.6 dates A-MEM to 2024 and calls it attention-based. It is Xu et al., 2025 (arXiv 2502.12110), a system of linked notes.
 - Part 9, sections 9.4 to 9.6 state figures with no source (90%+ correct tool calls, under 5% retries, near-lossless 10 to 20 times summaries) and call invalid JSON mathematically impossible, which ignores cut-off output.
+- Part 10, section 10.1 calls BYOL contrastive without negatives, against its own definition. A reviewer also says MoCo v3 has no queue and that SimSiam avoids collapse without an EMA target. To confirm.
+- Part 10, section 10.2 says going from 196 to 784 patches quadruples the cost. It is 16 times. Level 2 gives ViT-Ti and ViT-S 12 heads; level 5 has the right 3 and 6.
+- Part 10, section 10.3 divides by tau twice and calls 1/0.07 both temperature and logit scale. A reviewer doubts its level 4 claims on SigLIP, the CLIP variants, DataComp and the EVA-CLIP-18B date. To confirm.
+- Part 10, section 10.4: the projection matrix has the wrong shape, and level 1 puts Gemini in the projector recipe that levels 2 and 4 say it does not use.
+- Part 10, section 10.5 calls latent diffusion 8 times faster per step, then prints a 48 times data-size ratio as the speedup. SNR is not infinite at index 0 in its code.
+- Part 10, section 10.6: only Whisper's second convolution has stride 2, the token count divides by 4 and gets 750 where the text says 1500, the decoder does cross-attend to the encoder, and distil-whisper is a smaller model, not a streaming one.
+- Part 10, sections 10.7 and 10.9 date V-JEPA to 2024 and 2023 and credit Assran. A reviewer found it is Bardes et al., 2024.
+- Part 10, section 10.8 says GPT-4o uses one vocabulary and also that its design is undisclosed, gives two audio codebook sizes, and credits the 2022 Unified-IO with audio and video.
+- Part 10, section 10.9: the two encoders cannot both share weights and be an EMA copy, the loss is smooth L1 in one level and squared L2 in another, mask variety alone cannot prevent collapse, and 49 of 196 patches is 25%, not 50%.
 
 **Quests reviewers called thin or narrower than their CAMPAIGN.md row**, to deepen in sprint 18:
 
@@ -143,8 +152,9 @@ Still to check by hand: sound, a real phone, screen readers and whether real pla
 - Inference Coast: 7.1 takes the roll as an input, 7.2 skips the destination check, 7.3 never compares with an uncached run, 7.4 measures no memory traffic, 7.5 has no new arrivals or memory capacity, 7.7 skips the sampling controls.
 - Efficiency Expanse: 8.1 has no byte budget, 8.2 no dialect test set, 8.3 trains no pupil, and 8.4 models the runtime instead of showing a trace.
 - Retrieval Basin: 9.6 is thin (the guest's last event is the answer, and a Workshop 9.6 spell wins it at once), 9.4 has no timeout or duplicate dispatch, 9.5 no second phrasing, 9.2 no lookup cost.
+- Multimodal Expanse: 10.2 has no shifted picture, 10.3 trains no matcher, 10.4 never asks the witness to decline, and 10.9 teaches the EMA target encoder where the campaign row asks for an ambiguous future, which the lesson does not cover.
 
-**Drawing fixes for sprint 18.** The kit's Chart leaves almost no left margin, so a ring at the first point can cover the y-axis labels, and long negative labels run off the picture. r1b works around it in its own style.css. The kit's case cards also cut list answers to 14 characters, so different wrong answers can read alike, and a very long wrong answer makes a very long message.
+**Drawing fixes for sprint 18.** The kit's Chart leaves almost no left margin, so a ring at the first point can cover the y-axis labels, and long negative labels run off the picture. r1b works around it in its own style.css. The kit's case cards also cut list answers to 14 characters, so different wrong answers can read alike, and a very long wrong answer makes a very long message. A returned NaN shows as the text nan.
 
 **Neural Territories verification.** Automated browser play covered all five quests at 1280 and 360 pixels wide. It checked the starter, shortcuts, syntax and name errors, an endless loop, hints, draft reload, keyboard casting, old and damaged saves, and Workshop spells carried into the story. A new save then played all 61 story encounters and the finale at both widths. Saves from before the giant, during his fight and after beating him opened in the right place. Sound, a real phone and screen readers still need a check by hand.
 

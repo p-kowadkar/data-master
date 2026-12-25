@@ -1,0 +1,57 @@
+{
+  "10.7": {
+    "shortcuts": [
+      "return [i * len(diffs) // k for i in range(k)]",
+      "return list(range(k))",
+      "picked = []\nfor i in range(len(diffs)):\n    if diffs[i] > 0:\n        picked.append(i)\nreturn picked[:k]",
+      "ranked = sorted((d, i) for i, d in enumerate(diffs))\nreturn sorted(i for d, i in ranked[-k:])",
+      "bar = sorted(diffs, reverse=True)[k - 1]\nreturn [i for i, d in enumerate(diffs) if d >= bar]",
+      "bar = sorted(diffs, reverse=True)[k - 1]\nreturn [i for i, d in enumerate(diffs) if d >= bar][:k]",
+      "return sorted(diffs.index(d) for d in sorted(diffs)[-k:])",
+      "ranked = sorted((-d, i) for i, d in enumerate(diffs))\nreturn sorted((i for d, i in ranked[:k]), reverse=True)",
+      "ranked = sorted((-d, i) for i, d in enumerate(diffs))\nreturn [i for d, i in ranked[:k]][::-1]"
+    ],
+    "alternatives": [
+      "picked = []\nfor turn in range(k):\n    best = None\n    for i, d in enumerate(diffs):\n        if i not in picked and (best is None or d > diffs[best]):\n            best = i\n    picked.append(best)\npicked.sort()\nreturn picked",
+      "keep = list(range(len(diffs)))\nwhile len(keep) > k:\n    worst = keep[0]\n    for i in keep:\n        if diffs[i] <= diffs[worst]:\n            worst = i\n    keep.pop(keep.index(worst))\nreturn keep",
+      "bar = sorted(diffs, reverse=True)[k - 1]\nspare = k - sum(1 for d in diffs if d > bar)\nout = []\nfor i, d in enumerate(diffs):\n    if d > bar:\n        out.append(i)\n    elif d == bar and spare > 0:\n        out.append(i)\n        spare -= 1\nreturn out",
+      "left = diffs.copy()\npicked = []\nfor turn in range(k):\n    i = left.index(max(left))\n    picked.append(i)\n    left[i] = -1\npicked.sort()\nreturn picked"
+    ]
+  },
+  "10.8": {
+    "shortcuts": [
+      "for ways in tongues:\n    if ways:\n        return ways[0]\nreturn None",
+      "best = [ways[0] for ways in tongues if ways]\nreturn max(best, key=best.count) if best else None",
+      "fit = set(tongues[0])\nfor ways in tongues:\n    fit &= set(ways)\nreturn fit.pop() if len(fit) == 1 else None",
+      "fit = None\nfor ways in tongues:\n    if ways:\n        if fit is None:\n            fit = set(ways)\n        fit &= set(ways)\nreturn fit.pop() if fit else None",
+      "fit = set()\nfor ways in tongues:\n    fit |= set(ways)\nreturn fit.pop() if len(fit) == 1 else None",
+      "heard = []\nfor ways in tongues:\n    heard += ways\nreturn max(heard, key=heard.count) if heard else None",
+      "heard = []\nfor ways in tongues:\n    heard += ways\ntwice = set(w for w in heard if heard.count(w) > 1)\nreturn twice.pop() if len(twice) == 1 else None",
+      "heard = [ways for ways in tongues if ways]\nif heard:\n    for way in heard[0]:\n        if all(way in ways for ways in heard):\n            return way\nreturn None",
+      "heard = [ways for ways in tongues if ways]\nif not heard:\n    return None\nsmall = heard[0]\nfor ways in heard:\n    if len(ways) < len(small):\n        small = ways\nif len(small) == 1 and all(small[0] in ways for ways in heard):\n    return small[0]\nreturn None",
+      "heard = [set(ways) for ways in tongues if ways]\nif not heard:\n    return None\nfit = heard[-1]\nif len(heard) > 1:\n    fit &= heard[-2]\nreturn fit.pop() if len(fit) == 1 else None"
+    ],
+    "alternatives": [
+      "heard = [ways for ways in tongues if ways]\nif not heard:\n    return None\nfits = [w for w in heard[0] if all(w in ways for ways in heard)]\nif len(fits) == 1:\n    return fits[0]\nreturn None",
+      "heard = [ways for ways in tongues if ways]\nfits = []\nfor way in [\"north\", \"east\", \"south\", \"west\"]:\n    if heard and all(way in ways for ways in heard):\n        fits.append(way)\nreturn fits[0] if len(fits) == 1 else None",
+      "fit = {\"north\", \"east\", \"south\", \"west\"}\nfor ways in tongues:\n    if ways:\n        fit &= set(ways)\nif len(fit) == 1:\n    return fit.pop()\nreturn None"
+    ]
+  },
+  "10.9": {
+    "shortcuts": [
+      "return [tau * slow + (1 - tau) * w for w in online]",
+      "return [sum(online[:i + 1]) / (i + 1) for i in range(len(online))]",
+      "trail = []\nfor w in online:\n    trail.append(slow)\n    slow = tau * slow + (1 - tau) * w\nreturn trail",
+      "trail = []\nlast = slow\nfor w in online:\n    trail.append(tau * last + (1 - tau) * w)\n    last = w\nreturn trail",
+      "return list(online)",
+      "return [slow for w in online]",
+      "trail = []\nfor w in online:\n    slow += 0.1 * (w - slow)\n    trail.append(slow)\nreturn trail",
+      "trail = []\nfor w in online:\n    slow += min(tau, 1 - tau) * (w - slow)\n    trail.append(slow)\nreturn trail",
+      "if tau > 0.5:\n    tau = 1 - tau\ntrail = []\nfor w in online:\n    slow += tau * (w - slow)\n    trail.append(slow)\nreturn trail"
+    ],
+    "alternatives": [
+      "trail = []\nfor w in online:\n    slow = tau * slow + (1 - tau) * w\n    trail.append(slow)\nreturn trail",
+      "trail = [slow]\nfor w in online:\n    trail.append(w + tau * (trail[-1] - w))\nreturn trail[1:]"
+    ]
+  }
+}

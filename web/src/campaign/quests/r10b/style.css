@@ -1,0 +1,36 @@
+.r10b-painting, .r10b-crest, .r10b-song { display: block; width: 100%; }
+.r10b-painting text, .r10b-crest text, .r10b-song text { fill: #bbcce5; font: 700 6px 'Nunito Sans Variable', sans-serif; text-anchor: middle; }
+
+/* 10.4: the painting cut into patches, then the tokens the witness reads. */
+.r10b-patch { fill: #232a4d; stroke: #bbcce5; stroke-width: .6; }
+.r10b-patch.sky { fill: #2d4f86; }
+.r10b-bird { fill: #e2685a; stroke: #0b1026; stroke-width: .7; }
+.r10b-crack { fill: none; stroke: #fff; stroke-width: 1.4; stroke-linejoin: round; }
+.r10b-painting .r10b-strong { fill: #fff3c8; font-weight: 900; }
+.r10b-dabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+.r10b-dabs i { width: 10px; height: 10px; border: 1px solid #7782ac; border-radius: 2px; background: #232a4d; }
+.r10b-dabs i.sky { background: #5a8be0; }
+.r10b-dabs i.bird { background: #e2685a; }
+.r10b-dabs i.cracked { border: 2px solid #fff; }
+
+/* 10.5: the nights of snow above, one column for each paint value below. */
+.r10b-night { fill: #17214a; stroke: #8fb0ff; stroke-width: .8; }
+.r10b-night.later { fill: none; stroke: #59658f; stroke-dasharray: 2 1.5; }
+.r10b-crest .r10b-later { fill: #8b97bf; }
+.r10b-crest .r10b-strong { fill: #fff3c8; font-weight: 900; }
+.r10b-zero { stroke: #7782ac; stroke-width: .7; }
+.r10b-bar { fill: var(--tone); stroke: #0b1026; stroke-width: .6; }
+.r10b-goal { fill: none; stroke: #ffcb6b; stroke-width: 1.4; }
+.r10b-flake { fill: none; stroke: #fff; stroke-width: .8; stroke-linecap: round; }
+.r10b-crest .r10b-want { fill: #ffcb6b; font-weight: 900; }
+.r10b-crest .r10b-mine { fill: var(--tone); font-weight: 900; }
+
+/* 10.6: one line for each window of the song, with your words underneath. */
+.r10b-line { stroke: #38446e; stroke-width: 1.2; }
+.r10b-edge { stroke: #ffcb6b; stroke-width: 1.2; }
+.r10b-wave { stroke: #8fb0ff; stroke-width: 1.3; stroke-linecap: round; }
+.r10b-bell { fill: #ffcb6b; stroke: #0b1026; stroke-width: .5; }
+.r10b-song .r10b-sung { fill: #dfe6ff; font-size: 6.6px; font-weight: 900; }
+.r10b-song .r10b-sung.drowned { fill: #ffcb6b; }
+.r10b-mark { fill: var(--tone); stroke: #0b1026; stroke-width: .5; }
+.r10b-song .r10b-yours { fill: var(--tone); font-size: 6.6px; font-weight: 900; }

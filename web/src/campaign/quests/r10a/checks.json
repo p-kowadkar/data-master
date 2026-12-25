@@ -1,0 +1,74 @@
+{
+  "10.1": {
+    "shortcuts": [
+      "goals = [n for n, m in zip(signal, mask) if m]\nreturn [[None if n in goals else n for n in signal], goals]",
+      "seen = [n for n, m in zip(signal, mask) if not m]\nreturn [seen, [n for n, m in zip(signal, mask) if m]]",
+      "goals = []\nfor i in range(len(signal)):\n    if mask[i]:\n        signal[i] = None\n        goals.append(signal[i])\nreturn [signal, goals]",
+      "return [[None if m else n for n, m in zip(signal, mask)], signal]",
+      "return [[None if m else n for n, m in zip(signal, mask)], [n if m else None for n, m in zip(signal, mask)]]",
+      "return [[0 if m else n for n, m in zip(signal, mask)], [n for n, m in zip(signal, mask) if m]]",
+      "seen = signal.copy()\ngoals = []\nfor i in range(len(signal)):\n    if mask[i]:\n        seen[i] = None\n        goals.append(signal[i])\n        break\nreturn [seen, goals]",
+      "return [signal, []]",
+      "seen = []\ngoals = []\nfor note, hidden in zip(signal, mask):\n    if hidden:\n        seen.append(None)\n        if note not in goals:\n            goals.append(note)\n    else:\n        seen.append(note)\nreturn [seen, goals]",
+      "seen = [None if m else n for n, m in zip(signal, mask)]\nreturn [seen, sorted(n for n, m in zip(signal, mask) if m)]",
+      "seen = [None if m else n for n, m in zip(signal, mask)]\nreturn [seen, list(set(n for n, m in zip(signal, mask) if m))]"
+    ],
+    "alternatives": [
+      "seen = signal.copy()\ngoals = []\nfor i in range(len(signal)):\n    if mask[i]:\n        goals.append(seen[i])\n        seen[i] = None\nreturn [seen, goals]",
+      "goals = []\nfor i, hidden in enumerate(mask):\n    if hidden:\n        goals.append(signal[i])\n        signal[i] = None\nreturn [signal, goals]",
+      "return [[None if m else n for n, m in zip(signal, mask)], [n for n, m in zip(signal, mask) if m]]"
+    ]
+  },
+  "10.2": {
+    "shortcuts": [
+      "out = []\nfor x in range(0, len(image[0]), width):\n    for y in range(0, len(image), width):\n        tile = []\n        for row in image[y:y+width]:\n            tile += row[x:x+width]\n        out.append(tile)\nreturn out",
+      "return [[image[y+j][x+i] for i in range(width) for j in range(width)] for y in range(0, len(image), width) for x in range(0, len(image[0]), width)]",
+      "out = []\nfor y in range(0, len(image), width):\n    for x in range(0, len(image), width):\n        tile = []\n        for row in image[y:y+width]:\n            tile += row[x:x+width]\n        out.append(tile)\nreturn out",
+      "out = []\nfor y in range(0, len(image), width):\n    for x in range(0, len(image[0]), width):\n        tile = []\n        for row in image[y:y+width]:\n            tile.append(row[x:x+width])\n        out.append(tile)\nreturn out",
+      "out = []\nfor row in image:\n    for x in range(0, len(row), width):\n        out.append(row[x:x+width])\nreturn out",
+      "out = []\nfor y in range(0, len(image), width):\n    for x in range(0, len(image[0]), width):\n        out.append(image[y][x:x+width] + image[-1][x:x+width])\nreturn out",
+      "return image"
+    ],
+    "alternatives": [
+      "return [[image[y+i][x+j] for i in range(width) for j in range(width)] for y in range(0, len(image), width) for x in range(0, len(image[0]), width)]",
+      "across = len(image[0]) // width\nout = [[] for i in range(across * (len(image) // width))]\nfor r, row in enumerate(image):\n    for c, pixel in enumerate(row):\n        out[r // width * across + c // width].append(pixel)\nreturn out",
+      "out = []\nfor y in range(0, len(image), width):\n    for x in range(0, len(image[0]), width):\n        out.append([p for row in image[y:y+width] for p in row[x:x+width]])\nreturn out"
+    ]
+  },
+  "10.3a": {
+    "shortcuts": [
+      "n = len(scores)\nreturn sum(log(sum(exp(s) for s in row)) - row[i] for i, row in enumerate(scores)) / n",
+      "n = len(scores)\ncols = list(zip(*scores))\nreturn sum(log(sum(exp(s) for s in col)) - col[i] for i, col in enumerate(cols)) / n",
+      "n = len(scores)\ntotal = 0\nfor side in [scores, list(zip(*scores))]:\n    for i, line in enumerate(side):\n        others = sum(exp(s) for j, s in enumerate(line) if j != i)\n        if others > 0:\n            total += log(others) - line[i]\nreturn total / (2 * n)",
+      "n = len(scores)\nwhole = sum(exp(s) for row in scores for s in row)\nreturn sum(log(whole) - scores[i][i] for i in range(n)) / n",
+      "total = 0\nfor side in [scores, list(zip(*scores))]:\n    for i, line in enumerate(side):\n        total += log(sum(exp(s) for s in line)) - line[i]\nreturn total",
+      "total = 0\nfor side in [scores, list(zip(*scores))]:\n    for i, line in enumerate(side):\n        total += log(sum(exp(s) for s in line)) - line[i]\nreturn total / len(scores)",
+      "n = len(scores)\nreturn sum(exp(row[i]) / sum(exp(s) for s in row) for i, row in enumerate(scores)) / n",
+      "total = 0\nfor side in [scores, list(zip(*scores))]:\n    for i, line in enumerate(side):\n        total += max(line) - line[i]\nreturn total / (2 * len(scores))",
+      "return log(len(scores))"
+    ],
+    "alternatives": [
+      "total = 0\nfor side in [scores, list(zip(*scores))]:\n    for i, line in enumerate(side):\n        odds = [exp(s - max(line)) for s in line]\n        total -= log(odds[i] / sum(odds))\nreturn total / (2 * len(scores))",
+      "lines = list(scores) + list(zip(*scores))\nn = len(scores)\nlosses = [log(sum(exp(s) for s in line)) - line[k % n] for k, line in enumerate(lines)]\nreturn sum(losses) / len(losses)",
+      "def_n = len(scores)\ntotal = 0\nfor i in range(def_n):\n    total -= log(exp(scores[i][i]) / sum(exp(s) for s in scores[i]))\n    total -= log(exp(scores[i][i]) / sum(exp(row[i]) for row in scores))\nreturn total / 2 / def_n"
+    ]
+  },
+  "10.3": {
+    "shortcuts": [
+      "return sum(1 for i, row in enumerate(scores) if row[i] == max(row) and row.count(row[i]) == 1)",
+      "return sum(1 for i, col in enumerate(zip(*scores)) if col[i] == max(col) and col.count(col[i]) == 1)",
+      "cols = list(zip(*scores))\nreturn sum(1 for i, row in enumerate(scores) if row.index(max(row)) == i and cols[i].index(max(cols[i])) == i)",
+      "cols = list(zip(*scores))\nfound = 0\nfor i, row in enumerate(scores):\n    a = row[i] == max(row) and row.count(row[i]) == 1\n    b = row[i] == max(cols[i]) and cols[i].count(row[i]) == 1\n    if a or b:\n        found += 1\nreturn found",
+      "cols = list(zip(*scores))\nfound = 0\nfor i, row in enumerate(scores):\n    if row[i] == max(row) and row.count(row[i]) == 1:\n        found += 1\n    if row[i] == max(cols[i]) and cols[i].count(row[i]) == 1:\n        found += 1\nreturn found",
+      "if len(set(s for row in scores for s in row)) == 1 and len(scores) > 1:\n    return 0\ncols = list(zip(*scores))\nreturn sum(1 for i, row in enumerate(scores) if row[i] == max(row) and row[i] == max(cols[i]))",
+      "cols = list(zip(*scores))\nreturn sum(1 for i, row in enumerate(scores) if row[i] == max(row) and row.count(row[i]) == 1 and row[i] == max(cols[i]))",
+      "return len(scores)",
+      "return sum(1 for i, row in enumerate(scores) if row[i] > 0)"
+    ],
+    "alternatives": [
+      "return sum(1 for i, row in enumerate(scores) if all(row[i] > row[j] and row[i] > scores[j][i] for j in range(len(row)) if j != i))",
+      "cols = list(zip(*scores))\nfound = 0\nfor i, row in enumerate(scores):\n    pair = row[i]\n    col = cols[i]\n    if pair == max(row) and pair == max(col):\n        if row.count(pair) == 1 and col.count(pair) == 1:\n            found += 1\nreturn found",
+      "found = 0\nfor i in range(len(scores)):\n    lost = False\n    for j in range(len(scores)):\n        if j != i and max(scores[i][j], scores[j][i]) >= scores[i][i]:\n            lost = True\n    if not lost:\n        found += 1\nreturn found"
+    ]
+  }
+}
