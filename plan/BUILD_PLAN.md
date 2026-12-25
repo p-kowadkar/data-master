@@ -93,7 +93,7 @@ A repair is finished when:
 | 12 | Retrieval Basin and Multimodal Expanse: 9.1 to 10.9 | Planned |
 | 13 | Evaluation Province and Agent Kingdoms: 11.1 to 11.5 and A.1 to A.10 | Planned |
 | 14 | Frontier Isles: 12.1 to 12.8 | Planned |
-| 15 | A two-phase boss with its own pixel art in every region | Art done, fights pending |
+| 15 | A two-phase boss with its own pixel art in every region | Art done. Fights built up to region 6. Left: 8.3, 9.3, 10.3, 11.5, A.9 and 12.6 |
 | 16 | Finale and ferry return as multi-phase repairs, then removal of the old labs | Finale and ferry done. The other labs go with the last region |
 | 17 | Patrols: rewrite a cleared spell from a blank scroll after a gap | Done |
 | 18 | Whole-game review: curriculum accuracy, phones, accessibility, old saves and full playthroughs | Planned |
@@ -123,6 +123,8 @@ Still to check by hand: sound, a real phone, screen readers and whether real pla
 
 - Near one-word fixes: 1.1, 2.2, 2.5 and 5.5.
 - Missing part of the lesson: 2.4 has no L2 versus weight decay, 5.6 no shipping limit, 5.7 no retry or recovery log, 5.8 no contaminated or mismatched texts.
+
+**Drawing fixes for sprint 18.** The kit's Chart leaves almost no left margin, so a ring at the first point can cover the y-axis labels, and long negative labels run off the picture. r1b works around it in its own style.css.
 
 **Neural Territories verification.** Automated browser play covered all five quests at 1280 and 360 pixels wide. It checked the starter, shortcuts, syntax and name errors, an endless loop, hints, draft reload, keyboard casting, old and damaged saves, and Workshop spells carried into the story. A new save then played all 61 story encounters and the finale at both widths. Saves from before the giant, during his fight and after beating him opened in the right place. Sound, a real phone and screen readers still need a check by hand.
 

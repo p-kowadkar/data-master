@@ -98,6 +98,7 @@ export const wagon: Replay = {
     const at = parting(got, wanted);
     const slip = at < 0 ? 'Yours is not that road'
       : !got.length ? 'Yours goes nowhere'
+        : !wanted.length ? 'Yours still visits ' + stop(got[0])
         : at >= wanted.length ? 'Yours goes on to ' + stop(got[at]) + ' after the last card'
           : at >= got.length ? 'Yours ends before stop ' + (at + 1) + ', ' + wanted[at]
             : 'At stop ' + (at + 1) + ' yours goes to ' + stop(got[at]) + ' instead of ' + wanted[at];

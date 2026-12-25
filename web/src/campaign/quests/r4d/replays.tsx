@@ -2,6 +2,7 @@ import type scrolls from './scrolls.json';
 import { Bars, Frame, answer, num, say, tone, unusable } from '../../kit';
 import type { Replay, ReplayProps } from '../../kit';
 import { firstLine } from './FirstLine';
+import { headScores } from './HeadScores';
 import { oath } from './OathScroll';
 import './style.css';
 
@@ -22,6 +23,7 @@ function Crates(props: ReplayProps) {
 }
 
 export default {
+  '4.9a': headScores,
   '4.9': oath,
   '4.11': firstLine,
   '4.10': {

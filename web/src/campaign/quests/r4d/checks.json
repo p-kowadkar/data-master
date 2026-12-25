@@ -1,4 +1,28 @@
 {
+  "4.9a": {
+    "shortcuts": [
+      "state = states[0]\nscores = {}\nfor word in heads:\n    scores[word] = sum(s * h for s, h in zip(state, heads[word]))\nreturn max(scores, key=scores.get)",
+      "best = \"\"\ntop = None\nfor state in states:\n    for word, vec in heads.items():\n        score = sum(s * h for s, h in zip(state, vec))\n        if top is None or score > top:\n            best, top = word, score\nreturn best",
+      "return max(sum(s * h for s, h in zip(states[-1], vec)) for vec in heads.values())",
+      "best = \"\"\ntop = 0\nfor word, vec in heads.items():\n    score = sum(s * h for s, h in zip(states[-1], vec))\n    if score > top:\n        best, top = word, score\nreturn best",
+      "scores = {}\nfor word, vec in heads.items():\n    size = sqrt(sum(h * h for h in vec))\n    scores[word] = sum(s * h for s, h in zip(states[-1], vec)) / size\nreturn max(scores, key=scores.get)",
+      "scores = {}\nfor word in heads:\n    if word not in oath:\n        scores[word] = sum(s * h for s, h in zip(states[-1], heads[word]))\nreturn max(scores, key=scores.get)",
+      "state = [sum(c) for c in zip(*states[-2:])]\nscores = {}\nfor word in heads:\n    scores[word] = sum(s * h for s, h in zip(state, heads[word]))\nreturn max(scores, key=scores.get)",
+      "state = [0, 0]\nfor i, old in enumerate(states):\n    state = [a + (i + 1) * b for a, b in zip(state, old)]\nscores = {}\nfor word in heads:\n    scores[word] = sum(s * h for s, h in zip(state, heads[word]))\nreturn max(scores, key=scores.get)",
+      "votes = []\nfor state in states:\n    scores = {}\n    for word in heads:\n        scores[word] = sum(s * h for s, h in zip(state, heads[word]))\n    votes.append(max(scores, key=scores.get))\nreturn max(votes, key=votes.count)",
+      "state = [sum(c) for c in zip(*states)]\nscores = {}\nfor word in heads:\n    scores[word] = sum(s * h for s, h in zip(state, heads[word]))\nreturn max(scores, key=scores.get)",
+      "state = min(states)\nscores = {}\nfor word in heads:\n    scores[word] = sum(s * h for s, h in zip(state, heads[word]))\nreturn max(scores, key=scores.get)",
+      "state = min(states, key=sum)\nscores = {}\nfor word in heads:\n    scores[word] = sum(s * h for s, h in zip(state, heads[word]))\nreturn max(scores, key=scores.get)",
+      "state = min(states, key=max)\nscores = {}\nfor word in heads:\n    scores[word] = sum(s * h for s, h in zip(state, heads[word]))\nreturn max(scores, key=scores.get)",
+      "best = \"\"\ntop = None\nfor word, vec in heads.items():\n    score = sum(s * h for s, h in zip(states[-1], vec))\n    if word != oath[-1] and (top is None or score > top):\n        best, top = word, score\nreturn best",
+      "state = [0, 0]\nfor old in states:\n    state = [a / 10 + b for a, b in zip(state, old)]\nscores = {}\nfor word in heads:\n    scores[word] = sum(s * h for s, h in zip(state, heads[word]))\nreturn max(scores, key=scores.get)"
+    ],
+    "alternatives": [
+      "best = \"\"\ntop = None\nfor word, vec in heads.items():\n    score = sum(s * h for s, h in zip(states[-1], vec))\n    if top is None or score > top:\n        best, top = word, score\nreturn best",
+      "pairs = [(sum(s * h for s, h in zip(states[-1], vec)), word) for word, vec in heads.items()]\nreturn max(pairs)[1]",
+      "state = states[len(oath) - 1]\nlogits = [sum(s * h for s, h in zip(state, heads[word])) for word in heads]\ntop = max(logits)\nodds = [exp(x - top) for x in logits]\nreturn list(heads)[odds.index(max(odds))]"
+    ]
+  },
   "4.9": {
     "shortcuts": [
       "out = []\nfor step in range(limit):\n    word = next_word[word]\n    out.append(word)\n    if word == stop:\n        break\nreturn out",
@@ -9,7 +33,8 @@
       "out = []\nfor step in range(limit):\n    if next_word[word] == stop:\n        break\n    out.append(word)\n    word = next_word[word]\nreturn out",
       "out = []\nguess = next_word[word]\nif guess != stop and limit > 0:\n    out.append(guess)\nreturn out",
       "out = []\nfor guess in list(next_word.values()) * limit:\n    if guess == stop or len(out) >= limit:\n        break\n    out.append(guess)\nreturn out",
-      "return [w for w in next_word.values() if w != stop][:limit]"
+      "return [w for w in next_word.values() if w != stop][:limit]",
+      "out = []\nfor step in range(limit):\n    word = next_word[word]\n    if word in [\"END\", \"HALT\", \"STOP\"]:\n        break\n    out.append(word)\nreturn out"
     ],
     "alternatives": [
       "out = [next_word[word]]\nwhile out[-1] != stop and len(out) <= limit:\n    out.append(next_word[out[-1]])\nreturn out[:-1]",

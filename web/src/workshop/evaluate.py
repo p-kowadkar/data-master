@@ -17,17 +17,21 @@ SYNTAX = (
     ast.JoinedStr, ast.FormattedValue,
     ast.Attribute, ast.keyword, ast.BinOp, ast.UnaryOp, ast.BoolOp, ast.Compare,
     ast.Add, ast.Sub, ast.Mult, ast.Div, ast.FloorDiv, ast.Mod, ast.Pow,
+    ast.BitOr, ast.BitAnd, ast.BitXor,
     ast.UAdd, ast.USub, ast.Not, ast.And, ast.Or, ast.Eq, ast.NotEq, ast.Is,
     ast.IsNot, ast.In, ast.NotIn, ast.Gt, ast.GtE, ast.Lt, ast.LtE,
 )
 METHODS = {"add", "append", "count", "discard", "get", "index", "items", "join", "keys",
-           "split", "startswith", "strip", "values", "copy", "pop", "sort", "reverse", "insert"}
+           "split", "startswith", "strip", "values", "copy", "pop", "sort", "reverse", "insert",
+           "union", "intersection", "difference"}
 # A width can ask for gigabytes of padding, so an f-string takes only short, fixed formats.
 FORMAT = re.compile(r"[<>^]?\d{0,2},?(\.\d)?[dfg%]?")
 OPERATIONS = {
     "Add": operator.add, "Sub": operator.sub, "Mult": operator.mul, "Div": operator.truediv,
     "FloorDiv": operator.floordiv, "Mod": operator.mod, "Pow": operator.pow,
+    "BitOr": operator.or_, "BitAnd": operator.and_, "BitXor": operator.xor,
 }
+SETS = (set, frozenset, type({}.keys()), type({}.items()))
 FILENAME = "<workshop>"
 COPIED = (bool, int, float, str, list, tuple, set, frozenset, dict)
 
@@ -40,6 +44,11 @@ def bounded_range(*args):
 
 
 def calculate(name, left, right):
+    if name in {"Sub", "BitOr", "BitAnd", "BitXor"} and type(left) in SETS and type(right) in SETS:
+        result = OPERATIONS[name](left, right)
+        if len(result) > 4096:
+            raise ValueError("Keep combined sequences under 4,096 entries.")
+        return result
     if not all(type(value) in {float, int, bool, str, list, tuple} for value in (left, right)):
         raise ValueError("Use numbers, lists or strings in arithmetic.")
     if name == "Pow":

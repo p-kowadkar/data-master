@@ -19,6 +19,27 @@
       "return [ceil(log(p, 0.5))\n        for p in shares]"
     ]
   },
+  "1.5a": {
+    "shortcuts": [
+      "if turn == warmup:\n    return peak\nif turn < warmup:\n    return peak * turn / warmup\nreturn peak * (1 - turn / total)",
+      "if turn < warmup:\n    up = turn / warmup\n    return peak * up\ndone = turn / total\nreturn peak * (1 - done)",
+      "if turn < warmup:\n    return peak * turn / warmup\ndone = turn / (total - warmup)\nreturn peak * max(0, 1 - done)",
+      "if turn < warmup:\n    return peak * turn / warmup\ndone = (turn - warmup) / total\nreturn peak * (1 - done)",
+      "if turn <= warmup:\n    return peak * turn / warmup\npast = turn - warmup\ndone = past / (total - warmup)\nreturn peak * (1 - done)",
+      "return peak * (total - turn) / total",
+      "if turn < warmup:\n    return peak * turn / warmup\nreturn peak",
+      "if turn < warmup:\n    return peak * (turn + 1) / warmup\nleft = total - turn\nreturn peak * left / (total - warmup)",
+      "up = turn / max(warmup, 1)\ndown = (total - turn) / (total - warmup)\nreturn peak * min(up, down)",
+      "if warmup == 0:\n    return peak * (1 - turn / total)\ngap = abs(turn - warmup)\nreturn peak * max(0, 1 - gap / warmup)",
+      "if turn < warmup:\n    return peak * turn / warmup\nhalf = (total + warmup) / 2\nif turn < half:\n    return peak\nreturn peak * (total - turn) / (total - half)"
+    ],
+    "alternatives": [
+      "if turn >= warmup:\n    left = total - turn\n    return peak * left / (total - warmup)\nreturn peak * turn / warmup",
+      "if turn < warmup:\n    return peak * turn / warmup\ndrop = peak / (total - warmup)\nreturn peak - drop * (turn - warmup)",
+      "up = 1\nif warmup > 0:\n    up = turn / warmup\ndown = (total - turn) / (total - warmup)\nreturn peak * min(up, down)",
+      "if turn <= warmup and warmup > 0:\n    return peak * turn / warmup\ndone = (turn - warmup) / (total - warmup)\nreturn peak - peak * done"
+    ]
+  },
   "1.5": {
     "shortcuts": [
       "path = []\nfor turn in range(turns):\n    slope = 2 * curvature * x\n    if rate >= 1:\n        rate = rate / 2\n    else:\n        x = x - rate * slope\n    path.append(x)\nreturn path",

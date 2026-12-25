@@ -17,6 +17,32 @@
       "won = {land for land, new, old in trials if new < old}\nreturn [g for g in claimed if g not in won]"
     ]
   },
+  "0.5a": {
+    "shortcuts": [
+      "return sorted(n for n in second if first.get(n) != second[n])",
+      "return sorted(n for n in first if n in second and first[n] != second[n])",
+      "names = set(list(first) + list(second))\nreturn sorted(n for n in names if (n in first) != (n in second))",
+      "return sorted(set(list(first) + list(second)))",
+      "names = set(list(first) + list(second))\nreturn sorted(n for n in names if first.get(n, 0) != second.get(n, 0))",
+      "names = set(list(first) + list(second))\nreturn sorted(n for n in names if first.get(n, False) != second.get(n, False))",
+      "diff = [n for n in first if first[n] != second.get(n)]\ndiff += [n for n in second if n not in first]\nreturn diff",
+      "names = list(first) + list(second)\nreturn sorted(n for n in names if first.get(n) != second.get(n))",
+      "diff = []\nfor a, b in zip(first.items(), second.items()):\n    if a != b:\n        diff.append(a[0])\nreturn sorted(diff)",
+      "return [\"version\"]",
+      "return []",
+      "a, b = first, second\nif len(second) > len(first):\n    a, b = second, first\nreturn sorted(n for n in a if a[n] != b.get(n))",
+      "a, b = first, second\nif len(second) >= len(first):\n    a, b = second, first\nreturn sorted(n for n in a if a[n] != b.get(n))",
+      "diff = [n for n in first if first[n] != second.get(n)]\nif not diff:\n    diff = [n for n in second if n not in first]\nreturn sorted(diff)",
+      "diff = [n for n in first if first[n] != second.get(n)]\nif len(second) > len(first):\n    diff += [n for n in second if n not in first]\nreturn sorted(diff)"
+    ],
+    "alternatives": [
+      "diff = [n for n, v in first.items() if (n, v) not in second.items()]\ndiff += [n for n in second if n not in first]\nreturn sorted(diff)",
+      "return sorted(n for n in {*first, *second} if n not in first or n not in second or first[n] != second[n])",
+      "names = set(list(first) + list(second))\nreturn sorted(n for n in names if first.get(n) != second.get(n))",
+      "diff = []\nfor name in {**first, **second}:\n    if name not in first or name not in second:\n        diff.append(name)\n    elif first[name] != second[name]:\n        diff.append(name)\ndiff.sort()\nreturn diff",
+      "diff = {}\nfor name, value in first.items():\n    if name not in second or second[name] != value:\n        diff[name] = True\nfor name in second.keys():\n    if name not in first:\n        diff[name] = True\nreturn sorted(diff)"
+    ]
+  },
   "0.5": {
     "shortcuts": [
       "return sorted(stops)",

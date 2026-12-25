@@ -11,7 +11,7 @@ import unittest
 
 from spell_results import QUESTS, WEB, load_scrolls
 
-from evaluate import check_workshop, explain_syntax
+from evaluate import calculate, check_workshop, explain_syntax
 
 ONLY = [name for name in os.environ.get("QUESTS", "").split(",") if name]
 SCROLLS = load_scrolls()
@@ -118,6 +118,15 @@ class SandboxTests(unittest.TestCase):
         for spec in ("f'{a[0]:999999999}'", "f'{a[0]:.999999f}'", "f'{a[0]:{a[1]}}'"):
             with self.subTest(spec):
                 self.assertIn("short format", self.check("    return " + spec)["error"])
+
+    def test_sets_can_be_combined(self):
+        body = ("    x = set(a)\n    y = {2, 3}\n    x |= y\n    x &= {1, 2, 3}\n"
+                "    both = {'k': 1}.keys() | {'j': 2}.keys()\n"
+                "    return sorted((x - {1}) ^ {9}) + sorted(both.union(y - x).difference(['j']))")
+        self.assertTrue(self.check(body, [2, 3, 9, "k"])["checks"][0]["ok"])
+        self.assertIn("numbers", self.check("    return set(a) - a")["checks"][0]["error"])
+        with self.assertRaisesRegex(ValueError, "4,096"):
+            calculate("BitOr", set(range(4000)), set(range(4000, 5000)))
 
     def test_a_missing_helper_is_named(self):
         self.assertIn("log2", self.check("    return log2(a[0])")["error"])

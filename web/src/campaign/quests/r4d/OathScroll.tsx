@@ -37,12 +37,12 @@ function fault(fixture: Fixture, written: unknown[]) {
   const { start, stop, limit, wanted } = read(fixture);
   const at = written.findIndex((value, i) => value !== wanted[i]);
   if (at >= 0 && at < wanted.length) {
-    return 'Word ' + (at + 1) + ' is ' + word(written[at]) + ', but after ' + word(at ? wanted[at - 1] : start)
+    return 'Your word ' + (at + 1) + ' is ' + word(written[at]) + ', but after ' + word(at ? wanted[at - 1] : start)
       + ' the model predicts ' + word(wanted[at]) + '.';
   }
   if (at >= 0) {
-    if (written[at] === stop && wanted.length < limit) return word(stop) + ' is the stop word, so it stays off the scroll.';
-    return 'Word ' + (at + 1) + ', ' + word(written[at]) + ', should not be there: '
+    if (written[at] === stop && wanted.length < limit) return 'Yours wrote ' + word(stop) + ' as well. The stop word ends the oath but is not part of it.';
+    return 'Your word ' + (at + 1) + ', ' + word(written[at]) + ', should not be there: '
       + (wanted.length >= limit ? 'the cap is ' + limit + '.' : 'the model predicted ' + word(stop) + ' first.');
   }
   return written.length < wanted.length ? 'The scroll stops short. Next comes ' + word(wanted[written.length]) + '.' : '';
@@ -95,7 +95,7 @@ function OathScroll(props: ReplayProps) {
           </g>
         </g>;
       })}
-      {hidden > 0 && <text className="oath-note" x="10" y={top(shown.length + 1) + 6}>+{hidden} more words</text>}
+      {hidden > 0 && <text className="oath-note" x="10" y={top(shown.length + 1) + 6}>+{hidden} more {hidden === 1 ? 'word' : 'words'}</text>}
       {gap && <g className={'oath-gap ' + (check ? 'tone-bad' : 'tone-cool')}>
         <rect x="10" y={top(slot)} width="56" height="11" rx="2" />
         <text className="oath-note" x="35" y={top(slot) + 8}>?</text>

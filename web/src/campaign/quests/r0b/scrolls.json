@@ -26,7 +26,38 @@
     "insight": "A win on one benchmark does not show a win on the ones that never ran, so find the actual comparison in the paper’s tables before you repeat a headline. This puzzle lets a single trial settle a ground. Real claims also need enough samples, a fair baseline and a look for later corrections.",
     "victory": "The Mapmaker’s Footnote now names every ground the trials never backed. The wet cliffs stay uncharted, and Nia takes the old road around them."
   },
+  "0.5a": {
+    "scene": "bell-road",
+    "prompt": "The storm sent one wagon down two different roads. Nia logged the settings of both trips. Return the names of the settings that differ, in alphabetical order. A setting differs if its value changed, or if only one of the two logs has it. No logged value is None.",
+    "nudge": "Cast it as it is and watch the setting that only the second trip wrote down.",
+    "parameters": ["first", "second"],
+    "starter": "def solve(first, second):\n    diff = []\n    for name in first:\n        new = second.get(name)\n        if new != first[name]:\n            diff.append(name)\n    return sorted(diff)",
+    "answer": "def solve(first, second):\n    diff = []\n    for name in first:\n        new = second.get(name)\n        if new != first[name]:\n            diff.append(name)\n    for name in second:\n        if name not in first:\n            diff.append(name)\n    return sorted(diff)",
+    "hints": [
+      "The second trip added a setting called shortcut, and your spell says nothing about it. Your loop takes its names from the first log only, so a new setting is never looked at.",
+      "Keep your loop and add a second one: for name in second, and if name not in first, append it to diff."
+    ],
+    "known": [
+      [[{"seed": 3, "version": 1, "load": 5}, {"seed": 3, "version": 3, "load": 5}], ["version"]],
+      [[{"seed": 7, "version": 1}, {"seed": 7, "version": 1, "shortcut": "yes"}], ["shortcut"]],
+      [[{"seed": 4, "mules": 2}, {"seed": 9}], ["mules", "seed"]]
+    ],
+    "cases": [
+      [[{"load": 6, "seed": 2}, {"seed": 2, "load": 6}], []],
+      [[{}, {"seed": 5, "mules": 2}], ["mules", "seed"]],
+      [[{"version": 1, "load": 4}, {}], ["load", "version"]],
+      [[{"load": 4}, {"load": 4, "seed": 0}], ["seed"]],
+      [[{"rain": false, "seed": 8}, {"seed": 8}], ["rain"]],
+      [[{"version": 1, "load": 3, "seed": 6}, {"version": 3, "seed": 6, "bridge": "old"}], ["bridge", "load", "version"]],
+      [[{"seed": 1, "mules": 4}, {"seed": 1, "mules": 4}], []]
+    ],
+    "skill": "Comparing runs",
+    "insight": "When two runs disagree, compare every setting either one logged, because a newly added one can change a result as much as an edited value. This puzzle rules out None: real configs use it often, and a plain .get() cannot tell it from a missing name. Nothing can compare what was never written down, so record code, data and library versions with every run.",
+    "victory": "Every change between the two trips is pinned down, and the Unrepeatable Storm loses its first hiding place. It answers by flinging Pip’s stop cards into the mud."
+  },
   "0.5": {
+    "first": "0.5a",
+    "foe": {"name": "The Unrepeatable Storm", "art": "storm", "fallen": "storm-fallen"},
     "scene": "bell-road",
     "prompt": "The storm jumbled Pip’s stop cards. Nia’s log records a seed and a toolkit version. She laid the cards in alphabetical order and set state to seed. While cards remain, state becomes (state * 5 + version) % 16, and she takes the card at position state % (cards left), counting from 0. Return the stop names in visiting order.",
     "nudge": "Cast it as it is, then check whether the same log sends the wagon down the same road.",
@@ -52,7 +83,7 @@
     ],
     "skill": "Reproducible runs",
     "insight": "A seed fixes the draws, not the list they are drawn from. File listings, database rows without an ORDER BY and sets can come in another order on another run, so sort or save the order before shuffling, and pin library versions too. Real training can also drift through parallel GPU math, which a seed alone does not fix.",
-    "victory": "The wagon takes the same road twice, and Pip finds his lunch where he left it. Nia pins the log to the seat, and the Twice-Lost Wagon stays found."
+    "victory": "The wagon takes the same road twice, and Pip finds his lunch where he left it. Nia pins the log to the seat, and the Twice-Lost Wagon stays found. With nothing left to scramble, the Unrepeatable Storm blows itself out."
   },
   "0.6": {
     "scene": "bell-camp",

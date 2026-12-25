@@ -27,3 +27,7 @@
 .r1b-slice { fill: var(--tone); stroke: #0b1026; stroke-width: .5; }
 .r1b-suns .r1b-right { fill: #6af1d6; }
 .r1b-suns .r1b-wrong { fill: #ffa591; }
+
+/* Room on the left, so the ring at turn 0 never hides a y value and a long negative one still fits. */
+.r1b-plan .kit-chart { box-sizing: border-box; padding-left: 18px; overflow: visible; }
+.r1b-plan .kit-chart text[text-anchor="end"] { transform: translateX(-2.6px); }

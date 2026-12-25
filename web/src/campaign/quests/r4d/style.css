@@ -1,4 +1,7 @@
 .oath-scroll, .letter-window { display: block; width: 100%; }
+.head-oath .kit-row { justify-items: center; }
+.head-oath .kit-chips { justify-content: center; }
+.head-oath .kit-chip { align-content: center; }
 .oath-scroll text, .letter-window text { fill: var(--ink, #bbcce5); font: 800 6.8px 'Nunito Sans Variable', sans-serif; text-anchor: middle; }
 .oath-scroll rect, .letter-window rect { fill: var(--tone); stroke: #0b1026; stroke-width: .7; }
 .oath-scroll .oath-gap rect { fill: none; stroke: var(--tone); stroke-width: 1; stroke-dasharray: 2.5 2; }

@@ -24,7 +24,34 @@
     "insight": "A share’s surprise in bits is its ideal code length, so counting in nats by mistake can promise a code that cannot exist. Rounding up like this always leaves room for a code that reads only one way, less than one bit above the entropy on average, and Huffman’s method finds the shortest average such a code can have. Mixing up the log base is also a classic way to misreport perplexity.",
     "victory": "The Shortest Warning fits on one strip of bark, and the lookout across the water reads it back without stopping once."
   },
+  "1.5a": {
+    "scene": "act-isles",
+    "prompt": "Something tugs the rope. Wake the winch gently. Return its rate at this turn: a straight climb from 0 at turn 0 to peak at turn warmup, then a straight fall to 0 at turn total. If warmup is 0, turn 0 is already at peak. turn runs from 0 to total, and warmup is less than total.",
+    "nudge": "Cast it as it is and watch what your curve does where the climb should end.",
+    "parameters": ["turn", "peak", "warmup", "total"],
+    "starter": "def solve(turn, peak,\n          warmup, total):\n    if turn < warmup:\n        up = turn / warmup\n        return peak * up\n    done = turn / total\n    return peak * (1 - done)",
+    "answer": "def solve(turn, peak,\n          warmup, total):\n    if turn < warmup:\n        up = turn / warmup\n        return peak * up\n    past = turn - warmup\n    span = total - warmup\n    done = past / span\n    return peak * (1 - done)",
+    "hints": ["The climb is right, but the winch never reaches its peak and runs low on the way down. Look at which turn done starts counting from.", "done should be 0 at turn warmup and 1 at turn total. Make it (turn - warmup) / (total - warmup)."],
+    "known": [
+      [[2, 0.8, 4, 12], 0.4],
+      [[4, 0.8, 4, 12], 0.8],
+      [[10, 0.8, 4, 12], 0.2]
+    ],
+    "cases": [
+      [[0, 0.5, 5, 20], 0.0],
+      [[0, 2, 0, 8], 2.0],
+      [[10, 3, 0, 16], 1.125],
+      [[7, 6, 10, 15], 4.199999999999999],
+      [[13, 5, 10, 15], 2.0],
+      [[18, 0.6, 6, 18], 0.0],
+      [[11, 2, 3, 19], 1.0]
+    ],
+    "skill": "Warmup and decay",
+    "insight": "Warmup holds steps small while Adam’s early statistics are still noisy, and decay later lets the weights settle. Hugging Face’s get_linear_schedule_with_warmup draws this same shape, while large language models more often fall along a cosine curve. Counting the fall from step 0 instead of from the end of warmup keeps the rate from ever reaching its peak, and a quick plot of the schedule shows it.",
+    "victory": "The winch wakes without snapping its rope and eases off right on your plan. Then the Tide Eater heaves up the harbor floor, and the ground turns steeper than any plan allowed for."
+  },
   "1.5": {
+    "first": "1.5a",
     "scene": "act-isles",
     "prompt": "Tame the winch. Each turn, read the slope, 2 × curvature × x, and step rate × slope downhill. If that step would not lower the height, curvature × x², the winch stays put and rate is halved. Return the position after every turn.",
     "nudge": "Cast it as it is and follow the winch step by step, down the valley or out of it.",

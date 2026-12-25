@@ -207,6 +207,10 @@
   .academy-header h1 { font-size: 44px; }
 }
 /* The longest signature has to fit on a small phone. A font under 16px would make iOS zoom in. */
+@media (max-width: 740px) {
+  /* A long boss name slides left instead of running off a narrow screen. */
+  .foe .foe-tag { transform: translateX(min(-50%, calc(25vw - 8px - 100%))); }
+}
 @media (max-width: 375px) {
   .atlas-expedition .spell-line textarea { letter-spacing: -.03em; }
 }
