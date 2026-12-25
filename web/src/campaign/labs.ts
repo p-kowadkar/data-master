@@ -149,17 +149,6 @@ export const labs: Record<string, Lab> = {
         ' wasted covers · ' + loss + ' coins', loss <= 1);
     }),
   },
-  '3.3': {
-    task: 'For y = w₂ × w₁ × x, send the derivative for w₁ down the chain. Compare to a central finite difference.',
-    fields: [field('Return to the first crystal', 'The output y', 'w₂ × x', 'w₁ × x')],
-    check: ([mode]) => [[2, 3, 4], [3, 2, -1], [-2, 4, 5]].map(([x, w1, w2]) => {
-      const y = (w: number) => w2 * w * x;
-      const numerical = (y(w1 + .001) - y(w1 - .001)) / .002;
-      const actual = [y(w1), w2 * x, w1 * x][mode];
-      return row('x, w₁, w₂ = ' + fmtList([x, w1, w2]), fmt(actual) + ' · finite difference ' + fmt(numerical),
-        Math.abs(actual - numerical) < 1e-7);
-    }),
-  },
   '3.8': {
     task: 'Eight layers scale the backward signal by 0.2 each. Make the gradient at the first gate at least 0.1. This toy instrument compares direct routes.',
     fields: [field('Route', 'Eight weak updates in series', 'Direct identity skip around the chain')],

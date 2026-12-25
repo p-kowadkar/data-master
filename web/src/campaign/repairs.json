@@ -12,5 +12,47 @@
     "skill": "Hidden neurons",
     "insight": "One neuron draws one straight line across the map. Two neurons draw two, and the traps live in the strip between them. No single line can do that.",
     "victory": "The crack closes. Every trap on the bridge lights up through the visor, including the stones it had never seen."
+  },
+  "3.2": {
+    "prompt": "The gate is half asleep. A push, where x is above 0, goes straight through. A pull, where x is below 0, gets no answer. Let pulls through too, shrunk by slope. At slope 0.1, a pull of −2 should arrive as −0.2.",
+    "nudge": "Cast it as it is and see which lanterns stay dark. A lantern lights if a small nudge to x changes the gate’s answer.",
+    "starter": "def solve(x, slope):\n    if x > 0:\n        return x\n    return 0",
+    "answer": "def solve(x, slope):\n    if x > 0:\n        return x\n    return slope * x",
+    "hints": [
+      "Look at the last line. It sends 0 for every x that isn’t above 0, so a pull of −1 and a pull of −4 get the same answer.",
+      "Shrink the pull instead of dropping it. Make the last line return slope * x."
+    ],
+    "cases": [[[-4, 0.3], -1.2], [[2, 0.3], 2], [[-3, 0.2], -0.6]],
+    "skill": "Leaky ReLU",
+    "insight": "A lantern goes dark where the response is flat. Flat means a gradient of zero, so a neuron stuck there gets no correction and stops learning. ReLU is flat below zero. Leaky ReLU keeps a small slope there.",
+    "victory": "Five dark lanterns flicker on. The gate feels even the faintest pull now, and its hinges begin to move."
+  },
+  "3.3": {
+    "prompt": "Light x shines through two crystals and comes out as y = w2 * w1 * x. Nia can only turn the first one, w1. Send her a message: how much does y change for each step she turns it?",
+    "nudge": "Cast it as it is. Then compare what your message promised with how far y really moves.",
+    "starter": "def solve(x, w1, w2):\n    signal = w1 * x\n    y = w2 * signal\n    return y",
+    "answer": "def solve(x, w1, w2):\n    message = w2\n    message = message * x\n    return message",
+    "hints": [
+      "The spell sends y itself. Nia needs to know how fast y changes. Try the case where w1 is 0. There y is 0, but turning w1 still moves it.",
+      "Walk backward from y. It changes w2 times as fast as signal, and signal changes x times as fast as w1. Multiply those two."
+    ],
+    "cases": [[[2, 1, 3], 6], [[4, 0, 2], 8], [[0.5, -2, 6], 3]],
+    "skill": "Backpropagation",
+    "insight": "Your message is a gradient. Backpropagation starts at the end and multiplies by each step’s own rate on the way back, w2 and then x. One trip back gives every weight its gradient, without turning each one to see what happens.",
+    "victory": "The message reaches the first crystal. Nia gives it one small turn, and the light lands exactly where you said it would."
+  },
+  "3.7": {
+    "prompt": "Each batch brings the smith a target. His strike should move the weight toward it, using a gradient from that batch alone. His rhythm has two faults.",
+    "nudge": "Cast it as it is and follow the weight, strike by strike.",
+    "starter": "def solve(weight, batches, rate):\n    grad = 0\n    for target in batches:\n        weight -= rate * grad\n        miss = weight - target\n        grad += 2 * miss\n    return weight",
+    "answer": "def solve(weight, batches, rate):\n    for target in batches:\n        grad = 0\n        miss = weight - target\n        grad += 2 * miss\n        weight -= rate * grad\n    return weight",
+    "hints": [
+      "Follow the first trip through the loop. The strike, weight -= rate * grad, lands while grad is still 0. Measure first, then strike.",
+      "Now look at grad on the second trip. += adds to whatever the last batch left behind. Set grad = 0 inside the loop, so every batch starts clean."
+    ],
+    "cases": [[[5, [1], 0.25], 3], [[0, [2, 2, 2], 0.25], 1.75], [[2, [0, 4], 0.5], 4]],
+    "skill": "The training loop",
+    "insight": "Reset, measure, step. PyTorch adds each new gradient to the old one unless you clear it, so a training loop calls zero_grad, then backward, then step. Skip the reset and old batches keep steering the weight.",
+    "victory": "The hammer finds its beat. Wipe, measure, strike. Every blow answers the batch in front of him."
   }
 }

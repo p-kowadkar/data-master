@@ -22,11 +22,27 @@ SHORTCUTS = {
     "3.1": ["return left != right", "return left + right == 1", "return left + right > 1.5",
             "return left + right >= 1 and not left + right >= 2", "return True", "return False",
             "return left > 0.5", "return int(left + right > 0.5) - int(left + right > 1.5)"],
+    # A fixed slope, a pull that flips sign, a slope on both sides, no bend at all.
+    "3.2": ["return x if x > 0 else 0.1 * x", "return x if x > 0 else -slope * x", "return slope * x",
+            "return x", "return x if x > 0 else -slope", "return tanh(x)"],
+    # Dividing y by w1 looks right until the first crystal is at 0.
+    "3.3": ["return w2 * w1 * x / w1", "return w1 * x", "return w2 * w1", "return w2", "return x", "return w2 + x"],
+    # Either bug fixed alone still has to fail.
+    "3.7": ["grad = 0\n    for target in batches:\n        grad += 2 * (weight - target)\n        weight -= rate * grad\n    return weight",
+            "for target in batches:\n        grad = 0\n        weight -= rate * grad\n        grad += 2 * (weight - target)\n    return weight",
+            "for target in batches:\n        weight = target\n    return weight",
+            "return sum(batches) / len(batches) if batches else weight", "return weight"],
 }
 # Different routes to a working spell.
 ALTERNATIVES = {
     "3.1": ["return round(left) != round(right)", "return 0.5 < left + right < 1.5",
             "if left > 0.5:\n        return right <= 0.5\n    return right > 0.5"],
+    "3.2": ["return max(x, slope * x)", "return x if x >= 0 else x * slope", "return x * (1 if x > 0 else slope)"],
+    "3.3": ["return w2 * x", "return x * w2 * 1", "return w2 * (w1 + 1) * x - w2 * w1 * x",
+            "return (w2 * (w1 + 0.001) * x - w2 * w1 * x) / 0.001"],
+    "3.7": ["for target in batches:\n        weight -= rate * 2 * (weight - target)\n    return weight",
+            "grad = 0\n    for target in batches:\n        grad += 2 * (weight - target)\n        weight -= rate * grad\n        grad = 0\n    return weight",
+            "for target in batches:\n        weight = weight + rate * 2 * (target - weight)\n    return weight"],
 }
 
 

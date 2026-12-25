@@ -6,11 +6,11 @@ import type { WorkshopCheck } from '../rpg/magic';
 import type { chime } from '../rpg/music';
 import { pythonValue } from '../workshop/exercises';
 import type { Repair as Scroll } from './repairs';
-import { explainStone, VisorMap, visorSamples } from './VisorMap';
 
 function explainError(error: string) {
   const name = error.match(/name '(\w+)' is not defined/)?.[1];
   if (name === 'true' || name === 'false') return 'Python writes ' + name[0].toUpperCase() + name.slice(1) + ' with a capital letter.';
+  if (error.includes('division by zero')) return 'Your spell divided by zero here.';
   if (name) return 'Sage can’t find anything named “' + name + '”. Check the spelling, or give it a value on an earlier line.';
   // The Workshop writes its own limits as sentences. Python's errors arrive as fragments.
   return /^[A-Z].*\.$/.test(error) ? error : 'Python says ' + error + '.';
@@ -20,6 +20,7 @@ export default function Repair({ id, scroll, draft, onDraft, help, closeHelp, ca
   id: string; scroll: Scroll; draft?: string; onDraft: (code: string) => void; help: number; closeHelp: () => void;
   carried: boolean; won: boolean; onWin: () => void; play: typeof chime; children?: ReactNode;
 }) {
+  const { replay } = scroll;
   const cast = useMagic();
   const alive = useRef(true);
   const outcome = useRef<HTMLDivElement>(null);
@@ -27,10 +28,10 @@ export default function Repair({ id, scroll, draft, onDraft, help, closeHelp, ca
   const [error, setError] = useState('');
   const [checks, setChecks] = useState<WorkshopCheck[]>();
   const [painted, setPainted] = useState<WorkshopCheck[]>();
-  const [selected, select] = useState<number>();
+  const [selected, select] = useState(0);
   const cases = checks ? [...scroll.known, ...scroll.cases] : scroll.known;
-  const [inputs] = cases[selected ?? 0];
-  const check = checks?.[selected ?? 0];
+  const [inputs] = cases[selected];
+  const check = checks?.[selected];
   useEffect(() => {
     alive.current = true;
     return () => { alive.current = false; };
@@ -50,21 +51,23 @@ export default function Repair({ id, scroll, draft, onDraft, help, closeHelp, ca
     const result = await cast({ ...request, cases: [...scroll.known, ...scroll.cases] });
     if (!alive.current) return;
     if ('checks' in result) {
-      // A spell that failed to finish on a stone would fail across the map too.
-      const map = result.checks.some(entry => entry.error) ? undefined
-        : await cast({ ...request, cases: visorSamples.map(sample => [sample, null]) });
+      // A spell that never answers, or never finishes, has nothing more to show.
+      const silent = result.checks.every(entry => entry.error) || result.checks.some(entry => entry.error?.includes('too many steps'));
+      const samples = silent ? undefined : replay.samples?.([...scroll.known, ...scroll.cases]);
+      const map = samples && await cast({ ...request, cases: samples.map(sample => [sample, null]) });
       if (!alive.current) return;
-      const miss = result.checks.findIndex(entry => !entry.ok);
+      const best = replay.showcase ?? 0;
+      const miss = result.checks[best].ok ? result.checks.findIndex(entry => !entry.ok) : best;
       setError('');
       setChecks(result.checks);
       setPainted(map && 'checks' in map ? map.checks : undefined);
-      select(miss < 0 ? undefined : miss);
+      select(Math.max(0, miss));
       play(miss < 0 ? 'clear' : 'miss');
       if (miss < 0) onWin();
     } else {
       setChecks(undefined);
       setPainted(undefined);
-      select(undefined);
+      select(0);
       setError('error' in result ? result.error : 'The spell fizzled. Cast it again.');
       play('miss');
     }
@@ -72,22 +75,22 @@ export default function Repair({ id, scroll, draft, onDraft, help, closeHelp, ca
   }
 
   if (won) return <div className="repair-won" ref={outcome}>
-    <VisorMap cases={cases} checks={checks} painted={painted} />
+    <replay.View cases={cases} checks={checks} painted={painted} selected={replay.showcase ?? 0} />
     {children}
   </div>;
   return <>
     <p>{scroll.prompt}</p>
-    {carried && !checks && <p className="insight">Your Workshop spell is on the scroll. These stones may ask more of it.</p>}
+    {carried && !checks && <p className="insight">Your Workshop spell is on the scroll. This encounter may ask more of it.</p>}
     {help > 0 && (help === 3 ? <pre className="answer">{scroll.answer}</pre> : <p className="insight">{scroll.hints[help - 1]}</p>)}
     <SpellEditor quest={{ id, starter: scroll.starter }} busy={busy} limit={3600}
       inputs={scroll.parameters.map((name, i) => name + ' = ' + pythonValue(inputs[i])).join('\n')}
       cast={attempt} draft={draft ?? scroll.starter} onDraft={onDraft} />
     <div className="repair-outcome" ref={outcome}>
-      <p role="status">{error || (check && checks ? check.error ? explainError(check.error) : <>
-        <strong>{checks.filter(entry => entry.ok).length}/{checks.length} stones read correctly.</strong>{' '}
-        {explainStone(cases[selected ?? 0], check)}
+      <p role="status">{error || (check && checks ? <>
+        {checks.some(entry => !entry.error) && <><strong>{checks.filter(entry => entry.ok).length}/{checks.length} {replay.score}</strong>{' '}</>}
+        {check.error ? explainError(check.error) : replay.explain(selected, cases, checks, painted)}
       </> : scroll.nudge)}</p>
-      <VisorMap cases={cases} checks={checks} painted={painted} selected={selected} select={select} />
+      <replay.View cases={cases} checks={checks} painted={painted} selected={selected} select={select} />
     </div>
   </>;
 }
