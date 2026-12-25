@@ -92,8 +92,8 @@ def bootstrap_ci(scores, n_boot=2000, alpha=0.05):
             float(np.percentile(boot_means, 100 * alpha / 2)),
             float(np.percentile(boot_means, 100 * (1 - alpha / 2))))
 
-scores_500q = rng.integers(0, 2, 500).astype(float)  # 500 questions, binary correct/wrong
-scores_500q[:int(0.72 * 500)] = 1  # 72% accuracy
+scores_500q = np.zeros(500)  # 500 questions, binary correct/wrong
+scores_500q[:int(0.72 * 500)] = 1  # exactly 72% correct
 
 mean, lo, hi = bootstrap_ci(scores_500q)
 print("\nBootstrap CI (500 questions, 72% accuracy, 95% CI):")
@@ -170,11 +170,11 @@ A Transformer has billions of parameters organized into residual stream addition
 
 **Attention analysis**: visualize attention weights to see which tokens attend to which. Famous finding: attention heads specialize -- some track coreference, some track positional patterns, some are "induction heads." Limitation: attention weights don't equal information flow (see gradient attribution for a more principled measure).
 
-**Induction heads**: a two-head circuit implementing the algorithm "find the previous occurrence of the current token, then copy what followed it." Responsible for in-context learning. Identifiable by their attention pattern: a "shifted diagonal" where position p attends to p - n where n is the distance to the previous occurrence of the same token.
+**Induction heads**: a two-head circuit implementing the algorithm "find the previous occurrence of the current token, then copy what followed it." Responsible for in-context learning. Identifiable by their attention pattern: a "shifted diagonal" where position p attends to p - n + 1, the token just after the previous occurrence of the current token, n positions back.
 
 **Superposition**: the linear representation hypothesis says features are represented as linear directions in activation space. With d=768 dimensions and thousands of features, they can't all be orthogonal -- features are superposed (non-orthogonal), causing interference. Sparse features coexist well because their cross-interference is small when most are inactive.
 
-**SAEs (Sparse Autoencoders)**: train an autoencoder with a sparsity penalty (L1 on hidden layer) to decompose activations into interpretable features. Anthropic's "Scaling and evaluating sparse autoencoders" (2024) found 34 million features in Claude Sonnet's residual stream.
+**SAEs (Sparse Autoencoders)**: train an autoencoder with a sparsity penalty (L1 on hidden layer) to decompose activations into interpretable features. Anthropic's "Scaling Monosemanticity" (2024) trained SAEs with up to 34 million features on Claude 3 Sonnet's middle-layer residual stream.
 
 **Activation steering**: add a direction (extracted from contrastive examples) to the residual stream at inference time to shift model behavior without retraining. Example: add the "banana" direction to make the model think about bananas regardless of prompt.
 
@@ -196,8 +196,8 @@ Activation steering: h_steered = h + alpha * v_steer, where v_steer is the mean 
 - **Olah et al., "Zoom In: An Introduction to Circuits" (2020)**: identified concrete circuits in vision CNNs; launched mechanistic interpretability as a field.
 - **Elhage et al., "A Mathematical Framework for Transformer Circuits" (Anthropic, 2021)**: formal analysis of attention-head circuits; introduced induction heads.
 - **Meng et al., "Locating and Editing Factual Associations in GPT" (ROME, 2022)**: causal interventions traced factual knowledge to specific MLP layers.
-- **Bricken et al., "Towards Monosemanticity" (Anthropic, 2023)**: SAEs decompose MLP neurons into monosemantic features; found a "banana" feature responding to banana in multiple modalities.
-- **Templeton et al., "Scaling and Evaluating SAEs" (Anthropic, 2024)**: 34M features in Claude Sonnet; found features for names, places, concepts.
+- **Bricken et al., "Towards Monosemanticity" (Anthropic, 2023)**: SAEs decompose MLP activations into monosemantic features; in a one-layer transformer they found features for Arabic script, DNA sequences, base64 and Hebrew script.
+- **Templeton et al., "Scaling Monosemanticity" (Anthropic, 2024)**: SAEs with up to 34M features on Claude 3 Sonnet; found features for names, places, concepts.
 
 **Common misconception**: "Attention weights show what the model attends to." High attention weight between tokens doesn't mean information flows between them -- it's the value vectors that carry information. An attention head can have high weight but zero-value-norm, making it effectively invisible.
 
@@ -239,12 +239,16 @@ noise = rng.normal(0, 1, (n_samples, d_model)).astype(np.float32)
 activations = noise.copy()
 activations[labels == 1] += 3.0 * sentiment_dir  # embed sentiment
 
-# Probe with and without the relevant direction
-w, b, acc_structured = train_linear_probe(activations, labels)
-shuffled = activations[rng.permutation(n_samples)]
-_, _, acc_shuffled = train_linear_probe(shuffled, labels)
+# Train on the first half, score on the held-out second half
+def held_out_accuracy(x, y, split=n_samples // 2):
+    w, b, _ = train_linear_probe(x[:split], y[:split])
+    return float(np.mean(((x[split:] @ w + b) > 0) == (y[split:] > 0.5)))
 
-print("Linear probing for sentiment in activations:")
+acc_structured = held_out_accuracy(activations, labels)
+shuffled = activations[rng.permutation(n_samples)]  # control: rows no longer match labels
+acc_shuffled = held_out_accuracy(shuffled, labels)
+
+print("Linear probing for sentiment in activations (held-out accuracy):")
 print("  Probe on structured activations: {:.1f}%".format(acc_structured * 100))
 print("  Probe on shuffled (baseline):    {:.1f}%".format(acc_shuffled * 100))
 
@@ -309,7 +313,7 @@ print("  Shift: {:.1f} units in concept direction".format(projection_after - pro
 - Elhage et al., "A Mathematical Framework for Transformer Circuits" (2021)
 - Meng et al., "Locating and Editing Factual Associations in GPT" (ROME, 2022)
 - Bricken et al., "Towards Monosemanticity: Decomposing Language Models With Dictionary Learning" (2023)
-- Templeton et al., "Scaling and evaluating sparse autoencoders" (2024)
+- Templeton et al., "Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet" (2024)
 
 ### Study Materials
 - Anthropic Interpretability research page
@@ -353,7 +357,7 @@ Greedy coordinate gradient (GCG): at each step, compute gradient w.r.t. one-hot 
 
 Debate win probability under perfect judge: if debaters' statements are always verifiable given the full proof, the honest debater always wins, so the judge's decision equals the ground truth. In practice, judges are imperfect -- debate's advantage degrades with judge capability.
 
-Calibration on safety evaluations: a safety classifier with 95% recall and 98% precision at a threshold -- at scale (10M queries/day), 2% FPR = 200,000 false blocks per day. Safety tradeoffs are calibration problems at high throughput.
+Calibration on safety evaluations: precision is not the false positive rate. A classifier with 95% recall and 98% precision, at 10M queries/day of which 0.1% are harmful, catches 9,500 and wrongly blocks about 193 benign queries (FPR about 0.002%). A 2% FPR would be a far worse classifier: about 200,000 false blocks per day. Safety tradeoffs are calibration problems at high throughput.
 
 ### L4 -- Research & History
 - **Constitutional AI (Anthropic, 2022)**: critique-revise loop guided by a written constitution; reduced RLHF's reliance on human feedback for safety.
@@ -491,7 +495,7 @@ Mitigation: RAG (ground answers in retrieved documents), chain-of-thought (force
 
 **Calibration**: a perfectly calibrated model has accuracy equal to confidence. Reliability diagram: bin predictions by confidence [0.1,0.2), [0.2,0.3), ..., plot mean accuracy in each bin. Expected Calibration Error (ECE) = weighted average |accuracy - confidence| per bin.
 
-**Bias**: systematic performance disparities across demographic groups. Measurement: compare accuracy on subsets defined by race, gender, age. Demographic parity: P(y=1 | A=0) = P(y=1 | A=1). Equalized odds: additionally requires P(y=1 | Y=1, A=0) = P(y=1 | Y=1, A=1).
+**Bias**: systematic performance disparities across demographic groups. Measurement: compare accuracy on subsets defined by race, gender, age. Demographic parity: P(y=1 | A=0) = P(y=1 | A=1). Equalized odds is a different criterion, not an add-on: it asks for equal true positive rates, P(y=1 | Y=1, A=0) = P(y=1 | Y=1, A=1), and equal false positive rates, P(y=1 | Y=0, A=0) = P(y=1 | Y=0, A=1).
 
 The tension: reducing ECE (better calibration) and reducing bias (demographic parity) can conflict with maximizing accuracy. Choosing which constraint to optimize is a values decision, not a technical one.
 
@@ -504,7 +508,7 @@ ECE = sum_{b=1}^{B} (n_b / n) * |acc(b) - conf(b)|
 
 where acc(b) = fraction correct in bin b, conf(b) = mean confidence in bin b, n_b = samples in bin b.
 
-Temperature scaling for calibration: replace softmax logits z with z/T; find T that minimizes NLL on a held-out validation set. Lowers confidence without changing predictions. Simple and effective.
+Temperature scaling for calibration: replace softmax logits z with z/T; find T that minimizes NLL on a held-out validation set. It never changes the predicted class: T > 1 lowers confidence (the usual fix for an overconfident model), T < 1 raises it. Simple and effective.
 
 Demographic parity gap: DP_gap = |P(Y_hat=1 | A=0) - P(Y_hat=1 | A=1)|. Zero = perfect parity.
 
@@ -649,7 +653,7 @@ If a student submits an essay, how do you know if a human or an LLM wrote it? AI
 ### L2 -- Engineer's Model
 **Kirchenbauer et al. watermarking**: before sampling each token, hash the previous token to generate a pseudorandom "red/green" partition of the vocabulary (green = fraction gamma of tokens). Sample with a bias: add delta to all green token logits before softmax. A text with T tokens has a z-score test: count green tokens, compare to the expected count T*gamma under the null. Above threshold -> watermarked.
 
-**Robustness limitations**: paraphrasing the watermarked text removes the watermark. Filling in tokens from a non-watermarked model breaks the hash chain. Synonym substitution at 30% of tokens usually destroys detectability.
+**Robustness limitations**: paraphrasing weakens the watermark but does not reliably remove it -- Kirchenbauer et al.'s follow-up study found it still detectable after strong paraphrasing, given enough text, though repeated paraphrasing can lower detection much further (Sadasivan et al.). Filling in tokens from a non-watermarked model breaks the hash chain at those points. Synonym substitution at 30% of tokens can push a 100-token passage below threshold, as in L5; longer passages give the test more to work with.
 
 **AI-text classifiers**: OpenAI's text classifier, GPTZero, Originality.ai all use supervised learning on human vs. LLM distributions. Problems: low true positive rate at low false positive rate, especially on short texts, non-native English, and technical writing which resembles LLM output.
 
@@ -664,13 +668,13 @@ z = (|green(T)| - gamma * T) / sqrt(T * gamma * (1 - gamma))
 
 Under null (no watermark), each token is independently green with probability gamma, so |green(T)| ~ Binomial(T, gamma), and z ~ N(0,1) for large T.
 
-Decision threshold: reject null (call it watermarked) if z > z_alpha. At z_alpha = 4.0: false positive rate < 0.003% (far right tail of normal). Detection rate depends on text length and delta (bias strength).
+Decision threshold: reject null (call it watermarked) if z > z_alpha. At z_alpha = 4.0: false positive rate about 0.0032% (far right tail of normal). Detection rate depends on text length and delta (bias strength).
 
 Expected green proportion under watermark: gamma + (1-gamma) * F(delta, temperature) where F is the softmax-scaling function. For delta=2.0 and temperature=1.0, F ~ 0.3, so green proportion ~ 0.5 + 0.5*0.3 = 0.65 instead of 0.5 for gamma=0.5.
 
 ### L4 -- Research & History
 - **Kirchenbauer et al., "A Watermark for LLMs" (2023)**: statistical watermarking via red-green vocabulary split; publicly available code.
-- **Zhao et al., "Provably Robust Watermarking" (2023)**: game-theoretically robust watermarking; proves lower bound on spoofing difficulty.
+- **Zhao et al., "Provable Robust Watermarking" (2023)**: one fixed green list for all tokens (Unigram-Watermark); proves guarantees on text quality, detection errors and robustness to a bounded number of edits.
 - **OpenAI text classifier (2023)**: shut down due to low accuracy; false positive rates too high for practical use.
 - **C2PA (Coalition for Content Provenance and Authenticity)**: industry standard for metadata-based image provenance; adopted by Adobe, Microsoft, OpenAI.
 - **AI Act (EU, 2024)**: requires disclosure of AI-generated content; drives demand for watermarking and detection.
@@ -766,7 +770,7 @@ for pct_changed in [0.0, 0.1, 0.2, 0.3, 0.5]:
 print("\nAI-text detector limitations:")
 limitations = [
     ("Short texts (<100 tokens)",      "Low statistical power, high FPR"),
-    ("Paraphrased WM text",            "Destroys hash chain, undetectable"),
+    ("Paraphrased WM text",            "Weaker signal, needs more tokens"),
     ("Non-native English human text",  "Resembles LLM, high false positive"),
     ("Domain-specific technical text", "Dense / formulaic, confused as AI"),
     ("Adversarial human mimicry",      "Humans can write like LLMs intentionally"),
@@ -777,7 +781,7 @@ for limitation, issue in limitations:
 
 ### Papers
 - Kirchenbauer et al., "A Watermark for Large Language Models" (2023)
-- Zhao et al., "Provably Robust Watermarking for AI-Generated Text" (2023)
+- Zhao et al., "Provable Robust Watermarking for AI-Generated Text" (2023)
 - Sadasivan et al., "Can AI-Generated Text be Reliably Detected?" (2023) -- spoiler: sometimes no.
 - C2PA specification (c2pa.org)
 
@@ -788,7 +792,7 @@ for limitation, issue in limitations:
 
 ### Common Misconceptions
 - "Watermarking is the same as AI-text detection" -- watermarking is a proactive embedding scheme; detection is a forensic classifier. They solve different problems with different threat models.
-- "Removing the watermark requires knowing the secret key" -- paraphrasing attacks work without the key; they destroy the watermark by breaking the hash chain, not by decoding it.
+- "Removing the watermark requires knowing the secret key" -- paraphrasing attacks need no key; they weaken the watermark by breaking the hash chain, not by decoding it. Weakened is not gone: with enough text it can often still be detected.
 
 ### Read Next
 - 11.1 Evaluation (related question: how do we evaluate provenance detection quality?)

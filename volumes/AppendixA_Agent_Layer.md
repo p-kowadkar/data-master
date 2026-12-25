@@ -23,7 +23,7 @@ Think of every technique as a trade: what it buys vs what it costs.
 
 **Chain-of-thought (CoT)**: ask the model to "think step by step" before answering, or show few-shot examples that include reasoning traces. Buys large gains on multi-step arithmetic, logic, and symbolic tasks, because it lets the model externalize intermediate state into the token stream (its only working memory). Costs latency and tokens, and the visible reasoning is not guaranteed to be a faithful account of the computation.
 
-**Self-consistency**: run CoT many times at non-zero temperature to get diverse reasoning paths, then majority-vote the final answers. Buys accuracy above single-sample CoT *when each sample is more right than wrong*. Costs N times the compute. This is the L5 node -- the vote beats the single sample exactly when per-sample accuracy clears 0.5, and the margin shrinks as sampling noise rises.
+**Self-consistency**: run CoT many times at non-zero temperature to get diverse reasoning paths, then majority-vote the final answers. Buys accuracy above single-sample CoT *when the right answer comes up more often than any single wrong one*. Costs N times the compute. This is the L5 node -- it puts every error on one wrong answer, so there the vote beats the single sample exactly when per-sample accuracy clears 0.5, and the margin shrinks as sampling noise rises.
 
 **Decomposition**: break a hard problem into ordered sub-problems and solve them in sequence, feeding each answer into the next. Least-to-most prompting is the canonical form: first prompt the model to list sub-questions, then solve them easiest-first. Buys reliability on problems too compositional for one shot; costs multiple round-trips and a planning step that can itself be wrong.
 
@@ -65,7 +65,7 @@ Why the vote helps -- the binary case. Suppose each independent sample is correc
 P(vote correct) = sum_{j > N/2} C(N, j) * p^j * (1-p)^(N-j)
 ```
 
-By the law of large numbers this tends to 1 if p > 0.5 and to 0 if p < 0.5 as N grows. That is the whole story: voting is a confidence amplifier above the p = 0.5 threshold and a confidence *destroyer* below it. With more than two plausible answers the threshold drops below 0.5 (you only need a plurality), which is why self-consistency works in practice on open-ended math where the wrong mass is scattered.
+By the law of large numbers this tends to 1 if p > 0.5 and to 0 if p < 0.5 as N grows. That is the whole story: voting is a confidence amplifier above the p = 0.5 threshold and a confidence *destroyer* below it. With the wrong mass split across several answers the threshold drops below 0.5 (you only need a plurality), which is why self-consistency works in practice on open-ended math where the wrong mass is scattered.
 
 Temperature enters through p itself. Sampling temperature tau rescales logits z -> z / tau before the softmax:
 
@@ -73,7 +73,7 @@ Temperature enters through p itself. Sampling temperature tau rescales logits z 
 p_i(tau) = softmax(z_i / tau) = exp(z_i / tau) / sum_j exp(z_j / tau)
 ```
 
-Low tau sharpens toward greedy (less diversity, paths correlate -- the vote learns little new); high tau flattens the distribution (more diversity but each sample is noisier, so per-sample accuracy p drops toward chance). The L5 code models exactly this: it sweeps per-sample accuracy and a noise term standing in for temperature, and shows the vote's edge over a single sample peaking and then collapsing.
+Low tau sharpens toward greedy (less diversity, paths correlate -- the vote learns little new); high tau flattens the distribution (more diversity but each sample is noisier, so per-sample accuracy p drops toward chance). The L5 code models exactly this: it sweeps per-sample accuracy, then a noise term standing in for temperature, and shows the vote's edge over a single sample shrinking as that noise rises.
 
 Reflection and ReAct are not single-distribution tricks -- they are loops, each step re-conditioning on accumulated text. ReAct's state at step t is c_t = [c_0 ; (thought_1, action_1, obs_1) ; ... ; obs_{t-1}], and the policy emits the next thought-action pair from c_t. Reflexion adds a memory term: after a failed trajectory it appends a self-generated lesson l to the context, so the next attempt conditions on c_0 plus l.
 
@@ -106,8 +106,8 @@ rng = np.random.default_rng(42)
 # and we show how raising sampling temperature (more noise) erodes p and the gain.
 
 N_SAMPLES = 15                # CoT paths drawn per question (the vote budget)
-N_QUESTIONS = 4000            # Monte Carlo questions per setting
-N_CHOICES = 5                 # correct answer + 4 plausible distractors
+N_QUESTIONS = 40000           # Monte Carlo questions per setting
+N_CHOICES = 2                 # correct answer + the one dominant wrong answer
 
 
 def vote_accuracy(p_correct, n_samples, n_questions):
@@ -165,8 +165,8 @@ for noise in [0.0, 0.2, 0.4, 0.6, 0.8]:
     print("{:>8.1f} {:>14.3f} {:>14.3f} {:>+10.3f}".format(
         noise, p_eff, voted, gain))
 print("-> low noise: diverse-but-accurate paths well above 0.5, vote wins big.")
-print("-> high noise: each path nears chance, p slides under 0.5, and the")
-print("   vote's edge collapses -- then flips negative as it locks in errors.")
+print("-> high noise: each path nears a coin flip and the vote's edge shrinks")
+print("   toward zero. p stays above 0.5, so the edge never turns negative.")
 ```
 
 ### Papers
@@ -187,7 +187,7 @@ print("   vote's edge collapses -- then flips negative as it locks in errors.")
 
 ### Common Misconceptions
 - **"Prompting can fix a missing capability."** It cannot. Prompting only re-conditions an existing distribution -- it surfaces and steers capabilities the model already has. If the base model cannot do the task at any temperature, no prompt phrasing will conjure it; that is a training or retrieval problem, not a prompt problem.
-- **"More samples always make self-consistency better."** Only when per-sample accuracy is above the (plurality) threshold. Below it, the majority vote *amplifies the wrong answer* -- more samples make it more confidently wrong, as the L5 sweep shows. And the gains saturate fast; the jump from N=1 to N=10 dwarfs N=40 to N=80.
+- **"More samples always make self-consistency better."** Only when per-sample accuracy is above the (plurality) threshold. Below it, the majority vote *amplifies the wrong answer* -- more samples make it more confidently wrong, as the first L5 table shows. And the gains saturate fast; the jump from N=1 to N=10 dwarfs N=40 to N=80.
 - **"Chain-of-thought shows you how the model actually reasoned."** The visible trace is optimized to produce the right final token, not to be a faithful log of the internal computation. Treat CoT as a performance-boosting scratchpad, not as an explanation you can trust for safety or auditing.
 
 ### Read Next
@@ -203,7 +203,7 @@ print("   vote's edge collapses -- then flips negative as it locks in errors.")
 *Verified June 2026.*
 
 ### L1 -- 5-Minute Intuition
-Prompt engineering is about wording a single question well. Context engineering is the bigger discipline of deciding *what goes into the context window at all* -- and just as importantly, what stays out. Andrej Karpathy coined the term in June 2025, calling it "the delicate art and science of filling the context window with just the right information for the next step." His mental picture: the LLM is the CPU, and the context window is its RAM -- the limited working memory the model gets to compute over. You do not dump your whole hard drive into RAM, and you do not dump your whole knowledge base into the context window. The job is curation under a hard budget. Gartner went so far as to call 2026 "the year of context." The one big idea: model quality is increasingly bottlenecked not by the weights but by what you choose to load into working memory for each step.
+Prompt engineering is about wording a single question well. Context engineering is the bigger discipline of deciding *what goes into the context window at all* -- and just as importantly, what stays out. Andrej Karpathy popularized a term already in use when he backed it in June 2025, calling it "the delicate art and science of filling the context window with just the right information for the next step." His mental picture: the LLM is the CPU, and the context window is its RAM -- the limited working memory the model gets to compute over. You do not dump your whole hard drive into RAM, and you do not dump your whole knowledge base into the context window. The job is curation under a hard budget. Gartner went so far as to call 2026 "the year of context." The one big idea: model quality is increasingly bottlenecked not by the weights but by what you choose to load into working memory for each step.
 
 ### L2 -- Engineer's Model
 **The OS metaphor (Karpathy, June 2025)**: treat the model like an operating system. The weights are fixed silicon (the CPU). The context window is RAM -- scarce, fast, and the only thing the CPU can actually operate on. Everything else (vector DBs, files, prior turns, tool outputs) is "disk" that you page into RAM on demand. Good context engineering is good memory management.
@@ -245,7 +245,7 @@ is the integral of recall(p) over the filled span, not the raw token count.
 
 ### L4 -- Research & History
 - **Liu et al., "Lost in the Middle" (2023, arXiv 2307.03172)**: showed LLM performance on multi-document QA and key-value retrieval is U-shaped in the position of the relevant info -- strong when it sits at the start or end of the context, markedly worse when buried in the middle. The empirical bedrock for why position, not just inclusion, matters.
-- **Karpathy coins "context engineering" (June 2025)**: frames it as the art of filling the window with the right info for the next step; popularizes the LLM-as-CPU / context-as-RAM OS metaphor. Shifts industry vocabulary from "prompt engineering" to "context engineering."
+- **Karpathy backs "context engineering" (June 2025)**: endorses a term already in use ([Shopify's Tobi Lütke had praised it days earlier](https://simonwillison.net/2025/Jun/27/context-engineering/)), frames it as the art of filling the window with the right info for the next step; popularizes the LLM-as-CPU / context-as-RAM OS metaphor. Shifts industry vocabulary from "prompt engineering" to "context engineering."
 - **LangChain "Context Engineering for Agents" (2025)**: formalizes the Write / Select / Compress / Isolate taxonomy as the working framework practitioners use to reason about agent memory. Source: blog.langchain.com/context-engineering-for-agents (verified June 2026).
 - **LangChain 1.0 middleware (2025)**: ships first-class hooks for context-engineering control, so assembly logic is a configurable layer rather than ad-hoc string plumbing. Docs: docs.langchain.com/oss/python/langchain/context-engineering (verified June 2026).
 - **Gartner declares 2026 "the year of context"**: signals the move from clever single prompts to context as durable infrastructure. See thecontextgraph.co/memos/context-engineering-2026-from-tweet-to-infrastructure (verified June 2026).
@@ -263,11 +263,11 @@ rng = np.random.default_rng(42)
 # easiest to retrieve when it sits at the start or end of the
 # context, hardest when buried in the middle.
 # ---------------------------------------------------------------
-def recall_curve(pos, base=0.55, amp=0.42, primacy_w=0.80):
+def recall_curve(pos, base=0.55, amp=0.42, u_weight=0.80):
     """pos in [0,1]; U-shaped: parabola (both ends) + mild start bias."""
     parabola = (2.0 * pos - 1.0) ** 2          # 1 at ends, 0 at middle
     primacy = np.maximum(0.0, 1.0 - pos)        # extra lift near the start
-    return base + amp * (primacy_w * parabola + (1.0 - primacy_w) * primacy)
+    return base + amp * (u_weight * parabola + (1.0 - u_weight) * primacy)
 
 positions = np.linspace(0.0, 1.0, 11)
 # add small seeded measurement noise so it reads like an experiment
@@ -488,10 +488,10 @@ def act(action):
 # ---- The "LLM" policy: deterministic, rule-based, reproducible ----
 # Problem: 3 crates of 8 apples, plus 5 loose apples, split among 7 kids.
 # Correct plan: mul(3,8)=24 ; add(24,5)=29 ; div(29,7)=4.142857...
-# The 'buggy' policy mis-picks SUB at step 1; reflection must catch and fix it.
-def policy(step, scratch, buggy):
+# With no lesson in context the policy mis-picks SUB at step 1.
+def policy(step, scratch, lesson):
     if step == 0:
-        op = "sub" if buggy else "mul"        # <- planted error when buggy
+        op = "mul" if "use MUL" in lesson else "sub"   # <- planted error until a lesson fixes it
         return ("mul the crates by apples-per-crate", (op, 3, 8))
     if step == 1:
         return ("add the loose apples", ("add", scratch[0], 5))
@@ -500,11 +500,11 @@ def policy(step, scratch, buggy):
     return ("finish", ("finish", scratch[-1], 0))
 
 # ---- The harness: perceive -> reason -> act -> observe loop ----
-def run_episode(buggy, label):
+def run_episode(label, lesson=""):
     print("=== Episode: " + label + " ===")
     scratch, trace = [], []
     for step in range(3):
-        thought, action = policy(step, scratch, buggy)   # perceive + reason
+        thought, action = policy(step, scratch, lesson)  # perceive + reason
         obs, ok = act(action)                            # act + observe
         scratch.append(obs)
         trace.append((action[0], obs))
@@ -529,7 +529,7 @@ def reflect(scratch):
     return "unclear failure"
 
 # ---- Outer loop: ReAct attempt, then a Reflexion-style retry ----
-ans, scratch, _ = run_episode(buggy=True, label="naive ReAct (has a bug)")
+ans, scratch, _ = run_episode("naive ReAct (has a bug)")
 print()
 if verify(ans):
     print("VERDICT: PASS on first try -- no reflection needed.")
@@ -538,13 +538,13 @@ else:
     print("VERDICT: FAIL  (got %s, want %s)" % (round(ans, 6), round(EXPECTED, 6)))
     print("REFLECTION: " + lesson)
     print()
-    ans2, _, _ = run_episode(buggy=False, label="retry after reflection")
+    ans2, _, _ = run_episode("retry after reflection", lesson)   # lesson goes into context
     print()
     print("VERDICT after retry: %s" % ("PASS" if verify(ans2) else "STILL FAILING"))
     print("Corrected final answer: %s" % round(ans2, 6))
 ```
 
-The first pass mis-selects `sub` at step 1, fails the verifier, and the reflection step pinpoints the exact wrong intermediate (`-5` instead of `24`) before retrying with the right tool -- the same control flow Reflexion uses, minus the gradient. Swap the rule-based `policy` for a real LLM call and the harness is unchanged; that is the point.
+The first pass mis-selects `sub` at step 1, fails the verifier, and the reflection step pinpoints the exact wrong intermediate (`-5` instead of `24`). The retry receives that lesson, and the policy reads it and picks the right tool -- the same control flow Reflexion uses, with no gradient step. Swap the rule-based `policy` for a real LLM call and the harness is unchanged; that is the point.
 
 ### Papers
 
@@ -1234,7 +1234,7 @@ This simulation rejects unlisted edges.
 - **April 2025 -- A2A announced (Google).** Agent2Agent introduced by Google, co-developed with 50+ partners; agent cards, task lifecycle, built on HTTP(S)/SSE/JSON-RPC. (developers.googleblog.com a2a post)
 - **A2A contributed to the Linux Foundation.** Google later moved A2A to neutral, vendor-independent governance.
 - **December 2025 -- MCP donated to the Agentic AI Foundation (AAIF).** A directed fund inside the Linux Foundation, co-founded by Anthropic, Block, and OpenAI. Official SDKs by this point: TypeScript, Python, C#, Java, Swift; 500+ public MCP servers in the wild.
-- **The standards race.** Beyond MCP and A2A, successors and rivals emerged: **ACP** (Agent Communication Protocol), **ANP** (Agent Network Protocol, decentralized/DID-based), and **Agora** (a natural-language-negotiated protocol layer). A 2026 security comparison of MCP/A2A/Agora/ANP is on arXiv (2602.11327). As of June 2026 the field has *not* converged on one winner; MCP (tools) + A2A (agents) is the de-facto pairing, with the rest competing at the margins.
+- **The standards race.** Beyond MCP and A2A, successors and rivals emerged: **ACP** (IBM's Agent Communication Protocol, [merged into A2A](https://lfaidata.foundation/communityblog/2025/08/29/acp-joins-forces-with-a2a-under-the-linux-foundations-lf-ai-data/) in August 2025), **ANP** (Agent Network Protocol, decentralized/DID-based), and **Agora** (a natural-language-negotiated protocol layer). A 2026 security comparison of MCP/A2A/Agora/ANP is on arXiv (2602.11327). As of June 2026 the field has *not* converged on one winner; MCP (tools) + A2A (agents) is the de-facto pairing, with ANP and Agora competing at the margins.
 - **28 July 2026.** The [MCP release announcement](https://blog.modelcontextprotocol.io/posts/2026-07-28/) describes the stateless core, multi-round-trip requests and extension framework.
 
 ### L5 -- Runnable Python
@@ -1414,7 +1414,7 @@ Three moving parts: the **schema** you send up, the **tool_calls** the model sen
 
 **The registry**: a map from tool name to `{schema, handler}`. A good registry does three jobs: serializes schemas for the API, *validates incoming arguments before dispatch*, and routes the valid call to its handler. Validation-before-dispatch is the whole point -- the model is an untrusted client, and the schema is your only enforcement boundary. Keep handlers typed and idempotent so a retried or duplicated call does not corrupt state.
 
-**Parallel tool calls**: when the model decides it needs several *independent* tools in one turn, it can emit a `tool_calls` array with more than one entry. OpenAI, Anthropic, and Google all support this. You dispatch all independent calls, ideally concurrently, then return one results message containing every result. The catch worth tattooing on your wrist: **Structured Outputs (strict) and parallel function calls are mutually exclusive on current APIs.** If you set `strict: true`, you must set `parallel_tool_calls: false`. Pick provable arguments *or* parallel fan-out in a single turn, not both.
+**Parallel tool calls**: when the model decides it needs several *independent* tools in one turn, it can emit a `tool_calls` array with more than one entry. OpenAI, Anthropic, and Google all support this. You dispatch all independent calls, ideally concurrently, then return one results message containing every result. The catch worth tattooing on your wrist: **on OpenAI, a fine-tuned model that calls several functions in one turn has strict mode disabled for those calls.** If you need provable arguments from a fine-tuned model, set `parallel_tool_calls: false`. [OpenAI's guide](https://developers.openai.com/api/docs/guides/function-calling) puts that limit on fine-tuned models only, so on its other models strict arguments and parallel fan-out can share a turn.
 
 **Where this node stops**: this is the schema + registry + dispatch layer. The full agent loop -- reasoning between calls, deciding *when* to stop, the ReAct thought/action/observation cycle -- lives in node 9.4. Here we care only about the JSON-Schema contract, validating against it, and the mechanics of fanning out parallel calls.
 
@@ -1447,7 +1447,7 @@ T_parallel   = max_{i=1..m} t(c_i)        [valid ONLY if calls are mutually inde
 independence: args(c_i) does not depend on result(c_j) for any j != i
 ```
 
-The model emits a parallel array only when it judges the calls independent; if call B needs A's output, a correct model serializes them across turns instead. The mutual-exclusivity rule is an API-level constraint, not a math one: `strict = true  =>  parallel_tool_calls = false`, because the structured-output decoder constrains a single argument object at a time and current implementations do not compose that constraint across a multi-call array.
+The model emits a parallel array only when it judges the calls independent; if call B needs A's output, a correct model serializes them across turns instead. Strict mode does not force one call per turn: each entry in the array has its own argument object and its own schema. OpenAI's exception for fine-tuned models (strict mode disabled when one turn holds several calls) is an API-level constraint, not a math one.
 
 ### L4 -- Research & History
 
@@ -1457,7 +1457,7 @@ The model emits a parallel array only when it judges the calls independent; if c
 - **2023 -- Gorilla (Patil et al., Berkeley) and the Berkeley Function Calling Leaderboard (BFCL).** Connected LLMs to massive real API catalogs and gave the field a standard benchmark for tool-call accuracy, including parallel and multiple-call categories.
 - **Nov 2023 -- OpenAI parallel function calling.** Multiple tool invocations returned in a single turn as a `tool_calls` array -- the fan-out mechanic this node implements.
 - **2024 -- Anthropic tool use.** Claude's tool-use API: `input_schema`, `tool_use` / `tool_result` content blocks, `tool_choice` forcing, and parallel tool use. Near-identical contract to OpenAI with a flatter shape and pre-parsed `input`.
-- **Aug 2024 -- OpenAI Structured Outputs (strict mode).** `strict: true` makes generated arguments provably conform to the JSON Schema via constrained decoding -- and ships with the explicit limitation that Structured Outputs cannot be combined with parallel function calls.
+- **Aug 2024 -- OpenAI Structured Outputs (strict mode).** `strict: true` makes generated arguments provably conform to the JSON Schema via constrained decoding -- and [shipped with the explicit limitation](https://openai.com/index/introducing-structured-outputs-in-the-api/) that Structured Outputs could not be combined with parallel function calls. The current guide keeps a limit only for fine-tuned models.
 - **Nov 2024 onward -- Model Context Protocol (MCP).** Anthropic-introduced, now vendor-neutral under AAIF governance: a standard for *defining and transporting* tool definitions across clients and servers. The 2026 trend is that MCP is becoming the portable substrate for tool catalogs, and building on a single vendor's proprietary tool protocol is increasingly a strategic liability.
 
 ### L5 -- Runnable Python
@@ -1551,7 +1551,7 @@ tool_calls = [
     {"name": "vector_norm", "arguments": {"n": 5, "kind": "l2"}},
     {"name": "lookup_city", "arguments": {"city": "Jersey City"}},
 ]
-print("Parallel dispatch (strict=True, parallel_tool_calls would be False on real APIs):")
+print("Parallel dispatch (strict=True, each call checked against its own schema):")
 results = reg.run_parallel(tool_calls, strict=True)
 for r in results:
     print("  %-13s ok=%s  %s" % (r["name"], r["ok"], r.get("result", r.get("error"))))
@@ -1574,8 +1574,8 @@ n_ok = int(sum(1 for r in results if r["ok"]))
 print("\nAssembled tool_results message: %d/%d calls succeeded, role=%s"
       % (n_ok, len(results), tool_results_msg["role"]))
 
-print("\nNote: Structured Outputs (strict=True) and parallel_tool_calls are mutually")
-print("exclusive on current APIs -- choose provable arguments OR multi-call fan-out per turn.")
+print("\nNote: on OpenAI, a fine-tuned model that makes several calls in one turn loses")
+print("strict mode for those calls. Validating in your registry catches bad arguments.")
 ```
 
 ### Papers
@@ -1587,7 +1587,7 @@ print("exclusive on current APIs -- choose provable arguments OR multi-call fan-
 
 ### Study Materials
 
-- **OpenAI function calling guide** -- https://developers.openai.com/api/docs/guides/function-calling (the canonical schema + strict-mode reference; note the strict vs parallel limitation).
+- **OpenAI function calling guide** -- https://developers.openai.com/api/docs/guides/function-calling (the canonical schema + strict-mode reference; note the fine-tuned-model caveat for parallel calls).
 - **Tool use / function-calling standards & benchmarks (2026)** -- https://zylos.ai/research/2026-04-07-tool-use-function-calling-standards-benchmarks (cross-vendor comparison; the MCP-as-standard trend).
 - **Anthropic tool use docs** -- `input_schema`, `tool_use` / `tool_result` blocks, `tool_choice` forcing, parallel tool use.
 - **Berkeley Function Calling Leaderboard (BFCL)** -- standard benchmark for tool-call accuracy, including parallel and multiple-call categories.
@@ -1596,7 +1596,7 @@ print("exclusive on current APIs -- choose provable arguments OR multi-call fan-
 ### Common Misconceptions
 
 - **"The model executes the tool."** No -- the model only emits a structured request (name + arguments). Your code validates and runs it. The model never reaches your machine; treat every tool call as input from an untrusted client.
-- **"strict mode and parallel tool calls work together."** They do not on current APIs. Structured Outputs constrains one argument object at a time, so when `strict: true` you must set `parallel_tool_calls: false`. Pick provable arguments or multi-call fan-out per turn.
+- **"strict mode and parallel tool calls can never be combined."** That was the rule when Structured Outputs launched in August 2024. OpenAI's current guide limits it to fine-tuned models: if one calls several functions in a turn, strict mode is disabled for those calls.
 - **"Parallel calls are always faster."** Only when the calls are mutually independent. If call B's arguments depend on call A's result, they must be serialized across turns; firing them in parallel just runs B on stale or missing input.
 
 ### Read Next
@@ -1873,7 +1873,7 @@ Production reliability lives near pass^k, not pass@k. 2H-2026 leaderboards have 
 **The thing nobody tests**: tau2 checks *benign* policy adherence. Almost nothing at the task-completion level tests prompt injection, indirect injection (malicious text in a fetched web page or file), or jailbreaks. An agent can ace every benchmark here and still get walked off a cliff by one poisoned search result.
 
 ### L3 -- Full Math
-Let p be the per-attempt success probability for a task (assume runs are i.i.d. -- a simplification; in reality runs are correlated, which makes pass^k even worse than this).
+Let p be the per-attempt success probability for a task (assume runs are i.i.d. -- a simplification; if runs tend to succeed or fail together, that positive correlation raises pass^k and lowers pass@k, pulling both toward p).
 
 ```
 Single attempt:        P(success) = p
@@ -1899,7 +1899,7 @@ Cost-adjusted accuracy puts price on the same axis as quality. One common form:
 score_cost_adjusted = accuracy / (1 + lambda * cost_per_task)
 ```
 
-where lambda sets how much you penalize spend. A model that buys 2 points of accuracy with 5x the token cost can lose to a cheaper model under any reasonable lambda.
+where lambda sets how much you penalize spend. A model that buys 2 points of accuracy (80% to 82%) with 5x the token cost loses to the cheaper one only when lambda times the cheaper model's cost exceeds about 0.0063; below that the pricier model still wins.
 
 LLM-as-judge with position bias. Model the judge as having a true preference plus a fixed nudge b toward whichever answer is in slot 1:
 

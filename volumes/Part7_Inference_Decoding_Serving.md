@@ -389,7 +389,7 @@ In autoregressive generation, the model recomputes attention over every previous
 
 **Why GQA matters for cache:** Multi-head attention (MHA) has n_kv_heads = n_heads. Grouped-query attention (GQA) reduces n_kv_heads by grouping multiple query heads to share one KV head -- directly reduces cache size proportionally. Llama 3 70B uses 8 KV heads instead of 64, an 8x cache reduction.
 
-**Prefix caching:** if multiple requests share a common prefix (system prompt, few-shot examples), the KV cache for those tokens can be computed once and reused across all requests. vLLM's RadixAttention and OpenAI's prompt caching implement this. Cache hit rate directly determines effective throughput on repeated prefixes.
+**Prefix caching:** if multiple requests share a common prefix (system prompt, few-shot examples), the KV cache for those tokens can be computed once and reused across all requests. vLLM's automatic prefix caching, SGLang's RadixAttention, and OpenAI's prompt caching implement this. Cache hit rate directly determines effective throughput on repeated prefixes.
 
 **Why it constrains context length:** the KV cache grows with sequence length and doesn't compress. Longer context = more VRAM for cache = smaller possible batch size. The practical context limit is often set by how much VRAM can be allocated to cache after model weights.
 
@@ -752,7 +752,7 @@ An LLM serving system is the infrastructure layer between your model weights and
 
 **PagedAttention (vLLM):** OS-style paging for KV cache. Instead of pre-allocating contiguous memory per request (which wastes 60--80% due to fragmentation), allocate fixed-size pages on demand. Pages from different requests can be adjacent in physical memory. Also enables copy-on-write for shared prefixes (beam search, prefix caching).
 
-**TGI (Text Generation Inference by HuggingFace):** open-source serving with continuous batching, Flash Attention, quantization support (GPTQ, AWQ), and Rust kernel for low overhead. Good default for single-GPU and small cluster deployments.
+**TGI (Text Generation Inference by HuggingFace):** open-source serving with continuous batching, Flash Attention, quantization support (GPTQ, AWQ), and Rust kernel for low overhead. No longer a default for new deployments: Hugging Face put it in maintenance mode, archived the repository in March 2026, and recommends engines such as vLLM or SGLang going forward.
 
 **TensorRT-LLM (NVIDIA):** NVIDIA's optimized inference engine. Fuses operations at compile time; provides C++ API and Python wrapper. Best raw throughput on NVIDIA hardware but less flexible than vLLM for dynamic workloads.
 
@@ -798,7 +798,7 @@ vLLM (Kwon et al., 2023) followed with PagedAttention and became the dominant op
 
 SGLang (Zheng et al., 2023) addressed the multi-call case -- when a single user interaction involves many chained LLM calls (agent workflows, structured generation programs). RadixAttention shares KV cache across a request tree rather than per-request.
 
-TGI, TensorRT-LLM, and llama.cpp target different tradeoff points (flexibility vs performance, hardware specificity, local vs cloud). The serving landscape is consolidating toward a few dominant choices per use case.
+TGI (since archived), TensorRT-LLM, and llama.cpp target different tradeoff points (flexibility vs performance, hardware specificity, local vs cloud). The serving landscape is consolidating toward a few dominant choices per use case.
 
 ### L5 -- Runnable Python
 
@@ -900,7 +900,7 @@ print("Long-tail requests no longer penalize the entire batch.")
 
 **"Larger batch size is always better for throughput."** Up to the point where the GPU is compute-saturated, yes. Beyond that, you're just adding latency without throughput gains, and you risk OOM from KV cache growth. There's an optimal batch size for each model-hardware combination.
 
-**"TGI and vLLM have similar performance."** They have similar *features* (continuous batching, FA, quantization) but different architectures. TGI has a Rust-based server with lower overhead for small models; vLLM's PagedAttention gives better KV cache utilization at large scale. Benchmarks vary; always test on your workload.
+**"TGI and vLLM have similar performance."** They have similar *features* (continuous batching, FA, quantization) but different architectures. TGI has a Rust-based server with lower overhead for small models; vLLM's PagedAttention gives better KV cache utilization at large scale. Benchmarks vary; always test on your workload. TGI is now archived, so this matters mainly for deployments that already run it.
 
 ### Papers
 
@@ -1125,7 +1125,7 @@ When you call an LLM API, the parameters that control generation are largely not
 
 **`max_tokens` vs `max_completion_tokens`:** in standard LLMs, both mean the same thing (cap output length). The split exists for reasoning models (o-series, DeepSeek-R1) where `max_tokens` caps total tokens (thinking + response) and `max_completion_tokens` caps only the visible response. Setting `max_tokens` too low on a reasoning model truncates the chain-of-thought, degrading quality severely.
 
-**Stop sequences:** a list of strings; the model stops when it outputs any of them (the stop token itself is not included in the output). Used to: terminate at `"\n"` for single-line completions, terminate at `"<|end|>"` for structured templates, or signal turn-end in multi-turn simulations.
+**Stop sequences:** a list of strings; the model stops when it outputs any of them (the matched stop string is not included in the output). Used to: terminate at `"\n"` for single-line completions, terminate at `"<|end|>"` for structured templates, or signal turn-end in multi-turn simulations.
 
 **Seed:** for reproducible outputs. With the same seed, temperature, and parameters, the model should produce identical output. In practice: not guaranteed if using quantized models or running on different hardware due to floating-point nondeterminism.
 
@@ -1233,7 +1233,7 @@ for i in np.argsort(p_orig)[-6:][::-1]:
 print()
 print("=== Stop sequences ===")
 print()
-rng = np.random.default_rng(17)
+rng = np.random.default_rng(30)
 stop_tokens = {"END", "."}
 stop_ids = {vocab.index(s) for s in stop_tokens if s in vocab}
 
@@ -1246,10 +1246,10 @@ generated = []
 for step in range(12):
     tok_id = sample(logits_0)
     tok = vocab[tok_id]
-    generated.append(tok)
-    if tok_id in stop_ids:
-        print("  step %2d: '%s'  <- stop sequence" % (step+1, tok))
+    if tok_id in stop_ids:   # enough here: each stop string is exactly one toy token
+        print("  step %2d: '%s'  <- stop sequence (left out of the output)" % (step+1, tok))
         break
+    generated.append(tok)
     print("  step %2d: '%s'" % (step+1, tok))
 print()
 print("Output: '%s'" % " ".join(generated))
@@ -1279,7 +1279,7 @@ print("Set max_completion_tokens (not max_tokens) to cap only visible output.")
 
 **"Logprobs are the actual sampling probabilities."** They're usually computed on unscaled logits, not the temperature-scaled ones used for sampling. The returned logprob tells you `log P(token)` from the base distribution, not from the modified sampling distribution.
 
-**"stop sequences stop at the end of a full word."** Stop sequences match token-by-token at the string level. If your stop sequence is `"END"` and the tokenizer splits it into two tokens, the match never triggers. Test stop sequences with your actual tokenizer.
+**"stop sequences stop at the end of a full word."** No -- a stop string is a substring match on the generated text, so `"END"` also fires inside `"APPEND"`. Engines such as vLLM check the accumulated decoded text, so a stop string split across two tokens still triggers; only a matcher that compares one token at a time misses it. Test stop sequences with your actual serving stack.
 
 ### Papers
 

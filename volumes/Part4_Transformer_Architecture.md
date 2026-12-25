@@ -53,7 +53,7 @@ Why care beyond trivia: tokens are the unit of the context window, the unit of A
 Tokenization is two phases: **train a tokenizer once**, then **use it forever**.
 
 - **Training (once, on a big corpus):** decide the vocabulary -- the fixed set of, say, 128,000 tokens and their integer IDs. Subword algorithms *learn* this set from data: start from characters (or raw bytes) and greedily merge frequent adjacent pairs into new tokens until you reach the target vocab size.
-- **Encoding (every forward pass):** apply the learned vocabulary to chop a string into the fewest known tokens, then emit their integer IDs. Decoding reverses the map.
+- **Encoding (every forward pass):** apply the learned vocabulary, by the tokenizer's own rules, to chop a string into known tokens (not necessarily the fewest possible), then emit their integer IDs. Decoding reverses the map.
 
 Three families differ only in *what to merge*:
 - **BPE** -- merge the most *frequent* adjacent pair, repeatedly (GPT family, Llama).
@@ -96,6 +96,7 @@ The output is the vocabulary **plus an ordered list of merge rules**. Encoding n
 A minimal but real BPE trainer -- the merge loop from L3, every step visible.
 
 ```python
+import re
 from collections import Counter
 
 
@@ -111,9 +112,10 @@ def get_pairs(seqs):
 
 def merge_pair(seqs, pair):
     """Replace every adjacent occurrence of `pair` with the merged symbol."""
-    bigram = f"{pair[0]} {pair[1]}"
+    bigram = re.escape(f"{pair[0]} {pair[1]}")
+    pattern = re.compile(rf"(?<!\S){bigram}(?!\S)")   # whole symbols only: (e, s) must not hit "xe s"
     joined = f"{pair[0]}{pair[1]}"
-    return {seq.replace(bigram, joined): freq for seq, freq in seqs.items()}
+    return {pattern.sub(lambda _: joined, seq): freq for seq, freq in seqs.items()}
 
 
 def train_bpe(corpus, num_merges):

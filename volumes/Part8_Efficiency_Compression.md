@@ -136,7 +136,7 @@ print("  int8: {:.1f} GB".format(int8_gb))
 print("  int4: {:.1f} GB".format(int4_gb))
 
 # Outlier problem: absmax scale dominated by one outlier
-W_out = rng.normal(0, 0.1, 64).astype(np.float32)
+W_out = rng.normal(0, 0.1, 1024).astype(np.float32)
 W_out[0] = 50.0  # single outlier
 scale_naive = np.max(np.abs(W_out)) / 127
 # clip to 99.5th percentile before scaling
@@ -340,9 +340,9 @@ Soft targets: p_T(k | x) = softmax(z_k^teacher / T)
 
 Student loss on soft targets: KL(p_T^teacher || p_T^student) = sum_k p_T^teacher(k) * log(p_T^teacher(k) / p_T^student(k))
 
-Temperature scaling changes gradient magnitude. For logit z_i, d/dz_i CE(soft) ~ (q_i - p_i) / T^2 approximately, so multiplying the KL term by T^2 keeps gradient scale consistent with hard-label training.
+Temperature scaling changes gradient magnitude. For student logit z_i, d/dz_i CE(soft) = (q_i - p_i) / T exactly. At high T the gap q_i - p_i itself shrinks like 1/T, so the gradient scales as 1/T^2, and multiplying the KL term by T^2 keeps gradient scale consistent with hard-label training.
 
-In the limit T -> inf, soft targets -> uniform distribution -> no signal. In the limit T -> 1, soft targets = normal softmax -> no extra information beyond hard targets. T in [2, 20] is the useful range.
+In the limit T -> inf, soft targets flatten toward uniform, and the T^2-scaled loss turns into matching the teacher's (zero-meaned) logits. At T = 1, soft targets = normal softmax -- still a full distribution, but a confident teacher leaves so little mass on the wrong classes that they barely affect the loss. T in [2, 20] is the useful range.
 
 ### L4 -- Research & History
 - **Hinton et al. "Distilling the Knowledge in a Neural Network" (2015)**: original paper; coined "soft targets" and temperature scaling.
@@ -444,12 +444,12 @@ Not all weights in a neural network contribute equally. Many are close to zero -
 
 **Structured pruning** targets entire computational units:
 - **Attention head pruning**: score each head by its contribution (gradient x activation), remove the least important.
-- **Layer dropping**: remove entire transformer layers (early layers contain mostly syntactic info and are less critical for reasoning).
+- **Layer dropping**: remove entire transformer layers (in LLM pruning studies the first few layers are the most critical and the deeper ones more expendable, but test with generation, since reasoning can suffer even when perplexity looks fine).
 - **Width pruning**: remove individual neurons from FFN layers.
 
 **Lottery Ticket Hypothesis (Frankle & Carlin, 2019)**: within a randomly initialized dense network, there exists a sparse "winning ticket" subnetwork that, when trained in isolation from the same initialization, matches the full network's performance. Finding it requires iterative magnitude pruning + rewinding.
 
-**Practical constraint**: unstructured sparsity (random weight removal) rarely speeds up inference on GPUs without sparse BLAS kernels. 2:4 structured sparsity (exactly 2 nonzeros per 4-element block) is natively accelerated on NVIDIA Ampere/Hopper via SPARSE TENSOR CORES.
+**Practical constraint**: unstructured sparsity (random weight removal) rarely speeds up inference on GPUs without sparse BLAS kernels. 2:4 structured sparsity (at least 2 zeros in every 4-element block) is natively accelerated on NVIDIA Ampere/Hopper via SPARSE TENSOR CORES.
 
 ### L3 -- Full Math
 Global magnitude pruning: given sparsity target s, remove all weights with |W_ij| < percentile_s(|W|).
@@ -475,7 +475,7 @@ Second-order (OBS): I_ij = W_ij^2 / (2 * H^-1_jj) where H is the Hessian -- more
 - **Frankle & Carlin "The Lottery Ticket Hypothesis" (2019)**: iterative magnitude pruning reveals winning tickets.
 - **SparseGPT (2023)**: one-shot unstructured pruning of LLMs to 50-60% sparsity with minimal perplexity loss, using Hessian-based weight updates.
 - **Wanda (2023)**: pruning by magnitude * input activation norm; no gradient required.
-- **2:4 sparsity + NVIDIA Sparse Tensor Cores**: 2x speedup on A100/H100 with minimal accuracy loss.
+- **2:4 sparsity + NVIDIA Sparse Tensor Cores**: up to 2x peak matmul throughput on A100/H100 (whole-model speedup is smaller) with minimal accuracy loss.
 
 **Common misconception**: "Pruning is straightforward -- just remove small weights." Without retraining or fine-tuning afterward, accuracy drops severely. The recovery step is as important as the pruning step.
 
@@ -522,15 +522,14 @@ for rank, (h, imp) in enumerate(ranked):
     print("  Head {:d}: importance={:.2f}{}".format(h, imp, flag))
 
 # 2:4 structured sparsity demonstration
-print("\n2:4 structured sparsity (exactly 2 zeros per 4-element block):")
+print("\n2:4 structured sparsity (at least 2 zeros per 4-element block):")
 W_small = rng.normal(0, 1, (4, 8)).astype(np.float32)
 W_24 = W_small.copy()
 for i in range(W_small.shape[0]):
     for j in range(0, W_small.shape[1], 4):
         block = W_24[i, j:j+4]
-        # Keep 2 largest by magnitude, zero the other 2
-        threshold = np.sort(np.abs(block))[-2]
-        block[np.abs(block) < threshold] = 0.0
+        # Zero the 2 smallest by position, so a tie can never leave 3 or 4 nonzeros
+        block[np.argsort(np.abs(block))[:2]] = 0.0
         W_24[i, j:j+4] = block
 actual_sparsity = compute_sparsity(W_24)
 print("  Target sparsity: 0.500, Achieved: {:.3f}".format(actual_sparsity))
@@ -604,7 +603,7 @@ This loss is differentiable through P_e (gate probabilities) but not through f_e
 - **Switch Transformer (Fedus et al., 2021)**: simplified to top-1 routing; showed MoE scales better than dense at fixed compute budget.
 - **GLaM (Du et al., 2022)**: 1.2T parameter MoE (64 experts) outperforming GPT-3 at 1/3 the energy.
 - **Mixtral 8x7B (Mistral, 2023)**: open-weight MoE, 2 active experts from 8; outperforms Llama 2 70B at 1/6 the active compute.
-- **DeepSeek-V2/V3 (2024)**: fine-grained MoE with 160 experts (top-6); introduced shared expert alongside routed experts.
+- **DeepSeek-V2/V3 (2024)**: fine-grained MoE with shared experts next to routed ones (the DeepSeekMoE design); V2 has 160 routed experts (top-6), V3 has 256 (top-8).
 
 **Common misconception**: "MoE models are 8x cheaper to run than their parameter count suggests." True for compute, not for memory -- you still load all expert weights into VRAM (or need complex offloading). MoE is a compute/memory tradeoff.
 
@@ -683,7 +682,7 @@ for e, cnt in enumerate(expert_counts):
     print("  Expert {:d}: {:3d} tokens  {}".format(e, cnt, bar))
 
 print("\nLoad balance loss: {:.4f}  (lower = more balanced)".format(lb_loss))
-print("Ideal (perfectly uniform): {:.4f}".format(1.0))
+print("Ideal (perfectly uniform): {:.4f}".format(2.0))  # = top-k, since the f_e sum to k
 
 # MoE vs dense parameter efficiency
 print("\nParameter comparison: MoE vs Dense (same active compute):")
@@ -711,7 +710,7 @@ print("  Knowledge capacity:     {:>12,}  params per forward pass budget".format
 
 ### Common Misconceptions
 - "MoE reduces GPU memory requirements" -- all expert weights must reside in memory even if only 2 are active per token.
-- "More experts is always better" -- beyond ~64 experts, routing quality degrades and load balance becomes harder to maintain.
+- "More experts is always better" -- returns diminish, and every added expert still has to be stored and kept evenly loaded. There is no fixed ceiling, though: DeepSeek routes over 160-256 experts and Switch-C over 2048.
 - "Top-1 routing is strictly worse than top-2" -- Switch Transformer showed top-1 can match top-2 with proper training; top-2 is more common in practice for gradient signal reasons.
 
 ### Read Next
@@ -735,7 +734,7 @@ Three main methods:
 
 **SLERP (Spherical Linear Interpolation)**: instead of linear interpolation in weight space, interpolate along the great circle on the unit hypersphere. Prevents magnitude collapse when interpolating two very different vectors. Used for smoother model blending.
 
-**DARE + TIES (2023)**: DARE randomly drops task vector elements, reducing interference. TIES resolves sign conflicts between task vectors by majority vote before summing.
+**DARE + TIES (2023)**: DARE randomly drops task vector elements, reducing interference. TIES resolves sign conflicts between task vectors by electing, per parameter, the sign with the larger total magnitude, then averaging only the values that agree with it.
 
 ### L3 -- Full Math
 Task vector: tau = W_ft - W_base
@@ -877,7 +876,7 @@ for name, score in scores.items():
 ## 8.7 Efficient Architectures (SSMs & Mamba)
 
 ### L1 -- 5-Minute Intuition
-Attention is quadratic in sequence length -- doubling the context quadruples compute and memory. State space models (SSMs) maintain a fixed-size hidden state that summarizes everything seen so far, like a recurrent network. Inference is O(N*d) memory instead of O(N^2). Mamba makes the state transitions input-dependent (selective SSM), so the model can choose what to remember -- combining RNN efficiency with something approaching attention's selectivity.
+Attention compute is quadratic in sequence length -- doubling the context quadruples the work and doubles the KV cache. State space models (SSMs) maintain a fixed-size hidden state that summarizes everything seen so far, like a recurrent network. Inference memory stays the same size however long the input gets, instead of growing with N. Mamba makes the state transitions input-dependent (selective SSM), so the model can choose what to remember -- combining RNN efficiency with something approaching attention's selectivity.
 
 ### L2 -- Engineer's Model
 A linear SSM in discrete form: given input x_t, hidden state h_t, output y_t:
@@ -891,7 +890,7 @@ A, B, C are learnable matrices. For efficiency, A is typically diagonal (DSSM) s
 
 **Mamba** makes B, C, and the discretization step Delta_t functions of the input x_t (selective SSM). The state transition is now content-aware: the model learns to retain relevant information and ignore noise. This selectivity is what closes much of the quality gap with attention.
 
-**Memory comparison**: At N=1M tokens, attention KV cache ~ 1M^2 * 2bytes = 2TB. Mamba state ~ N * d_state * d_model bytes -- constant in sequence length. Linear attention and RWKV take similar approaches.
+**Memory comparison**: At N=1M tokens, attention KV cache ~ 2 (K and V) * 1M * d_model (4096) * 2 bytes = 16GB per layer, about 500GB over 32 layers, growing linearly with N. Mamba state ~ d_state * d_model values per layer -- constant in sequence length. Linear attention and RWKV take similar approaches.
 
 ### L3 -- Full Math
 Continuous SSM: h'(t) = A h(t) + B x(t), y(t) = C h(t) + D x(t)

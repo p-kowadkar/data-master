@@ -6,13 +6,13 @@
 Labeled data is expensive. Self-supervised learning creates its own supervision signal from the data itself -- no human labels needed. Three families dominate: **contrastive** (make two views of the same image similar, and all other images dissimilar), **masked** (hide part of the input and reconstruct it), and **predictive** (predict the representation of one part from another). These methods produce rich representations that transfer to downstream tasks better than supervised pretraining at the same scale.
 
 ### L2 -- Engineer's Model
-**Contrastive (SimCLR / MoCo)**: take an image, apply two random augmentations (crop, color jitter, blur), pass both through the same encoder. The NT-Xent loss pushes the two views together and every other image in the batch apart. A projection head (2-layer MLP) maps encodings to the contrast space; only the encoder beneath it is kept for downstream tasks.
+**Contrastive (SimCLR / MoCo)**: take an image, apply two random augmentations (crop, color jitter, blur), pass both through the same encoder. The NT-Xent loss pushes the two views together and every other image in the batch apart (MoCo v1/v2 draws its negatives from a queue of earlier batches instead). A projection head (2-layer MLP) maps encodings to the contrast space; only the encoder beneath it is kept for downstream tasks.
 
 **Masked autoencoding (MAE)**: mask 75% of image patches, reconstruct the masked pixels using a Vision Transformer encoder-decoder. Masking 75% (much higher than BERT's 15%) forces the model to learn global structure rather than local texture. The decoder is lightweight and discarded at transfer time; the encoder is used downstream.
 
 **JEPA (Joint Embedding Predictive Architecture)**: predict the representation of masked regions from context regions -- not the pixel values. Avoids the model wasting capacity on predicting high-frequency details that carry no semantic content (see 10.9 for depth).
 
-Key difference: contrastive methods need negative examples (risk of false negatives in the batch); masked methods don't but require heavy masking to prevent trivial solutions; predictive methods require an exponential moving average (EMA) target encoder to prevent collapse.
+Key difference: contrastive methods need negative examples (risk of false negatives in the batch); masked methods don't but require heavy masking to prevent trivial solutions; predictive methods have no negatives, so they need another guard against collapse -- usually a target branch with no gradient, often an exponential moving average (EMA) copy (BYOL, I-JEPA), though SimSiam shows that stop-gradient plus a predictor is enough without any EMA.
 
 ### L3 -- Full Math
 NT-Xent loss for N positive pairs, batch size 2N:
@@ -34,8 +34,8 @@ Collapse prevention: contrastive -- need at least B negatives per positive (B ~ 
 
 ### L4 -- Research & History
 - **SimCLR (Chen et al., 2020)**: showed contrastive SSL can match supervised ImageNet; identified projection head and data augmentation as critical.
-- **MoCo v2/v3 (He et al., 2020-2021)**: momentum-contrast queue; decouples negative count from batch size.
-- **BYOL (Grill et al., 2020)**: contrastive learning without negative examples using predictor + EMA target; surprisingly stable.
+- **MoCo v1/v2 (He et al., 2020; Chen et al., 2020)**: momentum-contrast queue; decouples negative count from batch size. MoCo v3 (Chen et al., 2021) drops the queue and takes negatives from a large batch.
+- **BYOL (Grill et al., 2020)**: self-supervised learning without negative examples using predictor + EMA target; surprisingly stable.
 - **MAE (He et al., 2022)**: 75% masking + lightweight decoder; ViT-H pretrained with MAE exceeds supervised counterpart.
 - **DINO v2 (Oquab et al., 2023)**: curated data + distillation objective; best general-purpose visual features before VLMs.
 - **I-JEPA (Assran et al., 2023)**: first JEPA in image domain; predicts representations in abstract feature space.
@@ -122,7 +122,7 @@ print("\nSSL method comparison:")
 print("{:<16s} {:>12s} {:>14s} {:>18s}".format("Method", "Negatives?", "Reconstruction", "Collapse risk"))
 rows = [
     ("SimCLR",   "Yes (batch)", "No  (contrastive)", "Low (negatives help)"),
-    ("MoCo",     "Yes (queue)", "No  (contrastive)", "Low (momentum enc)"),
+    ("MoCo v1/v2", "Yes (queue)", "No  (contrastive)", "Low (momentum enc)"),
     ("BYOL",     "No",          "No  (predictive)",  "Med (EMA target)"),
     ("MAE",      "No",          "Yes (pixels)",      "Low (hard task)"),
     ("I-JEPA",   "No",          "Yes (repr space)",  "Low (EMA target)"),
@@ -144,7 +144,7 @@ for row in rows:
 - MAE demo notebook (facebookresearch/mae)
 
 ### Common Misconceptions
-- "Contrastive SSL needs huge batches" -- MoCo's memory bank decouples negative count from batch size; you can use reasonable batch sizes.
+- "Contrastive SSL needs huge batches" -- MoCo v1/v2's queue decouples negative count from batch size; you can use reasonable batch sizes.
 - "MAE only works for images" -- the principle extends to audio (masked spectrogram prediction), text (BERT), and point clouds (Point-MAE).
 
 ### Read Next
@@ -167,8 +167,8 @@ A Vision Transformer treats an image like a sentence: split it into a grid of fi
 **Position embeddings**: unlike text, the Transformer has no notion of spatial structure. ViT adds learnable 1D position embeddings to each patch token. 2D sinusoidal embeddings and relative position biases also work but provide marginal gains at standard resolutions.
 
 **Scale variants**:
-- ViT-Ti (tiny): d=192, 12 heads, 12 layers, 5.7M params
-- ViT-S (small): d=384, 12 heads, 12 layers, 22M params
+- ViT-Ti (tiny): d=192, 3 heads, 12 layers, 5.7M params
+- ViT-S (small): d=384, 6 heads, 12 layers, 22M params
 - ViT-B (base): d=768, 12 heads, 12 layers, 86M params
 - ViT-L (large): d=1024, 16 heads, 24 layers, 307M params
 - ViT-H (huge): d=1280, 16 heads, 32 layers, 632M params
@@ -186,7 +186,7 @@ Z_l  = MLP(LN(Z_l')) + Z_l'          (feed-forward)
 
 Classification: y = MLP_head(LN(Z_L[0])), using the CLS token representation.
 
-Attention cost: O(N^2 * d) where N = 196 for ViT-B/16. For higher resolution (e.g., N=784 for 448x448/16), cost quadruples.
+Attention cost: O(N^2 * d) where N = 196 for ViT-B/16. For higher resolution (e.g., N=784 for 448x448/16), N grows 4x, so attention cost grows 16x.
 
 ### L4 -- Research & History
 - **ViT (Dosovitskiy et al., 2020)**: "An Image is Worth 16x16 Words"; first pure Transformer for image classification; required JFT-300M pretraining to beat CNNs.
@@ -312,21 +312,21 @@ L = -(1/2N) * sum_i [log(exp(s_ii/tau) / sum_j exp(s_ij/tau))   # image->text
                    + log(exp(s_ii/tau) / sum_j exp(s_ji/tau))]   # text->image
 ```
 
-where s_ij = (image_emb_i / ||image_emb_i||) . (text_emb_j / ||text_emb_j||) / tau.
+where s_ij = (image_emb_i / ||image_emb_i||) . (text_emb_j / ||text_emb_j||).
 
-Temperature tau is a learnable parameter initialized to 1/0.07 (logit scale, not softmax temperature). CLIP learns tau to be around 100.
+Temperature tau is a learnable parameter initialized to 0.07, so the logit scale 1/tau that multiplies the similarities starts at 1/0.07 (about 14.3). CLIP caps the logit scale at 100 (tau >= 0.01), and the released ViT-L/14 ends at that cap.
 
 Scaling: CLIP trains on 400M pairs; LAION-2B (2.3B pairs) powers OpenCLIP. Batch size: 32768 at scale -- critical because N^2 negatives per step is what makes CLIP work.
 
-Zero-shot accuracy on ImageNet: CLIP ViT-L/14 achieves 76.2% top-1, comparable to ResNet-50 trained supervised on ImageNet, with no ImageNet training.
+Zero-shot accuracy on ImageNet: CLIP ViT-L/14@336px achieves 76.2% top-1, comparable to ResNet-50 trained supervised on ImageNet, with no ImageNet training.
 
 ### L4 -- Research & History
-- **CLIP (Radford et al., OpenAI 2021)**: original paper; 400M pairs, 12 ViT variants; established zero-shot transfer as a practical capability.
-- **ALIGN (Jia et al., Google 2021)**: 1.8B noisy image-text pairs; showed scale beats curation.
+- **CLIP (Radford et al., OpenAI 2021)**: original paper; 400M pairs, 5 ResNet and 3 ViT image encoders; established zero-shot transfer as a practical capability.
+- **ALIGN (Jia et al., Google 2021)**: 1.8B noisy image-text pairs; showed scale can make up for noise.
 - **OpenCLIP (Ilharco et al., 2021)**: open-source CLIP training on LAION; ViT-H/14 beats original CLIP.
-- **SigLIP (Zhai et al., 2023)**: sigmoid loss instead of softmax; removes the need for large batches (can train on small batches without N^2 comparisons).
-- **EVA-CLIP (2023)**: 18B parameter image encoder; state-of-the-art zero-shot.
-- **DataComp (2023)**: showed data curation matters more than data scale; 13M curated pairs >> 1B noisy pairs.
+- **SigLIP (Zhai et al., 2023)**: sigmoid loss instead of softmax; each image-text pair is its own binary problem. It still scores all N^2 pairs, but needs no batch-wide normalization, uses less memory and beats softmax at smaller batch sizes.
+- **EVA-CLIP-18B (2024)**: 18B parameters, 17.5B of them in the image encoder; the largest and strongest open CLIP model at its release.
+- **DataComp (2023)**: showed curation can beat raw scale; a CLIP ViT-L/14 trained on its 1.4B filtered pairs beat one trained on the 2.3B pairs of LAION-2B by 6.1 points of ImageNet zero-shot accuracy.
 
 **Common misconception**: "CLIP understands the relationship between objects in an image." CLIP is a global image-text matching model -- it has no notion of spatial relationships within the image. A VLM built on CLIP can achieve this (see 10.4).
 
@@ -342,12 +342,12 @@ def softmax(x):
     return e / e.sum()
 
 def clip_loss(image_embs, text_embs, logit_scale=np.log(1/0.07)):
-    """Symmetric InfoNCE loss (CLIP-style). logit_scale ~ log(100)."""
+    """Symmetric InfoNCE loss (CLIP-style). logit_scale = log(1/tau), at most log(100)."""
     N = len(image_embs)
     img = image_embs / (np.linalg.norm(image_embs, axis=1, keepdims=True) + 1e-9)
     txt = text_embs  / (np.linalg.norm(text_embs,  axis=1, keepdims=True) + 1e-9)
-    tau = np.exp(logit_scale)
-    logits = tau * (img @ txt.T)  # (N, N)
+    scale = np.exp(logit_scale)  # 1/tau
+    logits = scale * (img @ txt.T)  # (N, N)
     labels = np.arange(N)
 
     def ce_rows(mat, labs):
@@ -364,8 +364,8 @@ def zero_shot_classify(image_emb, class_names, text_embs, logit_scale=np.log(1/0
     """CLIP zero-shot classification."""
     img_n = image_emb / (np.linalg.norm(image_emb) + 1e-9)
     txt_n = text_embs / (np.linalg.norm(text_embs, axis=1, keepdims=True) + 1e-9)
-    tau = np.exp(logit_scale)
-    logits = tau * (img_n @ txt_n.T)
+    scale = np.exp(logit_scale)  # 1/tau
+    logits = scale * (img_n @ txt_n.T)
     probs = softmax(logits)
     return sorted(zip(class_names, probs), key=lambda x: -x[1])
 
@@ -442,7 +442,7 @@ for bs in [256, 1024, 4096, 32768]:
 ## 10.4 Vision-Language Models (VLMs)
 
 ### L1 -- 5-Minute Intuition
-A VLM is an LLM that has been given eyes. The simplest recipe: take a frozen CLIP image encoder, project its output tokens through a small MLP, and feed those tokens into the LLM's token sequence alongside text. The LLM then "sees" the image as a set of soft visual tokens in its context window. GPT-4V, LLaVA, and Gemini all follow some variant of this architecture.
+A VLM is an LLM that has been given eyes. The simplest recipe: take a frozen CLIP image encoder, project its output tokens through a small MLP, and feed those tokens into the LLM's token sequence alongside text. The LLM then "sees" the image as a set of soft visual tokens in its context window. LLaVA follows this recipe; Gemini was instead trained on images and text together from the start, and GPT-4V's architecture is unpublished.
 
 ### L2 -- Engineer's Model
 **LLaVA-style (projector-based)**: 
@@ -456,14 +456,14 @@ The visual tokens occupy space in the context window. For a 336x336 image with p
 
 **Flamingo-style (cross-attention)**: freeze both LLM and vision encoder; add perceiver resampler to compress visual tokens to a fixed count (e.g., 64), then inject via cross-attention at every LLM layer. Less invasive -- doesn't consume context window space.
 
-**Native multimodal tokenization (GPT-4o, Gemini style)**: image patches are tokenized into discrete visual tokens via a VQ-VAE, placed directly in the token stream alongside text tokens. No separate vision encoder at inference.
+**Native multimodal tokenization (Chameleon style)**: image patches are tokenized into discrete visual tokens via a VQ-VAE, placed directly in the token stream alongside text tokens. No CLIP-style encoder plus projector. GPT-4o and Gemini are also natively multimodal, but neither is published as reading images this way.
 
 **Training stages**:
 1. Feature alignment: freeze LLM + vision encoder, train only projector on image-caption pairs
 2. Visual instruction tuning: unfreeze LLM, train on VQA / conversation data
 
 ### L3 -- Full Math
-Projector: W in R^(d_v x d_llm). For each visual feature v_i: t_i = W * v_i (linear) or t_i = MLP(v_i) (LLaVA-1.5 uses 2-layer MLP with GELU).
+Projector: W in R^(d_llm x d_v). For each visual feature v_i: t_i = W * v_i (linear) or t_i = MLP(v_i) (LLaVA-1.5 uses 2-layer MLP with GELU).
 
 Visual tokens in context: the LLM sees:
 [SYS tokens] + [visual tokens t_1...t_N] + [user text tokens] + [response tokens]
@@ -589,12 +589,12 @@ for name, trainable, data, time in stages:
 ## 10.5 Generative Vision: Diffusion Models
 
 ### L1 -- 5-Minute Intuition
-Diffusion models learn to reverse a noise process. The forward process gradually adds Gaussian noise to an image over T steps until it looks like pure static. The model is trained to predict and remove that noise, one step at a time. At generation time, you start from pure noise and reverse the process ~50-1000 steps, landing on a realistic image. Latent diffusion (Stable Diffusion) runs this in the compressed latent space of a VAE, making it 8x faster per step.
+Diffusion models learn to reverse a noise process. The forward process gradually adds Gaussian noise to an image over T steps until it looks like pure static. The model is trained to predict and remove that noise, one step at a time. At generation time, you start from pure noise and reverse the process ~50-1000 steps, landing on a realistic image. Latent diffusion (Stable Diffusion) runs this in the compressed latent space of a VAE (in SD 1.x, 8x smaller per side and 48x fewer values), so each step is far cheaper.
 
 ### L2 -- Engineer's Model
 **Forward process**: a fixed Markov chain that adds noise: q(x_t | x_{t-1}) = N(sqrt(1-beta_t) * x_{t-1}, beta_t * I). By the reparametrization trick, you can jump to any timestep t directly from x_0: q(x_t | x_0) = N(sqrt(alpha_bar_t) * x_0, (1 - alpha_bar_t) * I).
 
-**Reverse process**: a neural network (U-Net for pixels, DiT for latents) predicts the noise epsilon_theta(x_t, t) added at step t. Trained with L2 loss against the true noise: L = E[||epsilon - epsilon_theta(x_t, t)||^2].
+**Reverse process**: a neural network (a U-Net in DDPM and SD 1.x, a transformer in DiT) predicts the noise epsilon_theta(x_t, t) added at step t. Trained with L2 loss against the true noise: L = E[||epsilon - epsilon_theta(x_t, t)||^2].
 
 **Sampling schedules**: DDPM uses T=1000 steps. DDIM (deterministic) can sample in 20-50 steps with similar quality by skipping steps. Flow matching (used in Flux, Stable Diffusion 3) is a cleaner formulation: predict the velocity field that transports noise to data directly.
 
@@ -608,7 +608,7 @@ alpha_t = 1 - beta_t; alpha_bar_t = prod_{s=1}^{t} alpha_s
 Forward: x_t = sqrt(alpha_bar_t) * x_0 + sqrt(1 - alpha_bar_t) * epsilon, epsilon ~ N(0, I)
 
 Signal-to-Noise Ratio (SNR): SNR(t) = alpha_bar_t / (1 - alpha_bar_t)
-- At t=0: SNR = inf (pure signal)
+- At t=0 (clean x_0, alpha_bar = 1): SNR = inf (pure signal). After one noising step (index 0 in the L5 code) it is already finite, about 10,000
 - At t=T: SNR ~ 0 (pure noise)
 - Training weights each t inversely by SNR contribution (min-SNR weighting strategy)
 
@@ -705,7 +705,7 @@ print("\nLatent diffusion (SD): image vs latent size")
 for res in [256, 512, 1024]:
     img_pixels = res * res * 3
     lat_pixels = (res // 8) * (res // 8) * 4  # 8x spatial downscale, 4 channels
-    print("  {:4d}x{:<4d}: image={:>7,}  latent={:>5,}  speedup={:.0f}x".format(
+    print("  {:4d}x{:<4d}: image={:>7,}  latent={:>5,}  size ratio={:.0f}x".format(
         res, res, img_pixels, lat_pixels, img_pixels / lat_pixels))
 
 # CFG demo (conceptual)
@@ -746,9 +746,9 @@ Audio is a 1D waveform sampled 16,000-48,000 times per second. Feeding raw sampl
 ### L2 -- Engineer's Model
 **Mel spectrogram**: frame the waveform into overlapping windows (25ms window, 10ms hop), apply FFT, warp frequency axis to the mel scale (perceptually uniform). Log-compress the power. Result: (T_frames, n_mels) matrix where T_frames = audio_duration / hop_length.
 
-**Whisper architecture**: Encoder-only ViT-like backbone applied to 80-channel log-mel spectrogram. Decoder is a standard autoregressive Transformer. Trained on 680,000 hours of weakly-supervised transcription from the internet. No encoder-decoder cross-attention -- the encoder output replaces the decoder's cross-attention K,V.
+**Whisper architecture**: a standard encoder-decoder Transformer. The encoder is a small conv stem plus Transformer blocks over an 80-channel log-mel spectrogram; the decoder is autoregressive. Trained on 680,000 hours of weakly-supervised transcription from the internet. The decoder cross-attends to the encoder output, which supplies the cross-attention K,V.
 
-**EnCodec (audio codec as tokenizer)**: waveform -> CNN encoder -> residual vector quantization (RVQ). RVQ: encode residuals at each level into discrete codebook indices. At 24kHz, 6kbps: 8 codebooks at 75Hz = 600 tokens/second. The indices are the "audio tokens" used by audio generation models like MusicGen and AudioLM.
+**EnCodec (audio codec as tokenizer)**: waveform -> CNN encoder -> residual vector quantization (RVQ). RVQ: encode residuals at each level into discrete codebook indices. At 24kHz, 6kbps: 8 codebooks at 75Hz = 600 tokens/second. The indices are the "audio tokens" used by audio generation models like MusicGen and VALL-E.
 
 **TTS (Text-to-Speech)**: text -> phoneme / subword tokens -> audio token prediction (via LLM or diffusion) -> EnCodec decoder -> waveform. VALL-E, VoxtLM, and similar models treat TTS as language modeling over audio tokens.
 
@@ -760,7 +760,7 @@ mel(f) = 2595 * log10(1 + f/700)
 
 Log-mel spectrogram: S[t, m] = log(sum_f |STFT[t, f]|^2 * filterbank[m, f] + eps)
 
-For Whisper-base: n_mels=80, hop=160 samples (at 16kHz = 10ms), window=400 samples (25ms). A 30-second audio: T = 30 * 100 = 3000 frames. After two Conv1D layers with stride 2: 1500 encoder tokens.
+For Whisper-base: n_mels=80, hop=160 samples (at 16kHz = 10ms), window=400 samples (25ms). A 30-second audio: T = 30 * 100 = 3000 frames. After two Conv1D layers, only the second with stride 2: 1500 encoder tokens.
 
 RVQ residual quantization:
 - Level 1: quantize x -> c_1 = nearest(x, codebook_1); r_1 = x - c_1
@@ -779,7 +779,7 @@ Bitrate: K codebooks * log2(codebook_size) bits/frame * frame_rate = K * 10 * 75
 - **VALL-E (Wang et al., 2023)**: zero-shot TTS via EnCodec token prediction; 3-second enrollment.
 - **Whisper.cpp / faster-whisper**: optimized inference; whisper.cpp runs on CPU with quantization.
 
-**Common misconception**: "Whisper understands audio in real-time." The standard Whisper model processes fixed 30-second chunks -- not streaming. Streaming versions (whisper-live, distil-whisper) use smaller windows with VAD.
+**Common misconception**: "Whisper understands audio in real-time." The standard Whisper model processes fixed 30-second chunks -- not streaming. Near-live wrappers such as whisper-live buffer the incoming audio, transcribe it piece by piece and can use VAD. Distil-Whisper is a smaller, faster distilled model, not a streaming one.
 
 ### L5 -- Runnable Python
 
@@ -794,9 +794,9 @@ def mel_frame_count(duration_s, sample_rate=16000, hop_samples=160):
     return n_samples // hop_samples
 
 def whisper_token_count(duration_s, sample_rate=16000, hop_samples=160, conv_stride=2):
-    """Encoder token count after Whisper's 2-stride conv layers."""
+    """Encoder token count after Whisper's conv stem (only the second conv has stride 2)."""
     frames = mel_frame_count(duration_s, sample_rate, hop_samples)
-    return frames // (conv_stride ** 2)
+    return frames // conv_stride
 
 def encodec_token_count(duration_s, n_codebooks=8, frame_rate=75):
     """Total EnCodec tokens (all codebook levels)."""
@@ -920,7 +920,7 @@ Tubelet embedding (ViViT): instead of per-frame patches, extract 3D patches of s
 - **TimeSformer (Bertasius et al., 2021)**: divided space-time attention; widely used in video understanding.
 - **VideoMAE (Tong et al., 2022)**: masked autoencoding on video with extremely high masking (90-95%); temporal redundancy makes video much easier to reconstruct than images.
 - **Sora (OpenAI, 2024)**: video generation via spacetime patches + DiT; demonstrated consistent minutes-long video generation.
-- **V-JEPA (Assran et al., 2024)**: video JEPA; predicts representations of masked video regions from context.
+- **V-JEPA (Bardes et al., 2024)**: video JEPA; predicts representations of masked video regions from context.
 
 **Common misconception**: "Video models just run ViT on each frame." Frame-by-frame ViT has no temporal information -- it can't distinguish motion from static scenes. Temporal attention is essential for any task involving change over time.
 
@@ -990,7 +990,7 @@ for res, dur, fps, t_patch, p_patch in [
 - Arnab et al., "ViViT: A Video Vision Transformer" (2021)
 - Bertasius et al., "Is Space-Time Attention All You Need for Video Understanding?" (TimeSformer, 2021)
 - Tong et al., "VideoMAE: Masked Autoencoders are Data-Efficient Learners for Self-Supervised Video Pre-Training" (2022)
-- Assran et al., "V-JEPA: Latent Video Prediction for Visual Representation Learning" (2024)
+- Bardes et al., "Revisiting Feature Prediction for Learning Visual Representations from Video" (V-JEPA, 2024)
 
 ### Study Materials
 - Hugging Face VideoMAE model page
@@ -1011,7 +1011,7 @@ for res, dur, fps, t_patch, p_patch in [
 ## 10.8 Any-to-Any / Unified Multimodal Models
 
 ### L1 -- 5-Minute Intuition
-Why have separate models for text, images, audio, and video? Unified multimodal models tokenize all modalities into a single discrete vocabulary and train one autoregressive model over the combined stream. Image tokens, audio tokens, and text tokens become interchangeable -- the model can generate any modality from any other. GPT-4o, Gemini, and Chameleon/Meta's early experiments take this approach. The core challenge: keeping all modalities balanced during training so the model doesn't collapse to text.
+Why have separate models for text, images, audio, and video? Unified multimodal models tokenize all modalities into a single discrete vocabulary and train one autoregressive model over the combined stream. Image tokens, audio tokens, and text tokens become interchangeable -- the model can generate any modality from any other. Chameleon, from Meta, takes this approach for images and text. GPT-4o and Gemini are also single models across modalities, but neither is published as using one discrete vocabulary. The core challenge: keeping all modalities balanced during training so the model doesn't collapse to text.
 
 ### L2 -- Engineer's Model
 **Unified tokenization**: image patches -> VQ-VAE discrete codes (e.g., 8192-token image codebook); audio -> EnCodec codes (1024-token codebook per level); text -> BPE (32k-vocab). Everything lands in a flat token stream.
@@ -1025,14 +1025,14 @@ Why have separate models for text, images, audio, and video? Unified multimodal 
 **GPT-4o**: processes text, images, and audio natively in a single model; responds in real-time with voice, seeing screen content. Exact architecture undisclosed.
 
 ### L3 -- Full Math
-Unified vocabulary size: V = V_text + V_image + V_audio = 32000 + 8192 + 8192 = 48,384 (approximate; implementations vary).
+Unified vocabulary size: V = V_text + V_image + V_audio = 32000 + 8192 + 8192 = 48,384 (approximate; implementations vary). Here V_audio is 8 EnCodec codebooks x 1024 entries each; the L5 demo keeps only two of them.
 
 Any-to-any generation: given a sequence of mixed-modality tokens x_1, ..., x_n, generate x_{n+1}, ..., x_{n+k} where each x_i belongs to any modality's vocabulary. The model is trained with standard cross-entropy: L = -sum_i log P(x_i | x_{<i}).
 
 Token-type prediction accuracy matters: the model must know when to switch from generating image tokens to text tokens. This is typically handled by special boundary tokens (<image_start>, <image_end>, <audio_start>, etc.).
 
 ### L4 -- Research & History
-- **Unified-IO (Lu et al., 2022)**: early any-to-any model; handles text, images, audio, video with a single Transformer.
+- **Unified-IO (Lu et al., 2022)**: early unified model for vision and language tasks (images, text, boxes, masks) with a single Transformer; Unified-IO 2 (2023) added audio, video and action.
 - **Chameleon (Team Chameleon, Meta 2024)**: early token interleaving; revealed training instability at scale.
 - **GPT-4o (OpenAI, 2024)**: native multimodal; end-to-end audio without cascaded ASR.
 - **Gemini 1.5 (Google, 2024)**: 1M+ token context across modalities.
@@ -1048,7 +1048,7 @@ import numpy as np
 
 rng = np.random.default_rng(42)
 
-# Unified token vocabulary
+# Unified token vocabulary (only 2 of the 8 EnCodec codebooks, so the total is below L3's)
 VOCABS = {
     "Text (BPE)":              32000,
     "Image VQ-VAE (16x16 cb)":  8192,
@@ -1152,7 +1152,7 @@ for src, arrow, tgt in pathways:
 LeCun's thesis: next-token prediction is the wrong objective for intelligence. Predicting pixels forces the model to generate high-frequency details (texture, lighting) that carry no semantic content, wasting capacity and making training unstable. JEPA (Joint Embedding Predictive Architecture) avoids this: instead of predicting the pixels of a masked region, predict its representation. The model learns what things are (abstract representation) without wasting effort on what they look like in detail. A world model built this way learns predictable structure, not noise.
 
 ### L2 -- Engineer's Model
-**JEPA structure**: two encoders sharing weights -- a context encoder and a target encoder (EMA copy). Given an image, mask some patches. Context encoder encodes the visible patches. A predictor network takes context representations + mask positions and predicts representations of the masked regions. The target encoder (no gradient) produces the ground truth representations. Loss: smooth L1 between predicted and target representations.
+**JEPA structure**: two encoders with the same architecture -- a context encoder and a target encoder whose weights are an EMA copy of the context encoder's. Given an image, mask some patches. Context encoder encodes the visible patches. A predictor network takes context representations + mask positions and predicts representations of the masked regions. The target encoder (no gradient) produces the ground truth representations. Loss: a distance between predicted and target representations (average squared L2 in the I-JEPA paper; its released code, like the L5 demo, uses smooth L1).
 
 **Key difference from MAE**: MAE predicts pixels (decoder maps to pixel values). I-JEPA predicts features (predictor maps to the target encoder's feature space). Pixel prediction requires the model to "hallucinate" texture and color -- representation prediction only requires semantic correctness.
 
@@ -1171,16 +1171,16 @@ where sg = stop-gradient (no gradient flows through target encoder), and target_
 
 EMA update for target encoder: theta_target <- tau * theta_target + (1 - tau) * theta_online. Typical tau = 0.996-0.999.
 
-Why representation prediction avoids mode collapse without negatives: the predictor must predict features of different patches at different positions -- the diversity of prediction targets prevents the collapse of all outputs to a constant.
+How it avoids collapse without negatives: the two branches are asymmetric. The target encoder gets no gradient and is a slow EMA copy, and only the context side has a predictor. Varied mask positions alone would not prevent it: an encoder that maps everything to one constant makes every target that constant, and the loss is zero.
 
 The energy-based perspective: JEPA is minimizing an energy function E(x, y) = ||predict(x_visible) - encode(x_masked)||^2. The EMA target prevents collapse.
 
 ### L4 -- Research & History
 - **LeCun "A Path Towards Autonomous Machine Intelligence" (2022)**: architectural blueprint for world models; JEPA as the foundation.
 - **I-JEPA (Assran et al., FAIR 2023)**: image JEPA; linear probe performance matches or exceeds MAE with fewer training epochs.
-- **V-JEPA (Assran et al., FAIR 2023)**: video JEPA with spatiotemporal masking; strong transfer without pixel reconstruction.
+- **V-JEPA (Bardes et al., FAIR 2024)**: video JEPA with spatiotemporal masking; strong transfer without pixel reconstruction.
 - **V-JEPA 2 (2025)**: 1B parameter video world model; action-conditioned prediction for robotics.
-- **MC-JEPA (Bardes et al., 2023)**: multiview JEPA for optical flow estimation.
+- **MC-JEPA (Bardes et al., 2023)**: one shared encoder learns motion (optical flow) and content features together.
 
 **Common misconception**: "JEPA is just BYOL applied to masked patches." BYOL predicts the full image representation; JEPA predicts masked-region representations conditioned on context positions -- it's localized and spatial, enabling the predictor to learn spatial relationships between regions.
 
@@ -1209,7 +1209,7 @@ def pixel_reconstruction_loss(predicted_pixels, target_pixels):
 
 # Show why pixel reconstruction is harder: high-frequency noise dominates
 d_repr = 256  # representation space dimension
-n_patches = 49  # masked patches (50% of 196)
+n_patches = 49  # masked patches (25% of 196)
 
 # Target: semantic representation (smooth, low-frequency)
 target_repr = rng.normal(0, 1, (n_patches, d_repr)).astype(np.float32) * 0.5
@@ -1246,15 +1246,16 @@ for step in [1, 10, 100, 500, 1000]:
     print("  Step {:4d}: target={}".format(step, target.round(3).tolist()))
 
 # JEPA masking strategies
-print("\nI-JEPA masking strategies:")
+# Settings and scores from the I-JEPA paper, Table 6
+print("\nI-JEPA masking strategies (score = ImageNet linear probe, 1% of labels):")
 n_patches_total = 196
 for strategy, mask_pct, context_pct, note in [
-    ("Multi-block mask",   50, 50, "Large contiguous blocks of target"),
-    ("Random mask",        75, 25, "MAE-style (easier for JEPA)"),
-    ("Block context",      50, 50, "Contiguous context + scattered targets"),
+    ("Multi-block mask",   17.5, 25, "4 targets this size (paper default, 54.2%)"),
+    ("Random mask",        60,   40, "MAE-style; far worse for JEPA (17.6%)"),
+    ("Block mask",         60,   40, "One big target; also far worse (20.2%)"),
 ]:
-    n_target  = int(n_patches_total * mask_pct / 100)
-    n_context = int(n_patches_total * context_pct / 100)
+    n_target  = round(n_patches_total * mask_pct / 100)
+    n_context = round(n_patches_total * context_pct / 100)
     print("  {:20s}: target={:3d}, context={:3d} -- {}".format(
         strategy, n_target, n_context, note))
 
@@ -1276,7 +1277,7 @@ print("  not future pixels -- enabling efficient planning in representation spac
 ### Papers
 - LeCun, "A Path Towards Autonomous Machine Intelligence" (2022)
 - Assran et al., "Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture" (I-JEPA, 2023)
-- Assran et al., "V-JEPA: Latent Video Prediction for Visual Representation Learning" (V-JEPA, 2023)
+- Bardes et al., "Revisiting Feature Prediction for Learning Visual Representations from Video" (V-JEPA, 2024)
 - Bardes et al., "MC-JEPA: A Joint-Embedding Predictive Architecture for Self-Supervised Learning of Motion and Content Features" (2023)
 
 ### Study Materials
@@ -1285,7 +1286,7 @@ print("  not future pixels -- enabling efficient planning in representation spac
 - Yann LeCun's blog "Objective-Driven AI: Towards AI Systems that can Learn, Remember, Reason, and Plan"
 
 ### Common Misconceptions
-- "JEPA requires contrastive negatives to prevent collapse" -- unlike SimCLR, JEPA uses an EMA target encoder (stop-gradient) to prevent collapse without any negatives. The spatial diversity of masked-region predictions provides the necessary variation.
+- "JEPA requires contrastive negatives to prevent collapse" -- unlike SimCLR, JEPA uses an EMA target encoder (stop-gradient) and a predictor to prevent collapse without any negatives. Varied mask positions alone would not be enough.
 - "Next-token prediction is equivalent to JEPA for text" -- for text, tokens are already abstract (semantic units, not pixels). LeCun's critique applies mainly to continuous modalities where the raw signal has high-frequency irrelevant variation.
 
 ### Read Next

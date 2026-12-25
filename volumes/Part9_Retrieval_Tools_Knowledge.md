@@ -21,7 +21,7 @@ Contrastive learning objective (NT-Xent / InfoNCE):
 L = -log exp(sim(q, d+)/tau) / sum_{d' in batch} exp(sim(q, d')/tau)
 ```
 
-where tau is temperature, d+ is the positive (relevant) document, and the denominator sums over all documents in the batch (most are negatives). This is equivalent to maximizing mutual information between query and document representations.
+where tau is temperature, d+ is the positive (relevant) document, and the denominator sums over all documents in the batch (most are negatives). Minimizing it maximizes a lower bound on the mutual information between query and document representations: I(q; d) >= log(B) - L, with B candidates in the batch.
 
 BM25 score for query Q and document D:
 
@@ -170,9 +170,9 @@ With 1 million documents and 1024-dimensional embeddings, brute-force search (co
 **HNSW vs IVF**: HNSW has better recall at same speed; IVF is better for very large datasets where adding HNSW's graph becomes expensive. Both support PQ compression on top.
 
 ### L3 -- Full Math
-IVF recall estimate: a cell containing N/K vectors has radius r ~ sqrt(d) (for unit-sphere data). Probing n_p cells retrieves approximately n_p * N / K candidates, giving recall approximating 1 - (1 - n_p/K)^t for the t-th nearest neighbor.
+IVF recall estimate: with K cells of about N/K vectors each, probing n_p cells scans approximately n_p * N / K candidates. A neighbor is found when its cell is among those probed. Picking cells at random would give recall n_p / K; picking the nearest centroids does much better, though farther neighbors are typically missed more often. There is no simple closed form, so measure recall against brute force.
 
-PQ reconstruction error: for subspace dimension d/M, expected MSE per subspace ~ d/(M * k*) (decays with more centroids). Total MSE ~ d/k* (independent of M -- more subspaces at fixed k* per subspace reduces error proportionally).
+PQ reconstruction error: each of the M subvectors (d/M dims) is quantized on its own, so total MSE is the sum of the M per-subspace errors. It falls with more centroids k*, and at fixed k* with more subspaces M, because each vector then gets more bits (M * log2(k*)).
 
 Asymmetric Distance Computation (ADC): query is kept as float, database vectors are PQ-compressed. Distance between query q and database vector x_pq: estimated_dist = sum_m dist_table[m][code_m[x]], where dist_table[m][c] = ||q_m - centroid_{m,c}||^2. Precompute time: M * k* inner products. Per-comparison time: M additions (lookups only).
 
@@ -341,7 +341,7 @@ A language model's knowledge is frozen at training cutoff. RAG gives it a librar
 **Advanced RAG patterns**:
 - HyDE: generate a hypothetical document that would answer the query, embed that instead of the raw query (bridges vocabulary gap)
 - Self-RAG: model decides whether to retrieve, evaluates retrieved docs, and iterates
-- CRAG (Corrective RAG): classify retrieved docs as relevant/irrelevant/ambiguous; if ambiguous, fall back to web search
+- CRAG (Corrective RAG): grade the retrieval as correct/incorrect/ambiguous; if incorrect, drop the docs and search the web; if ambiguous, use both the docs and web results
 - Graph-RAG: build a knowledge graph from documents; retrieve subgraphs instead of passages (better for multi-hop reasoning)
 
 ### L3 -- Full Math
@@ -521,7 +521,7 @@ A raw LLM can only produce text. Tool use lets it reach out and actually do thin
 **The tool-call loop**:
 1. Send user message + tool schemas to the model
 2. Model returns either a tool call or a final answer
-3. If tool call: your code dispatches the function, gets result, appends both to the conversation history as `role: tool` messages
+3. If tool call: your code dispatches the function, gets result, appends both to the conversation history -- in OpenAI-style APIs, the call as an `assistant` message and the result as a `role: tool` message
 4. Send updated conversation back to model
 5. Repeat until final answer
 
@@ -561,7 +561,7 @@ import re
 TOOLS = {
     "search_docs": {
         "description": "Search the document corpus for relevant passages",
-        "parameters": {"query": "str", "top_k": "int"},
+        "parameters": {"query": "string", "top_k": "integer"},
         "fn": lambda args: [
             {"id": 0, "text": "RAG combines retrieval with generation", "score": 0.92},
             {"id": 3, "text": "Vector databases store dense embeddings", "score": 0.74},
@@ -569,12 +569,12 @@ TOOLS = {
     },
     "get_weather": {
         "description": "Get the current weather for a given city",
-        "parameters": {"city": "str"},
+        "parameters": {"city": "string"},
         "fn": lambda args: {"city": args.get("city", "?"), "temp_c": 22, "condition": "sunny"},
     },
     "calculate": {
         "description": "Evaluate a safe arithmetic expression",
-        "parameters": {"expression": "str"},
+        "parameters": {"expression": "string"},
         "fn": lambda args: {"result": 1024, "expression": args.get("expression", "")},
     },
 }
@@ -667,7 +667,7 @@ for step, content in react_trace:
 - Berkeley Function Calling Leaderboard (BFCL) -- tracks model accuracy on tool calling
 
 ### Common Misconceptions
-- "Tool descriptions don't matter much -- the model understands from the name" -- descriptions are load-bearing. A well-described tool is called correctly 90%+ of the time; a vague one fails unpredictably.
+- "Tool descriptions don't matter much -- the model understands from the name" -- descriptions are load-bearing. A well-described tool is far more likely to be called correctly; a vague one fails unpredictably.
 - "Parallel tool calls are always faster" -- only if the tools are truly independent. If tool B's arguments depend on tool A's output, they must be sequential.
 - "The model 'executes' the function" -- the model only emits text that looks like a function call. Your code executes it and returns the result.
 
@@ -681,12 +681,12 @@ for step, content in react_trace:
 ## 9.5 Structured Output
 
 ### L1 -- 5-Minute Intuition
-By default, LLMs produce freeform text that your code then tries to parse with regex -- fragile and error-prone. Structured output modes force the model to emit valid JSON (or any grammar) directly. The mechanism ranges from prompt engineering ("respond only in JSON") through constrained decoding (masking invalid tokens at every step) to fine-tuning (training the model on JSON-only data). Constrained decoding is the most reliable: syntactically invalid JSON is mathematically impossible.
+By default, LLMs produce freeform text that your code then tries to parse with regex -- fragile and error-prone. Structured output modes force the model to emit valid JSON (or any grammar) directly. The mechanism ranges from prompt engineering ("respond only in JSON") through constrained decoding (masking invalid tokens at every step) to fine-tuning (training the model on JSON-only data). Constrained decoding is the most reliable: it never picks a token that breaks the grammar, so the JSON can only come out invalid if generation is cut off before it finishes (say, at the max token limit).
 
 ### L2 -- Engineer's Model
-**JSON mode**: the API guarantees parseable JSON (but not schema adherence). The model's token sampling is constrained by a JSON grammar FSM so curly braces always match, strings are properly escaped, etc.
+**JSON mode**: the API guarantees parseable JSON when generation runs to completion (but not schema adherence). The model's token sampling is constrained by a JSON grammar FSM so curly braces always match, strings are properly escaped, etc.
 
-**Schema-constrained generation**: goes further -- the output is constrained to match a specific JSON schema (required fields, types, enum values). Libraries like Outlines or instructor enforce this by:
+**Schema-constrained generation**: goes further -- the output is constrained to match a specific JSON schema (required fields, types, enum values). Libraries like Outlines enforce this by:
 1. Build a finite-state machine (FSM) from the JSON schema
 2. At each token sampling step, mask tokens that would violate the FSM state
 3. Sample only from valid tokens
@@ -715,7 +715,7 @@ For regular grammars (simple patterns), the FSM is deterministic. For context-fr
 - **instructor (jxnl, 2023)**: Pydantic-based retry wrapper; pragmatic approach widely adopted in production.
 - **KGML / GBNF (llama.cpp)**: grammar-based constrained decoding using extended BNF notation.
 
-**Common misconception**: "JSON mode and schema-constrained generation are the same." JSON mode guarantees parseable JSON but not schema adherence. Schema-constrained generation additionally enforces required fields, types, and enum values -- at the cost of slightly more complex inference infrastructure.
+**Common misconception**: "JSON mode and schema-constrained generation are the same." JSON mode guarantees parseable JSON (if not cut off) but not schema adherence. Schema-constrained generation additionally enforces required fields, types, and enum values -- at the cost of slightly more complex inference infrastructure.
 
 ### L5 -- Runnable Python
 
@@ -854,8 +854,8 @@ for attempt_num, (raw, issue) in enumerate(attempts):
 
 ### Common Misconceptions
 - "Constrained decoding hurts quality because it blocks valid tokens" -- the valid token set is determined by the schema, not arbitrary heuristics. The model is free to generate any valid JSON that matches the schema.
-- "JSON mode is enough for production" -- JSON mode only guarantees parseable JSON, not schema conformance. A missing required field will parse fine but fail downstream.
-- "Retrying on validation failure is wasteful" -- with a well-engineered schema and a capable model, retry rates are typically under 5%. For high-throughput applications, constrained decoding eliminates retries entirely.
+- "JSON mode is enough for production" -- JSON mode only guarantees parseable JSON (and not even that for cut-off output), not schema conformance. A missing required field will parse fine but fail downstream.
+- "Retrying on validation failure is wasteful" -- you only pay for a retry when validation fails, so measure that rate on your own schema and model. For high-throughput applications, constrained decoding removes syntax and schema retries (a cut-off response still needs one).
 
 ### Read Next
 - 9.4 Tool Use & Function Calling (tool calls are a specific structured output format)
@@ -897,12 +897,12 @@ This naturally keeps recently-accessed and often-retrieved memories salient.
 
 Sliding window eviction budget: given context limit C and turn sizes {l_1, ..., l_T}, keep the longest suffix of turns whose total length <= C - budget_for_new_turn - system_prompt_len.
 
-Summarization compression ratio: an LLM compressor typically achieves 10-20:1 compression on conversation history (10-20 turns -> 1-2 paragraph summary) with near-lossless information retention for the "important" facts.
+Summarization compression ratio: raw history tokens / summary tokens, e.g. 10-20 turns squeezed into 1-2 paragraphs. It is lossy: the harder you compress, the more detail goes, so check that the facts you care about survived.
 
 ### L4 -- Research & History
 - **MemGPT (Packer et al., 2023)**: OS-inspired memory hierarchy for LLMs; main context = RAM, external storage = disk; explicit page-in/page-out of memory blocks.
 - **Generative Agents (Park et al., 2023)**: simulated social agents with memory streams; retrieval, reflection, and planning over episodic memories.
-- **A-MEM (2024)**: attention-based memory management; learns which memories to retain based on future relevance predictions.
+- **A-MEM (Xu et al., 2025)**: agentic memory as a network of linked notes (Zettelkasten-style); each new memory gets keywords, tags and a context description, is linked to related notes, and can trigger updates to older ones.
 - **ChatGPT Memory (2024)**: OpenAI's production memory feature; model writes explicit memory items, users can inspect and delete them.
 - **Mem0 (2024)**: open-source memory layer for AI agents; extracts entities and relationships into a graph + vector hybrid store.
 
@@ -1038,7 +1038,7 @@ print("  Compression: {:.1f}x".format(raw_tokens / summary_tokens))
 
 ### Common Misconceptions
 - "A 1M-token context window eliminates the need for memory systems" -- compute cost at 1M tokens is enormous; an external memory system with top-5 retrieval is orders of magnitude cheaper for most use cases.
-- "Summarization always loses important information" -- carefully prompted summarization preserves facts that matter; what's lost is mainly conversational padding. The real risk is hallucination in the summary.
+- "Summarization always loses important information" -- carefully prompted summarization can keep the facts you ask for, but it is still lossy, and it can also hallucinate. Check the summary.
 - "Episodic and semantic memory need separate stores" -- they can coexist in one vector DB with a `type` metadata field for hybrid filtering.
 
 ### Read Next

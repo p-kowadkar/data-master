@@ -714,7 +714,7 @@ The field moves faster than any textbook can. The real curriculum lives on arXiv
 
 **The venue map** -- four platforms, four jobs:
 - **arXiv**: the preprint server where almost everything appears first, often months before peer review. The categories you live in are `cs.LG` (machine learning), `cs.CL` (computation and language / NLP), and `cs.AI` (general AI). No gatekeeping -- which means quality varies and you triage hard.
-- **Papers with Code**: links a paper to its code repos and to leaderboards (SOTA tables per benchmark/dataset). Best tool for "is this reproducible, and what is the current best result on task X."
+- **Papers with Code**: links a paper to its code repos and to leaderboards (SOTA tables per benchmark/dataset). Built for "is this reproducible, and what is the current best result on task X." Meta retired the original paperswithcode.com in July 2025; use the revival at paperswithcode.co.
 - **Hugging Face**: hosts the actual artifacts -- model weights (the Hub), datasets, and Spaces (runnable demos). Where a paper becomes a `from_pretrained` call.
 - **Semantic Scholar / Google Scholar**: the citation graph. Forward citations ("who cited this") find the descendants; backward citations find the ancestors. This is how you locate the seminal node in an area you just walked into.
 
@@ -756,7 +756,7 @@ Caveats baked into the math: PageRank is recency-blind (a 2024 paper has had les
 - **1991 -- arXiv (Ginsparg, then at Los Alamos)**: started as a physics preprint server (`xxx.lanl.gov`); the `cs` categories grew later. As of mid-2026 it is the default first home for ML/NLP work, with `cs.LG`, `cs.CL`, and `cs.AI` the core categories for this Atlas.
 - **2007 -- The three-pass method (S. Keshav, "How to Read a Paper")**: a one-page note from a systems researcher that became the standard reading protocol. The L1/L2 structure above is lifted directly from it.
 - **2015 -- Semantic Scholar (Allen Institute for AI / AI2)**: an AI-powered academic search and citation-graph tool; its public API and citation data make programmatic triage (the L5-style ranking) practical at scale.
-- **2018 -- Papers with Code (Robert Stojnic and Ross Taylor; later under Meta AI)**: pairs papers with code repos and benchmark leaderboards. As of mid-2026 it is the fastest reproducibility-and-SOTA check, though the field increasingly tracks leaderboards on Hugging Face as well.
+- **2018 -- Papers with Code (Robert Stojnic and Ross Taylor; later under Meta AI)**: pairs papers with code repos and benchmark leaderboards. Meta retired the original site in July 2025, and paperswithcode.com now redirects to Hugging Face's Trending Papers. Niels Rogge of Hugging Face launched a revival with code links and leaderboards at paperswithcode.co in May 2026.
 - **2016 onward -- Hugging Face**: began as a chatbot company, pivoted to the `transformers` library and then to the Hub (models, datasets, Spaces). As of mid-2026 it is where a paper's artifacts actually live and run.
 - **The conferences (long-running)**: NeurIPS (since 1987), ICML (since 1980), ICLR (since 2013) for general ML/DL; ACL (since 1962) and EMNLP (since 1996) for NLP. Acceptance at these clears peer review, but the arXiv preprint is what circulates first -- typically months ahead of the proceedings.
 
@@ -855,7 +855,7 @@ print("peer review at NeurIPS/ICML/ICLR/ACL/EMNLP) before deciding what to read.
 
 ### Study Materials
 - arXiv -- preprint server; browse `cs.LG`, `cs.CL`, `cs.AI` (arxiv.org/list/cs.LG/recent).
-- Papers with Code -- papers linked to code and benchmark leaderboards (paperswithcode.com).
+- Papers with Code -- papers linked to code and benchmark leaderboards (the revival at paperswithcode.co; the old paperswithcode.com redirects to Hugging Face's Trending Papers).
 - Hugging Face Hub -- models, datasets, and Spaces (huggingface.co).
 - Semantic Scholar -- AI-powered citation-graph search from AI2 (semanticscholar.org); Google Scholar for forward/backward citations (scholar.google.com).
 - Keshav, "How to Read a Paper" -- the original one-page PDF, widely mirrored (search the title).
