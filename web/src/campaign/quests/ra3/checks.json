@@ -1,0 +1,74 @@
+{
+  "A.8": {
+    "shortcuts": [
+      "for step in steps:\n    if call in step:\n        if step[call] == max(step.values()):\n            return step[call] - new\nreturn 0",
+      "for step in steps:\n    if call in step:\n        return max(step.values()) - new\nreturn 0",
+      "for step in steps:\n    if call in step:\n        was = sum(step.values())\n        step[call] = new\n        return was - sum(step.values())\nreturn 0",
+      "for step in steps:\n    if call in step:\n        others = [step[n] for n in step if n != call]\n        return max(0, step[call] - max(others + [0]))\nreturn 0",
+      "was = max(max(step.values()) for step in steps)\nfor step in steps:\n    if call in step:\n        step[call] = new\nreturn was - max(max(step.values()) for step in steps)",
+      "for step in steps:\n    if call in step:\n        if len(step) > 1:\n            return 0\n        return step[call] - new\nreturn 0",
+      "for step in steps:\n    if call in step:\n        if len(step) == 1:\n            return step[call] - new\n        second = sorted(step.values())[-2]\n        return max(step.values()) - max(new, second)\nreturn 0",
+      "return 0"
+    ],
+    "alternatives": [
+      "before = 0\nafter = 0\nfor step in steps:\n    before += max(step.values())\n    if call in step:\n        step[call] = new\n    after += max(step.values())\nreturn before - after",
+      "saved = 0\nfor step in steps:\n    if call in step:\n        others = [t for n, t in step.items() if n != call]\n        saved = max(step.values()) - max(others + [new])\nreturn saved",
+      "old = sum(max(s.values()) for s in steps)\nnow = sum(max(new if n == call else t for n, t in s.items()) for s in steps)\nreturn old - now"
+    ]
+  },
+  "A.9a": {
+    "shortcuts": [
+      "return sum(any(r) for r in dispatches) / len(dispatches)",
+      "return sum(sum(r) * 2 > len(r) for r in dispatches) / len(dispatches)",
+      "return sum(r[0] for r in dispatches) / len(dispatches)",
+      "return sum(r[-1] for r in dispatches) / len(dispatches)",
+      "return sum(r[0] and r[-1] for r in dispatches) / len(dispatches)",
+      "return sum(sum(r) >= len(r) - 1 for r in dispatches) / len(dispatches)",
+      "return sum(all(r) for r in dispatches)",
+      "p = sum(sum(r) for r in dispatches) / sum(len(r) for r in dispatches)\nreturn p ** len(dispatches[0])",
+      "return 1 if all(all(r) for r in dispatches) else 0"
+    ],
+    "alternatives": [
+      "return sum(all(r) for r in dispatches) / len(dispatches)",
+      "return sum(min(r) for r in dispatches) / len(dispatches)",
+      "clean = [r for r in dispatches if False not in r]\nreturn len(clean) / len(dispatches)",
+      "n = 0\nfor r in dispatches:\n    if sum(r) == len(r):\n        n += 1\nreturn n / len(dispatches)"
+    ]
+  },
+  "A.9": {
+    "shortcuts": [
+      "return sorted([[cost, who] for who, acc, cost in crews])[0][1]",
+      "scores = {who: acc / cost for who, acc, cost in crews}\nreturn max(scores, key=scores.get)",
+      "scores = {who: acc - lam * cost for who, acc, cost in crews}\nreturn max(scores, key=scores.get)",
+      "scores = {who: acc / (1 + cost) for who, acc, cost in crews}\nreturn max(scores, key=scores.get)",
+      "scores = {who: acc * (1 - lam * cost) for who, acc, cost in crews}\nreturn max(scores, key=scores.get)",
+      "best = \"\"\ntop = -1\nfor who, acc, cost in crews:\n    score = acc / (1 + lam * cost)\n    if score >= top:\n        best, top = who, score\nreturn best",
+      "return max([[acc / (1 + lam * cost), who] for who, acc, cost in crews])[1]",
+      "return sorted([[-acc / (1 + lam * cost), who] for who, acc, cost in crews])[0][1]",
+      "return sorted([[-acc / (1 + lam * cost), cost, who] for who, acc, cost in crews])[0][2]",
+      "return max([[acc, who] for who, acc, cost in crews])[1]"
+    ],
+    "alternatives": [
+      "scores = [acc / (1 + lam * cost) for who, acc, cost in crews]\nreturn crews[scores.index(max(scores))][0]",
+      "scores = {who: acc / (1 + lam * cost) for who, acc, cost in crews}\nreturn max(scores, key=scores.get)",
+      "rows = sorted([-a / (1 + lam * c), i, w] for i, (w, a, c) in enumerate(crews))\nreturn rows[0][2]"
+    ]
+  },
+  "A.10": {
+    "shortcuts": [
+      "for a, sure, bar in tiers:\n    if a in allowed and sure >= bar:\n        return a\nreturn tiers[-1][0]",
+      "for a, sure, bar in tiers:\n    if sure >= bar:\n        return a\nreturn \"handoff\"",
+      "for a, sure, bar in tiers:\n    if a not in allowed:\n        return \"handoff\"\n    if sure >= bar:\n        return a\nreturn \"handoff\"",
+      "last = \"handoff\"\nfor a, sure, bar in tiers:\n    if a in allowed:\n        if sure >= bar:\n            return a\n        last = a\nreturn last",
+      "for a, sure, bar in tiers:\n    if a in allowed and sure > bar:\n        return a\nreturn \"handoff\"",
+      "best = \"handoff\"\ntop = 0\nfor a, sure, bar in tiers:\n    if a in allowed and sure >= bar and sure > top:\n        best, top = a, sure\nreturn best",
+      "for a, sure, bar in tiers:\n    if a in allowed and sure >= 0.75:\n        return a\nreturn \"handoff\"",
+      "for name in allowed:\n    for a, sure, bar in tiers:\n        if a == name and sure >= bar:\n            return a\nreturn \"handoff\"",
+      "for a, sure, bar in tiers:\n    if a in allowed:\n        return a\nreturn \"handoff\""
+    ],
+    "alternatives": [
+      "good = [a for a, sure, bar in tiers if a in allowed and sure >= bar]\nreturn good[0] if good else \"handoff\"",
+      "for a, sure, bar in tiers:\n    if a not in allowed or sure < bar:\n        continue\n    return a\nreturn \"handoff\""
+    ]
+  }
+}

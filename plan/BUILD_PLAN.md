@@ -91,9 +91,9 @@ A repair is finished when:
 | 10 | Alignment Frontier: 6.1 to 6.12 | Done |
 | 11 | Inference Coast and Efficiency Expanse: 7.1 to 8.7 | Done |
 | 12 | Retrieval Basin and Multimodal Expanse: 9.1 to 10.9 | Done |
-| 13 | Evaluation Province and Agent Kingdoms: 11.1 to 11.5 and A.1 to A.10 | Planned |
+| 13 | Evaluation Province and Agent Kingdoms: 11.1 to 11.5 and A.1 to A.10 | Done |
 | 14 | Frontier Isles: 12.1 to 12.8 | Planned |
-| 15 | A two-phase boss with its own pixel art in every region | Art done. Fights built up to region 10. Left: 11.5, A.9 and 12.6 |
+| 15 | A two-phase boss with its own pixel art in every region | Art done. Fights built everywhere but the Frontier Isles (12.6) |
 | 16 | Finale and ferry return as multi-phase repairs, then removal of the old labs | Finale and ferry done. The other labs go with the last region |
 | 17 | Patrols: rewrite a cleared spell from a blank scroll after a gap | Done |
 | 18 | Whole-game review: curriculum accuracy, phones, accessibility, old saves and full playthroughs | Planned |
@@ -144,6 +144,17 @@ Still to check by hand: sound, a real phone, screen readers and whether real pla
 - Part 10, sections 10.7 and 10.9 date V-JEPA to 2024 and 2023 and credit Assran. A reviewer found it is Bardes et al., 2024.
 - Part 10, section 10.8 says GPT-4o uses one vocabulary and also that its design is undisclosed, gives two audio codebook sizes, and credits the 2022 Unified-IO with audio and video.
 - Part 10, section 10.9: the two encoders cannot both share weights and be an EMA copy, the loss is smooth L1 in one level and squared L2 in another, mask variety alone cannot prevent collapse, and 49 of 196 patches is 25%, not 50%.
+- Part 11, section 11.1, level 5: the bootstrap scores labelled 72% accuracy average 84.2% when run.
+- Part 11, section 11.2 credits "Scaling and evaluating sparse autoencoders" to Anthropic. That paper is OpenAI's (Gao et al.). Anthropic's work on Claude 3 Sonnet is "Scaling Monosemanticity" (Templeton et al.). Level 2 also has an induction head attending to the previous occurrence rather than the token after it, and level 5's probe baseline scores 78% on its own training data.
+- Part 11, section 11.3, level 3 treats 98% precision as a 2% false positive rate and gets 200,000 false blocks a day. They are different measures, and the level 5 code prints 193.
+- Part 11, section 11.4: level 2 says equalized odds adds to demographic parity (it asks for equal true and false positive rates instead), and level 3 says temperature scaling lowers confidence, which holds only for T above 1.
+- Part 11, section 11.5 says paraphrasing removes a watermark. Kirchenbauer et al. (arXiv 2306.04634) report it stays detectable after strong paraphrasing given enough text. Level 3's false positive rate at z = 4 is about 0.0032%, not under 0.003%.
+- Appendix A, section A.1: levels 2 and 3 give different bars for when voting helps, and level 5's temperature sweep does not fit its own vote model.
+- Appendix A, section A.2 says Karpathy coined "context engineering". He endorsed a term already in use. In level 5, `primacy_w` weights the U-shaped curve, not the primacy term.
+- Appendix A, section A.3, level 5: the reflection lesson is printed and never passed to the retry.
+- Appendix A, section A.6, level 4 lists ACP as a rival protocol. It merged into A2A in August 2025. A quest builder also reports that MCP now has a tasks extension and A2A an auth-required state. To confirm.
+- Appendix A, section A.7 says strict mode and parallel tool calls are mutually exclusive. A reviewer checked OpenAI's current guide: that limit applies only to fine-tuned models.
+- Appendix A, section A.9, level 3 has it backwards that correlated runs make pass^k worse (positive correlation raises it), and overstates when a cheaper model wins.
 
 **Quests reviewers called thin or narrower than their CAMPAIGN.md row**, to deepen in sprint 18:
 
@@ -153,8 +164,20 @@ Still to check by hand: sound, a real phone, screen readers and whether real pla
 - Efficiency Expanse: 8.1 has no byte budget, 8.2 no dialect test set, 8.3 trains no pupil, and 8.4 models the runtime instead of showing a trace.
 - Retrieval Basin: 9.6 is thin (the guest's last event is the answer, and a Workshop 9.6 spell wins it at once), 9.4 has no timeout or duplicate dispatch, 9.5 no second phrasing, 9.2 no lookup cost.
 - Multimodal Expanse: 10.2 has no shifted picture, 10.3 trains no matcher, 10.4 never asks the witness to decline, and 10.9 teaches the EMA target encoder where the campaign row asks for an ambiguous future, which the lesson does not cover.
+- Evaluation Province: 11.1 never asks when the sample cannot settle the dispute, 11.3 matches requests exactly (real filtering is far harder), and the first phase of 11.5 is close to a one-word fix.
+- Agent Kingdoms: A.1 teaches voting over many tries where the row asks for instructions, one example and a stop condition. A.2 covers ordering only, not the budget or quoted notes. A.5 merges late reports where the row asks to reject an unsupported claim. A.7 checks only strings and integers.
 
-**Drawing fixes for sprint 18.** The kit's Chart leaves almost no left margin, so a ring at the first point can cover the y-axis labels, and long negative labels run off the picture. r1b works around it in its own style.css. The kit's case cards also cut list answers to 14 characters, so different wrong answers can read alike, and a very long wrong answer makes a very long message. A returned NaN shows as the text nan.
+**Campaign rows and lessons that disagree.** The quests follow the lesson. CAMPAIGN.md, `cases.txt` and the Workshop exercise still describe something else, so a verified Workshop spell does not carry into these quests. To decide in sprint 18 which side changes.
+
+| Section | The campaign row teaches | The lesson and quest teach |
+| --- | --- | --- |
+| 11.4 | Finishing an interrupted dispatch once | Calibration, hallucination and bias |
+| 11.5 | Tracing claims that cite each other | Watermarks and AI-text detection |
+| A.8 | Finding a repeated tool call in a trace | Which call on the critical path is worth speeding up |
+| A.9 | Settling a stale majority with fresh evidence | Success on every run, and accuracy weighed against cost |
+| A.10 | A kit that reproduces a success, an outage and a safe stop | Taking the cheapest allowed action that clears its confidence bar |
+
+**Drawing fixes for sprint 18.** The kit's Chart leaves almost no left margin, so a ring at the first point can cover the y-axis labels, and long negative labels run off the picture. r1b works around it in its own style.css. The kit's case cards also cut list answers to 14 characters, so different wrong answers can read alike, and a very long wrong answer makes a very long message. A returned NaN shows as the text nan. A.3 is crowded at 360 pixels wide, where hold badges hide parts of the arrows. The shown answers for A.8 and A.9's first phase have lines that wrap on a phone, and A.9's first phase draws odd bars for negative or huge returns.
 
 **Neural Territories verification.** Automated browser play covered all five quests at 1280 and 360 pixels wide. It checked the starter, shortcuts, syntax and name errors, an endless loop, hints, draft reload, keyboard casting, old and damaged saves, and Workshop spells carried into the story. A new save then played all 61 story encounters and the finale at both widths. Saves from before the giant, during his fight and after beating him opened in the right place. Sound, a real phone and screen readers still need a check by hand.
 

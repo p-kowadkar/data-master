@@ -1,0 +1,114 @@
+{
+  "A.8": {
+    "scene": "act-city",
+    "prompt": "Pip wants a lost minute back. The steps run one after another. Each maps call names to seconds, and its calls run side by side. Return how many seconds sooner the whole run ends if call takes new seconds, which is never more than now. Each name appears once, and a missing call saves 0.",
+    "nudge": "Cast it as it is and compare the finish you promise with the one the run really reaches.",
+    "parameters": ["steps", "call", "new"],
+    "starter": "def solve(steps, call, new):\n    for step in steps:\n        if call in step:\n            old = step[call]\n            return old - new\n    return 0",
+    "answer": "def solve(steps, call, new):\n    for step in steps:\n        if call in step:\n            was = max(step.values())\n            step[call] = new\n            now = max(step.values())\n            return was - now\n    return 0",
+    "hints": [
+      "Look at a step where two calls run side by side. Your spell counts all the time the call drops, even while its neighbor is still running.",
+      "A step lasts as long as max(step.values()). Note it, set step[call] = new, take it again and return the difference."
+    ],
+    "known": [
+      [[[{"plan": 10}, {"map": 70, "tide": 65}, {"write": 15}], "map", 10], 5],
+      [[[{"plan": 40}, {"map": 30}], "plan", 10], 30],
+      [[[{"map": 20, "tide": 90}, {"write": 30}], "map", 5], 0]
+    ],
+    "cases": [
+      [[[{"map": 50, "tide": 50}, {"write": 20}], "tide", 10], 0],
+      [[[{"chart": 90, "tide": 20, "log": 35}], "chart", 30], 55],
+      [[[{"plan": 5}, {"map": 80, "tide": 30}, {"log": 45, "seal": 40}], "log", 10], 5],
+      [[[{"ask": 60, "wait": 20}], "ask", 25], 35],
+      [[[{"plan": 10}], "bell", 1], 0]
+    ],
+    "skill": "Critical path",
+    "insight": "Calls that run side by side share the clock, so only the longest sets how long their step takes, and speeding up the others saves no time. A trace keeps that structure where a flat list of calls loses it. Real traces nest many levels deep, and a span can spend time of its own besides its children.",
+    "victory": "Nia reads the trace as a clock instead of a list, and finds which call was really holding the run. The Lost Minute goes back where it can be counted."
+  },
+  "A.9a": {
+    "scene": "capital",
+    "prompt": "The Thousand Voices brag about how often they succeed. Travelers need dispatches that succeed every time. Each item of dispatches lists the runs of one dispatch, True for a pass. Return the share of dispatches that passed on every run, from 0 to 1. There is at least one dispatch, and each ran equally often, at least once.",
+    "nudge": "Cast it as it is, then count the rows that pass all the way across.",
+    "parameters": ["dispatches"],
+    "starter": "def solve(dispatches):\n    passed = 0\n    tries = 0\n    for runs in dispatches:\n        passed += sum(runs)\n        tries += len(runs)\n    return passed / tries",
+    "answer": "def solve(dispatches):\n    clean = 0\n    for runs in dispatches:\n        if all(runs):\n            clean += 1\n    return clean / len(dispatches)",
+    "hints": [
+      "Look at the first case. Nine runs out of twelve passed, yet only one dispatch came through clean. Your spell counts runs, not dispatches.",
+      "Count a dispatch only when all(runs) is True, then divide that count by len(dispatches)."
+    ],
+    "known": [
+      [[[[true, true, true], [true, false, true], [true, true, false], [false, true, true]]], 0.25],
+      [[[[true, true], [false, false]]], 0.5],
+      [[[[true, true, true], [true, true, true], [false, true, false]]], 0.6666666666666666]
+    ],
+    "cases": [
+      [[[[true, false], [false, true], [true, false]]], 0.0],
+      [[[[true, true, true, true]]], 1.0],
+      [[[[false, false, true], [true, true, true], [true, true, true], [true, true, true]]], 0.75],
+      [[[[true], [false], [true], [true], [false]]], 0.6],
+      [[[[true, true, true, true], [true, true, true, false], [true, true, false, false], [true, false, false, false], [false, false, false, false]]], 0.2]
+    ],
+    "skill": "Reliability across runs",
+    "insight": "Passing most runs, or passing once, is not the same as passing every time. The share of tasks solved on every one of k runs, written pass^k, is closer to what unattended use feels like than a best or a single run. Each True still depends on a sound checker, and checkers can be gamed.",
+    "victory": "Half the choir falls silent. What the voices could do once, they could not do every time."
+  },
+  "A.9": {
+    "first": "A.9a",
+    "scene": "capital",
+    "foe": {"name": "The Thousand Voices", "art": "thousand-voices", "fallen": "thousand-voices-fallen"},
+    "prompt": "Now the Voices claim the crown for accuracy. Every crew faced the same sealed dispatches. crews lists [name, accuracy, cost per dispatch]. A crew’s score is accuracy / (1 + lam * cost), where lam sets how much spending hurts. Return the top scorer’s name. On a tie, the crew listed first wins.",
+    "nudge": "Cast it as it is and see which crews score higher than the one you crown.",
+    "parameters": ["crews", "lam"],
+    "starter": "def solve(crews, lam):\n    best = \"\"\n    top = -1\n    for crew in crews:\n        who, acc, cost = crew\n        score = acc\n        if score > top:\n            best = who\n            top = score\n    return best",
+    "answer": "def solve(crews, lam):\n    best = \"\"\n    top = -1\n    for crew in crews:\n        who, acc, cost = crew\n        price = 1 + lam * cost\n        score = acc / price\n        if score > top:\n            best = who\n            top = score\n    return best",
+    "hints": [
+      "In the first case the choir is a little more accurate than the scout and costs five times as much. Your spell never looks at cost or lam.",
+      "Score each crew as acc / (1 + lam * cost) and keep the name with the highest score, replacing it only on a strictly higher one."
+    ],
+    "known": [
+      [[[["scout", 0.84, 0.2], ["trio", 0.86, 0.6], ["choir", 0.88, 1.0]], 0.5], "scout"],
+      [[[["scout", 0.84, 0.2], ["trio", 0.86, 0.6], ["choir", 0.88, 1.0]], 0.02], "choir"],
+      [[[["choir", 0.9, 1.0], ["pair", 0.86, 0.3], ["scout", 0.6, 0.1]], 0.2], "pair"]
+    ],
+    "cases": [
+      [[[["scout", 0.5, 0.1], ["pair", 0.8, 0.4]], 0.5], "pair"],
+      [[[["scout", 0.7, 0.1], ["choir", 0.95, 8]], 0], "choir"],
+      [[[["owl", 0.5, 1], ["fox", 0.75, 2]], 1], "owl"],
+      [[[["scout", 0.4, 0.2], ["choir", 0.9, 2]], 0.5], "choir"],
+      [[[["choir", 0.99, 9], ["trio", 0.8, 1], ["scout", 0.75, 0.5]], 0.1], "trio"],
+      [[[["fox", 0.75, 2], ["owl", 0.5, 1]], 1], "fox"]
+    ],
+    "skill": "Cost-adjusted ranking",
+    "insight": "This score is one common way to count cost, and under it a crew that buys a little accuracy at many times the price can lose. The winner depends on lam and on how cost is measured, so show raw accuracy and cost beside it. A real comparison also repeats each task several times.",
+    "victory": "The Thousand Voices hear their price read aloud, and the din falls to a murmur. The ferry hires by what each answer is worth, not by how many sing it."
+  },
+  "A.10": {
+    "scene": "coast",
+    "prompt": "The Dry Dock launches only what its board allows. tiers lists proposals [action, confidence, bar], cheapest first. Return the first action that is in allowed and has confidence at least its bar. If none does, return \"handoff\" so a person decides. A tier that is down proposes None.",
+    "nudge": "Cast it as it is and watch what the dock launches when a tier sounds sure of itself.",
+    "parameters": ["tiers", "allowed"],
+    "starter": "def solve(tiers, allowed):\n    for a, sure, bar in tiers:\n        if sure >= bar:\n            return a\n    return tiers[-1][0]",
+    "answer": "def solve(tiers, allowed):\n    for a, sure, bar in tiers:\n        ok = a in allowed\n        if ok and sure >= bar:\n            return a\n    return \"handoff\"",
+    "hints": [
+      "In the first case a tier is 0.99 sure of an action that is not on the board, and your spell launches it anyway.",
+      "Test a in allowed as well as sure >= bar, and end with return \"handoff\" instead of the last proposal."
+    ],
+    "known": [
+      [[[["moor", 0.4, 0.9], ["scrap", 0.99, 0.75]], ["moor", "float"]], "handoff"],
+      [[[["float", 0.95, 0.9]], ["float", "seal"]], "float"],
+      [[[["seal", 0.5, 0.9], ["float", 0.6, 0.8]], ["seal", "float"]], "handoff"]
+    ],
+    "cases": [
+      [[[["scrap", 0.97, 0.9], ["seal", 0.8, 0.75]], ["seal", "float"]], "seal"],
+      [[[["seal", 0.75, 0.75]], ["seal"]], "seal"],
+      [[[["paint", 0.2, 0.9], ["float", 0.9, 0.8], ["seal", 0.99, 0.5]], ["seal", "paint", "float"]], "float"],
+      [[[[null, 0.0, 0.5], [null, 0.0, 0.5]], ["seal"]], "handoff"],
+      [[[["float", 0.3, 0.8], ["scrap", 0.99, 0.5]], ["float"]], "handoff"],
+      [[[["seal", 0.85, 0.9], ["float", 0.55, 0.5]], ["seal", "float"]], "float"]
+    ],
+    "skill": "Fail-safe harness",
+    "insight": "In a harness the model proposes and ordinary code decides. An action outside the allow-list is a miss however confident it sounds, and when every tier misses, the safe move is a fixed fallback, not letting the last guess through. Real harnesses also check the arguments, and picking each bar trades cost against quality.",
+    "victory": "The Dry Dock gates stay shut on the bad order and open on the good one. No hull leaves on a guess."
+  }
+}

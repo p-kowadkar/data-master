@@ -1,0 +1,40 @@
+/* Sealed slips: one scout's reasoning each, the last word being its vote */
+.ra1-slips { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ra1-slips li {
+  position: relative; padding: 6px 8px 6px 26px; border-radius: 4px; background: #f1e6cb; color: #282237;
+  font-size: .84em; font-weight: 700; line-height: 1.45; text-align: left; overflow-wrap: anywhere;
+}
+.ra1-slips li i {
+  position: absolute; left: 7px; top: 50%; width: 12px; height: 12px; margin-top: -6px;
+  border-radius: 50%; background: #c0392f; box-shadow: inset 0 0 0 2px #7a1d17;
+}
+.ra1-slips li b { display: inline-block; padding: 0 6px; border-radius: 3px; background: #282237; color: #fff3c8; }
+.ra1-slips li.voted { box-shadow: 0 0 0 3px var(--tone); }
+.ra1-slips li.voted b { background: var(--tone); color: var(--ink); }
+
+.ra1-art { display: block; width: 100%; max-width: 420px; margin: 0 auto; }
+.ra1-art text { fill: #bbcce5; font: 800 6.5px 'Nunito Sans Variable', sans-serif; text-anchor: middle; }
+.ra1-art .ra1-axis { fill: none; stroke: #38446e; stroke-width: .7; }
+.ra1-art .ra1-middle { stroke-dasharray: 2 2; }
+
+/* The satchel: a model curve of what gets read, with each note sitting on it */
+.ra1-curve { fill: none; stroke: #7782ac; stroke-width: 1.4; }
+.ra1-note circle { fill: var(--tone); stroke: #0b1026; stroke-width: .8; }
+.ra1-art .ra1-note text { fill: var(--ink); font-size: 7px; font-weight: 900; }
+.ra1-slot { fill: #0b1230; stroke: #8fb0ff; stroke-width: .9; stroke-dasharray: 2 1.6; }
+
+/* The labyrinth: scouts, who hands to whom, and where the ticket went */
+.ra1-way { fill: none; stroke: var(--tone); stroke-width: 1.5; }
+.ra1-way-head { fill: var(--tone); }
+.ra1-scout { fill: #17214a; stroke: var(--tone); stroke-width: 1.5; }
+.ra1-settles { fill: none; stroke: #6af1d6; stroke-width: 1; }
+.ra1-ticket { fill: #ffcb6b; stroke: #0b1026; stroke-width: .7; }
+.ra1-art text.ra1-name { fill: #fff; font-size: 7.5px; font-weight: 900; }
+.ra1-badge rect { fill: var(--tone); stroke: #0b1026; stroke-width: .7; }
+.ra1-art .ra1-badge text { fill: var(--ink); font-size: 6px; font-weight: 900; }
+
+/* The harbor board: replies top to bottom as they arrived, then the chart */
+.ra1-report rect, .ra1-entry rect { fill: var(--tone); stroke: #0b1026; stroke-width: .7; }
+.ra1-art .ra1-report text, .ra1-art .ra1-entry text { fill: var(--ink); font-weight: 900; }
+.ra1-report.newest rect { stroke: #fff3c8; stroke-width: 1.6; }
+.ra1-entry.tone-dim rect { fill: #0b1230; stroke: #8fb0ff; stroke-dasharray: 2.5 2; }

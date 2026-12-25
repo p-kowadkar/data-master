@@ -1,0 +1,40 @@
+.yards, .port-log, .manifest { display: block; width: 100%; }
+.yards text, .port-log text, .manifest text { font: 800 6.6px 'Nunito Sans Variable', sans-serif; fill: #bbcce5; }
+
+.yards .yard-name { font-size: 6.2px; }
+.yards .yard-extra { fill: var(--tone); text-anchor: end; font-size: 6px; }
+.yards .yard-card rect { fill: #17214a; stroke: var(--tone); stroke-width: .8; }
+.yards .yard-card.newest rect { stroke-width: 1.8; }
+.yards .yard-card text { fill: #fff; text-anchor: middle; }
+.yards .yard-card path { fill: #7782ac; }
+.yards .yard-board rect { fill: var(--tone); stroke: #0b1026; stroke-width: .8; }
+.yards .yard-board text { fill: var(--ink); text-anchor: middle; }
+.yards .yard-wall { stroke: #38446e; stroke-width: .8; stroke-dasharray: 3 2; }
+.yard-line, .port-line, .paper-line { display: block; }
+
+.port-log .port-post rect { fill: #17214a; stroke: #7782ac; stroke-width: 1; }
+.port-log .port-post text { fill: #fff; text-anchor: middle; }
+.port-log .port-way path { fill: none; stroke: var(--tone); stroke-width: 1.5; }
+.port-log .port-way.unmade path { stroke-dasharray: 2.5 2; }
+.port-log .port-way path.port-tip { fill: var(--tone); stroke: none; }
+.port-log .port-way text { fill: var(--tone); text-anchor: middle; font-size: 5.8px; }
+.port-log .port-way .port-step { fill: #bbcce5; font-size: 6.4px; }
+.port-log .port-flag rect { fill: var(--tone); stroke: #0b1026; stroke-width: .7; }
+.port-log .port-flag text { fill: var(--ink); text-anchor: middle; }
+.port-log .port-flag.tone-dim rect { fill: none; stroke: var(--tone); stroke-dasharray: 2 1.5; }
+.port-log .port-flag.tone-dim text { fill: #8b97bf; }
+.port-log .port-home { fill: none; stroke: #fff3c8; stroke-width: 1.3; }
+.port-log .port-tally { fill: var(--tone, #bbcce5); text-anchor: middle; font-size: 6.2px; }
+
+.manifest .paper { fill: #f1e6cb; stroke: #8a7a52; stroke-width: 1.2; }
+.manifest .paper-rule { stroke: #b3a175; stroke-width: .5; }
+.manifest text { fill: #282237; }
+.manifest .paper-head text { fill: #6a5b3a; font-size: 5.8px; }
+.manifest .paper-odd { fill: #9a2f1c; }
+.manifest .paper-mark circle { fill: var(--tone); stroke: #282237; stroke-width: .7; }
+.manifest .paper-mark text { fill: var(--ink); text-anchor: middle; }
+.manifest .paper-stamp rect { fill: none; stroke: var(--tone); stroke-width: 1.8; }
+.manifest .paper-stamp text { fill: var(--tone); font-size: 9.5px; letter-spacing: .6px; text-anchor: middle; }
+.manifest .paper-stamp.waiting rect { stroke-width: 1; stroke-dasharray: 3 2; }
+.manifest .paper-stamp.waiting text { fill: #8b97bf; font-size: 7px; }
+.manifest .paper-stray { fill: #ffa591; text-anchor: middle; }

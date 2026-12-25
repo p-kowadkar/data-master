@@ -1,0 +1,91 @@
+{
+  "A.5": {
+    "scene": "coast",
+    "prompt": "Two shipyards built your crew, and their boards disagree. Each yard gets the same reports in its own order, some twice. A report is [pier, day, minutes], and None minutes means closed. Return a dictionary giving every reported pier the minutes from its highest day. Reports for one pier and day always agree.",
+    "nudge": "Cast it as it is, then compare the two yards’ boards for the pier that closed.",
+    "parameters": ["reports"],
+    "starter": "def solve(reports):\n    board = {}\n    for pier, day, t in reports:\n        board[pier] = t\n    return board",
+    "answer": "def solve(reports):\n    board = {}\n    dated = {}\n    for pier, day, t in reports:\n        old = dated.get(pier, 0)\n        if day > old:\n            dated[pier] = day\n            board[pier] = t\n    return board",
+    "hints": [
+      "Your board believes whatever it heard last. Look at what a late day 7 report does to a pier you already know from day 8.",
+      "Keep a second dictionary, dated, with the day behind each entry. Write both only when day > dated.get(pier, 0)."
+    ],
+    "known": [
+      [[[["East", 7, 4], ["West", 8, 5], ["East", 8, 6]]], {"East": 6, "West": 5}],
+      [[[["East", 8, null], ["West", 8, 5], ["East", 7, 2]]], {"East": null, "West": 5}],
+      [[[["North", 9, 3], ["North", 9, 3], ["North", 8, 1]]], {"North": 3}]
+    ],
+    "cases": [
+      [[[["West", 9, 2], ["West", 7, 8], ["West", 8, 5]]], {"West": 2}],
+      [[[["East", 7, 2], ["East", 8, 9]]], {"East": 9}],
+      [[[["South", 9, 6], ["South", 8, null]]], {"South": 6}],
+      [[[["North", 7, 3], ["North", 8, null]]], {"North": null}],
+      [[[["East", 8, 4], ["West", 7, 6]]], {"East": 4, "West": 6}],
+      [[[["North", 7, 4], ["North", 9, 2], ["North", 8, 6]]], {"North": 2}],
+      [[[]], {}]
+    ],
+    "skill": "Merging late reports",
+    "insight": "A framework can send many scouts out at once, but the rule for merging what they bring back is still yours, and arrival order says nothing about freshness. Replay the same late report whenever you switch frameworks. This puzzle treats the day as a revision number, while a real dispatcher also checks it against the sailing day and holds the ferry when two sources clash.",
+    "victory": "Both yards nail up the same board, and the two foremen run out of things to shout about. The Rival Shipyards launch one ferry, and not toward a closed pier."
+  },
+  "A.6": {
+    "scene": "capital",
+    "prompt": "A quick tool just answers, but the foreign port runs your errand as a task. reports lists what each status check would show. submitted and working mean check again. Stop at the first completed, failed, canceled, rejected or input-required (the port awaits you). Return how many checks you made, counting that one. If nothing stops you, count them all.",
+    "nudge": "Cast it as it is and watch how far your clerk keeps rowing after the port has given its last word.",
+    "parameters": ["reports"],
+    "starter": "def solve(reports):\n    checks = 0\n    for state in reports:\n        checks += 1\n        if state == \"completed\":\n            break\n    return checks",
+    "answer": "def solve(reports):\n    stop = [\"completed\", \"failed\",\n        \"canceled\", \"rejected\",\n        \"input-required\"]\n    checks = 0\n    for state in reports:\n        checks += 1\n        if state in stop:\n            break\n    return checks",
+    "hints": [
+      "Your clerk only comes home for good news. Look at what happens after the port says failed, canceled or input-required.",
+      "Swap the == test for a list: break when state is in completed, failed, canceled, rejected and input-required."
+    ],
+    "known": [
+      [[["working", "working", "completed", "completed"]], 3],
+      [[["working", "failed", "failed", "failed", "failed"]], 2],
+      [[["submitted", "input-required", "input-required"]], 2]
+    ],
+    "cases": [
+      [[["submitted", "working", "canceled", "canceled"]], 3],
+      [[["rejected", "rejected", "rejected"]], 1],
+      [[["submitted", "submitted", "working", "working"]], 4],
+      [[["submitted", "working", "completed", "completed", "completed"]], 3],
+      [[["working", "input-required", "working", "completed"]], 2],
+      [[["completed"]], 1],
+      [[["working", "working"]], 2]
+    ],
+    "skill": "Following a remote task",
+    "insight": "A quick tool call hands back its result, while work given to another agent can become a task with a lifecycle of its own, and completed is only one way that ends. A client that waits only for success can keep polling a dead task, or sit there while the other side waits for input or authorization. A real client also needs a deadline, and must handle a plain message reply with no task to follow.",
+    "victory": "Your clerk reads the Foreign Port’s last flag the moment it goes up, and rows home. For once nobody is left waiting on the far shore."
+  },
+  "A.7": {
+    "scene": "archive",
+    "prompt": "A model hands the Harbor Master a booking, args. form gives each field’s type, and required names the fields it must have. Return each bad field name once, sorted: required but missing, not on the form, or the wrong type. True is not an integer. An empty list means the booking gets stamped.",
+    "nudge": "Cast it as it is and watch what happens to the line the model added on its own.",
+    "parameters": ["args", "form", "required"],
+    "starter": "def solve(args, form, required):\n    kinds = {\"integer\": int,\n             \"string\": str}\n    bad = [n for n in required\n           if n not in args]\n    for name in form:\n        if name not in args:\n            continue\n        sent = args[name]\n        want = kinds[form[name]]\n        if type(sent) != want:\n            bad.append(name)\n    return sorted(bad)",
+    "answer": "def solve(args, form, required):\n    kinds = {\"integer\": int,\n             \"string\": str}\n    bad = [n for n in required\n           if n not in args]\n    for name in args:\n        if name not in form:\n            bad.append(name)\n            continue\n        sent = args[name]\n        want = kinds[form[name]]\n        if type(sent) != want:\n            bad.append(name)\n    return sorted(bad)",
+    "hints": [
+      "Your spell only inspects fields the form already knows. Look at what happens to a field the model made up.",
+      "Make the loop over form go over args instead. A name that is not in form goes straight into bad, and the rest get the type check."
+    ],
+    "known": [
+      [[{"pier": "East", "seats": 3}, {"pier": "string", "seats": "integer"}, ["pier", "seats"]], []],
+      [[{"pier": "East", "seats": "three"}, {"pier": "string", "seats": "integer"}, ["pier", "seats"]], ["seats"]],
+      [[{"pier": "East", "seats": 2, "free": true}, {"pier": "string", "seats": "integer"}, ["pier", "seats"]], ["free"]]
+    ],
+    "cases": [
+      [[{"seats": 2}, {"pier": "string", "seats": "integer"}, ["pier", "seats"]], ["pier"]],
+      [[{"pier": "West", "seats": 1}, {"pier": "string", "seats": "integer", "note": "string"}, ["pier", "seats"]], []],
+      [[{"pier": "West", "seats": 2, "note": "bags"}, {"pier": "string", "seats": "integer", "note": "string"}, ["pier", "seats"]], []],
+      [[{"pier": "West", "seats": true}, {"pier": "string", "seats": "integer"}, ["pier", "seats"]], ["seats"]],
+      [[{"pier": "West", "seats": 1, "note": 5}, {"pier": "string", "seats": "integer", "note": "string"}, ["pier", "seats"]], ["note"]],
+      [[{"pier": "West", "seat": 2}, {"pier": "string", "seats": "integer"}, ["pier", "seats"]], ["seat", "seats"]],
+      [[{"vip": true, "seats": "2"}, {"pier": "string", "seats": "integer"}, ["pier", "seats"]], ["pier", "seats", "vip"]],
+      [[{"berth": 2.5, "cargo": "rope", "crew": 4, "ship": true}, {"berth": "integer", "cargo": "string", "crew": "integer", "ship": "string"}, ["berth", "cargo"]], ["berth", "ship"]],
+      [[{}, {"pier": "string", "seats": "integer"}, ["pier"]], ["pier"]]
+    ],
+    "skill": "Checking tool calls",
+    "insight": "A model only proposes a tool call, so your code treats the arguments as input from an untrusted client and checks them before anything runs. Looking only at the fields you expected lets invented ones ride along. Real JSON Schemas also cover enums, nesting and more, and even a strict mode cannot tell you that a well-typed value is the right one.",
+    "victory": "The Harbor Master’s Stamp comes down on a manifest with nothing scribbled in the margins. Whatever the model invents next will stop at the desk."
+  }
+}

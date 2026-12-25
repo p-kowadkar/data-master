@@ -1,0 +1,64 @@
+{
+  "A.5": {
+    "shortcuts": [
+      "board = {}\nfor pier, day, t in reports:\n    if pier not in board:\n        board[pier] = t\nreturn board",
+      "board = {}\nfor pier, day, t in reports:\n    old = board.get(pier)\n    if old is None or (t is not None and t < old):\n        board[pier] = t\nreturn board",
+      "board = {}\nfor pier, day, t in reports:\n    if t is not None:\n        board[pier] = t\nreturn board",
+      "board = {}\nlatest = 0\nfor pier, day, t in reports:\n    if day >= latest:\n        latest = day\n        board[pier] = t\nreturn board",
+      "latest = 0\nfor pier, day, t in reports:\n    latest = max(latest, day)\nboard = {}\nfor pier, day, t in reports:\n    if day == latest:\n        board[pier] = t\nreturn board",
+      "board = {}\nfor pier, day, t in reversed(reports):\n    board[pier] = t\nreturn board",
+      "board = {}\ndated = {}\nfor pier, day, t in reports:\n    if t is None or day > dated.get(pier, 0):\n        dated[pier] = day\n        board[pier] = t\nreturn board",
+      "board = {}\nfor pier, day, t in reports:\n    old = board.get(pier)\n    if pier not in board or t is None or (old is not None and t > old):\n        board[pier] = t\nreturn board",
+      "board = {}\ndated = {}\nfor pier, day, t in reports:\n    if pier not in dated:\n        dated[pier] = day\n        board[pier] = t\n    elif day > dated[pier]:\n        board[pier] = t\nreturn board",
+      "board = {}\nlast = {}\nfor pier, day, t in reports:\n    if day >= last.get(pier, 0):\n        board[pier] = t\n    last[pier] = day\nreturn board",
+      "board = {}\ndated = {}\nfor pier, day, t in reports:\n    if day > dated.get(pier, 0):\n        board[pier] = t\n        if t is not None:\n            dated[pier] = day\nreturn board"
+    ],
+    "alternatives": [
+      "board = {}\nfor pier, day, t in sorted(reports):\n    board[pier] = t\nreturn board",
+      "newest = {}\nfor pier, day, t in reports:\n    if pier not in newest or day > newest[pier][0]:\n        newest[pier] = [day, t]\nreturn {pier: pair[1] for pier, pair in newest.items()}",
+      "board = {}\nfor pier, day, t in reports:\n    days = [d for p, d, m in reports if p == pier]\n    if day == max(days):\n        board[pier] = t\nreturn board",
+      "best = {}\nfor pier, day, t in reports:\n    if pier not in best or day >= best[pier][0]:\n        best[pier] = (day, t)\nreturn {p: best[p][1] for p in best}"
+    ]
+  },
+  "A.6": {
+    "shortcuts": [
+      "if \"completed\" in reports:\n    return reports.index(\"completed\") + 1\nreturn len(reports)",
+      "checks = 0\nfor state in reports:\n    checks += 1\n    if state != \"working\":\n        break\nreturn checks",
+      "checks = 0\nfor state in reports:\n    checks += 1\n    if state in [\"completed\", \"failed\", \"canceled\", \"rejected\"]:\n        break\nreturn checks",
+      "checks = 0\nfor state in reports:\n    checks += 1\n    if state in [\"completed\", \"failed\", \"input-required\"]:\n        break\nreturn checks",
+      "return len(reports)",
+      "return len(set(reports))",
+      "for i in range(1, len(reports)):\n    if reports[i] == reports[i - 1]:\n        return i + 1\nreturn len(reports)",
+      "return reports.index(reports[-1]) + 1",
+      "if reports[-1] in [\"working\", \"submitted\"]:\n    return len(reports)\nreturn reports.index(reports[-1]) + 1",
+      "going = reports.count(\"working\") + reports.count(\"submitted\")\nreturn min(going + 1, len(reports))",
+      "for i in range(1, len(reports)):\n    if reports[i] == reports[i - 1]:\n        if reports[i] not in [\"working\", \"submitted\"]:\n            return i\nreturn len(reports)"
+    ],
+    "alternatives": [
+      "for i, state in enumerate(reports):\n    if state not in [\"submitted\", \"working\"]:\n        return i + 1\nreturn len(reports)",
+      "checks = 0\nwhile checks < len(reports):\n    state = reports[checks]\n    checks += 1\n    if state in {\"completed\", \"failed\", \"canceled\", \"rejected\", \"input-required\"}:\n        return checks\nreturn checks",
+      "stop = [\"completed\", \"failed\", \"canceled\", \"rejected\", \"input-required\"]\nfound = [reports.index(s) for s in stop if s in reports]\nreturn min(found) + 1 if found else len(reports)"
+    ]
+  },
+  "A.7": {
+    "shortcuts": [
+      "return []",
+      "bad = [name for name in required if name not in args]\nbad += [name for name in args if name not in form]\nreturn sorted(bad)",
+      "return sorted([name for name in args if name not in form])",
+      "kinds = {\"integer\": int, \"string\": str, \"boolean\": bool}\nbad = [name for name in form if name not in args]\nfor name in args:\n    if name not in form or type(args[name]) != kinds[form[name]]:\n        bad.append(name)\nreturn sorted(bad)",
+      "kinds = {\"integer\": int, \"string\": str, \"boolean\": bool}\nbad = [name for name in args if name not in form or type(args[name]) != kinds[form[name]]]\nreturn sorted(bad)",
+      "kinds = {\"integer\": int, \"string\": str, \"boolean\": bool}\nbad = [name for name in required if name not in args]\nfor name in args:\n    if name not in form or type(args[name]) != kinds[form[name]]:\n        bad.append(name)\nreturn sorted(bad)[:1]",
+      "kinds = {\"integer\": int, \"string\": str, \"boolean\": bool}\nbad = [name for name in required if name not in args]\nfor name in args:\n    if name not in form or type(args[name]) != kinds[form[name]]:\n        bad.append(name)\nreturn bad",
+      "kinds = {\"integer\": int, \"string\": str, \"boolean\": bool}\nbad = [name for name in required if name not in args]\nfor name in args:\n    if name not in form:\n        bad.append(name)\n    elif type(args[name]) != kinds[form[name]]:\n        if not (form[name] == \"integer\" and type(args[name]) == bool):\n            bad.append(name)\nreturn sorted(bad)",
+      "kinds = {\"integer\": int, \"string\": str}\nbad = [name for name in required if name not in args]\nfor name in args:\n    if name not in required or type(args[name]) != kinds[form[name]]:\n        bad.append(name)\nreturn sorted(bad)",
+      "bad = [n for n in required if n not in args]\nfor n in args:\n    if n not in form:\n        bad.append(n)\nif \"seats\" in args and type(args[\"seats\"]) != int:\n    bad.append(\"seats\")\nif \"note\" in args and type(args[\"note\"]) != str:\n    bad.append(\"note\")\nreturn sorted(bad)",
+      "bad = [n for n in required if n not in args]\nfor n in args:\n    if n not in form:\n        bad.append(n)\n    elif n == \"pier\" or n == \"note\":\n        if type(args[n]) != str:\n            bad.append(n)\n    elif type(args[n]) != int:\n        bad.append(n)\nreturn sorted(bad)",
+      "bad = [n for n in required if n not in args]\nfor n in args:\n    if n not in form:\n        bad.append(n)\n    elif form[n] == \"integer\":\n        if type(args[n]) == str or type(args[n]) == bool:\n            bad.append(n)\n    elif type(args[n]) == int:\n        bad.append(n)\nreturn sorted(bad)"
+    ],
+    "alternatives": [
+      "kinds = {\"integer\": int, \"string\": str, \"boolean\": bool}\nbad = set(required) - set(args)\nfor name in args:\n    if name not in form or type(args[name]) != kinds[form[name]]:\n        bad.add(name)\nreturn sorted(bad)",
+      "kinds = {\"integer\": int, \"string\": str, \"boolean\": bool}\nmissing = [name for name in required if name not in args]\nwrong = [name for name, sent in args.items()\n    if name not in form or type(sent) != kinds[form[name]]]\nreturn sorted(missing + wrong)",
+      "bad = []\nfor n in sorted(set(args) | set(required)):\n    if n not in args or n not in form:\n        bad.append(n)\n    elif form[n] == \"string\" and type(args[n]) != str:\n        bad.append(n)\n    elif form[n] == \"integer\" and type(args[n]) != int:\n        bad.append(n)\nreturn bad"
+    ]
+  }
+}

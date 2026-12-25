@@ -1,0 +1,72 @@
+{
+  "A.1": {
+    "shortcuts": [
+      "return slips[0].split()[-1]",
+      "return slips[-1].split()[-1]",
+      "best = max(slips, key=slips.count)\nreturn best.split()[-1]",
+      "words = []\nfor slip in slips:\n    for word in slip.split():\n        if word in [\"North\", \"East\", \"South\", \"West\"]:\n            words.append(word)\nreturn max(words, key=words.count)",
+      "picks = [s.split()[-1] for s in slips]\nreturn max(sorted(picks), key=picks.count)",
+      "picks = [s.split()[-1] for s in slips]\nreturn max(reversed(picks), key=picks.count)",
+      "return \"East\"",
+      "return \"West\"",
+      "picks = [s.split()[-1] for s in slips]\nfor pick in picks:\n    if picks.count(pick) * 2 > len(picks):\n        return pick\nreturn picks[0]",
+      "return slips[max(0, len(slips) - 2)].split()[-1]",
+      "picks = [s.split()[-1] for s in slips]\nreturn max(sorted(picks, reverse=True), key=picks.count)"
+    ],
+    "alternatives": [
+      "tally = {}\nfor slip in slips:\n    word = slip.split()[-1]\n    tally[word] = tally.get(word, 0) + 1\nreturn max(tally, key=tally.get)",
+      "picks = [slip.split()[-1] for slip in slips]\nbest = picks[0]\nfor pick in picks:\n    if picks.count(pick) > picks.count(best):\n        best = pick\nreturn best"
+    ]
+  },
+  "A.2": {
+    "shortcuts": [
+      "return notes",
+      "return notes[:1] + notes[2:] + notes[1:2]",
+      "return notes[::2] + notes[1::2]",
+      "return notes[1::2] + notes[::2][::-1]",
+      "return sorted(notes)",
+      "return list(reversed(notes))",
+      "front = []\nend = []\nfor i, note in enumerate(notes):\n    if i % 2 == 0:\n        front.insert(0, note)\n    else:\n        end.append(note)\nreturn front + end"
+    ],
+    "alternatives": [
+      "return notes[::2] + notes[1::2][::-1]",
+      "out = [None] * len(notes)\nleft = 0\nright = len(notes) - 1\nfor i, note in enumerate(notes):\n    if i % 2 == 0:\n        out[left] = note\n        left += 1\n    else:\n        out[right] = note\n        right -= 1\nreturn out",
+      "front = []\nend = []\nfor i, note in enumerate(notes):\n    if i % 2 == 0:\n        front.append(note)\n    else:\n        end.append(note)\nend.reverse()\nreturn front + end"
+    ]
+  },
+  "A.3": {
+    "shortcuts": [
+      "trail = [start]\nend = \"done\"\nwhile routes[trail[-1]]:\n    nxt = routes[trail[-1]]\n    if nxt in trail[-2:]:\n        end = \"loop\"\n        break\n    if len(trail) == budget:\n        end = \"budget\"\n        break\n    trail.append(nxt)\nreturn [end, trail]",
+      "trail = [start]\nwhile routes[trail[-1]]:\n    nxt = routes[trail[-1]]\n    if nxt == start:\n        return [\"loop\", trail]\n    if len(trail) == budget:\n        return [\"budget\", trail]\n    trail.append(nxt)\nreturn [\"done\", trail]",
+      "trail = [start]\nwhile routes[trail[-1]]:\n    nxt = routes[trail[-1]]\n    if nxt in trail[-3:]:\n        return [\"loop\", trail]\n    if len(trail) == budget:\n        return [\"budget\", trail]\n    trail.append(nxt)\nreturn [\"done\", trail]",
+      "trail = [start]\nwhile routes[trail[-1]]:\n    nxt = routes[trail[-1]]\n    if nxt in trail[:-1]:\n        return [\"loop\", trail]\n    if len(trail) == budget:\n        return [\"budget\", trail]\n    trail.append(nxt)\nreturn [\"done\", trail]",
+      "trail = [start]\nwhile routes[trail[-1]]:\n    nxt = routes[trail[-1]]\n    if len(trail) == len(routes):\n        return [\"loop\", trail]\n    if len(trail) == budget:\n        return [\"budget\", trail]\n    trail.append(nxt)\nreturn [\"done\", trail]",
+      "trail = [start]\nwhile routes[trail[-1]]:\n    if len(trail) == budget:\n        return [\"budget\", trail]\n    trail.append(routes[trail[-1]])\nreturn [\"done\", trail]",
+      "trail = [start]\nwhile routes[trail[-1]]:\n    nxt = routes[trail[-1]]\n    if len(trail) == budget:\n        return [\"budget\", trail]\n    if nxt in trail:\n        return [\"loop\", trail]\n    trail.append(nxt)\nreturn [\"done\", trail]",
+      "trail = [start]\nwhile len(trail) < budget:\n    nxt = routes[trail[-1]]\n    if nxt is None:\n        return [\"done\", trail]\n    if nxt in trail:\n        return [\"loop\", trail]\n    trail.append(nxt)\nreturn [\"budget\", trail]",
+      "trail = [start]\nwhile routes[trail[-1]]:\n    nxt = routes[trail[-1]]\n    if nxt in trail:\n        return [\"loop\", trail + [nxt]]\n    if len(trail) == budget:\n        return [\"budget\", trail]\n    trail.append(nxt)\nreturn [\"done\", trail]",
+      "trail = [start]\nwhile routes[trail[-1]] and len(trail) < budget:\n    trail.append(routes[trail[-1]])\nif routes[trail[-1]] is None:\n    return [\"done\", trail]\nif None not in routes.values():\n    return [\"loop\", trail]\nreturn [\"budget\", trail]"
+    ],
+    "alternatives": [
+      "trail = [start]\nfor step in range(budget):\n    ahead = routes[trail[-1]]\n    if ahead is None:\n        return [\"done\", trail]\n    if ahead in trail:\n        return [\"loop\", trail]\n    if len(trail) < budget:\n        trail.append(ahead)\nreturn [\"budget\", trail]",
+      "seen = set()\ntrail = []\nhere = start\nwhile here is not None:\n    if here in seen:\n        return [\"loop\", trail]\n    if len(trail) == budget:\n        return [\"budget\", trail]\n    seen.add(here)\n    trail.append(here)\n    here = routes[here]\nreturn [\"done\", trail]",
+      "trail = [start]\nwhile routes[trail[-1]]:\n    nxt = routes[trail[-1]]\n    if nxt in trail:\n        return [\"loop\", trail]\n    if len(trail) == budget:\n        return [\"budget\", trail]\n    trail.append(nxt)\nreturn [\"done\", trail]"
+    ]
+  },
+  "A.4": {
+    "shortcuts": [
+      "chart = {}\nfor pier, rev, state in reports:\n    chart[pier] = state\nreturn chart",
+      "chart = {}\nfor pier, rev, state in reports:\n    if pier not in chart:\n        chart[pier] = state\nreturn chart",
+      "chart = {}\nnewest = {}\nfor pier, rev, state in reports:\n    if rev >= newest.get(pier, 0):\n        newest[pier] = rev\n        chart[pier] = state\nreturn chart",
+      "chart = {}\nnewest = {}\nfor pier, rev, state in reports:\n    if rev > newest.get(pier, 0):\n        newest[pier] = rev\n        chart[pier] = state\nreturn chart",
+      "chart = {}\nfor pier, rev, state in reports:\n    if chart.get(pier, state) != state:\n        chart[pier] = \"conflict\"\n    else:\n        chart[pier] = state\nreturn chart",
+      "chart = {}\ntop = max(rev for pier, rev, state in reports)\nfor pier, rev, state in reports:\n    if rev == top:\n        if chart.get(pier, state) != state:\n            chart[pier] = \"conflict\"\n        else:\n            chart[pier] = state\nreturn chart",
+      "chart = {}\nnewest = {}\nfor report in reports:\n    pier, rev, word = report\n    top = newest.get(pier, 0)\n    if rev != top:\n        newest[pier] = rev\n        chart[pier] = word\n    elif word != chart[pier]:\n        word = \"conflict\"\n        chart[pier] = word\nreturn chart"
+    ],
+    "alternatives": [
+      "chart = {}\nnewest = {}\nfor pier, rev, state in sorted(reports):\n    if rev != newest.get(pier):\n        newest[pier] = rev\n        chart[pier] = state\n    elif state != chart[pier]:\n        chart[pier] = \"conflict\"\nreturn chart",
+      "chart = {}\nfor pier, rev, state in reports:\n    top = max(r for p, r, s in reports if p == pier)\n    if rev == top:\n        if chart.get(pier, state) != state:\n            chart[pier] = \"conflict\"\n        else:\n            chart[pier] = state\nreturn chart",
+      "chart = {}\nnewest = {}\nfor pier, rev, state in reports:\n    if rev > newest.get(pier, 0):\n        newest[pier] = rev\n        chart[pier] = state\n    elif rev == newest[pier] and state != chart[pier]:\n        chart[pier] = \"conflict\"\nreturn chart"
+    ]
+  }
+}

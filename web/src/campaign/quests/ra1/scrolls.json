@@ -1,0 +1,729 @@
+{
+  "A.1": {
+    "scene": "village",
+    "prompt": "Several scouts opened copies of the same sealed orders. Each slip is one scout’s reasoning, and its last word names the pier chosen. No full stop follows it. Return the pier that most slips end on. On a tie, take the tied pier whose slip comes first.",
+    "nudge": "Cast it as it is and compare the pier you get back with the last word on each slip.",
+    "parameters": [
+      "slips"
+    ],
+    "starter": "def solve(slips):\n    best = max(\n        slips, key=slips.count)\n    return best.split()[-1]",
+    "answer": "def solve(slips):\n    picks = []\n    for slip in slips:\n        picks.append(\n            slip.split()[-1])\n    return max(\n        picks, key=picks.count)",
+    "hints": [
+      "Your spell counts whole slips, and two scouts seldom reason in the very same words, so most slips get one vote each.",
+      "Collect each last word first with picks.append(slip.split()[-1]), then return max(picks, key=picks.count)."
+    ],
+    "known": [
+      [
+        [
+          [
+            "West is shut so North",
+            "Tide favors East",
+            "The sample said North but today it is East"
+          ]
+        ],
+        "East"
+      ],
+      [
+        [
+          [
+            "Orders name the West pier so West",
+            "South floods at noon so West",
+            "The sample used South so South"
+          ]
+        ],
+        "West"
+      ],
+      [
+        [
+          [
+            "Copy the sample North",
+            "Copy the sample North",
+            "Today the tide says East",
+            "North is shut so East",
+            "The orders point East"
+          ]
+        ],
+        "East"
+      ]
+    ],
+    "cases": [
+      [
+        [
+          [
+            "Not North but South",
+            "North looks close yet choose West",
+            "Not North again so West",
+            "North is shut so West"
+          ]
+        ],
+        "West"
+      ],
+      [
+        [
+          [
+            "Fog at noon so South",
+            "Calm water so West",
+            "The chart shows East",
+            "Deep water so West",
+            "A short hop East"
+          ]
+        ],
+        "West"
+      ],
+      [
+        [
+          [
+            "Only one crossing is open North"
+          ]
+        ],
+        "North"
+      ],
+      [
+        [
+          [
+            "Try West",
+            "Try East",
+            "East it is East",
+            "Try North"
+          ]
+        ],
+        "East"
+      ],
+      [
+        [
+          [
+            "Bell rang twice so East",
+            "Buoy drifts off so West",
+            "Reef shows so South",
+            "Rope is dry so West",
+            "Sky is clear so East"
+          ]
+        ],
+        "East"
+      ]
+    ],
+    "skill": "Self-consistency voting",
+    "insight": "Self-consistency samples several answers to one question and takes a majority over the final answers, not over the reasoning, which rarely matches word for word. It multiplies the cost, and with many samples it settles on whatever single tries say most often, right or wrong. Real replies need more careful answer extraction than taking the last word.",
+    "victory": "The Sealed Orders are read many times and answered once. The scout sails for the pier most readings reach, and no single stray slip steers the boat."
+  },
+  "A.2": {
+    "scene": "bell-road",
+    "prompt": "Readers like ours often lose what sits in the middle of a long satchel. notes are listed most important first. Pack the most important at the front, the second at the back, the third second from the front, the fourth second from the back, and so on inward. Return the packed list.",
+    "nudge": "Cast it as it is and see where the second note in the list lands on the curve.",
+    "parameters": [
+      "notes"
+    ],
+    "starter": "def solve(notes):\n    front = []\n    end = []\n    for i, n in enumerate(notes):\n        if i % 2 == 0:\n            front.append(n)\n        else:\n            end.append(n)\n    return front + end",
+    "answer": "def solve(notes):\n    front = []\n    end = []\n    for i, n in enumerate(notes):\n        if i % 2 == 0:\n            front.append(n)\n        else:\n            end.insert(0, n)\n    return front + end",
+    "hints": [
+      "Your first half is right, but the second most important note has slid toward the middle. Look at the order inside end.",
+      "Each later note must go in front of the ones already in end. Use end.insert(0, n) in place of append."
+    ],
+    "known": [
+      [
+        [
+          [
+            "warning",
+            "chart",
+            "tide",
+            "gull"
+          ]
+        ],
+        [
+          "warning",
+          "tide",
+          "gull",
+          "chart"
+        ]
+      ],
+      [
+        [
+          [
+            "chart",
+            "warning",
+            "log"
+          ]
+        ],
+        [
+          "chart",
+          "log",
+          "warning"
+        ]
+      ],
+      [
+        [
+          [
+            "warning",
+            "chart",
+            "tide",
+            "toll",
+            "gull"
+          ]
+        ],
+        [
+          "warning",
+          "tide",
+          "gull",
+          "toll",
+          "chart"
+        ]
+      ]
+    ],
+    "cases": [
+      [
+        [
+          [
+            "map",
+            "seal",
+            "oath",
+            "song",
+            "menu",
+            "rhyme"
+          ]
+        ],
+        [
+          "map",
+          "oath",
+          "menu",
+          "rhyme",
+          "song",
+          "seal"
+        ]
+      ],
+      [
+        [
+          [
+            "warning"
+          ]
+        ],
+        [
+          "warning"
+        ]
+      ],
+      [
+        [
+          [
+            "tide",
+            "chart"
+          ]
+        ],
+        [
+          "tide",
+          "chart"
+        ]
+      ],
+      [
+        [
+          []
+        ],
+        []
+      ],
+      [
+        [
+          [
+            "toll",
+            "ebb",
+            "reef",
+            "lamp",
+            "dock",
+            "crew",
+            "bell"
+          ]
+        ],
+        [
+          "toll",
+          "reef",
+          "dock",
+          "bell",
+          "crew",
+          "lamp",
+          "ebb"
+        ]
+      ]
+    ],
+    "skill": "Ordering the context",
+    "insight": "In 2023, Liu and colleagues found that models often used a fact best near the start or end of a long context and worst in the middle, so being in the window is not the same as being used. That was measured on the models of the time, so test yours. Here the ranking is given; real systems have to estimate it, and also choose what to leave out.",
+    "victory": "The Torn Satchel is buckled shut with the warning at the front and the chart at the very back, where a tired reader still looks."
+  },
+  "A.3": {
+    "scene": "crypt",
+    "prompt": "In the Labyrinth a ticket begins with start. routes[name] is who gets it next, or None if that scout settles it. Return [status, trail], trail being the holders in order. status is \"done\" once a holder settles it, \"loop\" if the next scout has held it before, and \"budget\" if the next is new but trail already has budget names.",
+    "nudge": "Cast it as it is and follow the ticket round the ring of three scouts.",
+    "parameters": [
+      "routes",
+      "start",
+      "budget"
+    ],
+    "starter": "def solve(routes, start, budget):\n    trail = [start]\n    end = \"done\"\n    while routes[trail[-1]]:\n        nxt = routes[trail[-1]]\n        if nxt in trail[-2:]:\n            end = \"loop\"\n            break\n        if len(trail) == budget:\n            end = \"budget\"\n            break\n        trail.append(nxt)\n    return [end, trail]",
+    "answer": "def solve(routes, start, budget):\n    trail = [start]\n    end = \"done\"\n    while routes[trail[-1]]:\n        nxt = routes[trail[-1]]\n        if nxt in trail:\n            end = \"loop\"\n            break\n        if len(trail) == budget:\n            end = \"budget\"\n            break\n        trail.append(nxt)\n    return [end, trail]",
+    "hints": [
+      "Your spell catches two scouts passing back and forth, but lets three go round until the budget runs out. How much of the trail does it search?",
+      "trail[-2:] holds only the last two names. Search every holder instead: if nxt in trail."
+    ],
+    "known": [
+      [
+        [
+          {
+            "Ada": "Bo",
+            "Bo": "Ada"
+          },
+          "Ada",
+          6
+        ],
+        [
+          "loop",
+          [
+            "Ada",
+            "Bo"
+          ]
+        ]
+      ],
+      [
+        [
+          {
+            "Ada": "Bo",
+            "Bo": "Cy",
+            "Cy": "Ada"
+          },
+          "Ada",
+          6
+        ],
+        [
+          "loop",
+          [
+            "Ada",
+            "Bo",
+            "Cy"
+          ]
+        ]
+      ],
+      [
+        [
+          {
+            "Ada": "Bo",
+            "Bo": "Cy",
+            "Cy": null
+          },
+          "Ada",
+          6
+        ],
+        [
+          "done",
+          [
+            "Ada",
+            "Bo",
+            "Cy"
+          ]
+        ]
+      ]
+    ],
+    "cases": [
+      [
+        [
+          {
+            "Di": "Ed",
+            "Ed": "Fay",
+            "Fay": "Gil",
+            "Gil": "Hal",
+            "Hal": "Ed",
+            "Al": "Hal"
+          },
+          "Di",
+          9
+        ],
+        [
+          "loop",
+          [
+            "Di",
+            "Ed",
+            "Fay",
+            "Gil",
+            "Hal"
+          ]
+        ]
+      ],
+      [
+        [
+          {
+            "Bo": "Bo"
+          },
+          "Bo",
+          4
+        ],
+        [
+          "loop",
+          [
+            "Bo"
+          ]
+        ]
+      ],
+      [
+        [
+          {
+            "Al": "Bo",
+            "Bo": "Cy",
+            "Cy": "Di",
+            "Di": null
+          },
+          "Al",
+          3
+        ],
+        [
+          "budget",
+          [
+            "Al",
+            "Bo",
+            "Cy"
+          ]
+        ]
+      ],
+      [
+        [
+          {
+            "Al": "Bo",
+            "Bo": "Cy",
+            "Cy": null
+          },
+          "Al",
+          3
+        ],
+        [
+          "done",
+          [
+            "Al",
+            "Bo",
+            "Cy"
+          ]
+        ]
+      ],
+      [
+        [
+          {
+            "Ed": "Fay",
+            "Fay": "Gil",
+            "Gil": "Ed"
+          },
+          "Ed",
+          3
+        ],
+        [
+          "loop",
+          [
+            "Ed",
+            "Fay",
+            "Gil"
+          ]
+        ]
+      ],
+      [
+        [
+          {
+            "Di": null,
+            "Ed": "Di"
+          },
+          "Di",
+          1
+        ],
+        [
+          "done",
+          [
+            "Di"
+          ]
+        ]
+      ],
+      [
+        [
+          {
+            "Al": "Bo",
+            "Bo": "Cy",
+            "Cy": "Di",
+            "Di": "Ed",
+            "Ed": "Al"
+          },
+          "Al",
+          9
+        ],
+        [
+          "loop",
+          [
+            "Al",
+            "Bo",
+            "Cy",
+            "Di",
+            "Ed"
+          ]
+        ]
+      ],
+      [
+        [
+          {
+            "Al": "Bo",
+            "Bo": "Cy",
+            "Cy": "Al"
+          },
+          "Al",
+          2
+        ],
+        [
+          "budget",
+          [
+            "Al",
+            "Bo"
+          ]
+        ]
+      ]
+    ],
+    "skill": "Stopping the agent loop",
+    "insight": "An agent loop needs more than one way out, and it should say which one it took. Here one repeated name proves a circle, but a real transcript grows every turn, so a repeat has to be looked for in something smaller, such as a handoff or a tool call. Keep a hard step limit as the backstop for whatever that check misses.",
+    "victory": "The Infinite Labyrinth runs out of corners. The ticket stops before anyone holds it twice, with a note saying why."
+  },
+  "A.4": {
+    "scene": "coast",
+    "prompt": "The scouts’ replies reach the harbor in any order. Each report is [pier, revision, state]. Revisions start at 1, and higher is newer. Return a chart mapping each pier to the state of its highest revision. If reports carrying that revision disagree, chart \"conflict\". A report may arrive twice.",
+    "nudge": "Cast it as it is and watch what a late, old reply does to the chart.",
+    "parameters": [
+      "reports"
+    ],
+    "starter": "def solve(reports):\n    chart = {}\n    newest = {}\n    for report in reports:\n        pier, rev, word = report\n        top = newest.get(pier, 0)\n        if rev != top:\n            newest[pier] = rev\n            chart[pier] = word\n        elif word != chart[pier]:\n            word = \"conflict\"\n            chart[pier] = word\n    return chart",
+    "answer": "def solve(reports):\n    chart = {}\n    newest = {}\n    for report in reports:\n        pier, rev, word = report\n        top = newest.get(pier, 0)\n        if rev < top:\n            continue\n        if rev != top:\n            newest[pier] = rev\n            chart[pier] = word\n        elif word != chart[pier]:\n            word = \"conflict\"\n            chart[pier] = word\n    return chart",
+    "hints": [
+      "A late, old report is overwriting a newer one. Look at which revisions your first if lets through.",
+      "A different revision is not always a newer one. Under the line that sets top, skip old news: if rev < top: continue."
+    ],
+    "known": [
+      [
+        [
+          [
+            [
+              "North",
+              2,
+              "closed"
+            ],
+            [
+              "East",
+              1,
+              "open"
+            ],
+            [
+              "North",
+              1,
+              "open"
+            ]
+          ]
+        ],
+        {
+          "North": "closed",
+          "East": "open"
+        }
+      ],
+      [
+        [
+          [
+            [
+              "East",
+              3,
+              "open"
+            ],
+            [
+              "East",
+              3,
+              "closed"
+            ]
+          ]
+        ],
+        {
+          "East": "conflict"
+        }
+      ],
+      [
+        [
+          [
+            [
+              "West",
+              1,
+              "closed"
+            ],
+            [
+              "West",
+              2,
+              "open"
+            ]
+          ]
+        ],
+        {
+          "West": "open"
+        }
+      ]
+    ],
+    "cases": [
+      [
+        [
+          [
+            [
+              "North",
+              1,
+              "open"
+            ],
+            [
+              "North",
+              1,
+              "closed"
+            ],
+            [
+              "North",
+              2,
+              "open"
+            ]
+          ]
+        ],
+        {
+          "North": "open"
+        }
+      ],
+      [
+        [
+          [
+            [
+              "North",
+              3,
+              "open"
+            ],
+            [
+              "North",
+              1,
+              "closed"
+            ],
+            [
+              "North",
+              3,
+              "closed"
+            ]
+          ]
+        ],
+        {
+          "North": "conflict"
+        }
+      ],
+      [
+        [
+          [
+            [
+              "North",
+              2,
+              "open"
+            ],
+            [
+              "East",
+              2,
+              "closed"
+            ]
+          ]
+        ],
+        {
+          "North": "open",
+          "East": "closed"
+        }
+      ],
+      [
+        [
+          [
+            [
+              "West",
+              2,
+              "open"
+            ],
+            [
+              "West",
+              2,
+              "open"
+            ]
+          ]
+        ],
+        {
+          "West": "open"
+        }
+      ],
+      [
+        [
+          [
+            [
+              "East",
+              2,
+              "open"
+            ],
+            [
+              "East",
+              1,
+              "closed"
+            ],
+            [
+              "East",
+              1,
+              "open"
+            ]
+          ]
+        ],
+        {
+          "East": "open"
+        }
+      ],
+      [
+        [
+          [
+            [
+              "East",
+              1,
+              "open"
+            ],
+            [
+              "East",
+              1,
+              "closed"
+            ],
+            [
+              "East",
+              1,
+              "open"
+            ]
+          ]
+        ],
+        {
+          "East": "conflict"
+        }
+      ],
+      [
+        [
+          [
+            [
+              "West",
+              4,
+              "closed"
+            ],
+            [
+              "North",
+              1,
+              "open"
+            ],
+            [
+              "West",
+              2,
+              "open"
+            ],
+            [
+              "North",
+              2,
+              "closed"
+            ]
+          ]
+        ],
+        {
+          "West": "closed",
+          "North": "closed"
+        }
+      ]
+    ],
+    "skill": "Merging parallel reports",
+    "insight": "Agents working in parallel can finish in any order, so the last reply to land need not be the newest fact. Version each observation, let newer replace older, and flag disagreement at the same version instead of picking one silently. This harbor stamps the revisions for you, but real systems have to assign them, which is often the hard part.",
+    "victory": "The last ferry leaves on today’s chart. The reply that dawdled in last is filed under yesterday, and the one true quarrel is flagged for a second look."
+  }
+}
