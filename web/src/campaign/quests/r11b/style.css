@@ -1,0 +1,28 @@
+.r11b-chain, .r11b-letter, .r11b-hill { display: block; width: 100%; }
+.r11b-chain text, .r11b-letter text, .r11b-hill text { fill: #bbcce5; font: 700 5px 'Nunito Sans Variable', sans-serif; }
+.r11b-chain .strong, .r11b-letter .strong, .r11b-hill .strong { fill: #fff3c8; font-weight: 900; }
+.r11b-chain .mark, .r11b-letter .mark, .r11b-hill .mark { fill: var(--tone); font-weight: 900; }
+
+.r11b-track { fill: none; stroke: #59658f; stroke-width: .7; }
+.r11b-over { stroke: #ffcb6b; fill: #ffcb6b; }
+.r11b-under { stroke: #8fb0ff; fill: #8fb0ff; }
+.r11b-link { fill: none; stroke-width: 3.6; opacity: .85; }
+.r11b-said { fill: #0b1230; stroke: #fff3c8; stroke-width: 1.1; }
+.r11b-right { fill: #fff3c8; }
+.r11b-piece { stroke: #0b1026; stroke-width: .6; }
+.r11b-slot { fill: #0b1230; stroke: #38446e; stroke-width: .6; }
+.r11b-yours { fill: var(--tone); }
+
+.r11b-bead { fill: #17214a; stroke: #8fb0ff; stroke-width: .9; }
+.r11b-oval { fill: none; stroke: var(--tone); stroke-width: 1.5; }
+.r11b-oval.loose { stroke-dasharray: 2 1.4; }
+.r11b-wax { fill: #0b1230; stroke: #7782ac; stroke-width: .7; }
+.r11b-wax.full { fill: var(--tone); stroke: var(--tone); }
+
+.r11b-area { fill: #8fb0ff38; stroke: #8fb0ff; stroke-width: .9; }
+.r11b-seal { fill: none; stroke: #ffa591; stroke-width: 1; stroke-dasharray: 2.5 2; }
+.r11b-flag { fill: none; stroke: #ffcb6b; stroke-width: 1.3; }
+.r11b-tip { fill: #ffcb6b; }
+.r11b-hill .warn { fill: #ffa591; }
+/* A dark edge keeps a label readable where it crosses the hill. */
+.r11b-hill text { paint-order: stroke; stroke: #111a38; stroke-width: 1.6px; stroke-linejoin: round; }

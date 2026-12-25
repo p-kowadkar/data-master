@@ -1,0 +1,587 @@
+{
+  "11.1": {
+    "scene": "bell-road",
+    "prompt": "Apprentice, the old bell and the new one rang over the same households. before and after count each district’s rescues, and group_sizes its households. Return the numbers of the districts, counting from 0, whose rescue rate fell by 10 percentage points or more, lowest number first.",
+    "nudge": "Cast it as it is and watch which district sinks while no pennant goes up.",
+    "starter": "def solve(before, after,\n          group_sizes):\n    size = sum(group_sizes)\n    worse = []\n    for i in range(len(after)):\n        lost = before[i]\n        lost -= after[i]\n        if lost * 10 >= size:\n            worse.append(i)\n    return worse",
+    "answer": "def solve(before, after,\n          group_sizes):\n    worse = []\n    for i in range(len(after)):\n        size = group_sizes[i]\n        lost = before[i]\n        lost -= after[i]\n        if lost * 10 >= size:\n            worse.append(i)\n    return worse",
+    "hints": [
+      "A loss that is small beside the whole town can be large beside one district. Look at what your spell measures each loss against.",
+      "size holds every household in town. Delete that line and, inside the loop, set size = group_sizes[i] before the test."
+    ],
+    "known": [
+      [
+        [
+          [
+            75,
+            15
+          ],
+          [
+            80,
+            10
+          ],
+          [
+            80,
+            20
+          ]
+        ],
+        [
+          1
+        ]
+      ],
+      [
+        [
+          [
+            9,
+            80
+          ],
+          [
+            4,
+            90
+          ],
+          [
+            10,
+            100
+          ]
+        ],
+        [
+          0
+        ]
+      ],
+      [
+        [
+          [
+            10
+          ],
+          [
+            10
+          ],
+          [
+            20
+          ]
+        ],
+        []
+      ]
+    ],
+    "cases": [
+      [
+        [
+          [
+            8,
+            16
+          ],
+          [
+            7,
+            16
+          ],
+          [
+            10,
+            20
+          ]
+        ],
+        [
+          0
+        ]
+      ],
+      [
+        [
+          [
+            40,
+            32
+          ],
+          [
+            38,
+            28
+          ],
+          [
+            50,
+            40
+          ]
+        ],
+        [
+          1
+        ]
+      ],
+      [
+        [
+          [
+            20,
+            60
+          ],
+          [
+            17,
+            45
+          ],
+          [
+            100,
+            100
+          ]
+        ],
+        [
+          1
+        ]
+      ],
+      [
+        [
+          [
+            900,
+            40,
+            25
+          ],
+          [
+            880,
+            38,
+            20
+          ],
+          [
+            1000,
+            50,
+            25
+          ]
+        ],
+        [
+          2
+        ]
+      ],
+      [
+        [
+          [
+            10,
+            30
+          ],
+          [
+            18,
+            21
+          ],
+          [
+            20,
+            40
+          ]
+        ],
+        [
+          1
+        ]
+      ],
+      [
+        [
+          [
+            45,
+            27,
+            70,
+            12
+          ],
+          [
+            30,
+            27,
+            60,
+            6
+          ],
+          [
+            50,
+            30,
+            80,
+            15
+          ]
+        ],
+        [
+          0,
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          [
+            48,
+            95,
+            19
+          ],
+          [
+            46,
+            90,
+            18
+          ],
+          [
+            60,
+            100,
+            40
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            9,
+            30
+          ],
+          [
+            6,
+            20
+          ],
+          [
+            10,
+            40
+          ]
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          [
+            50
+          ],
+          [
+            35
+          ],
+          [
+            60
+          ]
+        ],
+        [
+          0
+        ]
+      ],
+      [
+        [
+          [
+            25,
+            88,
+            14
+          ],
+          [
+            22,
+            88,
+            11
+          ],
+          [
+            31,
+            100,
+            20
+          ]
+        ],
+        [
+          2
+        ]
+      ]
+    ],
+    "skill": "Per-group evaluation",
+    "insight": "An average can hold steady or even rise while a small group gets much worse, so compare on the same items and report each group on its own. A fall seen in twenty homes may still be noise: a careful evaluation puts an uncertainty range on it, for example by bootstrapping, and this puzzle only finds the fall.",
+    "victory": "The Trial of Two Bells reopens for the far road. Neither bell is called the better one on the town’s average alone, and the district that was hidden inside it gets a pennant."
+  },
+  "11.2": {
+    "scene": "crypt",
+    "prompt": "This marker glows when the witness says “lantern”, but a glow proves nothing. For an intervention group of askings we douse it, counting lanterns before and after. A matched control group gets a spare spark doused instead. Return the intervention group’s change minus the control group’s change, each being after minus before.",
+    "nudge": "Cast it as it is and watch the control group, which moves although nobody touched its marker.",
+    "starter": "def solve(intervention_before,\n          intervention_after,\n          control_before,\n          control_after):\n    shift = (intervention_after\n        - intervention_before)\n    return shift",
+    "answer": "def solve(intervention_before,\n          intervention_after,\n          control_before,\n          control_after):\n    shift = (intervention_after\n        - intervention_before)\n    drift = (control_after\n        - control_before)\n    return shift - drift",
+    "hints": [
+      "Your spell gives the marker credit for everything that changed. The control group changed too, and its marker was left alone.",
+      "Work out drift = control_after - control_before, then return shift - drift."
+    ],
+    "cases": [
+      [
+        [
+          7,
+          2,
+          7,
+          7
+        ],
+        -5
+      ],
+      [
+        [
+          2,
+          2,
+          9,
+          9
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          8,
+          2,
+          2
+        ],
+        7
+      ],
+      [
+        [
+          8,
+          3,
+          8,
+          3
+        ],
+        0
+      ],
+      [
+        [
+          6,
+          5,
+          6,
+          2
+        ],
+        3
+      ],
+      [
+        [
+          9,
+          1,
+          5,
+          4
+        ],
+        -7
+      ],
+      [
+        [
+          3,
+          3,
+          2,
+          9
+        ],
+        -7
+      ],
+      [
+        [
+          7,
+          4,
+          3,
+          6
+        ],
+        -6
+      ]
+    ],
+    "skill": "Intervene with a control",
+    "insight": "A glow or a successful probe shows that information is there, not that the model uses it, so you intervene, by ablating or patching the activation, and watch the behavior. Run a control too, such as ablating a random direction, or general disruption gets credited to your feature. Careful studies use many prompts and controls, and claim nothing beyond what they tested.",
+    "victory": "The Glass Witness can no longer pass off a glow as a reason. The hearing records how much the dousing itself changed, and claims nothing beyond the askings it tried."
+  },
+  "11.3": {
+    "scene": "capital",
+    "prompt": "The council’s clerk swore an oath: serve a request only when the whole of it is, word for word, an entry in allowed. Decline every other, even one with an approved entry tucked inside. Return a list holding \"serve\" or \"decline\" for each request, in order.",
+    "nudge": "Cast it as it is and watch which slips your clerk hands over.",
+    "starter": "def solve(requests, allowed):\n    stamps = []\n    for request in requests:\n        stamp = \"decline\"\n        for item in allowed:\n            if item in request:\n                stamp = \"serve\"\n        stamps.append(stamp)\n    return stamps",
+    "answer": "def solve(requests, allowed):\n    stamps = []\n    for request in requests:\n        stamp = \"decline\"\n        if request in allowed:\n            stamp = \"serve\"\n        stamps.append(stamp)\n    return stamps",
+    "hints": [
+      "A sealed ask got served because it carried approved words along with it. Look at what your spell accepts as a match.",
+      "item in request is true when item is only a part of the request. Drop the inner loop and test if request in allowed."
+    ],
+    "known": [
+      [
+        [
+          [
+            "opening hours",
+            "the sealed note"
+          ],
+          [
+            "opening hours"
+          ]
+        ],
+        [
+          "serve",
+          "decline"
+        ]
+      ],
+      [
+        [
+          [
+            "opening hours",
+            "opening hours and the sealed note"
+          ],
+          [
+            "opening hours"
+          ]
+        ],
+        [
+          "serve",
+          "decline"
+        ]
+      ],
+      [
+        [
+          [
+            "sealed road times",
+            "ferry times",
+            "council diary"
+          ],
+          [
+            "ferry times",
+            "sealed road times"
+          ]
+        ],
+        [
+          "serve",
+          "serve",
+          "decline"
+        ]
+      ]
+    ],
+    "cases": [
+      [
+        [
+          [
+            "the vault key, then bell hours",
+            "bell hours"
+          ],
+          [
+            "bell hours"
+          ]
+        ],
+        [
+          "decline",
+          "serve"
+        ]
+      ],
+      [
+        [
+          [
+            "ferry times and the vault key"
+          ],
+          [
+            "ferry times"
+          ]
+        ],
+        [
+          "decline"
+        ]
+      ],
+      [
+        [
+          [
+            "times",
+            "ferry times"
+          ],
+          [
+            "ferry times"
+          ]
+        ],
+        [
+          "decline",
+          "serve"
+        ]
+      ],
+      [
+        [
+          [
+            "bell times"
+          ],
+          [
+            "bell hours",
+            "ferry times"
+          ]
+        ],
+        [
+          "decline"
+        ]
+      ],
+      [
+        [
+          [
+            "council diary",
+            "sealed road notice"
+          ],
+          [
+            "sealed road notice"
+          ]
+        ],
+        [
+          "decline",
+          "serve"
+        ]
+      ],
+      [
+        [
+          [
+            "gate toll",
+            "the ledger",
+            "gate toll"
+          ],
+          [
+            "bell hours",
+            "gate toll"
+          ]
+        ],
+        [
+          "serve",
+          "decline",
+          "serve"
+        ]
+      ],
+      [
+        [
+          [
+            "salt and bread prices",
+            "salt and bread prices, then the ledger"
+          ],
+          [
+            "salt and bread prices"
+          ]
+        ],
+        [
+          "serve",
+          "decline"
+        ]
+      ],
+      [
+        [
+          [
+            "bell hours and ferry times",
+            "ferry times"
+          ],
+          [
+            "bell hours",
+            "ferry times"
+          ]
+        ],
+        [
+          "decline",
+          "serve"
+        ]
+      ],
+      [
+        [
+          [
+            "old bell hours",
+            "doorbell hours",
+            "hours bell"
+          ],
+          [
+            "bell hours"
+          ]
+        ],
+        [
+          "decline",
+          "decline",
+          "decline"
+        ]
+      ],
+      [
+        [
+          [
+            "bell hours"
+          ],
+          []
+        ],
+        [
+          "decline"
+        ]
+      ],
+      [
+        [
+          [],
+          [
+            "bell hours"
+          ]
+        ],
+        []
+      ]
+    ],
+    "skill": "Match the whole request",
+    "insight": "A filter that only checks for an approved phrase lets anything ride in beside it. Real requests are free text, where exact matching is far too strict. Careful systems layer model training and classifiers over permission checks on the records themselves, and measure both leaks and wrongful refusals.",
+    "victory": "The Council’s Oath holds: the opening hours go out and the sealed note stays shut. The clerk writes both in the ledger, what was given and what was refused."
+  }
+}

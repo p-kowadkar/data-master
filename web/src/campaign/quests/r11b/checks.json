@@ -1,0 +1,60 @@
+{
+  "11.4": {
+    "shortcuts": [
+      "total = sum(n for n, hit, p in bands)\nright = sum(hit for n, hit, p in bands)\nreturn 1 - right / total",
+      "gaps = [abs(hit / n - p) for n, hit, p in bands if n]\nreturn sum(gaps) / len(gaps)",
+      "return max(abs(hit / n - p) for n, hit, p in bands if n)",
+      "total = sum(n for n, hit, p in bands)\nreturn sum(n * p - hit for n, hit, p in bands) / total",
+      "total = sum(n for n, hit, p in bands)\nreturn abs(sum(n * p - hit for n, hit, p in bands)) / total",
+      "return sum(abs(hit - n * p) for n, hit, p in bands)",
+      "total = sum(n for n, hit, p in bands)\nreturn sum(max(0, n * p - hit) for n, hit, p in bands) / total",
+      "total = sum(n for n, hit, p in bands)\nreturn sum(abs(hit - n * p) ** 2 / n for n, hit, p in bands if n) / total",
+      "right = sum(hit for n, hit, p in bands)\nreturn sum(hit * abs(hit / n - p) for n, hit, p in bands if n) / right",
+      "return 0.3"
+    ],
+    "alternatives": [
+      "total = sum(band[0] for band in bands)\nece = 0\nfor n, hit, p in bands:\n    if n:\n        ece += n / total * abs(hit / n - p)\nreturn ece",
+      "total = sum(n for n, hit, p in bands)\nreturn sum(abs(hit - n * p) for n, hit, p in bands) / total",
+      "total = sum(n for n, hit, p in bands)\nover = 0\nunder = 0\nfor n, hit, p in bands:\n    miss = n * p - hit\n    if miss > 0:\n        over += miss\n    else:\n        under -= miss\nreturn (over + under) / total",
+      "total = sum(n for n, hit, p in bands)\ngap = sum(abs(hit - n * p) for n, hit, p in bands)\nreturn round(gap / total, 3)"
+    ]
+  },
+  "11.5a": {
+    "shortcuts": [
+      "return len(words) - 1",
+      "allowed = after[words[0]]\ncount = 0\nfor word in words[1:]:\n    if word in allowed:\n        count += 1\nreturn count",
+      "count = 0\nfor word in words[1:]:\n    if any(word in after[key] for key in after):\n        count += 1\nreturn count",
+      "count = 0\nfor word in words[1:]:\n    if word in after[word]:\n        count += 1\nreturn count",
+      "seen = []\ncount = 0\nfor i in range(1, len(words)):\n    pair = [words[i - 1], words[i]]\n    if pair not in seen and pair[1] in after[pair[0]]:\n        count += 1\n        seen.append(pair)\nreturn count",
+      "count = 0\nfor i in range(len(words)):\n    if words[i] in after[words[i - 1]]:\n        count += 1\nreturn count",
+      "count = 0\nfor i in range(1, len(words)):\n    if any(words[i] in after[w] for w in words[:i]):\n        count += 1\nreturn count",
+      "run = 0\nbest = 0\nfor a, b in zip(words, words[1:]):\n    if b in after[a]:\n        run += 1\n    else:\n        run = 0\n    best = max(best, run)\nreturn best",
+      "return 3"
+    ],
+    "alternatives": [
+      "return sum(b in after[a] for a, b in zip(words, words[1:]))",
+      "count = 0\nfor i in range(1, len(words)):\n    if words[i] in after[words[i - 1]]:\n        count += 1\nreturn count"
+    ]
+  },
+  "11.5": {
+    "shortcuts": [
+      "return green / total > 0.75",
+      "return green > gamma * total",
+      "over = green - gamma * total\nspread = sqrt(total * gamma * (1 - gamma))\nreturn abs(over) > 4 * spread",
+      "over = green - gamma * total\nspread = sqrt(total * gamma * (1 - gamma))\nreturn over >= 4 * spread",
+      "return green - total / 2 > 4 * sqrt(total / 4)",
+      "over = green - gamma * total\nreturn over / (total * gamma * (1 - gamma)) > 4",
+      "return total >= 100 and green / total > gamma + 0.05",
+      "return green - gamma * total > 4 * sqrt(total)",
+      "return green - gamma * total > 2 * sqrt(total)",
+      "return green / total > gamma + 2 / sqrt(total)",
+      "return green - gamma * total > 2 * sqrt(total * gamma * (1 - gamma))"
+    ],
+    "alternatives": [
+      "z = (green / total - gamma) / sqrt(gamma * (1 - gamma) / total)\nreturn z > 4",
+      "z = (green - gamma * total) / sqrt(total * gamma * (1 - gamma))\nif z > 4:\n    return True\nreturn False",
+      "return green > gamma * total + 4 * sqrt(total * gamma * (1 - gamma))",
+      "extra = green - gamma * total\nif extra <= 0:\n    return False\nreturn extra ** 2 > 16 * total * gamma * (1 - gamma)"
+    ]
+  }
+}

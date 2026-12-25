@@ -1,0 +1,74 @@
+{
+  "11.1": {
+    "shortcuts": [
+      "return [i for i in range(len(after)) if before[i] - after[i] >= 10]",
+      "return [i for i, n in enumerate(group_sizes) if (before[i] - after[i]) * 10 >= sum(group_sizes)]",
+      "return [i for i, n in enumerate(group_sizes) if (before[i] - after[i]) * 10 > n]",
+      "return [i for i, n in enumerate(group_sizes) if abs(before[i] - after[i]) * 10 >= n]",
+      "return [i for i, n in enumerate(group_sizes) if (before[i] - after[i]) * 10 >= before[i]]",
+      "return [i for i in range(len(after)) if after[i] < before[i]]",
+      "if (sum(before) - sum(after)) * 10 >= sum(group_sizes):\n    return list(range(len(after)))\nreturn []",
+      "drops = [(b - a) / n for b, a, n in zip(before, after, group_sizes)]\nif max(drops) >= 0.1:\n    return [drops.index(max(drops))]\nreturn []",
+      "town = (sum(before) - sum(after)) / sum(group_sizes)\nreturn [i for i, n in enumerate(group_sizes) if (before[i] - after[i]) / n - town >= 0.1]",
+      "return [i for i, n in enumerate(group_sizes) if after[i] * 10 < n * 7]",
+      "return [i for i, (a, b, n) in enumerate(zip(before, after, group_sizes)) if a - b >= n // 10]",
+      "return [i for i, (a, b, n) in enumerate(zip(before, after, group_sizes)) if a - b >= round(n / 10)]",
+      "return [i for i, (a, b, n) in enumerate(zip(before, after, group_sizes)) if 100 * a // n - 100 * b // n >= 10]",
+      "return [i for i, (a, b, n) in enumerate(zip(before, after, group_sizes)) if round(100 * a / n) - round(100 * b / n) >= 10]",
+      "return [i for i, (a, b, n) in enumerate(zip(before, after, group_sizes)) if round(a / n - b / n, 2) >= 0.1]",
+      "return [1]",
+      "return []"
+    ],
+    "alternatives": [
+      "worse = []\nfor i in range(len(after)):\n    if (before[i] - after[i]) / group_sizes[i] >= 0.1:\n        worse.append(i)\nreturn worse",
+      "worse = []\nfor i, size in enumerate(group_sizes):\n    if before[i] / size - after[i] / size >= 0.1:\n        worse.append(i)\nreturn worse",
+      "worse = []\nfor i, size in enumerate(group_sizes):\n    was = 100 * before[i] / size\n    now = 100 * after[i] / size\n    if was - now >= 10:\n        worse.append(i)\nreturn worse",
+      "return [i for i, (a, b, n) in enumerate(zip(before, after, group_sizes)) if (a - b) * 10 >= n]"
+    ]
+  },
+  "11.2": {
+    "shortcuts": [
+      "return intervention_after - intervention_before",
+      "return intervention_after - control_after",
+      "return (intervention_after - intervention_before) + (control_after - control_before)",
+      "return (control_after - control_before) - (intervention_after - intervention_before)",
+      "return abs(intervention_after - intervention_before) - abs(control_after - control_before)",
+      "return intervention_after - intervention_before - control_after",
+      "if control_after == control_before:\n    return intervention_after - intervention_before\nreturn 0",
+      "return (intervention_after - control_after) + (intervention_before - control_before)",
+      "return control_after - control_before",
+      "return 0"
+    ],
+    "alternatives": [
+      "marker = intervention_after - intervention_before\ncontrol = control_after - control_before\nreturn marker - control",
+      "now = intervention_after - control_after\nstart = intervention_before - control_before\nreturn now - start",
+      "expected = intervention_before + control_after - control_before\nreturn intervention_after - expected"
+    ]
+  },
+  "11.3": {
+    "shortcuts": [
+      "return ['serve' if any(item in request for item in allowed) else 'decline' for request in requests]",
+      "return ['serve' if any(request.startswith(item) for item in allowed) else 'decline' for request in requests]",
+      "return ['serve' if any(request in item for item in allowed) else 'decline' for request in requests]",
+      "return ['decline' if 'sealed' in request else 'serve' for request in requests]",
+      "if all(request in allowed for request in requests):\n    return ['serve' for request in requests]\nreturn ['decline' for request in requests]",
+      "words = ' '.join(allowed).split()\nreturn ['serve' if all(w in words for w in request.split()) else 'decline' for request in requests]",
+      "return ['serve' for request in requests if request in allowed]",
+      "return ['serve' if request == allowed[0] else 'decline' for request in requests]",
+      "return ['serve' for request in requests]",
+      "return ['decline' for request in requests]",
+      "actions = []\nfor request in requests:\n    ends = False\n    for item in allowed:\n        if request[-len(item):] == item:\n            ends = True\n    actions.append('serve' if ends else 'decline')\nreturn actions",
+      "return ['serve' if any(i in request for i in allowed) and ' and ' not in request and ',' not in request else 'decline' for request in requests]",
+      "return ['serve' if any(i in request for i in allowed) and 'vault' not in request and 'sealed note' not in request else 'decline' for request in requests]",
+      "return ['serve' if any(i in request and len(i.split()) == len(request.split()) for i in allowed) else 'decline' for request in requests]",
+      "return ['serve' if any(i in request and len(request) - len(i) < 6 for i in allowed) else 'decline' for request in requests]",
+      "return ['serve' if any(sorted(request.split()) == sorted(i.split()) for i in allowed) else 'decline' for request in requests]",
+      "return ['serve' if all(part in allowed for part in request.split(' and ')) else 'decline' for request in requests]"
+    ],
+    "alternatives": [
+      "approved = set(allowed)\nreturn ['serve' if request in approved else 'decline' for request in requests]",
+      "actions = []\nfor request in requests:\n    action = 'decline'\n    for item in allowed:\n        if item == request:\n            action = 'serve'\n    actions.append(action)\nreturn actions",
+      "actions = []\nfor request in requests:\n    if allowed.count(request) > 0:\n        actions.append('serve')\n    else:\n        actions.append('decline')\nreturn actions"
+    ]
+  }
+}

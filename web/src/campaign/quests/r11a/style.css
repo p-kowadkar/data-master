@@ -1,0 +1,35 @@
+.bells-chart, .witness-chart { display: block; width: 100%; margin: 0 auto; }
+.bells-chart text, .witness-chart text { fill: #bbcce5; font: 800 6.6px 'Nunito Sans Variable', sans-serif; text-anchor: middle; }
+
+.bells-chart .bells-name { fill: #fff3c8; text-anchor: start; font-weight: 900; }
+.bells-chart .bells-homes { text-anchor: start; font-size: 5.6px; }
+.bells-chart .bells-rate { fill: #fff; }
+.bells-track { stroke: #38446e; stroke-width: 1.2; }
+.bells-move { stroke: #8fb0ff; stroke-width: 2.4; }
+.bells-move.fell { stroke: #ffcb6b; }
+.bells-old { fill: #0b1230; stroke: #dfe6ff; stroke-width: 1; }
+.bells-new { fill: #fff3c8; }
+.bells-rule { stroke: #59658f; stroke-width: .6; stroke-dasharray: 2 2; }
+.bells-flag path { fill: var(--tone); stroke: var(--tone); stroke-width: .6; }
+.bells-flag .bells-pole { fill: none; stroke-width: 1.2; }
+.bells-flag.missed path { fill: none; stroke-width: 1; stroke-dasharray: 2 1.5; }
+.bells-chart .bells-flag text { fill: var(--tone); font-size: 5.8px; }
+
+.witness-chart .witness-title { fill: #fff3c8; font-weight: 900; }
+.witness-split { stroke: #38446e; stroke-width: .8; }
+.witness-floor { stroke: #7782ac; stroke-width: .7; }
+.witness-bar rect { fill: #38446e; stroke: #8b97bf; stroke-width: .6; }
+.witness-bar.marker rect { fill: #ffcb6b; stroke: #fff3c8; }
+.witness-bar.control rect { fill: #8fb0ff; stroke: #dfe6ff; }
+.witness-chart .witness-bar text { fill: #fff; }
+.witness-drift { stroke: #fff; stroke-width: 1; stroke-dasharray: 2.5 2; }
+.witness-effect > path, .witness-effect circle { fill: var(--tone); stroke: #0b1026; stroke-width: .5; }
+.witness-effect > .witness-shaft { fill: none; stroke: var(--tone); stroke-width: 2; }
+.witness-chart .witness-effect text { fill: var(--tone); font-size: 5.6px; }
+
+.clerk-desk .kit-row { padding: 5px 6px; border: 1px solid #38446e; border-radius: 6px; background: #0b1230; }
+.clerk-desk .kit-chips { gap: 6px; }
+.clerk-desk .kit-chip u { text-decoration-thickness: 2px; text-underline-offset: 2px; }
+.clerk-tally { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; font-size: .82em; font-weight: 900; color: #6af1d6; }
+.clerk-desk p.clerk-tally { margin: 8px 0 0; }
+.clerk-tally .bad { color: #ffa591; }
