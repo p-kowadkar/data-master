@@ -90,10 +90,10 @@ A repair is finished when:
 | 9 | Language Modeling Reach: 5.1 to 5.8 | Done |
 | 10 | Alignment Frontier: 6.1 to 6.12 | Done |
 | 11 | Inference Coast and Efficiency Expanse: 7.1 to 8.7 | Done |
-| 12 | Retrieval Basin and Multimodal Expanse: 9.1 to 10.9 | Planned |
+| 12 | Retrieval Basin and Multimodal Expanse: 9.1 to 10.9 | 9.1 to 9.6 done |
 | 13 | Evaluation Province and Agent Kingdoms: 11.1 to 11.5 and A.1 to A.10 | Planned |
 | 14 | Frontier Isles: 12.1 to 12.8 | Planned |
-| 15 | A two-phase boss with its own pixel art in every region | Art done. Fights built up to region 8. Left: 9.3, 10.3, 11.5, A.9 and 12.6 |
+| 15 | A two-phase boss with its own pixel art in every region | Art done. Fights built up to region 9. Left: 10.3, 11.5, A.9 and 12.6 |
 | 16 | Finale and ferry return as multi-phase repairs, then removal of the old labs | Finale and ferry done. The other labs go with the last region |
 | 17 | Patrols: rewrite a cleared spell from a blank scroll after a gap | Done |
 | 18 | Whole-game review: curriculum accuracy, phones, accessibility, old saves and full playthroughs | Planned |
@@ -128,6 +128,13 @@ Still to check by hand: sound, a real phone, screen readers and whether real pla
 - Part 8, section 8.5: level 5 prints an ideal of 1.0 where its own formula gives 2.0 with top-2. Level 4 gives 160 experts, top-6, for DeepSeek-V2 and V3, which is V2 only.
 - Part 8, section 8.6, level 2 says TIES picks signs by majority vote. It uses the larger total magnitude.
 - Part 8, section 8.7, levels 1 and 2 say a KV cache grows with the square of the length ("2TB"). It grows linearly, as level 3 says.
+- Part 9, section 9.1 calls InfoNCE equivalent to maximizing mutual information. It maximizes a lower bound.
+- Part 9, section 9.2: the IVF recall estimate rises for farther neighbors, which is backwards, and a radius of sqrt(d) is impossible on the unit sphere. The PQ error is called independent of M and then said to fall as M grows.
+- Part 9, section 9.3 has CRAG search the web on "ambiguous". In the paper "incorrect" does that. A reviewer's recollection, to confirm.
+- Part 9, section 9.4, level 5: the tool schema uses the types "str" and "int", where JSON Schema needs "string" and "integer". Level 2 and level 5 also disagree on the role of the tool call message.
+- Part 9, section 9.5 lists instructor among the token-masking libraries, then describes it as prompt, parse and retry.
+- Part 9, section 9.6 dates A-MEM to 2024 and calls it attention-based. It is Xu et al., 2025 (arXiv 2502.12110), a system of linked notes.
+- Part 9, sections 9.4 to 9.6 state figures with no source (90%+ correct tool calls, under 5% retries, near-lossless 10 to 20 times summaries) and call invalid JSON mathematically impossible, which ignores cut-off output.
 
 **Quests reviewers called thin or narrower than their CAMPAIGN.md row**, to deepen in sprint 18:
 
@@ -135,6 +142,7 @@ Still to check by hand: sound, a real phone, screen readers and whether real pla
 - Missing part of the lesson: 2.4 has no L2 versus weight decay, 5.6 no shipping limit, 5.7 no retry or recovery log, 5.8 no contaminated or mismatched texts.
 - Inference Coast: 7.1 takes the roll as an input, 7.2 skips the destination check, 7.3 never compares with an uncached run, 7.4 measures no memory traffic, 7.5 has no new arrivals or memory capacity, 7.7 skips the sampling controls.
 - Efficiency Expanse: 8.1 has no byte budget, 8.2 no dialect test set, 8.3 trains no pupil, and 8.4 models the runtime instead of showing a trace.
+- Retrieval Basin: 9.6 is thin (the guest's last event is the answer, and a Workshop 9.6 spell wins it at once), 9.4 has no timeout or duplicate dispatch, 9.5 no second phrasing, 9.2 no lookup cost.
 
 **Drawing fixes for sprint 18.** The kit's Chart leaves almost no left margin, so a ring at the first point can cover the y-axis labels, and long negative labels run off the picture. r1b works around it in its own style.css. The kit's case cards also cut list answers to 14 characters, so different wrong answers can read alike, and a very long wrong answer makes a very long message.
 

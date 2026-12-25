@@ -1,0 +1,70 @@
+{
+  "9.4": {
+    "shortcuts": [
+      "level = {}\nfor name, needs in calls:\n    level[name] = max([level.get(n, 0) for n in needs] + [0]) + 1\ntop = max(level.values())\nreturn [[n for n, d in calls if level[n] == k] for k in range(1, top + 1)]",
+      "back = []\nrounds = []\nwhile len(back) < len(calls):\n    turn = []\n    for name, needs in reversed(calls):\n        if name not in back and all(n in back for n in needs):\n            turn.insert(0, name)\n            back.append(name)\n    rounds.append(turn)\nreturn rounds",
+      "return [[name for name, needs in calls]]",
+      "return [[name] for name, needs in calls]",
+      "first = [name for name, needs in calls if not needs]\nrest = [name for name, needs in calls if needs]\nreturn [turn for turn in [first, rest] if turn]",
+      "back = []\nrounds = []\nwhile len(back) < len(calls):\n    turn = []\n    for name, needs in calls:\n        if name not in back and all(n in back for n in needs):\n            turn.append(name)\n            back.append(name)\n    rounds.append(turn)\nreturn rounds",
+      "level = {}\nwhile len(level) < len(calls):\n    for name, needs in calls:\n        if not needs:\n            level[name] = 0\n        elif needs[0] in level:\n            level[name] = level[needs[0]] + 1\nreturn [[n for n, d in calls if level[n] == k] for k in range(max(level.values()) + 1)]",
+      "level = {}\nfor name, needs in calls:\n    level[name] = len(needs)\nreturn [[n for n, d in calls if level[n] == k] for k in range(max(level.values()) + 1)]",
+      "back = []\nrounds = []\nwhile len(back) < len(calls):\n    last = rounds[-1] if rounds else []\n    turn = []\n    for name, needs in calls:\n        if name not in back and all(n in last for n in needs):\n            turn.append(name)\n    if not turn:\n        break\n    back += turn\n    rounds.append(turn)\nreturn rounds",
+      "back = []\nrounds = []\nwhile len(back) < len(calls):\n    turn = []\n    for name, needs in calls:\n        if name not in back and all(n in back for n in needs):\n            turn.append(name)\n            break\n    back += turn\n    rounds.append(turn)\nreturn rounds"
+    ],
+    "alternatives": [
+      "rounds = []\nback = set()\nleft = calls\nwhile left:\n    turn = [name for name, needs in left if all(n in back for n in needs)]\n    rounds.append(turn)\n    back |= set(turn)\n    left = [call for call in left if call[0] not in back]\nreturn rounds",
+      "level = {}\nwhile len(level) < len(calls):\n    for name, needs in calls:\n        if name not in level and all(n in level for n in needs):\n            level[name] = max([level[n] for n in needs] + [0]) + 1\ntop = max(level.values())\nreturn [[n for n, d in calls if level[n] == k] for k in range(1, top + 1)]",
+      "back = []\nrounds = []\nwhile len(back) < len(calls):\n    turn = []\n    for name, needs in calls:\n        if name not in back and set(needs) <= set(back):\n            turn.append(name)\n    for name in turn:\n        back.append(name)\n    rounds.append(turn)\nreturn rounds",
+      "back = []\nrounds = []\nwhile len(back) < len(calls):\n    turn = []\n    for name, needs in calls:\n        ok = name not in back\n        for n in needs:\n            if n not in back or n in turn:\n                ok = False\n        if ok:\n            turn.append(name)\n            back.append(name)\n    rounds.append(turn)\nreturn rounds"
+    ]
+  },
+  "9.5": {
+    "shortcuts": [
+      "to, day, seat = ticket\nfound = any(stop == to and date == day for stop, date, n in runs)\nreturn found and any(stop == to and 1 <= seat <= n for stop, date, n in runs)",
+      "to, day, seat = ticket\nfound = any(stop == to and date == day for stop, date, n in runs)\nreturn found and any(date == day and 1 <= seat <= n for stop, date, n in runs)",
+      "return True",
+      "return False",
+      "return ticket in runs",
+      "to, day, seat = ticket\nfor stop, date, n in runs:\n    if stop == to and date == day:\n        return True\nreturn False",
+      "to, day, seat = ticket\nmost = max(n for stop, date, n in runs)\nfound = any(stop == to and date == day for stop, date, n in runs)\nreturn found and 1 <= seat <= most",
+      "to, day, seat = ticket\nfits = any(stop == to and 1 <= seat <= n for stop, date, n in runs)\nreturn fits and any(date == day for stop, date, n in runs)",
+      "to, day, seat = ticket\nfits = any(date == day and 1 <= seat <= n for stop, date, n in runs)\nreturn fits and any(stop == to for stop, date, n in runs)",
+      "to, day, seat = ticket\nfor stop, date, n in runs:\n    if stop == to and date == day:\n        return seat <= n\nreturn False",
+      "to, day, seat = ticket\nfor stop, date, n in runs:\n    if stop == to and date == day:\n        return 1 <= seat < n\nreturn False",
+      "to, day, seat = ticket\nstop, date, n = runs[0]\nreturn stop == to and date == day and 1 <= seat <= n",
+      "to, day, seat = ticket\nbook = {}\nfor stop, date, n in runs:\n    book[stop] = [date, n]\nif to not in book:\n    return False\nreturn book[to][0] == day and 1 <= seat <= book[to][1]",
+      "to, day, seat = ticket\nbook = {}\nfor stop, date, n in runs:\n    book[date] = [stop, n]\nif day not in book:\n    return False\nreturn book[day][0] == to and 1 <= seat <= book[day][1]"
+    ],
+    "alternatives": [
+      "to, day, seat = ticket\nreturn any(stop == to and date == day and 1 <= seat <= n for stop, date, n in runs)",
+      "to, day, seat = ticket\nseats = {}\nfor stop, date, n in runs:\n    seats[(stop, date)] = n\nreturn 1 <= seat <= seats.get((to, day), 0)",
+      "to, day, seat = ticket\nfor stop, date, n in runs:\n    if [stop, date] == [to, day]:\n        return seat in range(1, n + 1)\nreturn False",
+      "for run in runs:\n    if run[:2] == ticket[:2]:\n        return 1 <= ticket[2] <= run[2]\nreturn False",
+      "return ticket in [[s, d, k] for s, d, n in runs for k in range(1, n + 1)]"
+    ]
+  },
+  "9.6": {
+    "shortcuts": [
+      "notes = []\nfor who, pier in events:\n    if who != guest:\n        continue\n    if pier:\n        notes.append(pier)\n    elif notes:\n        notes = [old for old in notes if old != notes[-1]]\nreturn notes[-1] if notes else None",
+      "return None",
+      "return events[-1][1] if events else None",
+      "for who, pier in reversed(events):\n    if who == guest and pier:\n        return pier\nreturn None",
+      "mine = [pier for who, pier in events if who == guest]\nif None in mine or not mine:\n    return None\nreturn mine[-1]",
+      "memory = None\nfor who, pier in events:\n    if pier is None:\n        memory = None\n    elif who == guest:\n        memory = pier\nreturn memory",
+      "memory = None\nfor who, pier in events:\n    if who == guest and pier:\n        memory = pier\nreturn memory",
+      "for who, pier in events:\n    if who == guest:\n        return pier\nreturn None",
+      "mine = [pier for who, pier in events if who == guest and pier]\ngone = len([1 for who, pier in events if who == guest and pier is None])\nmine = mine[:len(mine) - gone]\nreturn mine[-1] if mine else None",
+      "mine = [pier for who, pier in events if who == guest and pier]\nif events and events[-1] == [guest, None]:\n    return None\nreturn mine[-1] if mine else None",
+      "notes = []\nfor who, pier in events:\n    if who == guest:\n        if pier:\n            notes.append(pier)\n        else:\n            notes = notes[:-3]\nreturn notes[-1] if notes else None",
+      "banned = []\nnotes = []\nfor who, pier in events:\n    if who != guest:\n        continue\n    if pier:\n        notes.append(pier)\n    else:\n        banned += notes\nok = [p for p in notes if p not in banned]\nreturn ok[-1] if ok else None"
+    ],
+    "alternatives": [
+      "memory = None\nfor who, pier in events:\n    if who == guest:\n        memory = pier\nreturn memory",
+      "for who, pier in reversed(events):\n    if who == guest:\n        return pier\nreturn None",
+      "book = {}\nfor who, pier in events:\n    if pier is None:\n        book.pop(who, None)\n    else:\n        book[who] = pier\nreturn book.get(guest)",
+      "notes = []\nfor who, pier in events:\n    if who != guest:\n        continue\n    if pier:\n        notes.append(pier)\n    else:\n        while notes:\n            notes.pop()\nif notes:\n    return notes[-1]\nreturn None",
+      "mine = [pier for who, pier in events if who == guest]\nreturn mine[-1] if mine else None"
+    ]
+  }
+}

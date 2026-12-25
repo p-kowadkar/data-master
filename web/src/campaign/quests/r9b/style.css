@@ -1,0 +1,49 @@
+.signal-box, .ticket-platform, .porter-map { display: block; width: 100%; margin: 0 auto; }
+.signal-box text, .ticket-platform text, .porter-map text { font: 800 6.6px 'Nunito Sans Variable', sans-serif; text-anchor: middle; }
+
+.signal-rail { stroke: #2b355c; stroke-width: 1.2; stroke-dasharray: 3 2; }
+.signal-box .signal-round { fill: #bbcce5; }
+.signal-need { fill: none; stroke: var(--tone); stroke-width: 1.1; }
+.signal-need, .signal-head { opacity: .9; }
+.signal-head { fill: var(--tone); }
+.signal-call rect { fill: var(--tone); stroke: #0b1026; stroke-width: .8; }
+.signal-box .signal-call text { fill: var(--ink); }
+.signal-call.unsent rect { fill: #0b1230; stroke: #ffa591; stroke-dasharray: 2.5 2; }
+.signal-box .signal-call.unsent text { fill: #ffa591; }
+.signal-call.again rect { fill: #0b1230; stroke: #ffcb6b; stroke-width: 1; stroke-dasharray: 2.5 2; }
+.signal-box .signal-call.again text { fill: #ffcb6b; }
+
+.ticket-platform .ticket-title { fill: #fff3c8; text-anchor: start; }
+.ticket-stamp rect { fill: none; stroke: var(--tone); stroke-width: 1.4; }
+.ticket-platform .ticket-stamp text { fill: var(--tone); font-size: 8px; font-weight: 900; }
+.ticket-stamp.tone-dim rect { stroke-dasharray: 3 2; }
+.ticket-platform .ticket-stamp.tone-dim text { fill: #bbcce5; }
+.ticket-rail { stroke: #8fa0cc; stroke-width: 1.4; }
+.ticket-sleepers { stroke: #59658f; stroke-width: 2; stroke-dasharray: 2 5; }
+.ticket-car { fill: #17214a; stroke: #8fb0ff; stroke-width: 1; }
+.ticket-wheel { fill: #0b1026; stroke: #8fb0ff; stroke-width: 1; }
+.ticket-seat rect { fill: #0b1230; stroke: #59658f; stroke-width: .7; }
+.ticket-platform .ticket-seat text { fill: #bbcce5; font-size: 5.6px; }
+.ticket-seat.asked rect { fill: #ffcb6b; stroke: #fff3c8; }
+.ticket-platform .ticket-seat.asked text { fill: #2e1d00; }
+.ticket-seat.ghost rect { fill: none; stroke: #ffa591; stroke-width: 1; stroke-dasharray: 2 1.5; }
+.ticket-platform .ticket-seat.ghost text { fill: #ffa591; }
+.ticket-platform .ticket-empty { fill: #ffa591; }
+.ticket-passenger { fill: var(--tone); stroke: #0b1026; stroke-width: .5; }
+.ticket-platform .ticket-caption { fill: #bbcce5; font-size: 6px; }
+
+.porter-water { fill: #0d1a3a; }
+.porter-walk { stroke: #38446e; stroke-width: 3; stroke-dasharray: 2 1.5; }
+.porter-path { stroke: var(--tone); stroke-width: 3; }
+.porter-jetty rect { fill: #17214a; stroke: #8fb0ff; stroke-width: 1; }
+.porter-map .porter-jetty text { fill: #fff; }
+.porter-jetty.forgotten rect { fill: #0b1230; stroke: #8b97bf; stroke-dasharray: 2.5 2; }
+.porter-map .porter-jetty.forgotten text { fill: #a9b5da; }
+.porter-jetty.forgotten path { stroke: #dfe6ff; stroke-width: .7; }
+.porter-jetty.chosen rect { stroke: var(--tone); stroke-width: 2; }
+.porter-inn rect { fill: #3a2c1c; stroke: #ffcb6b; stroke-width: 1; }
+.porter-map .porter-inn text { fill: #fff3c8; }
+.porter-trunk rect { fill: var(--tone); stroke: #0b1026; stroke-width: .8; }
+.porter-trunk path { fill: none; stroke: var(--ink); stroke-width: .8; }
+.porter-trunk .porter-handle { stroke: var(--tone); stroke-width: 1.2; }
+.porter-map .porter-lost { fill: #ffa591; font-size: 12px; }

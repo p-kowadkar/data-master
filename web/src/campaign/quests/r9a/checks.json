@@ -1,0 +1,79 @@
+{
+  "9.1": {
+    "shortcuts": [
+      "return sorted(sense, key=sense.get, reverse=True)[:2]",
+      "return sorted(words, key=words.get, reverse=True)[:2]",
+      "totals = {}\nfor hits in [words, sense]:\n    top = max(hits.values())\n    for name in hits:\n        totals[name] = totals.get(name, 0) + hits[name] / top\nreturn sorted(totals, key=totals.get, reverse=True)[:2]",
+      "totals = {}\nfor hits in [words, sense]:\n    ranked = sorted(hits, key=hits.get, reverse=True)\n    for i, name in enumerate(ranked):\n        totals[name] = totals.get(name, 0) + 1 / (i + 1)\nreturn sorted(totals, key=totals.get, reverse=True)[:2]",
+      "totals = {}\nfor hits in [words, sense]:\n    ranked = sorted(hits, key=hits.get)\n    for i, name in enumerate(ranked):\n        totals[name] = totals.get(name, 0) + 1 / (61 + i)\nreturn sorted(totals, key=totals.get, reverse=True)[:2]",
+      "names = list(words) + [n for n in sense if n not in words]\nfirst = sorted(words, key=words.get, reverse=True)\nsecond = sorted(sense, key=sense.get, reverse=True)\ntotals = {}\nfor n in names:\n    a = first.index(n) if n in first else len(first)\n    b = second.index(n) if n in second else len(second)\n    totals[n] = a + b\nreturn sorted(totals, key=totals.get)[:2]",
+      "first = sorted(words, key=words.get, reverse=True)\nsecond = sorted(sense, key=sense.get, reverse=True)\nif first[0] == second[0]:\n    return [first[0], second[1]]\nreturn [first[0], second[0]]",
+      "first = sorted(words, key=words.get, reverse=True)\nsecond = sorted(sense, key=sense.get, reverse=True)\nif first[0] == second[0]:\n    return [first[0], second[1]]\nreturn [second[0], first[0]]",
+      "totals = {}\nfor hits in [words, sense]:\n    low = min(hits.values())\n    high = max(hits.values())\n    for name in hits:\n        score = (hits[name] - low) / (high - low) if high > low else 1\n        totals[name] = totals.get(name, 0) + score\nreturn sorted(totals, key=totals.get, reverse=True)[:2]",
+      "totals = {}\nfor hits in [words, sense]:\n    ranked = sorted(hits, key=hits.get, reverse=True)\n    for i, name in enumerate(ranked):\n        totals[name] = totals.get(name, 0) + 100 - i\nreturn sorted(totals, key=totals.get, reverse=True)[:2]",
+      "totals = {}\nfor hits in [sense, words]:\n    ranked = sorted(hits, key=hits.get, reverse=True)\n    for i, name in enumerate(ranked):\n        totals[name] = totals.get(name, 0) + 100 - i\nreturn sorted(totals, key=totals.get, reverse=True)[:2]",
+      "totals = {}\nfor hits in [words, sense]:\n    ranked = sorted(hits, key=hits.get, reverse=True)\n    for i, name in enumerate(ranked):\n        totals[name] = totals.get(name, 0) + 1 / (i + 2)\nreturn sorted(totals, key=totals.get, reverse=True)[:2]"
+    ],
+    "alternatives": [
+      "totals = {}\nfor hits in [words, sense]:\n    for name in hits:\n        rank = 1 + sum(1 for s in hits.values() if s > hits[name])\n        totals[name] = totals.get(name, 0) + 1 / (60 + rank)\nreturn sorted(totals, key=totals.get, reverse=True)[:2]",
+      "pairs = []\nfor name in set(words) | set(sense):\n    total = 0\n    for hits in [words, sense]:\n        if name in hits:\n            ranked = sorted(hits.values(), reverse=True)\n            total += 1 / (61 + ranked.index(hits[name]))\n    pairs.append([total, name])\npairs.sort(reverse=True)\nreturn [pairs[0][1], pairs[1][1]]"
+    ]
+  },
+  "9.2": {
+    "shortcuts": [
+      "books = []\nfor shelf in shelves:\n    books += shelf\nreturn min((abs(b - query), b) for b in books)[1]",
+      "order = sorted((abs(c - query), i) for i, c in enumerate(centers))\nbooks = []\nfor _, i in order[:2]:\n    books += shelves[i]\nreturn min((abs(b - query), b) for b in books)[1]",
+      "books = []\nfor shelf in shelves[:probes]:\n    books += shelf\nreturn min((abs(b - query), b) for b in books)[1]",
+      "order = sorted((c - query, i) for i, c in enumerate(centers))\nbooks = []\nfor _, i in order[:probes]:\n    books += shelves[i]\nreturn min((abs(b - query), b) for b in books)[1]",
+      "order = sorted((abs(c - query), i) for i, c in enumerate(centers))\ni = order[min(probes, len(order)) - 1][1]\nbooks = shelves[i]\nreturn min((abs(b - query), b) for b in books)[1]",
+      "order = sorted((abs(c - query), i) for i, c in enumerate(centers))\nbest = None\nfor _, i in order[:probes]:\n    for b in shelves[i]:\n        best = b\nreturn best",
+      "order = sorted((abs(c - query), i) for i, c in enumerate(centers))\nbest = None\nfor _, i in order[:probes]:\n    best = min((abs(b - query), b) for b in shelves[i])[1]\nreturn best",
+      "order = sorted((abs(c - query), i) for i, c in enumerate(centers))\nbest = None\nfor _, i in order[:probes]:\n    for b in shelves[i]:\n        if best is None or b - query < best - query:\n            best = b\nreturn best",
+      "order = sorted((abs(c - query), i) for i, c in enumerate(centers))\nbooks = []\nfor _, i in order[:probes + 1]:\n    books += shelves[i]\nreturn min((abs(b - query), b) for b in books)[1]",
+      "order = sorted((min(abs(b - query) for b in s), i) for i, s in enumerate(shelves))\nbooks = []\nfor _, i in order[:probes]:\n    books += shelves[i]\nreturn min((abs(b - query), b) for b in books)[1]"
+    ],
+    "alternatives": [
+      "pairs = [[abs(c - query), i] for i, c in enumerate(centers)]\npairs.sort()\nbest = None\nfor _, i in pairs[:probes]:\n    for b in shelves[i]:\n        if best is None or abs(b - query) < abs(best - query):\n            best = b\nreturn best",
+      "gaps = [abs(c - query) for c in centers]\ncut = sorted(gaps)[:probes]\nfound = []\nfor gap, shelf in zip(gaps, shelves):\n    if gap in cut:\n        for b in shelf:\n            found.append([abs(b - query), b])\nfound.sort()\nreturn found[0][1]"
+    ]
+  },
+  "9.3a": {
+    "shortcuts": [
+      "return [words[i:i + size] for i in range(0, len(words), size)]",
+      "return [words[i:i + size] for i in range(0, len(words), size - overlap)]",
+      "return [words[i:i + size] for i in range(len(words) - size + 1)]",
+      "return [words[i:i + size] for i in range(0, len(words) - size + 1, size - overlap)]",
+      "return [words[max(0, i - overlap):i + size] for i in range(0, len(words), size)]",
+      "return [words]",
+      "out = [words[i:i + size] for i in range(0, len(words), size - overlap)]\nif len(out) > 1 and len(out[-1]) < size:\n    out.pop()\nreturn out",
+      "out = [words[i:i + size] for i in range(0, len(words), size - overlap)]\nif len(out) > 1:\n    out.pop()\nreturn out",
+      "return [words[i:i + size] for i in range(0, max(1, len(words) - size), size - overlap)]",
+      "out = []\nstart = 0\nwhile start < len(words):\n    end = start + size\n    out.append(words[start:end])\n    if end > len(words):\n        break\n    start = end - overlap\nreturn out",
+      "out = []\nstart = 0\nwhile start < len(words):\n    end = start + size\n    out.append(words[start:end])\n    if end >= len(words):\n        break\n    start = end - 2\nreturn out"
+    ],
+    "alternatives": [
+      "step = size - overlap\nreturn [words[i:i + size] for i in range(0, max(1, len(words) - overlap), step)]",
+      "out = [words[:size]]\nstart = 0\nwhile start + size < len(words):\n    start += size - overlap\n    out.append(words[start:start + size])\nreturn out",
+      "step = size - overlap\nout = [words[i:i + size] for i in range(0, len(words), step)]\nreturn [p for p in out if len(p) > overlap] or [words]"
+    ]
+  },
+  "9.3": {
+    "shortcuts": [
+      "best = -1\nanswer = None\nfor day, real, place in notices:\n    if real and day > best:\n        best = day\n        answer = place\nreturn answer",
+      "return notices[0][2] if notices else None",
+      "best = minimum_date - 1\nanswer = None\nfor day, real, place in notices:\n    if day > best:\n        best = day\n        answer = place\nreturn answer",
+      "best = minimum_date\nanswer = None\nfor day, real, place in notices:\n    if real and day > best:\n        best = day\n        answer = place\nreturn answer",
+      "best = minimum_date\nanswer = None\nfor day, real, place in notices:\n    if real and day >= best:\n        best = day\n        answer = place\nreturn answer",
+      "for day, real, place in notices:\n    if real and day >= minimum_date:\n        return place\nreturn None",
+      "return None",
+      "fresh = [place for day, real, place in notices if real and day >= minimum_date]\nreturn fresh[-1] if fresh else None",
+      "fresh = [[-day, place] for day, real, place in notices if real and day >= minimum_date]\nreturn min(fresh)[1] if fresh else None",
+      "fresh = [[day, place] for day, real, place in notices if real and day >= minimum_date]\nreturn max(fresh)[1] if fresh else None"
+    ],
+    "alternatives": [
+      "best_date = minimum_date - 1\nplatform = None\nfor date, official, place in notices:\n    if official and date > best_date:\n        best_date = date\n        platform = place\nreturn platform",
+      "fresh = [[day, -i, place] for i, (day, real, place) in enumerate(notices) if real and day >= minimum_date]\nreturn max(fresh)[2] if fresh else None",
+      "days = [day for day, real, place in notices if real and day >= minimum_date]\nif not days:\n    return None\nfor day, real, place in notices:\n    if real and day == max(days):\n        return place"
+    ]
+  }
+}

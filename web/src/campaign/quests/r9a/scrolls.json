@@ -1,0 +1,101 @@
+{
+  "9.1": {
+    "scene": "bell-road",
+    "prompt": "A rider wants the train after dark. words and sense map passage names to scores, for shared words and for closeness in meaning. Rank each, highest first. A passage earns 1 / (60 + rank) from every ranking it is in, the top rank being 1. Return the two names with the highest totals, best first.",
+    "nudge": "Cast it as it is and compare the size of the word scores with the similarities across from them.",
+    "parameters": ["words", "sense"],
+    "starter": "def solve(words, sense):\n    tally = {}\n    for hits in [words, sense]:\n        for p in hits:\n            tally[p] = (\n                tally.get(p, 0)\n                + hits[p])\n    order = sorted(\n        tally, key=tally.get,\n        reverse=True)\n    return order[:2]",
+    "answer": "def solve(words, sense):\n    tally = {}\n    for hits in [words, sense]:\n        ranked = sorted(\n            hits, key=hits.get,\n            reverse=True)\n        for i, p in enumerate(\n                ranked):\n            tally[p] = (\n                tally.get(p, 0)\n                + 1 / (61 + i))\n    order = sorted(\n        tally, key=tally.get,\n        reverse=True)\n    return order[:2]",
+    "hints": ["The shortlist follows whichever list has the bigger numbers. A word score of 9 and a similarity of 0.9 are different units, so their sum means little.", "Score each passage by its place, not its number: ranked = sorted(hits, key=hits.get, reverse=True), then for i, p in enumerate(ranked), add 1 / (61 + i) to tally[p]."],
+    "known": [
+      [[{"closure": 9.1, "tolls": 4.2, "night": 1.3}, {"night": 0.88, "fares": 0.52, "tolls": 0.35, "closure": 0.2}], ["night", "closure"]],
+      [[{"lost": 6.5, "depot": 3.1}, {"lost": 0.91, "depot": 0.64, "tolls": 0.4}], ["lost", "depot"]],
+      [[{"fares": 12.4, "closure": 7.7}, {"night": 0.86, "depot": 0.52, "fares": 0.3}], ["fares", "night"]]
+    ],
+    "cases": [
+      [[{"signal": 8.0}, {"night": 0.9, "depot": 0.6, "signal": 0.3}], ["signal", "night"]],
+      [[{"mail": 11.0, "ferry": 6.0, "night": 2.0, "bus": 1.5, "inn": 1.0}, {"night": 0.93, "bus": 0.8, "inn": 0.55, "ferry": 0.4, "mail": 0.1}], ["night", "mail"]],
+      [[{"toll": 0.7, "quay": 0.5}, {"quay": 0.95, "gate": 0.9, "inn": 0.85}], ["quay", "toll"]],
+      [[{"tower": 12.0, "lamp": 7.0, "night": 2.5}, {"night": 0.9, "lamp": 0.7, "dusk": 0.4}], ["night", "lamp"]],
+      [[{"dusk": 10.0, "mill": 6.0}, {"quay": 0.88, "mill": 0.7, "dusk": 0.5}], ["dusk", "mill"]],
+      [[{"tower": 11.0, "bell": 9.0, "night": 3.0}, {"dusk": 0.92, "bell": 0.7, "night": 0.6}], ["bell", "night"]]
+    ],
+    "skill": "Reciprocal rank fusion",
+    "insight": "Keyword scores such as BM25 have no fixed ceiling while cosine similarity never passes 1, so a raw sum usually lets the keyword side decide. Reciprocal rank fusion uses only positions, and the 60 softens the lead of first place. It is a sensible start for hybrid search, not a guarantee, so measure it on your own queries.",
+    "victory": "The night service slip climbs into the shortlist, beside the road closure that shouted the rider’s own words. The Unnamed Station has its name back, and Nia chalks it on the board."
+  },
+  "9.2": {
+    "scene": "act-archive",
+    "prompt": "The shelves keep shifting. centers[i] is the center of shelf i, and shelves[i] lists its book positions. Open exactly probes shelves, those whose centers are closest to query. Return the position of the nearest book on them, even if a nearer one sits on a shelf you left shut.",
+    "nudge": "Cast it as it is and watch the strip under the shelf, where coral marks the places your spell answers wrongly.",
+    "parameters": ["query", "centers", "shelves", "probes"],
+    "starter": "def solve(query, centers,\n          shelves, probes):\n    order = sorted(\n        (abs(c - query), i)\n        for i, c\n        in enumerate(centers))\n    near = order[0][1]\n    books = shelves[near]\n    return min(\n        (abs(b - query), b)\n        for b in books)[1]",
+    "answer": "def solve(query, centers,\n          shelves, probes):\n    order = sorted(\n        (abs(c - query), i)\n        for i, c\n        in enumerate(centers))\n    books = []\n    for _, i in order[:probes]:\n        books += shelves[i]\n    return min(\n        (abs(b - query), b)\n        for b in books)[1]",
+    "hints": ["With probes at 2 your spell still opens a single shelf. Look for the line where probes is ever read.", "Gather books from several shelves: start with books = [], then for _, i in order[:probes]: books += shelves[i]."],
+    "known": [
+      [[19, [10, 30, 50], [[4, 9, 12], [22, 33, 38], [45, 57]], 2], 22],
+      [[35, [10, 30, 50], [[4, 9, 12], [22, 33, 38], [45, 57]], 1], 33],
+      [[41, [10, 30, 50], [[4, 9, 12], [22, 33, 38], [45, 57]], 1], 45]
+    ],
+    "cases": [
+      [[32, [50, 10, 40], [[47, 55], [6, 24], [44]], 3], 24],
+      [[32, [50, 10, 40], [[47, 55], [6, 24], [44]], 2], 44],
+      [[21, [50, 30, 10], [[41, 52], [33, 38], [3, 18]], 1], 33],
+      [[42, [8, 52, 36, 22], [[3, 12], [45, 58], [31, 34], [18, 28]], 2], 45],
+      [[28, [44, 14, 56, 30], [[39, 47], [7, 20], [51, 59], [35]], 2], 35]
+    ],
+    "skill": "Probing an IVF index",
+    "insight": "An IVF index searches only the cells whose centroids are nearest the query, so a true neighbor just over a cell edge stays hidden until that cell is probed too. More probes raise recall and cost more comparisons. Real indexes use k-means cells in hundreds or thousands of dimensions, often with compressed vectors, and tune n_probe against exact search on many queries.",
+    "victory": "The shelf lurches sideways, and you open its neighbor before the timetable can slip away. The Shelf That Moves settles, and the night trains sit where the index says."
+  },
+  "9.3a": {
+    "scene": "act-city",
+    "prompt": "The Phantom Express lives on torn timetables. Cut words into passages of size words. Each new passage starts overlap words before the previous one ended, so the two share them. Stop once a passage reaches the final word. That last one may be short. Return the passages as lists of words.",
+    "nudge": "Cast it as it is and see whether the platform and its number stay in one passage.",
+    "parameters": ["words", "size", "overlap"],
+    "starter": "def solve(words, size, overlap):\n    out = []\n    start = 0\n    while start < len(words):\n        end = start + size\n        part = words[start:end]\n        out.append(part)\n        start = end\n    return out",
+    "answer": "def solve(words, size, overlap):\n    out = []\n    start = 0\n    while start < len(words):\n        end = start + size\n        part = words[start:end]\n        out.append(part)\n        if end >= len(words):\n            break\n        start = end - overlap\n    return out",
+    "hints": ["Your passages sit edge to edge, so two words on either side of a cut never appear together. Look at where the next passage starts.", "When end >= len(words), break. Otherwise step back before the next passage: start = end - overlap."],
+    "known": [
+      [[["night", "train", "now", "uses", "platform", "six", "at", "ten"], 5, 2], [["night", "train", "now", "uses", "platform"], ["uses", "platform", "six", "at", "ten"]]],
+      [[["no", "train", "runs", "to", "pier", "two"], 3, 0], [["no", "train", "runs"], ["to", "pier", "two"]]],
+      [[["last", "mail", "goes", "from", "pier", "two", "at", "dawn", "now"], 4, 1], [["last", "mail", "goes", "from"], ["from", "pier", "two", "at"], ["at", "dawn", "now"]]]
+    ],
+    "cases": [
+      [[["the", "dawn", "boat", "leaves", "bay", "four", "today", "sharp"], 4, 2], [["the", "dawn", "boat", "leaves"], ["boat", "leaves", "bay", "four"], ["bay", "four", "today", "sharp"]]],
+      [[["change", "at", "gate", "nine", "for", "hill", "trams"], 4, 3], [["change", "at", "gate", "nine"], ["at", "gate", "nine", "for"], ["gate", "nine", "for", "hill"], ["nine", "for", "hill", "trams"]]],
+      [[["wait", "on", "platform", "one"], 4, 1], [["wait", "on", "platform", "one"]]],
+      [[["all", "late", "trains", "now", "stop", "at", "pier", "three", "only", "tonight"], 4, 1], [["all", "late", "trains", "now"], ["now", "stop", "at", "pier"], ["pier", "three", "only", "tonight"]]],
+      [[["use", "gate", "two"], 5, 3], [["use", "gate", "two"]]]
+    ],
+    "skill": "Chunk overlap",
+    "insight": "Retrieval hands back whole passages, so a fact torn across a boundary can arrive as two halves that match poorly. An overlap of n words keeps any run of n + 1 words whole in some passage, at the cost of storing some text twice. Real pipelines count tokens, often 256 to 512 per passage with 32 to 64 shared, and may split at sentences or topics.",
+    "victory": "Every line of the timetable survives the cut, and the Phantom Platform shows its number at last. Out in the dark something long and loud starts its engine."
+  },
+  "9.3": {
+    "first": "9.3a",
+    "scene": "act-city",
+    "foe": {
+      "name": "The Phantom Express",
+      "art": "phantom-express",
+      "fallen": "phantom-express-fallen"
+    },
+    "prompt": "The Express runs on old paper. notices are retrieved passages, best match first, each [date, official, platform]. Return the platform from the newest official notice dated minimum_date or later. On a shared date, the one listed first wins. If none qualifies, return None: silence beats a stale answer.",
+    "nudge": "Cast it as it is and watch which platform your spell claims when the current timetable is missing.",
+    "starter": "def solve(notices, minimum_date):\n    for note in notices:\n        day, real, place = note\n        if real:\n            return place\n    return None",
+    "answer": "def solve(notices, minimum_date):\n    best = minimum_date - 1\n    answer = None\n    for note in notices:\n        day, real, place = note\n        if real and day > best:\n            best = day\n            answer = place\n    return answer",
+    "hints": ["Your spell trusts the first official slip the search hands over. The best match can be days out of date.", "Start best = minimum_date - 1 and answer = None. When an official note has day > best, keep its day and place, and return answer after the loop."],
+    "cases": [
+      [[[[3, true, 2], [5, true, 7], [4, true, 9]], 3], 7],
+      [[[[6, true, 4], [9, false, 1]], 5], 4],
+      [[[[3, true, 8], [4, true, 5]], 6], null],
+      [[[[5, false, 9], [7, true, 3]], 7], 3],
+      [[[[8, true, 14], [9, false, 3], [8, true, 12]], 8], 14],
+      [[[], 1], null],
+      [[[[2, true, 5], [4, false, 1], [3, true, 6]], 2], 6]
+    ],
+    "skill": "Grounding and abstaining",
+    "insight": "A retriever ranks passages by how well they match, not by whether they are still true, and citing a stale notice does not make it current. Check source and date before answering, and say you do not know when nothing qualifies. A model can still misread or ignore a good passage, so careful systems also check that the answer is supported by what it cites.",
+    "victory": "The Express charges a platform only yesterday’s paper believes in, finds no rails, and comes apart in a gale of old ink. A lamp is lit on the real platform, where tonight’s train is waiting."
+  }
+}

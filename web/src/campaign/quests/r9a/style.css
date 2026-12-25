@@ -1,0 +1,68 @@
+.r9a-slips, .r9a-shelf, .r9a-torn, .r9a-station { display: block; width: 100%; margin: 0 auto; }
+.r9a-slips text, .r9a-shelf text, .r9a-torn text, .r9a-station text {
+  fill: #dfe6ff; font: 700 5.6px 'Nunito Sans Variable', sans-serif; text-anchor: middle;
+}
+.r9a-slips .r9a-start, .r9a-shelf .r9a-start, .r9a-torn .r9a-start, .r9a-station .r9a-start { text-anchor: start; }
+.r9a-slips .r9a-end, .r9a-station .r9a-end { text-anchor: end; }
+.r9a-slips .r9a-soft, .r9a-shelf .r9a-soft, .r9a-torn .r9a-soft, .r9a-station .r9a-soft { fill: #8b97bf; font-size: 5.2px; }
+.r9a-slips .r9a-reply, .r9a-shelf .r9a-reply, .r9a-torn .r9a-reply { fill: #fff3c8; font-size: 6.2px; font-weight: 900; }
+.r9a-slips .r9a-reply.right, .r9a-shelf .r9a-reply.right, .r9a-torn .r9a-reply.right { fill: #6af1d6; }
+.r9a-slips .r9a-reply.missed, .r9a-shelf .r9a-reply.missed, .r9a-torn .r9a-reply.missed { fill: #ffa591; }
+
+.r9a-chip rect { fill: #17214a; stroke: #8fb0ff; stroke-width: .8; }
+.r9a-slips .r9a-chip .r9a-rank { fill: #8b97bf; }
+.r9a-chip.right rect, .r9a-pick.right rect { fill: #0d4a41; stroke: #6af1d6; stroke-width: 1; }
+.r9a-chip.wrong rect, .r9a-pick.wrong rect { fill: #5a241e; stroke: #ffa591; stroke-width: 1; }
+.r9a-chip.owed rect { stroke: #ffcb6b; stroke-width: 1.2; stroke-dasharray: 2.4 1.6; }
+.r9a-join { fill: none; stroke: #59658f; stroke-width: .8; }
+.r9a-join.right { stroke: #6af1d6; stroke-width: 1.4; }
+.r9a-join.wrong { stroke: #ffa591; stroke-width: 1.4; }
+.r9a-join.owed { stroke: #ffcb6b; stroke-width: 1.2; stroke-dasharray: 2.4 1.6; }
+.r9a-slips .r9a-owed, .r9a-station .r9a-owed { fill: #ffcb6b; }
+
+.r9a-shelf .r9a-slip-name { fill: #fff3c8; font-weight: 900; }
+.r9a-slip { fill: none; stroke: #fff3c8; stroke-width: 1.2; }
+.r9a-open rect { fill: #24406a; stroke: #6af1d6; stroke-width: .8; }
+.r9a-shut rect { fill: #10173a; stroke: #38446e; stroke-width: .8; }
+.r9a-shelf .r9a-open text { fill: #6af1d6; }
+.r9a-shelf .r9a-shut text { fill: #8b97bf; }
+.r9a-center { fill: #8b97bf; }
+.r9a-book { fill: #ffcb6b; stroke: #0b1026; stroke-width: .3; }
+.r9a-exact { fill: none; stroke: #fff3c8; stroke-width: .9; stroke-dasharray: 2 1.4; }
+.r9a-mine { fill: none; stroke: #6af1d6; stroke-width: 1.5; }
+.r9a-mine.missed { stroke: #ffa591; }
+.r9a-full { fill: #6af1d6; }
+.r9a-budget { fill: #c99a45; }
+.r9a-error { fill: #ff6a4d; }
+.r9a-pin { stroke: #fff; stroke-width: .7; }
+
+.r9a-line { fill: #10173a; }
+.r9a-line.alt { fill: #151e46; }
+.r9a-torn .r9a-fact { fill: #ffcb6b; font-weight: 900; }
+.r9a-torn .r9a-fact.right { fill: #6af1d6; }
+.r9a-torn .r9a-fact.missed { fill: #ffa591; }
+.r9a-bar rect { fill: #8fb0ff; fill-opacity: .55; stroke: #8fb0ff; stroke-width: .9; }
+.r9a-bar.right rect { fill: #6af1d6; stroke: #6af1d6; }
+.r9a-bar.missed rect { fill: #ffcb6b; stroke: #ffcb6b; }
+.r9a-tear { fill: none; stroke: #ffa591; stroke-width: 1.1; stroke-dasharray: 2.6 1.8; }
+.r9a-tear.fair { stroke: #7782ac; }
+
+.r9a-board { fill: #0b1026; stroke: #8fb0ff; stroke-width: 1.2; }
+.r9a-board.right { stroke: #6af1d6; }
+.r9a-board.missed { stroke: #ffa591; }
+.r9a-station .r9a-call { fill: #ffcb6b; font-size: 9.4px; font-weight: 900; }
+.r9a-loco path, .r9a-loco circle { stroke-width: .9; }
+.r9a-loco.idle path, .r9a-loco.idle circle { fill: #17214a; stroke: #59658f; }
+.r9a-loco.real path, .r9a-loco.real circle { fill: #2f8f7f; stroke: #6af1d6; }
+.r9a-loco.phantom path, .r9a-loco.phantom circle { fill: #50cc8259; stroke: #b0faaa; stroke-dasharray: 2 1.4; }
+.r9a-lamp path, .r9a-dark path { stroke: #7782ac; stroke-width: 1.6; }
+.r9a-lamp circle { fill: #ffdc70; stroke: #fff3c0; stroke-width: 1.4; }
+.r9a-dark circle { fill: #17214a; stroke: #ffa591; stroke-width: 1.2; }
+.r9a-note rect:first-child { fill: #10173a; stroke: #38446e; stroke-width: .7; }
+.r9a-station .r9a-note text { fill: #8b97bf; }
+.r9a-note.fresh rect:first-child { fill: #24305c; stroke: #8fb0ff; }
+.r9a-station .r9a-note.fresh text { fill: #fff; }
+.r9a-station .r9a-note .r9a-old { fill: #c99a45; }
+.r9a-note .r9a-owes { fill: none; stroke: #ffcb6b; stroke-width: 1; stroke-dasharray: 2.4 1.6; }
+.r9a-note .r9a-ring { fill: none; stroke: #6af1d6; stroke-width: 1.4; }
+.r9a-note .r9a-ring.missed { stroke: #ffa591; }
