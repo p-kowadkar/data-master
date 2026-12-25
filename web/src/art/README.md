@@ -43,6 +43,8 @@ The built-in image generation tool produced these original assets. The game uses
 
 Boss art lives in `foes/`. `foes/giant.webp` and `foes/giant-stairs.webp` are drawn by [draw_giant.py](../../tools/draw_giant.py). Run `python tools/draw_giant.py src/art` from `web/` to redraw them. It needs Pillow.
 
+The other regions' bosses and their beaten forms are drawn the same way by `draw_foes_a.py` to `draw_foes_d.py` in `tools/`. Each beaten form leaves a ledge where Nia stands.
+
 ## Attention Route artwork
 
 The built-in image generation tool produced the five original illustrations. The game uses WebP copies.
