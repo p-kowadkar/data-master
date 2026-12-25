@@ -88,6 +88,23 @@ class RepairTests(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)))
 
 
+class SandboxTests(unittest.TestCase):
+    def check(self, body, wanted=1):
+        return check_workshop("def solve(a):\n" + body, ["a"], [[[[1, 2]], wanted]])
+
+    def test_pop_and_throwaway_names_are_allowed(self):
+        self.assertTrue(self.check("    for _ in range(1):\n        a.pop(1)\n    return a.pop()")["checks"][0]["ok"])
+
+    def test_an_unknown_method_says_so(self):
+        self.assertIn("methods", self.check("    return a.clear()")["error"])
+        self.assertIn("letter", self.check("    _calculate = 1\n    return 1")["error"])
+
+    def test_only_a_real_none_reads_as_nothing_sent(self):
+        self.assertIsNone(self.check("    return None")["checks"][0]["value"])
+        self.assertNotIn("value", self.check("    return range(3)")["checks"][0])
+        self.assertNotIn("value", self.check("    return reversed(a)")["checks"][0])
+
+
 class SyntaxAdviceTests(unittest.TestCase):
     def advice(self, body):
         source = "def solve(a, b):\n" + body

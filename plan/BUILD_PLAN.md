@@ -83,8 +83,8 @@ A repair is finished when:
 | --- | --- | --- |
 | 1 to 3 | 3.1, 3.2, 3.3, 3.7 and the two-phase 3.8 boss, with a full replay on new and old saves | Done |
 | 4 | Quest folders, shared replay kit, generic spell tests, replay tests, browser player, and 4.10 as the reference quest | Done |
-| 5 | Transformer Empire: 4.1 to 4.4, 4.6 to 4.9 and 4.11 | Next |
-| 6 | Neural side quests: 3.4 to 3.6 and 3.9 to 3.11 | Planned |
+| 5 | Transformer Empire: 4.1 to 4.4, 4.6 to 4.9 and 4.11 | Done |
+| 6 | Neural side quests: 3.4 to 3.6 and 3.9 to 3.11 | Building |
 | 7 | Launchpad and Mathematical Isles: 0.1 to 1.6 | Planned |
 | 8 | Machine Learning Lands: 2.1 to 2.8 | Planned |
 | 9 | Language Modeling Reach: 5.1 to 5.8 | Planned |
@@ -109,6 +109,11 @@ Transformer Empire puzzles that were checked against the Python sandbox before b
 | 4.9 The Unfinished Oath | Never feeds the new word back | Use each new word as the next input until the stop word or the limit |
 
 Still to check by hand: sound, a real phone, screen readers and whether real players find the clues fair.
+
+**Curriculum errata found while building**, to fix in sprint 18:
+
+- Part 4, chapter 1, level 2 says tokenizer encoding chops text into the fewest known tokens. Neither BPE merge replay nor greedy longest match guarantees that.
+- Part 4, chapter 1, level 5: `merge_pair` uses a plain string replace on space-separated symbols, so merging (e, s) would also turn `xe s` into `xes`. It needs symbol boundaries.
 
 **Neural Territories verification.** Automated browser play covered all five quests at 1280 and 360 pixels wide. It checked the starter, shortcuts, syntax and name errors, an endless loop, hints, draft reload, keyboard casting, old and damaged saves, and Workshop spells carried into the story. A new save then played all 61 story encounters and the finale at both widths. Saves from before the giant, during his fight and after beating him opened in the right place. Sound, a real phone and screen readers still need a check by hand.
 

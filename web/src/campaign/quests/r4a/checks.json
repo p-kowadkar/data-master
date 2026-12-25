@@ -1,0 +1,54 @@
+{
+  "4.1": {
+    "shortcuts": [
+      "ids = []\nwhile text:\n    fits = [p for p in vocab if text.startswith(p)]\n    if not fits:\n        return None\n    piece = fits[-1]\n    ids.append(vocab[piece])\n    text = text[len(piece):]\nreturn ids",
+      "ids = []\nwhile text:\n    fits = [p for p in vocab if text.startswith(p)]\n    if not fits:\n        return None\n    piece = min(fits, key=len)\n    ids.append(vocab[piece])\n    text = text[len(piece):]\nreturn ids",
+      "ids = []\nwhile text:\n    fits = [p for p in vocab if text.startswith(p)]\n    if not fits:\n        break\n    piece = max(fits, key=len)\n    ids.append(vocab[piece])\n    text = text[len(piece):]\nreturn ids",
+      "ids = []\nwhile text:\n    fits = [p for p in vocab if text.startswith(p)]\n    if not fits:\n        text = text[1:]\n    else:\n        piece = max(fits, key=len)\n        ids.append(vocab[piece])\n        text = text[len(piece):]\nreturn ids",
+      "return [vocab[word] for word in text.split()]",
+      "return [vocab[p] for p in vocab if p in text]",
+      "ids = []\nwhile text:\n    best = \"\"\n    for p in vocab:\n        if len(p) > len(best) and text[len(text) - len(p):] == p:\n            best = p\n    if not best:\n        return None\n    ids.append(vocab[best])\n    text = text[:len(text) - len(best)]\nreturn list(reversed(ids))",
+      "best = [None] * (len(text) + 1)\nbest[len(text)] = []\nfor i in range(len(text) - 1, -1, -1):\n    for p in vocab:\n        j = i + len(p)\n        if text[i:j] == p and best[j] is not None:\n            got = [vocab[p]] + best[j]\n            if best[i] is None or len(got) < len(best[i]):\n                best[i] = got\nreturn best[0]"
+    ],
+    "alternatives": [
+      "order = sorted(vocab, key=len, reverse=True)\nids = []\nwhile text:\n    for piece in order:\n        if text.startswith(piece):\n            break\n    else:\n        return None\n    ids.append(vocab[piece])\n    text = text[len(piece):]\nreturn ids",
+      "ids = []\nstart = 0\nwhile start < len(text):\n    end = len(text)\n    while end > start and text[start:end] not in vocab:\n        end -= 1\n    if end == start:\n        return None\n    ids.append(vocab[text[start:end]])\n    start = end\nreturn ids",
+      "ids = []\nwhile text:\n    fits = [p for p in vocab if text.startswith(p)]\n    if not fits:\n        return None\n    piece = max(fits)\n    ids.append(vocab[piece])\n    text = text[len(piece):]\nreturn ids"
+    ]
+  },
+  "4.2": {
+    "shortcuts": [
+      "near = [sum(a * b for a, b in zip(query, e)) for e in candidates]\nreturn near.index(max(near))",
+      "near = []\nfor e in candidates:\n    dot = sum(a * b for a, b in zip(query, e))\n    near.append(dot / sum(abs(b) for b in e))\nreturn near.index(max(near))",
+      "near = []\nfor e in candidates:\n    dot = sum(a * b for a, b in zip(query, e))\n    near.append(dot / max(abs(b) for b in e))\nreturn near.index(max(near))",
+      "near = []\nfor e in candidates:\n    dot = sum(a * b for a, b in zip(query, e))\n    near.append(dot / sum(b * b for b in e))\nreturn near.index(max(near))",
+      "far = [sum((a - b) ** 2 for a, b in zip(query, e)) for e in candidates]\nreturn far.index(min(far))",
+      "near = []\nfor e in candidates:\n    dot = sum(a * b for a, b in zip(query, e))\n    near.append(abs(dot) / sqrt(sum(b * b for b in e)))\nreturn near.index(max(near))",
+      "best = 0\ntop = 0\nfor i, e in enumerate(candidates):\n    dot = sum(a * b for a, b in zip(query, e))\n    cos = dot / sqrt(sum(b * b for b in e))\n    if cos > top:\n        best = i\n        top = cos\nreturn best",
+      "best = 0\ntop = None\nfor i, e in enumerate(candidates):\n    dot = sum(a * b for a, b in zip(query, e))\n    cos = dot / sqrt(sum(b * b for b in e))\n    if top is None or cos >= top:\n        best = i\n        top = cos\nreturn best",
+      "if query[0] == 0:\n    return 0\nreturn 1",
+      "far = []\nfor e in candidates:\n    far.append(sum(abs(q / max(abs(v) for v in query) - b / max(abs(v) for v in e)) for q, b in zip(query, e)))\nreturn far.index(min(far))"
+    ],
+    "alternatives": [
+      "near = []\nfor e in candidates:\n    dot = sum(a * b for a, b in zip(query, e))\n    near.append(dot / sqrt(sum(b * b for b in e)))\nreturn near.index(max(near))",
+      "near = []\nfor e in candidates:\n    loud = sqrt(sum(b * b for b in e))\n    unit = [b / loud for b in e]\n    near.append(sum(a * b for a, b in zip(query, unit)))\nreturn near.index(max(near))",
+      "best = 0\ntop = None\nfor i, e in enumerate(candidates):\n    dot = sum(a * b for a, b in zip(query, e))\n    signed = dot * abs(dot) / sum(b * b for b in e)\n    if top is None or signed > top:\n        best = i\n        top = signed\nreturn best"
+    ]
+  },
+  "4.3": {
+    "shortcuts": [
+      "return [s - slope * (listener - i) for i, s in enumerate(scores)]",
+      "return [s - slope * (i - listener) for i, s in enumerate(scores)]",
+      "return [s - slope * (len(scores) - 1 - i) for i, s in enumerate(scores)]",
+      "return [s - slope * max(0, listener - i) for i, s in enumerate(scores)]",
+      "return [s - abs(i - listener) for i, s in enumerate(scores)]",
+      "return [s - slope if i != listener else s for i, s in enumerate(scores)]",
+      "out = []\nfor i, s in enumerate(scores):\n    if listener == 0:\n        gap = i\n    elif listener == len(scores) - 1:\n        gap = listener - i\n    else:\n        gap = abs(i - len(scores) // 2)\n    out.append(s - slope * gap)\nreturn out"
+    ],
+    "alternatives": [
+      "return [s - slope * abs(listener - i) for i, s in enumerate(scores)]",
+      "return [scores[i] - slope * max(i - listener, listener - i) for i in range(len(scores))]",
+      "out = []\nfor i, s in enumerate(scores):\n    if i < listener:\n        out.append(s - slope * (listener - i))\n    else:\n        out.append(s - slope * (i - listener))\nreturn out"
+    ]
+  }
+}

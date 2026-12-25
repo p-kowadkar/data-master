@@ -1,4 +1,23 @@
 {
+  "4.9": {
+    "shortcuts": [
+      "out = []\nfor step in range(limit):\n    word = next_word[word]\n    out.append(word)\n    if word == stop:\n        break\nreturn out",
+      "out = []\nfor step in range(limit):\n    word = next_word[word]\n    out.append(word)\nreturn out",
+      "out = []\nwhile next_word[word] != stop:\n    word = next_word[word]\n    out.append(word)\nreturn out",
+      "out = []\nfor step in range(limit):\n    word = next_word[word]\n    if word == \"END\":\n        break\n    out.append(word)\nreturn out",
+      "out = []\nfor step in range(limit):\n    if word == stop:\n        break\n    word = next_word[word]\n    out.append(word)\nreturn out",
+      "out = []\nfor step in range(limit):\n    if next_word[word] == stop:\n        break\n    out.append(word)\n    word = next_word[word]\nreturn out",
+      "out = []\nguess = next_word[word]\nif guess != stop and limit > 0:\n    out.append(guess)\nreturn out",
+      "out = []\nfor guess in list(next_word.values()) * limit:\n    if guess == stop or len(out) >= limit:\n        break\n    out.append(guess)\nreturn out",
+      "return [w for w in next_word.values() if w != stop][:limit]"
+    ],
+    "alternatives": [
+      "out = [next_word[word]]\nwhile out[-1] != stop and len(out) <= limit:\n    out.append(next_word[out[-1]])\nreturn out[:-1]",
+      "out = []\nwhile len(out) < limit and next_word[word] != stop:\n    word = next_word[word]\n    out.append(word)\nreturn out",
+      "out = []\nfor step in range(limit):\n    last = out[-1] if out else word\n    guess = next_word[last]\n    if guess == stop:\n        break\n    out.append(guess)\nreturn out",
+      "out = []\nguess = next_word[word]\nwhile guess != stop and len(out) < limit:\n    out.append(guess)\n    guess = next_word[guess]\nreturn out"
+    ]
+  },
   "4.10": {
     "shortcuts": [
       "return untied * bytes_per_weight",
@@ -9,6 +28,24 @@
     "alternatives": [
       "return untied * bytes_per_weight + tied * bytes_per_weight",
       "total = 0\nfor part in [untied, tied]:\n    total += part * bytes_per_weight\nreturn total"
+    ]
+  },
+  "4.11": {
+    "shortcuts": [
+      "keep = list(range(len(lines)))\nused = sum(lines)\nwhile used > window - reply:\n    used -= lines[keep[0]]\n    keep = keep[1:]\nif 0 not in keep:\n    keep = [0] + keep\nreturn keep",
+      "keep = list(range(len(lines)))\nused = sum(lines)\nwhile used > window:\n    used -= lines[keep[1]]\n    keep = [0] + keep[2:]\nreturn keep",
+      "room = window - reply - lines[0]\nkeep = []\ni = len(lines) - 1\nwhile i >= 1:\n    if lines[i] <= room:\n        room -= lines[i]\n        keep = [i] + keep\n    i -= 1\nreturn [0] + keep",
+      "keep = list(range(len(lines)))\nused = sum(lines)\nwhile used > window - reply:\n    used -= lines[keep[-1]]\n    keep = keep[:-1]\nreturn keep",
+      "keep = list(range(len(lines)))\nused = sum(lines)\nwhile used >= window - reply and len(keep) > 1:\n    used -= lines[keep[1]]\n    keep = [0] + keep[2:]\nreturn keep",
+      "return [0]",
+      "rest = list(range(1, len(lines)))\nused = sum(lines[1:])\nwhile used > window - reply:\n    used -= lines[rest[0]]\n    rest = rest[1:]\nreturn [0] + rest",
+      "keep = list(range(len(lines)))\nif sum(lines) > window - reply:\n    keep = [0] + keep[2:]\nreturn keep"
+    ],
+    "alternatives": [
+      "room = window - reply - lines[0]\nkeep = []\ni = len(lines) - 1\nwhile i >= 1:\n    if lines[i] > room:\n        break\n    room -= lines[i]\n    keep = [i] + keep\n    i -= 1\nreturn [0] + keep",
+      "rest = list(range(1, len(lines)))\nused = sum(lines)\nwhile used > window - reply:\n    used -= lines[rest[0]]\n    rest = rest[1:]\nreturn [0] + rest",
+      "start = 1\nwhile lines[0] + sum(lines[start:]) > window - reply:\n    start += 1\nreturn [0] + list(range(start, len(lines)))",
+      "start = 1\nused = sum(lines)\nwhile used > window - reply:\n    used -= lines[start]\n    start += 1\nreturn [0] + list(range(start, len(lines)))"
     ]
   }
 }

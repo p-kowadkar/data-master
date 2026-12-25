@@ -112,9 +112,9 @@ The silver bell was made to save voices during a flood. A second bell beneath th
 | 4.6 The Feed-Forward Network (FFN) Block | The Glassblower | Apply the same two-layer feed-forward transformation to each traveler’s token. | Changing one row changes only that row in this isolated stage. Preserve the final width. |
 | 4.7 Residuals, Normalization & the Full Block | The Relay Forge | Route the original signal around each update. Silence the updates and listen. | Preserve the input in the supplied pre-norm block and match a nonzero reference case. |
 | 4.8 Architecture Families | The Last Transmission | Seal the decoder against future messages. Then choose an encoder or decoder for the next dispatch. | Future changes cannot influence earlier outputs under the causal mask. A full-context task keeps its permitted links. |
-| 4.9 Autoregressive Generation & the LM Head | The Unfinished Oath | Choose a next symbol from the last hidden state. Feed it back until the stop sign. | Match vocabulary scores and each prefix step. Stop at the marker or the stated length cap. |
+| 4.9 Autoregressive Generation & the LM Head | The Unfinished Oath | Feed each predicted word back in as the next input until the stop word. | Match every link of the chain. Stop at the marker or the stated length cap. |
 | 4.10 Parameters & Memory Accounting | The Weight of a Word | Load a checkpoint on a ferry with shared crates and limited space. | Count shared weights once. Budget parameter bytes separately from runtime storage. |
-| 4.11 Context Window | The Missing First Line | Reserve response space while packing a letter, map and recent conversation into a small window. | Keep the only passage naming the recipient and fit the actual token budget. |
+| 4.11 Context Window | The Missing First Line | Reserve response space, drop the oldest lines and keep the first line that names the recipient. | Keep the only passage naming the recipient and fit the actual token budget. |
 
 **Exit and return** · The sealed letter reaches the capital. The address now reads “To whoever rings second.” The lighthouse return trial tests 4.4 again. Keep 4.5 as a discovery inside that lesson, accessible through the field guide as well.
 

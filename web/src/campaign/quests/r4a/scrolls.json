@@ -1,0 +1,443 @@
+{
+  "4.1": {
+    "scene": "coast",
+    "prompt": "The toll charges one coin per piece. From the front of text, cut off the longest piece in vocab that fits there, note its number, and carry on with what is left. Never go back. Return the numbers in order, [] for empty text, or None if at any step nothing fits.",
+    "nudge": "Cast it as it is and watch where your cuts fall in each passphrase.",
+    "starter": "def solve(text, vocab):\n    ids = []\n    while text:\n        fits = [p for p in vocab\n          if text.startswith(p)]\n        if not fits:\n            return None\n        piece = fits[0]\n        ids.append(vocab[piece])\n        text = text[len(piece):]\n    return ids",
+    "answer": "def solve(text, vocab):\n    ids = []\n    while text:\n        fits = [p for p in vocab\n          if text.startswith(p)]\n        if not fits:\n            return None\n        piece = max(fits, key=len)\n        ids.append(vocab[piece])\n        text = text[len(piece):]\n    return ids",
+    "hints": [
+      "Look at “aba”. Both “a” and “ab” fit at the front, and your spell took whichever the vocabulary listed first.",
+      "Take the longest of the pieces that fit: change piece = fits[0] to piece = max(fits, key=len)."
+    ],
+    "skill": "Longest-match tokenization",
+    "insight": "BERT’s WordPiece also takes the longest match, inside each word, and marks a word it cannot finish as [UNK]. Most GPT-style models use BPE instead, which replays its learned merges in order and can cut the same text differently. Byte-level BPE starts from all 256 byte values, so it never has to give up.",
+    "victory": "The toll keeper checks every cut, takes one coin for each and lifts the bar. The Word Toll is paid.",
+    "cases": [
+      [
+        [
+          "lighthouse",
+          {
+            "l": 1,
+            "light": 2,
+            "house": 3,
+            "lighthouse": 4,
+            "i": 5
+          }
+        ],
+        [
+          4
+        ]
+      ],
+      [
+        [
+          "harbor bell",
+          {
+            "har": 1,
+            "harbor": 2,
+            "bor": 3,
+            " ": 4,
+            "bell": 5,
+            " bell": 6
+          }
+        ],
+        [
+          2,
+          6
+        ]
+      ],
+      [
+        [
+          "to the toll",
+          {
+            "to": 1,
+            "t": 2,
+            " the": 3,
+            " t": 4,
+            "oll": 5,
+            " toll": 6,
+            "o": 7
+          }
+        ],
+        [
+          1,
+          3,
+          6
+        ]
+      ],
+      [
+        [
+          "seaside",
+          {
+            "sea": 1,
+            "side": 2,
+            "seas": 3,
+            "ide": 4
+          }
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      [
+        [
+          "nowhere",
+          {
+            "no": 1,
+            "now": 2,
+            "where": 3
+          }
+        ],
+        null
+      ],
+      [
+        [
+          "",
+          {
+            "a": 1
+          }
+        ],
+        []
+      ]
+    ]
+  },
+  "4.2": {
+    "scene": "act-archive",
+    "prompt": "Each boat left an echo in the archive, an arrow of two numbers. Return the index of the echo in candidates whose direction is closest to query, by cosine similarity. Loudness, meaning length, must not count. On a tie the first index wins. No arrow is all zeros.",
+    "nudge": "Cast it as it is and watch what happens when a wrong echo is louder.",
+    "starter": "def solve(query, candidates):\n    size = sqrt(sum(\n        q * q for q in query))\n    near = []\n    for echo in candidates:\n        dot = sum(a * b for a, b\n            in zip(query, echo))\n        cos = dot / size\n        near.append(cos)\n    best = max(near)\n    return near.index(best)",
+    "answer": "def solve(query, candidates):\n    size = sqrt(sum(\n        q * q for q in query))\n    near = []\n    for echo in candidates:\n        dot = sum(a * b for a, b\n            in zip(query, echo))\n        loud = sqrt(sum(\n            b * b for b in echo))\n        cos = dot / (size * loud)\n        near.append(cos)\n    best = max(near)\n    return near.index(best)",
+    "hints": [
+      "A loud echo can still win. Dividing by size changes no ranking, because it is the query’s length, the same for every echo.",
+      "Inside the loop, measure the echo’s own length, loud = sqrt(sum(b * b for b in echo)), and use cos = dot / (size * loud)."
+    ],
+    "skill": "Cosine similarity",
+    "insight": "Cosine similarity compares direction only, so many search systems scale every embedding to length 1 once and then use a plain dot product, which ranks the same way. Length is not always noise, so use the measure your embedding model was trained for. Unlike the one-row-per-token table at a model’s input, a search embedding stands for a whole text and holds hundreds of numbers or more.",
+    "victory": "The right boat answers from the shelves of the Echo Archive. The loud ones can shout all night and it will not matter.",
+    "cases": [
+      [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            [
+              3,
+              0
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            1,
+            0
+          ],
+          [
+            [
+              -5,
+              0
+            ],
+            [
+              -1,
+              1
+            ],
+            [
+              -4,
+              -1
+            ]
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            3,
+            4
+          ],
+          [
+            [
+              4,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              6,
+              8
+            ]
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            0,
+            -2
+          ],
+          [
+            [
+              -3,
+              -3
+            ],
+            [
+              6,
+              -7
+            ],
+            [
+              0,
+              -4
+            ]
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          [
+            -2,
+            -1
+          ],
+          [
+            [
+              -4,
+              -2
+            ],
+            [
+              -9,
+              -1
+            ],
+            [
+              -1,
+              -3
+            ],
+            [
+              5,
+              0
+            ]
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            2,
+            1
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            [
+              9,
+              0
+            ],
+            [
+              -2,
+              -1
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        ],
+        3
+      ]
+    ]
+  },
+  "4.3": {
+    "scene": "bell-road",
+    "parameters": [
+      "scores",
+      "listener",
+      "slope"
+    ],
+    "prompt": "The marchers all chant at once, and nearer voices should count for more. listener is the listener’s place in line, counting from 0. Return one score per place: its score minus slope times the number of steps between that place and the listener, whether ahead or behind.",
+    "nudge": "Cast it as it is and watch which marchers lose the most.",
+    "starter": "def solve(scores,\n          listener, slope):\n    out = []\n    for i in range(len(scores)):\n        gap = i\n        s = scores[i] - slope*gap\n        out.append(s)\n    return out",
+    "answer": "def solve(scores,\n          listener, slope):\n    out = []\n    for i in range(len(scores)):\n        gap = abs(i - listener)\n        s = scores[i] - slope*gap\n        out.append(s)\n    return out",
+    "hints": [
+      "Try the case where the listener stands at the back. The fade runs the wrong way, and the nearest voices lose the most.",
+      "gap should be the steps between place i and the listener, never negative: gap = abs(i - listener)."
+    ],
+    "skill": "Distance penalty",
+    "insight": "This is the idea behind ALiBi: subtract a penalty that grows with distance from each attention score, so nothing is added to the word vectors. Real ALiBi gives every head its own fixed slope, and in decoder models a causal mask hides the places ahead. Most current open LLMs use RoPE instead, which rotates queries and keys by their positions.",
+    "victory": "The Backward Procession falls into step. The voices beside the listener ring clear, and the far ones fade, whether they march ahead or behind.",
+    "known": [
+      [
+        [
+          [
+            2,
+            2,
+            2,
+            2
+          ],
+          0,
+          0.5
+        ],
+        [
+          2,
+          1.5,
+          1,
+          0.5
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          4,
+          0.5
+        ],
+        [
+          -1,
+          -0.5,
+          0,
+          0.5,
+          1
+        ]
+      ],
+      [
+        [
+          [
+            3,
+            1,
+            4
+          ],
+          1,
+          1
+        ],
+        [
+          2,
+          1,
+          3
+        ]
+      ]
+    ],
+    "cases": [
+      [
+        [
+          [
+            5,
+            0,
+            5,
+            0,
+            5
+          ],
+          2,
+          1
+        ],
+        [
+          3,
+          -1,
+          5,
+          -1,
+          3
+        ]
+      ],
+      [
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          1,
+          2
+        ],
+        [
+          -2,
+          0,
+          -2
+        ]
+      ],
+      [
+        [
+          [
+            -1,
+            -2,
+            -3
+          ],
+          2,
+          0.5
+        ],
+        [
+          -2,
+          -2.5,
+          -3
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          [
+            4,
+            4
+          ],
+          0,
+          0.25
+        ],
+        [
+          4,
+          3.75
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            0,
+            2,
+            0,
+            1,
+            3
+          ],
+          4,
+          1
+        ],
+        [
+          -3,
+          -3,
+          0,
+          -1,
+          1,
+          2
+        ]
+      ]
+    ]
+  }
+}

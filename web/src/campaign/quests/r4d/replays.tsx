@@ -1,6 +1,9 @@
 import type scrolls from './scrolls.json';
 import { Bars, Frame, answer, num, say, tone, unusable } from '../../kit';
 import type { Replay, ReplayProps } from '../../kit';
+import { firstLine } from './FirstLine';
+import { oath } from './OathScroll';
+import './style.css';
 
 function Crates(props: ReplayProps) {
   const { cases, checks, selected } = props;
@@ -19,6 +22,8 @@ function Crates(props: ReplayProps) {
 }
 
 export default {
+  '4.9': oath,
+  '4.11': firstLine,
   '4.10': {
     score: 'loads are weighed right.',
     explain(index, cases, checks) {

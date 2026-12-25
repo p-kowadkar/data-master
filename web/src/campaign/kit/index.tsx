@@ -13,7 +13,7 @@ export type { Fixture, Replay, ReplayProps, WorkshopCheck };
 /** Teal is right, coral is wrong, gold is energy or signal, blue is neutral data, dim is off. */
 export type Tone = 'good' | 'bad' | 'warm' | 'cool' | 'dim' | 'plain';
 
-/** What the spell returned, as plain JSON. Undefined before a cast or after an error. */
+/** What the spell returned, as plain JSON. Undefined before a cast, after an error, or for a value such as a range. */
 export const answer = (check?: WorkshopCheck): unknown => check?.value;
 /** A finite number, or NaN for anything else. */
 export const num = (value: unknown) => typeof value === 'number' && Number.isFinite(value) ? value : NaN;
@@ -36,7 +36,7 @@ export function unusable(check: WorkshopCheck, fits: (value: unknown) => boolean
 export function verdict(wanted: unknown, check?: WorkshopCheck) {
   if (!check) return 'Needs ' + show(wanted, 14);
   if (check.ok) return show(wanted, 14);
-  return check.error ? 'No answer' : 'Sent ' + show(check.value, 14);
+  return check.error || check.value === undefined ? 'No answer' : 'Sent ' + show(check.value, 14);
 }
 
 /** The standard layout: a drawing, the case cards beside it, and a key underneath them. */

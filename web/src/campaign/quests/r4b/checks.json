@@ -1,0 +1,38 @@
+{
+  "4.4a": {
+    "shortcuts": [
+      "return max(values)",
+      "return sum(values) / len(values)",
+      "total = sum(s * v for s, v in zip(scores, values))\nreturn total / sum(scores)",
+      "weights = [exp(s) for s in scores]\nblend = sum(w * v for w, v in zip(weights, values))\nreturn blend / sum(weights)",
+      "low = min(scores)\nweights = [exp(s - low) for s in scores]\nblend = sum(w * v for w, v in zip(weights, values))\nreturn blend / sum(weights)",
+      "top = max(scores)\nweights = [exp(s - top) for s in scores]\nreturn sum(w * v for w, v in zip(weights, values))",
+      "top = max(scores)\npicks = [v for s, v in zip(scores, values) if s == top]\nreturn sum(picks) / len(picks)",
+      "top = max(scores)\npicks = [v for s, v in zip(scores, values) if top - s <= 1]\nreturn sum(picks) / len(picks)",
+      "if max(scores) == min(scores):\n    return sum(values) / len(values)\nreturn values[scores.index(max(scores))]"
+    ],
+    "alternatives": [
+      "top = max(scores)\nraw = [exp(s - top) for s in scores]\nshares = [x / sum(raw) for x in raw]\nreturn sum(p * v for p, v in zip(shares, values))",
+      "top = max(scores)\nblend = 0\ntotal = 0\nfor score, value in zip(scores, values):\n    weight = exp(score - top)\n    blend += weight * value\n    total += weight\nreturn blend / total"
+    ]
+  },
+  "4.4": {
+    "shortcuts": [
+      "scores = [sum(q * k for q, k in zip(query, key)) for key in keys]\nweights = [exp(s - max(scores)) for s in scores]\nreturn sum(w * v for w, v in zip(weights, values)) / sum(weights)",
+      "scores = [sum(q * k for q, k in zip(query, key)) / len(query) for key in keys]\nweights = [exp(s - max(scores)) for s in scores]\nreturn sum(w * v for w, v in zip(weights, values)) / sum(weights)",
+      "scores = [sum(q * k for q, k in zip(query, key)) / len(keys) for key in keys]\nweights = [exp(s - max(scores)) for s in scores]\nreturn sum(w * v for w, v in zip(weights, values)) / sum(weights)",
+      "scores = [sum(q * k for q, k in zip(query, key)) / sqrt(len(keys)) for key in keys]\nweights = [exp(s - max(scores)) for s in scores]\nreturn sum(w * v for w, v in zip(weights, values)) / sum(weights)",
+      "scores = [sum(q * k for q, k in zip(query, key)) / sqrt(len(query)) for key in keys]\nweights = [exp(s) for s in scores]\nreturn sum(w * v for w, v in zip(weights, values)) / sum(weights)",
+      "scores = [sum(q * k for q, k in zip(query, key)) for key in keys]\nweights = [exp(s - max(scores)) / sqrt(len(query)) for s in scores]\nreturn sum(w * v for w, v in zip(weights, values)) / sum(weights)",
+      "scores = [sum(q * k for q, k in zip(query, key)) for key in keys]\nweights = [exp(s - max(scores)) for s in scores]\nblend = sum(w * v for w, v in zip(weights, values)) / sum(weights)\nreturn blend / sqrt(len(query))",
+      "size = sqrt(sum(q * q for q in query))\nscores = [sum(q * k for q, k in zip(query, key)) for key in keys]\nscores = [s / size for s in scores]\ntop = max(scores)\nweights = [exp(s - top) for s in scores]\nreturn sum(w * v for w, v in zip(weights, values)) / sum(weights)",
+      "scores = [sum(q * k for q, k in zip(query, key)) for key in keys]\nsize = max(1, max(abs(s) for s in scores))\nscores = [s / size for s in scores]\ntop = max(scores)\nweights = [exp(s - top) for s in scores]\nreturn sum(w * v for w, v in zip(weights, values)) / sum(weights)",
+      "scores = [sum(q * k for q, k in zip(query, key)) for key in keys]\nsize = 2 if len(query) > 1 else 1\nscores = [s / size for s in scores]\ntop = max(scores)\nweights = [exp(s - top) for s in scores]\nreturn sum(w * v for w, v in zip(weights, values)) / sum(weights)",
+      "size = sqrt(sum(q * q for q in query))\nscores = []\nfor key in keys:\n    length = sqrt(sum(k * k for k in key)) or 1\n    scores.append(sum(q * k for q, k in zip(query, key)) / size / length)\ntop = max(scores)\nweights = [exp(s - top) for s in scores]\nreturn sum(w * v for w, v in zip(weights, values)) / sum(weights)"
+    ],
+    "alternatives": [
+      "size = sqrt(len(query))\nscores = [sum(q * k for q, k in zip(query, key)) for key in keys]\ntop = max(scores)\nweights = [exp((s - top) / size) for s in scores]\nreturn sum(w * v for w, v in zip(weights, values)) / sum(weights)",
+      "short = [q / sqrt(len(query)) for q in query]\nscores = [sum(q * k for q, k in zip(short, key)) for key in keys]\ntop = max(scores)\nblend = 0\ntotal = 0\nfor score, value in zip(scores, values):\n    weight = exp(score - top)\n    blend += weight * value\n    total += weight\nreturn blend / total"
+    ]
+  }
+}

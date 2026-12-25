@@ -1,0 +1,35 @@
+{
+  "4.4a": {
+    "scene": "coast",
+    "prompt": "This lamp hears only the loudest tower. Let it hear them all. Turn the scores into softmax weights and return the weighted sum of the values, as one number. Scores may be near 1000, hundreds apart or far below zero, so subtract the largest score before exp. There is at least one tower.",
+    "nudge": "Cast it as it is and watch which towers the beam reaches.",
+    "parameters": ["scores", "values"],
+    "starter": "def solve(scores, values):\n    loudest = max(scores)\n    tower = scores.index(loudest)\n    return values[tower]",
+    "answer": "def solve(scores, values):\n    top = max(scores)\n    weights = [exp(s - top)\n               for s in scores]\n    pairs = zip(weights, values)\n    blend = sum(\n        w * v for w, v in pairs)\n    return blend / sum(weights)",
+    "hints": [
+      "Look at the two towers with the same score. The lamp still pours its whole beam into one of them.",
+      "Give each tower the weight exp(score - max(scores)). Multiply each weight by its value, add those up, and divide by the sum of the weights."
+    ],
+    "known": [[[[2, 2], [0, 10]], 5], [[[0, 50], [3, 9]], 9], [[[1000, 1001], [2, 6]], 4.924234314520019]],
+    "cases": [[[[0, 0, 0], [3, 6, 12]], 7], [[[1, 2, 3], [30, 20, 10]], 14.247896173955583], [[[-1000, -1000], [2, 8]], 5], [[[-3, -1], [4, -4]], -3.0463766238230594], [[[0, 900], [3, 9]], 9]],
+    "skill": "Soft attention",
+    "insight": "Attention is a soft lookup: each value is mixed in by its weight, so a small change in a score moves the output a little and training can follow it. A hard pick of the top score is flat almost everywhere and gives the scores no gradient. Real attention blends whole vectors this way, for many queries at once.",
+    "victory": "The Silent Lighthouse hums, and every tower gets its share of the beam. Then the towers begin sending wider signals, and the lamp starts to stare again."
+  },
+  "4.4": {
+    "first": "4.4a",
+    "scene": "coast",
+    "prompt": "The towers send wider signals, and the lamp stares again. Score each key by its dot product with query, divided by the square root of the key width (how many numbers one key holds). Softmax those scores and return the weighted sum of values. Scores can be thousands above or below zero, so stay stable. There is at least one tower.",
+    "nudge": "Cast it as it is and watch the beam when the signals grow wider than one number.",
+    "starter": "def solve(query, keys, values):\n    scores = [\n        sum(q * k for q, k in\n            zip(query, key))\n        for key in keys]\n    top = max(scores)\n    weights = [exp(s - top)\n               for s in scores]\n    pairs = zip(weights, values)\n    blend = sum(\n        w * v for w, v in pairs)\n    return blend / sum(weights)",
+    "answer": "def solve(query, keys, values):\n    size = sqrt(len(query))\n    scores = [\n        sum(q * k for q, k in\n            zip(query, key))\n        / size for key in keys]\n    top = max(scores)\n    weights = [exp(s - top)\n               for s in scores]\n    pairs = zip(weights, values)\n    blend = sum(\n        w * v for w, v in pairs)\n    return blend / sum(weights)",
+    "hints": [
+      "Width 1 comes out right. On wider signals the dot products add up more terms, and the beam leans too hard on one tower.",
+      "Shrink each dot product before the softmax: divide it by sqrt(len(query)), the width of a key."
+    ],
+    "cases": [[[[1, 1, 1, 1, 1, 1, 1, 1, 1], [[1, 1, 1, 1, 1, 1, 1, 1, 1], [0, 0, 0, 0, 0, 0, 0, 0, 0]], [10, 0]], 9.525741268224333], [[[1, -1, 1, -1], [[1, -1, 1, -1], [1, 1, 1, 1], [-1, 1, -1, 1]], [6, 3, 0]], 5.552811276662604], [[[2000, 0, 0, 0], [[1, 0, 0, 0], [1, 0, 0, 0], [0, 0, 0, 0]], [2, 8, 100]], 5], [[[-3000], [[1], [1]], [4, 8]], 6], [[[3, 1], [[1, 0], [0, 1], [0, 0]], [10, 4, 0]], 8.050291683879308]],
+    "skill": "Scaled dot-product attention",
+    "insight": "If query and key entries are independent with mean 0 and variance 1, their dot product has variance equal to the key width, so typical scores grow like its square root. Dividing by sqrt(width), not by the number of keys, helps keep the softmax out of saturation, where training gets almost no gradient. This lamp has one query and number values; a transformer does it for every position and head.",
+    "victory": "The Silent Lighthouse speaks, and wider signals no longer swamp its beam. Out in the fog, the little boat turns for shore."
+  }
+}

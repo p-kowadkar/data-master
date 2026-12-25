@@ -20,12 +20,13 @@ SYNTAX = (
     ast.IsNot, ast.In, ast.NotIn, ast.Gt, ast.GtE, ast.Lt, ast.LtE,
 )
 METHODS = {"add", "append", "count", "discard", "get", "index", "items", "join", "keys",
-           "split", "startswith", "strip", "values", "copy"}
+           "split", "startswith", "strip", "values", "copy", "pop"}
 OPERATIONS = {
     "Add": operator.add, "Sub": operator.sub, "Mult": operator.mul, "Div": operator.truediv,
     "FloorDiv": operator.floordiv, "Mod": operator.mod, "Pow": operator.pow,
 }
 FILENAME = "<workshop>"
+COPIED = (bool, int, float, str, list, tuple, set, frozenset, dict)
 
 
 def bounded_range(*args):
@@ -108,7 +109,7 @@ def compile_solution(source, parameters):
     for node in names:
         if not isinstance(node, SYNTAX):
             raise ValueError("The Workshop supports functions, loops, conditions and comprehensions with built-in helpers.")
-        if isinstance(node, ast.Name) and node.id.startswith("_"):
+        if isinstance(node, ast.Name) and node.id.startswith("_") and node.id != "_":
             raise ValueError("Start variable names with a letter.")
         if isinstance(node, ast.Attribute) and node.attr not in METHODS:
             raise ValueError("Use the string, list, set and dictionary methods shown in the scroll.")
@@ -116,8 +117,10 @@ def compile_solution(source, parameters):
             target = node.func
             if isinstance(target, ast.Name) and target.id in BUILTINS:
                 continue
-            if isinstance(target, ast.Attribute) and target.attr in METHODS:
-                continue
+            if isinstance(target, ast.Attribute):
+                if target.attr in METHODS:
+                    continue
+                raise ValueError("Use the string, list, set and dictionary methods shown in the scroll.")
             raise ValueError("Call a supported helper such as len, sum, zip or exp. The solve function cannot call itself.")
         if isinstance(node, ast.Constant):
             value = node.value
@@ -166,7 +169,10 @@ def describe(value, depth=0):
 
 
 def plain(value, depth=0):
-    """A bounded, JSON-safe copy of an answer, so a replay can draw it without reading Python's printout."""
+    """A bounded, JSON-safe copy of an answer, so a replay can draw it without reading Python's printout.
+
+    A range, generator or other value that cannot be copied comes back as None inside a list.
+    """
     if value is None or type(value) is bool:
         return value
     if type(value) is int:
@@ -260,7 +266,11 @@ def check_workshop(source, parameters, cases):
         try:
             actual = call_solution(program, args)
             ok = matches(actual, expected)
-            check_results.append({"ok": ok, "actual": describe(actual)[:280], "value": plain(actual)})
+            result = {"ok": ok, "actual": describe(actual)[:280]}
+            # Leave the value out when it cannot be copied, so only a real None reads as "nothing sent".
+            if actual is None or type(actual) in COPIED:
+                result["value"] = plain(actual)
+            check_results.append(result)
         except (ArithmeticError, IndexError, KeyError, NameError, TypeError, ValueError, RuntimeError, AttributeError) as error:
             check_results.append({"ok": False, "error": str(error)[:180] or type(error).__name__})
 

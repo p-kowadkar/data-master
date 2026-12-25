@@ -1,0 +1,20 @@
+.oath-scroll, .letter-window { display: block; width: 100%; }
+.oath-scroll text, .letter-window text { fill: var(--ink, #bbcce5); font: 800 6.8px 'Nunito Sans Variable', sans-serif; text-anchor: middle; }
+.oath-scroll rect, .letter-window rect { fill: var(--tone); stroke: #0b1026; stroke-width: .7; }
+.oath-scroll .oath-gap rect { fill: none; stroke: var(--tone); stroke-width: 1; stroke-dasharray: 2.5 2; }
+.oath-scroll .oath-note { fill: var(--tone, #bbcce5); text-anchor: start; font-size: 6.4px; }
+.oath-link { fill: none; stroke: var(--tone); stroke-width: 1.4; }
+.oath-link.broken { stroke-dasharray: 1 1; }
+.oath-head { fill: var(--tone); }
+.oath-seal circle { fill: #ffcb6b; stroke: #8a5a12; stroke-width: 1; }
+.oath-scroll .oath-seal text { fill: #2e1d00; font-size: 5.6px; }
+.oath-scroll .oath-seal .oath-note, .oath-scroll .oath-cap .oath-note { fill: #ffcb6b; font-size: 6.4px; text-anchor: start; }
+.oath-cap path { stroke: #ffcb6b; stroke-width: 1.2; stroke-dasharray: 3 2; }
+.letter-window .letter-empty rect { fill: #0b1230; stroke: #38446e; }
+.letter-window .letter-reply rect { fill: #0b1230; stroke: #6af1d6; stroke-dasharray: 2 1.5; }
+.letter-window .letter-eaten rect { stroke: #fff3c8; stroke-width: 1; stroke-dasharray: 2 1.5; }
+.letter-window .letter-note { fill: #bbcce5; font-size: 6.4px; }
+.letter-window .letter-warning { fill: #ffa591; }
+.letter-window .letter-envelope rect { fill: #f1e6cb; stroke: var(--tone); stroke-width: 2; }
+.letter-window .letter-envelope path { fill: none; stroke: #8a7a52; stroke-width: .8; }
+.letter-window .letter-envelope text { fill: #282237; font-size: 7.6px; }

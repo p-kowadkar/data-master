@@ -1,0 +1,52 @@
+{
+  "4.6": {
+    "shortcuts": [
+      "out = []\nfor x in tokens:\n    glass = 0\n    for w, b, v in units:\n        glass += v * (w * x + b)\n    out.append(max(0, glass))\nreturn out",
+      "line = sum(tokens)\nreturn [sum(v * max(0, w * line + b) for w, b, v in units) for x in tokens]",
+      "return [sum(v * max(0, w * x) for w, b, v in units) for x in tokens]",
+      "return [sum(max(0, w * x + b) for w, b, v in units) for x in tokens]",
+      "out = []\nglass = 0\nfor x in tokens:\n    for w, b, v in units:\n        glass += v * max(0, w * x + b)\n    out.append(glass)\n    glass = x\nreturn out",
+      "return tokens",
+      "out = []\nfor x in tokens:\n    for w, b, v in units:\n        glass = 0\n        glass += v * max(0, w * x + b)\n    out.append(glass)\nreturn out"
+    ],
+    "alternatives": [
+      "return [sum(v * max(0, w * x + b) for w, b, v in units) for x in tokens]",
+      "out = []\nglass = 0\nfor x in tokens:\n    for w, b, v in units:\n        glass += v * max(0, w * x + b)\n    out.append(glass)\n    glass = 0\nreturn out",
+      "out = []\nfor x in tokens:\n    heats = []\n    for w, b, v in units:\n        heats.append(v * max(0, w * x + b))\n    out.append(sum(heats))\nreturn out"
+    ]
+  },
+  "4.7": {
+    "shortcuts": [
+      "for w in relays:\n    x = [v + g * v for v, g in zip(x, w)]\n    rms = sqrt(sum(v * v for v in x) / len(x))\n    x = [v / rms for v in x]\nreturn x",
+      "for w in relays:\n    rms = sqrt(sum(v * v for v in x) / len(x))\n    x = [g * v / rms for v, g in zip(x, w)]\nreturn x",
+      "for w in relays:\n    x = [v + g * v for v, g in zip(x, w)]\nreturn x",
+      "rms = sqrt(sum(v * v for v in x) / len(x))\nnormed = [v / rms for v in x]\nfor w in relays:\n    x = [v + g * n for v, g, n in zip(x, w, normed)]\nreturn x",
+      "start = x\nfor w in relays:\n    rms = sqrt(sum(v * v for v in x) / len(x))\n    x = [s + g * v / rms for s, g, v in zip(start, w, x)]\nreturn x",
+      "return x",
+      "rms = sqrt(sum(v * v for v in x) / len(x))\nfor w in relays:\n    x = [v + g * v / rms for v, g in zip(x, w)]\nreturn x",
+      "for w in relays:\n    size = sum(abs(v) for v in x) / len(x)\n    x = [v + g * v / size for v, g in zip(x, w)]\nreturn x",
+      "for w in relays:\n    if any(w):\n        rms = sqrt(sum(v * v for v in x) / len(x))\n        x = [v / rms for v in x]\n        x = [v + g * v for v, g in zip(x, w)]\nreturn x"
+    ],
+    "alternatives": [
+      "for w in relays:\n    rms = sqrt(sum(v * v for v in x) / len(x))\n    x = [v + g * v / rms for v, g in zip(x, w)]\nreturn x",
+      "for w in relays:\n    power = 0\n    for v in x:\n        power += v * v\n    rms = sqrt(power / len(x))\n    out = []\n    for i in range(len(x)):\n        out.append(x[i] + w[i] * (x[i] / rms))\n    x = out\nreturn x"
+    ]
+  },
+  "4.8": {
+    "shortcuts": [
+      "out = []\nfor i in range(len(values)):\n    total = sum(weights[:i + 1])\n    out.append(sum(w * v for w, v in zip(weights[:i + 1], values)) / total)\nreturn out",
+      "return [sum(w * v for w, v in zip(weights, values)) / sum(weights) for v in values]",
+      "out = []\nfor i in range(len(values)):\n    end = len(values)\n    if kind == \"decoder\":\n        end = i\n    total = sum(weights[:end])\n    out.append(sum(w * v for w, v in zip(weights[:end], values)) / total)\nreturn out",
+      "out = []\nfor i in range(len(values)):\n    end = len(values)\n    if kind == \"decoder\":\n        end = i + 1\n    out.append(sum(values[:end]) / end)\nreturn out",
+      "out = []\nfor i in range(len(values)):\n    seen = values\n    if kind == \"decoder\":\n        seen = values[:i + 1] + [0] * (len(values) - i - 1)\n    out.append(sum(w * v for w, v in zip(weights, seen)) / sum(weights))\nreturn out",
+      "out = []\nfor i in range(len(values)):\n    start = 0\n    if kind == \"decoder\":\n        start = i\n    total = sum(weights[start:])\n    out.append(sum(w * v for w, v in zip(weights[start:], values[start:])) / total)\nreturn out",
+      "out = []\nfor i in range(len(values)):\n    end = len(values)\n    if kind == \"decoder\":\n        end = i + 1\n    mix = sum(weights[j] * values[j] for j in range(end))\n    out.append(mix / sum(weights[:i + 1]))\nreturn out",
+      "total = sum(weights)\nout = []\nfor i in range(len(values)):\n    end = len(values)\n    if kind == \"decoder\":\n        end = i + 1\n    mix = sum(weights[j] * values[j] for j in range(end))\n    if i == 0 and kind == \"decoder\":\n        mix = values[0] * total\n    out.append(mix / total)\nreturn out"
+    ],
+    "alternatives": [
+      "out = []\nfor i in range(len(values)):\n    end = len(values)\n    if kind == \"decoder\":\n        end = i + 1\n    total = sum(weights[:end])\n    mix = 0\n    for j in range(end):\n        mix += weights[j] * values[j]\n    out.append(mix / total)\nreturn out",
+      "out = []\nfor i in range(len(values)):\n    mix = 0\n    total = 0\n    for j in range(len(values)):\n        if kind == \"encoder\" or j <= i:\n            mix += weights[j] * values[j]\n            total += weights[j]\n    out.append(mix / total)\nreturn out",
+      "total = sum(weights)\nshares = [w / total for w in weights]\nout = []\nfor i in range(len(values)):\n    end = i + 1 if kind == \"decoder\" else len(values)\n    seen = sum(shares[:end])\n    out.append(sum(s / seen * v for s, v in zip(shares[:end], values)))\nreturn out"
+    ]
+  }
+}

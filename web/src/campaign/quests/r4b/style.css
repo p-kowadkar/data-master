@@ -1,0 +1,28 @@
+.r4b-coast, .r4b-fog { display: block; width: 100%; margin: 0 auto; }
+.r4b-coast text, .r4b-fog text { fill: #bbcce5; font: 700 6px 'Nunito Sans Variable', sans-serif; text-anchor: middle; }
+.r4b-fog .r4b-width { text-anchor: start; }
+.r4b-night { fill: #0b1230; stroke: #38446e; stroke-width: .6; }
+.r4b-wave { fill: none; stroke: #2b3b6b; stroke-width: .8; }
+.r4b-house { fill: #dfe6ff; stroke: #0b1026; stroke-width: .8; }
+.r4b-band { fill: #a8407c; }
+.r4b-lamp { fill: #39416b; stroke: #7782ac; stroke-width: .8; }
+.r4b-lamp.lit { fill: #ffdc70; stroke: #fff3c0; }
+.r4b-ray { fill: #ffcb6b; }
+.r4b-thread { fill: none; stroke: #7782ac; stroke-width: .5; stroke-dasharray: 1.5 2; }
+.r4b-thread.lost { stroke: #ffa591; }
+.r4b-trusted { fill: none; stroke: #fff3c8; stroke-width: .7; stroke-dasharray: 2.5 1.8; }
+.r4b-mast { stroke: #7782ac; stroke-width: 2; }
+.r4b-signal { fill: #8fb0ff; stroke: #0b1026; stroke-width: .6; }
+.r4b-coast .r4b-score { text-anchor: start; }
+.r4b-coast .r4b-value { fill: #fff3c8; font-weight: 900; text-anchor: start; }
+.r4b-coast .r4b-share, .r4b-fog .r4b-share { fill: #fff; font-weight: 900; paint-order: stroke; stroke: #0b1026; stroke-width: 1.8; }
+.r4b-coast .r4b-read, .r4b-fog .r4b-read { fill: #fff3c8; font-size: 7px; font-weight: 900; }
+.r4b-coast .r4b-read.right, .r4b-fog .r4b-read.right { fill: #6af1d6; }
+.r4b-coast .r4b-read.missed, .r4b-fog .r4b-read.missed { fill: #ffa591; }
+.r4b-c0 { --r4b: #ffcb6b; }
+.r4b-c1 { --r4b: #8fb0ff; }
+.r4b-c2 { --r4b: #c9a2ff; }
+.r4b-c3 { --r4b: #ff9fcb; }
+.r4b-slice { fill: var(--r4b); opacity: .8; stroke: #0b1026; stroke-width: .7; }
+.r4b-rim { fill: none; stroke: var(--r4b); stroke-width: 5; }
+.r4b-swatch { display: inline-block; width: .8em; height: .8em; margin-right: 3px; background: var(--r4b); }

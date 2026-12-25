@@ -1,4 +1,30 @@
 {
+  "4.9": {
+    "scene": "archive",
+    "prompt": "The scribe’s model knows one thing: next_word[w], the word it predicts after w. The oath opens with word. Predict each new word from the one just before it. End before writing the word stop, or once you have limit new words. Return only the new words, as a list.",
+    "nudge": "Cast it as it is and read the scroll from the top, checking which word follows which.",
+    "parameters": ["next_word", "word", "stop", "limit"],
+    "starter": "def solve(next_word, word, stop, limit):\n    out = []\n    for step in range(limit):\n        guess = next_word[word]\n        if guess == stop:\n            break\n        out.append(guess)\n    return out",
+    "answer": "def solve(next_word, word, stop, limit):\n    out = []\n    for step in range(limit):\n        guess = next_word[word]\n        if guess == stop:\n            break\n        out.append(guess)\n        word = guess\n    return out",
+    "hints": [
+      "The scroll says the same word again and again. Look at which word your spell looks up on each trip round the loop.",
+      "word never changes, so guess never does either. After out.append(guess), add word = guess."
+    ],
+    "known": [
+      [[{"I": "will", "will": "guard", "guard": "the", "the": "bell", "bell": "END"}, "I", "END", 8], ["will", "guard", "the", "bell"]],
+      [[{"ring": "and", "and": "ring"}, "ring", "END", 5], ["and", "ring", "and", "ring", "and"]],
+      [[{"bell": "END", "END": "bell"}, "bell", "END", 4], []]
+    ],
+    "cases": [
+      [[{"the": "gate", "moon": "rises", "gate": "HALT", "we": "keep", "keep": "the"}, "we", "HALT", 2], ["keep", "the"]],
+      [[{"return": "STOP", "to": "return", "STOP": "swear", "swear": "to"}, "swear", "STOP", 9], ["to", "return"]],
+      [[{"I": "will", "will": "END"}, "I", "END", 0], []],
+      [[{"a": "b", "b": "c", "c": "d", "d": "END"}, "b", "END", 9], ["c", "d"]]
+    ],
+    "skill": "The generation loop",
+    "insight": "A language model writes one token at a time, and each token it picks goes back in as input for the next. Real models score the whole vocabulary from all the text in their window, often sample instead of taking the top token, and reuse cached work. This table looks only one word back.",
+    "victory": "The last word lands and the scribe lifts his pen. The Unfinished Oath is whole, and it ends where it was meant to."
+  },
   "4.10": {
     "scene": "coast",
     "prompt": "The ferry can only carry so much. This model’s input and output share one set of tied weights, stored once. Return the bytes its weights need: untied plus tied, each counted once, times bytes_per_weight.",
@@ -13,5 +39,33 @@
     "skill": "Weight tying",
     "insight": "Many language models reuse the input embedding matrix as the output layer, so one table of numbers does two jobs and is stored once. The cache and activations used while running need memory of their own.",
     "victory": "The ferryman weighs the crates twice and gets the same number both times. The model sails with room to spare."
+  },
+  "4.11": {
+    "scene": "capital",
+    "prompt": "The palace scribe holds window tokens, reply of them kept free for his answer. lines gives each line’s token count, oldest first. Line 0 names the recipient, so always send it. Drop other lines, oldest first, only until what you send fits beside the reply. Return the sent line numbers, oldest first. Line 0 plus the reply always fit.",
+    "nudge": "Cast it as it is and see what the envelope says when the window fills.",
+    "parameters": ["lines", "window", "reply"],
+    "starter": "def solve(lines, window, reply):\n    n = len(lines)\n    keep = list(range(n))\n    used = sum(lines)\n    while used > window - reply:\n        used -= lines[keep[0]]\n        keep = keep[1:]\n    return keep",
+    "answer": "def solve(lines, window, reply):\n    n = len(lines)\n    keep = list(range(n))\n    used = sum(lines)\n    while used > window - reply:\n        used -= lines[keep[1]]\n        keep = [0] + keep[2:]\n    return keep",
+    "hints": [
+      "The envelope is blank. Look at which line is cut first: keep[0] is the oldest, and the oldest is line 0, the one with the name.",
+      "Leave line 0 alone and cut the next oldest. Subtract lines[keep[1]], then set keep = [0] + keep[2:]."
+    ],
+    "known": [
+      [[[4, 6, 5, 3, 2], 20, 6], [0, 2, 3, 4]],
+      [[[4, 3, 2], 20, 6], [0, 1, 2]],
+      [[[5, 2, 9], 16, 6], [0]]
+    ],
+    "cases": [
+      [[[4, 6, 5, 3, 2], 18, 6], [0, 3, 4]],
+      [[[3, 4, 4, 4], 15, 4], [0, 2, 3]],
+      [[[2, 5, 5], 14, 6], [0, 2]],
+      [[[6], 10, 4], [0]],
+      [[[3, 3, 4], 16, 6], [0, 1, 2]],
+      [[[9, 1, 1, 1, 1], 20, 8], [0, 2, 3, 4]]
+    ],
+    "skill": "Context budgeting",
+    "insight": "Chat apps often trim old turns to fit the window, and a plain drop-the-oldest loop can silently throw away the system prompt or the task itself. Pin what must stay and leave room for the reply. Real systems count with the model’s tokenizer, and many summarize or retrieve old turns instead of just cutting them.",
+    "victory": "The Missing First Line is back at the top of the page. The envelope now reads “To whoever rings second.”"
   }
 }
