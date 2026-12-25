@@ -4,7 +4,7 @@
 
 **Playable now** · Emberfall, Bellwood Road, the coastal route, and an end-to-end version of The Second Bell. Every numbered lesson has an encounter and a Library entry with its five depths. The launch house leads to the first region. The journal offers side quests and the ferry return. The campaign ends at Become the Sage.
 
-**Quest catalogue** · Four acts, fourteen regions and 115 full lesson encounters. The source ID links each encounter to its original volume. The story paths form the shorter route. The table describes the intended depth of each encounter. The current implementation combines compact authored decisions with live numerical and routing instruments. In the Library, every lesson includes its original notes, equations, research and examples.
+**Quest catalogue** · Four acts, fourteen regions and 115 full lesson encounters. The source ID links each encounter to its original volume. The story paths form the shorter route. The table describes the intended depth of each encounter. The current implementation combines compact authored decisions with live numerical and routing instruments. Neural Territories is being rebuilt around broken spells, starting with 3.1. In the Library, every lesson includes its original notes, equations, research and examples.
 
 [Act I · The bell that forgot](#act-i--the-bell-that-forgot) · [Act II · The drowned archive](#act-ii--the-drowned-archive) · [Act III · The city of borrowed voices](#act-iii--the-city-of-borrowed-voices) · [Act IV · The second bell](#act-iv--the-second-bell)
 

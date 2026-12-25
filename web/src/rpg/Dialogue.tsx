@@ -3,9 +3,9 @@ import type { KeyboardEvent, ReactNode } from 'react';
 import type { Reading } from './magic';
 import { Icon } from './Scene';
 
-export function SpellEditor({ quest, busy, cast, reading, draft, onDraft, inputs }: {
+export function SpellEditor({ quest, busy, cast, reading, draft, onDraft, inputs, limit = inputs ? 420 : 300 }: {
   quest: { id: string; starter: string; setup?: string }; busy: boolean; cast: (code: string) => void;
-  reading?: Reading; draft?: string; onDraft?: (source: string) => void; inputs?: string;
+  reading?: Reading; draft?: string; onDraft?: (source: string) => void; inputs?: string; limit?: number;
 }) {
   const [local, setLocal] = useState(quest.starter);
   const code = draft ?? local;
@@ -41,7 +41,7 @@ export function SpellEditor({ quest, busy, cast, reading, draft, onDraft, inputs
         <span aria-hidden="true">❯</span>
         <textarea ref={input} rows={Math.min(inputs ? 9 : 6, Math.max(rows, code.split('\n').length))} aria-label="Python spell"
           wrap={inputs ? 'off' : undefined}
-          readOnly={busy} value={code} maxLength={inputs ? 420 : 300} spellCheck={false} autoCapitalize="off" autoCorrect="off"
+          readOnly={busy} value={code} maxLength={limit} spellCheck={false} autoCapitalize="off" autoCorrect="off"
           onChange={e => setCode(e.target.value)} onKeyDown={keyDown}
           onFocus={e => {
             if (first.current && quest.id === 'demon') {

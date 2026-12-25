@@ -3,12 +3,15 @@ import { Dialogue } from '../rpg/Dialogue';
 import { Icon } from '../rpg/Scene';
 import { chime } from '../rpg/music';
 import { labs } from './labs';
+import Repair from './Repair';
+import { repairs } from './repairs';
+import { loadRecords } from '../workshop/records';
 import type { Lab, Reading } from './labs';
 import { lessons, regions, story } from './content';
 import type { Lesson, Region } from './content';
 
 const storageKey = 'aiatlas:campaign:v1';
-type Save = { cleared: string[]; relics: string[]; current: string; sound: boolean };
+type Save = { cleared: string[]; relics: string[]; current: string; sound: boolean; drafts: Record<string, string> };
 
 function readSave(): Save {
   try {
@@ -20,10 +23,12 @@ function readSave(): Save {
         relics: regions.map(region => region.id).filter(id => saved.relics.includes(id)),
         current: allowed.has(saved.current) ? saved.current : '',
         sound: saved.sound !== false,
+        drafts: Object.fromEntries(Object.entries(saved.drafts ?? {}).flatMap(([id, code]) =>
+          repairs.has(id) && typeof code === 'string' ? [[id, code.slice(0, 3600)]] : [])),
       };
     }
   } catch { /* Playable with storage unavailable. */ }
-  return { cleared: [], relics: [], current: '', sound: true };
+  return { cleared: [], relics: [], current: '', sound: true, drafts: {} };
 }
 
 function remember(save: Save) {
@@ -188,14 +193,20 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
 }) {
   const [save, update] = useState(() => {
     const previous = readSave();
-    if (requested && workshopVerified && !previous.cleared.includes(requested)) previous.cleared.push(requested);
+    if (requested && workshopVerified) {
+      // A verified spell still has to be cast where the story has a repair of its own.
+      const spell = loadRecords()[requested]?.verifiedCode;
+      if (repairs.has(requested)) {
+        if (spell) previous.drafts[requested] = spell;
+      } else if (!previous.cleared.includes(requested)) previous.cleared.push(requested);
+    }
     return previous;
   });
   const [journal, setJournal] = useState(false);
   const [intro, setIntro] = useState(() => !requested && save.cleared.length === 0);
   const [current, select] = useState(() => requested || save.current || story.find(id => !save.cleared.includes(id)) || 'capstone');
-  const [hint, setHint] = useState(false);
-  const [won, setWon] = useState(workshopVerified);
+  const [hint, setHint] = useState(0);
+  const [won, setWon] = useState(workshopVerified && !repairs.has(requested ?? ''));
   const [secret, setSecret] = useState('');
   const [turn, setTurn] = useState(0);
   const cleared = new Set(save.cleared);
@@ -203,6 +214,7 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
   const lesson = lessons.find(entry => entry.id === current);
   const region = regions.find(entry => entry.id === (current === 'ferry-return' ? 'A' : lesson?.region)) ?? regions[regions.length - 1];
   const lab = current === 'capstone' ? capstone : labs[current];
+  const repair = repairs.get(current);
   const exercise = lesson?.name ?? (current === 'ferry-return' ? 'The Last Ferry · Second Crossing' : 'Become the Sage');
   const restored = region.story.every(id => cleared.has(id));
   const wonRelic = save.relics.includes(region.id);
@@ -212,7 +224,7 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
   useEffect(() => remember({ ...save, current }), [save, current]);
   function reset() {
     setWon(false);
-    setHint(false);
+    setHint(0);
     setSecret('');
     setTurn(i => i + 1);
   }
@@ -239,6 +251,23 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
     setSecret(relicStories[region.id]);
   }
 
+  const victory = won && <div className="quest-clear" role="status">
+    <strong>{current === 'capstone' ? 'You became the Sage' : 'Encounter cleared'}</strong>
+    {workshopVerified && current === requested && !turn && !repair && <p>Your verified Workshop spell takes effect.</p>}
+    {current === 'capstone'
+      ? <p>Nia lights the new bell. Arin’s name returns to the village register. Your apprentice keeps the first correction and waits for a traveler to challenge it.</p>
+      : <p>{restored && showExit ? region.exit : repair?.victory
+        ?? lesson?.options.find(option => option.works)?.result ?? 'The ferry sails within the deadline.'}</p>}
+    {repair && <p className="insight"><strong>{repair.skill}</strong> · {repair.insight}</p>}
+    <div className="road-actions">
+      {current !== 'capstone' && <button className="cast-btn" onClick={() => open(next ?? 'capstone')}>
+        {next ? 'Continue the story' : 'Start the finale'} <Icon name="arrow" />
+      </button>}
+      <button className="text-btn" onClick={() => setJournal(true)}>See the journal</button>
+      <button className="text-btn" onClick={reset}>Replay</button>
+    </div>
+  </div>;
+
   return <main className="emberfall atlas-expedition" data-lesson={current}>
     <header className="quest-hud">
       <div className="location"><h1><Icon name="pin" />{region.name}</h1><span>{exercise}</span></div>
@@ -250,7 +279,9 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
     <Stage key={region.id} region={region} lessonId={current} restored={won} wisp={wisp}
       secret={restored && !wonRelic ? recoverRelic : undefined} />
     <Dialogue speaker={intro || won || returnedToEnding ? 'Nia' : 'Sage'} hint={!won && !intro && lesson
-      ? <button className="hint-btn" aria-expanded={hint} onClick={() => setHint(!hint)}><Icon name="hint" />Hint</button> : undefined}>
+      ? <button className="hint-btn" aria-expanded={hint > 0} onClick={() => setHint((hint + 1) % (repair ? 4 : 2))}>
+        <Icon name="hint" />{repair ? ['Hint', 'Another hint', 'Show spell', 'Back to spell'][hint] : 'Hint'}
+      </button> : undefined}>
       {intro ? <>
         <p className="act-label">{region.act}</p>
         <p>{region.intro}</p>
@@ -263,22 +294,13 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
           <button className="text-btn" onClick={reset}>Replay the finale</button>
         </div>
       </div> : <>
-        <SceneActions key={current + ':' + turn} lesson={lesson} lab={lab} display={exercise} play={play} win={clear} />
-        {hint && <p className="insight">Look for evidence that carries into another case. {lesson?.action}</p>}
-        {won && <div className="quest-clear" role="status">
-          <strong>{current === 'capstone' ? 'You became the Sage' : 'Encounter cleared'}</strong>
-          {workshopVerified && current === requested && !turn && <p>Your verified Workshop spell takes effect.</p>}
-          {current === 'capstone'
-            ? <p>Nia lights the new bell. Arin’s name returns to the village register. Your apprentice keeps the first correction and waits for a traveler to challenge it.</p>
-            : <p>{restored && showExit ? region.exit : lesson?.options.find(option => option.works)?.result ?? 'The ferry sails within the deadline.'}</p>}
-          <div className="road-actions">
-            {current !== 'capstone' && <button className="cast-btn" onClick={() => open(next ?? 'capstone')}>
-              {next ? 'Continue the story' : 'Start the finale'} <Icon name="arrow" />
-            </button>}
-            <button className="text-btn" onClick={() => setJournal(true)}>See the journal</button>
-            <button className="text-btn" onClick={reset}>Replay</button>
-          </div>
-        </div>}
+        {repair ? <Repair key={current + ':' + turn} id={current} scroll={repair} draft={save.drafts[current]}
+          onDraft={code => update(previous => ({ ...previous, drafts: { ...previous.drafts, [current]: code } }))}
+          help={hint} closeHelp={() => setHint(0)} carried={workshopVerified && current === requested && !turn}
+          won={won} onWin={clear} play={play}>{victory}</Repair>
+          : <SceneActions key={current + ':' + turn} lesson={lesson} lab={lab} display={exercise} play={play} win={clear} />}
+        {hint > 0 && !repair && <p className="insight">Look for evidence that carries into another case. {lesson?.action}</p>}
+        {!repair && victory}
       </>}
       {secret && <p className="relic-discovery" role="status">{secret}</p>}
       <div className="road-actions expedition-links">

@@ -149,15 +149,6 @@ export const labs: Record<string, Lab> = {
         ' wasted covers · ' + loss + ' coins', loss <= 1);
     }),
   },
-  '3.1': {
-    task: 'The small red stones at Traptrix’s gate trigger only when exactly one of two inputs is active. Test a single threshold against two hidden features on the four input pairs.',
-    fields: [field('Instrument', 'One threshold on the sum', 'Two hidden thresholds')],
-    check: ([hidden]) => [[0, 0], [0, 1], [1, 0], [1, 1]].map(([left, right]) => {
-      const together = left + right;
-      const call = hidden ? Number(together >= 1) - Number(together >= 2) : Number(together >= 1);
-      return row(left + ' and ' + right, call ? 'Trap' : 'Safe', Boolean(call) === (left !== right));
-    }),
-  },
   '3.3': {
     task: 'For y = w₂ × w₁ × x, send the derivative for w₁ down the chain. Compare to a central finite difference.',
     fields: [field('Return to the first crystal', 'The output y', 'w₂ × x', 'w₁ × x')],

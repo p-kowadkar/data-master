@@ -55,8 +55,9 @@ for this; worth knowing if you add other Python tooling here.
 
 - The launch house opens the [campaign](src/campaign/Campaign.tsx). Its 61 story quests open regions in order. The 54 side quests and the ferry return are available in the expedition journal. The Library also allows direct practice by topic before story unlocks.
 - The [content loader](src/campaign/content.ts) links stable lesson IDs from the campaign plan to the [authored cases](src/campaign/cases.txt), [live instruments](src/campaign/labs.ts), and the matching Markdown volume. A case shows the consequence of the player's move. An instrument runs its rules on numerical or simulated inputs.
+- A [repair](src/campaign/Repair.tsx) replaces the choice with a broken Python spell. [The scroll](src/campaign/repairs.json) holds the starter, hints, answer and extra cases, and reuses the Workshop signature and cases for that lesson. The replay runs the player's own function on more inputs, so [the visor map](src/campaign/VisorMap.tsx) shows exactly what the spell decides. A verified Workshop spell loads into the editor and still has to be cast. 3.1 is the first repair.
 - The [Library](src/campaign/Library.tsx) searches lesson names, IDs, encounter names and actions. It can open any of the 575 depths, whole volumes and the glossary. Source packs load by volume. Open the current topic from an encounter or use **Spellbook → Open the Library** from the prologue.
-- The campaign stores progress, current quest and relics under `aiatlas:campaign:v1`. The finale tests three apprentice decisions and can export the resulting report as JSON. The saved report describes a local fixture run.
+- The campaign stores progress, current quest, relics and unfinished repair spells under `aiatlas:campaign:v1`. The finale tests three apprentice decisions and can export the resulting report as JSON. The saved report describes a local fixture run.
 
 ## Workshop and apprentice
 
@@ -64,7 +65,7 @@ for this; worth knowing if you add other Python tooling here.
 - [The Workshop](src/workshop/Workshop.tsx) runs the learner’s function in the local Pyodide worker. It supports standard control flow and a reviewed set of helpers. Try one example first or test the full contract. Each fixture receives fresh arguments, and the evaluator bounds computation. Full framework examples live in the Library.
 - `aiatlas:workshop:v1` stores drafts and the last verified spell for each exercise. Opening the worked example is recorded with the evidence. The patrol board distinguishes early practice from a pass after at least two days, when the return solution was kept hidden. Challenge links share a scroll ID. A deliberate portfolio export includes the player's code and local verification details.
 - [The apprentice project](src/workshop/Apprentice.tsx) takes seven independently verified spells and composes them in a [rescue harness](src/workshop/project.py). Its export is a standalone Python program using only the standard library. Run it with Python 3.11 or newer. The exported program prints the six checks and exits with status 1 if one fails.
-- `npm test` checks all 115 original scrolls, all 14 return patrols, all 392 expected results and the integrated apprentice. It also checks that the original solution alone cannot pass each changed patrol.
+- `npm test` checks all 115 original scrolls, all 14 return patrols, all 392 expected results and the integrated apprentice. It also checks that the original solution alone cannot pass each changed patrol. [Repair tests](tools/test_repairs.py) require each broken starter to run and fail, each answer to pass, and known shortcuts to fail.
 
 ## What renders from Attention Route data
 

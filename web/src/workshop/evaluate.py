@@ -4,6 +4,7 @@ import ast
 import copy
 import math
 import operator
+import re
 import sys
 
 
@@ -186,11 +187,50 @@ def call_solution(program, args):
         sys.settrace(previous_trace)
 
 
+def explain_syntax(error, source):
+    """Point at the line Python could not read and suggest the likely change."""
+    lines = source.split("\n")
+    number = min(error.lineno or 1, len(lines))
+    code = lines[number - 1].strip()
+    message = error.msg
+    owner = re.search(r"expected an indented block after .* on line (\d+)", message)
+    if "invalid character" in message or "invalid non-printable" in message:
+        advice = "Swap the unusual character for a plain one. Curly quotes are a common cause."
+    elif "&&" in code or "||" in code or re.search(r"!(?!=)", code):
+        advice = "Python spells these out as and, or and not."
+    elif re.match(r"else\s+if\b", code):
+        advice = "Python joins else if into one word, elif."
+    elif message == "expected ':'":
+        advice = "End the line with a colon."
+    elif "Maybe you meant '=='" in message:
+        advice = "Use == to compare two values. A single = gives a name its value."
+    elif "was never closed" in message:
+        advice = f"Close the {message[1]} that opens here."
+    elif message.startswith("unmatched"):
+        advice = f"Remove the extra {message[-2]} or open it earlier."
+    elif "unterminated string" in message:
+        advice = "Close the quote that opens here."
+    elif owner and int(owner[1]) == number:
+        advice = "Add a line under it, indented four more spaces."
+    elif owner:
+        advice = f"Indent it four spaces more than line {owner[1]}."
+    elif isinstance(error, IndentationError):
+        advice = "Line up its first letter with the lines around it, using spaces."
+    elif word := re.search(r"Did you mean '(\w+)'", message):
+        advice = f"Did you mean {word[1]}?"
+    elif message.startswith("invalid syntax"):
+        advice = "Look for a missing or misspelled word, or a missing symbol such as + or >."
+    else:
+        advice = f"Python says {message}."
+    shown = f", “{code[:60]}”" if code else ""
+    return f"Python stopped at line {number}{shown}. {advice}"
+
+
 def check_workshop(source, parameters, cases):
     try:
         program = compile_solution(source, parameters)
     except SyntaxError as error:
-        return {"error": f"Line {error.lineno}: {error.msg}"}
+        return {"error": explain_syntax(error, source)}
     except (ValueError, TypeError, OverflowError) as error:
         return {"error": str(error)[:180]}
 

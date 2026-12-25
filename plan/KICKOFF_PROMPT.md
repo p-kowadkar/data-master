@@ -24,6 +24,8 @@ The [design studies](DESIGN_NOTES.md), [mechanics research](GAME_MECHANICS_RESEA
 
 Follow Pranav's current request. Keep Emberfall's one-action opening, character dialogue, editable Python, visible spell effects and small optional hints. The [campaign](CAMPAIGN.md) runs from Bellwood Road through 115 curriculum encounters and the finale. Use the episode briefs to extend the short incident decisions into deeper simulations. The Library holds the full source and all five depths for each lesson.
 
+The current work is the [Neural Territories rebuild](BUILD_PLAN.md#neural-territories-rebuild). It turns the region's five story quests into broken spells to repair. Check its sprint table before starting.
+
 1. In `web/`, install dependencies if needed. Run `npm test`, `npm run validate` and `npm run build`. The campaign check compares design rows to source lessons. It does not count playable quests.
 2. Preserve the five current Emberfall quest IDs, previous saves, wisp, sound and coast unlocks. Try a new profile and an old completion. Keep graph navigation, service integration and multiplayer separate from the next chapter.
 3. Observe actual players separately from automated checks. Test delayed transfer with a changed rule on the road and [the lighthouse return](BUILD_PLAN.md#e--a-return-trip-that-tests-understanding). Record the sample size and assistance observed before drawing conclusions.

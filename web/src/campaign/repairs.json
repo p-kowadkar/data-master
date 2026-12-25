@@ -1,0 +1,16 @@
+{
+  "3.1": {
+    "prompt": "Traptrix’s visor is cracked. It should return True for a trap, where exactly one gem is lit, and False for a safe stone.",
+    "nudge": "Cast it as it is and see which stones it gets wrong. Four more wait further along the bridge, with gems at in-between brightness.",
+    "starter": "def solve(left, right):\n    glow = left + right\n    either = glow > 0.5\n    return either",
+    "answer": "def solve(left, right):\n    glow = left + right\n    either = glow > 0.5\n    both = glow > 1.5\n    return either and not both",
+    "hints": [
+      "Look at glow. Two dark gems land near 0, one lit gem lands near 1, and two lit gems land near 2. The cracked visor only checks the low end.",
+      "Give the visor a second neuron, both = glow > 1.5. A trap sets off either, but not both."
+    ],
+    "cases": [[[0.9, 0.2], true], [[0.1, 0.7], true], [[0.8, 0.9], false], [[0.3, 0.1], false]],
+    "skill": "Hidden neurons",
+    "insight": "One neuron draws one straight line across the map. Two neurons draw two, and the traps live in the strip between them. No single line can do that.",
+    "victory": "The crack closes. Every trap on the bridge lights up through the visor, including the stones it had never seen."
+  }
+}
