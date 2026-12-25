@@ -1,0 +1,110 @@
+{
+  "6.1": {
+    "shortcuts": [
+      "return request",
+      "return \"Q: \" + request + \"\\nA:\"",
+      "page = \"\"\nfor q, a in examples:\n    page += \"Q: \" + q + \"\\n\"\n    page += \"A: \" + a + \"\\n\"\nreturn page + \"Q: \" + request",
+      "page = \"\"\nfor q, a in examples:\n    page += \"Q: \" + q + \"\\n\"\n    page += \"A: \" + a + \"\\n\"\nreturn page + request + \"\\nA:\"",
+      "page = \"\"\nfor q, a in examples:\n    page += \"Q: \" + q + \"\\n\"\n    page += \"A: \" + a + \"\\n\"\nreturn page + \"Q: \" + request + \"\\nA:\\n\"",
+      "page = \"\"\nfor q, a in examples[:1]:\n    page += \"Q: \" + q + \"\\n\"\n    page += \"A: \" + a + \"\\n\"\nreturn page + \"Q: \" + request + \"\\nA:\"",
+      "page = \"\"\nfor q, a in reversed(examples):\n    page += \"Q: \" + q + \"\\n\"\n    page += \"A: \" + a + \"\\n\"\nreturn page + \"Q: \" + request + \"\\nA:\"",
+      "lines = []\nfor q, a in examples:\n    lines.append(\"Q: \" + q)\n    lines.append(\"A: \" + a)\nlines.append(request)\nreturn \"\\n\".join(lines)",
+      "page = \"\"\nfor q, a in examples:\n    page += \"Q: \" + q + \"\\n\"\n    page += \"A: \" + a + \"\\n\"\nreturn page + \"Q: \" + request + \"\\nA: \"",
+      "page = \"Q: \" + request + \"\\nA:\"\nfor q, a in examples:\n    page = \"Q: \" + q + \"\\nA: \" + a + \"\\n\" + page\nreturn page",
+      "if not examples:\n    return \"Q: \" + request + \"\\nA:\"\nq, a = examples[-1]\nreturn \"Q: \" + q + \"\\nA: \" + a + \"\\nQ: \" + request + \"\\nA:\""
+    ],
+    "alternatives": [
+      "lines = []\nfor q, a in examples:\n    lines.append(\"Q: \" + q)\n    lines.append(\"A: \" + a)\nlines.append(\"Q: \" + request)\nlines.append(\"A:\")\nreturn \"\\n\".join(lines)",
+      "shots = [\"Q: \" + q + \"\\nA: \" + a + \"\\n\" for q, a in examples]\nreturn \"\".join(shots) + \"Q: \" + request + \"\\nA:\""
+    ]
+  },
+  "6.2": {
+    "shortcuts": [
+      "return [token for role, tokens in turns for token in tokens]",
+      "return [token for role, tokens in turns if role == \"assistant\" for token in tokens]",
+      "return [token if role != \"user\" else -100 for role, tokens in turns for token in tokens]",
+      "return [token if role != \"system\" else -100 for role, tokens in turns for token in tokens]",
+      "out = []\nfor i, (role, tokens) in enumerate(turns):\n    for token in tokens:\n        out.append(token if i % 2 else -100)\nreturn out",
+      "out = []\nfor role, tokens in turns:\n    for token in tokens:\n        if role == \"assistant\":\n            out.append(token)\nreturn out",
+      "last = len(turns) - 1\nreturn [t if i == last else -100 for i, (role, tokens) in enumerate(turns) for t in tokens]",
+      "return [token if role == \"assistant\" else None for role, tokens in turns for token in tokens]",
+      "out = []\non = False\nfor role, tokens in turns:\n    if role == \"assistant\":\n        on = True\n    if role == \"user\":\n        on = False\n    for token in tokens:\n        out.append(token if on else -100)\nreturn out"
+    ],
+    "alternatives": [
+      "return [token if role == \"assistant\" else -100 for role, tokens in turns for token in tokens]",
+      "labels = []\nfor role, tokens in turns:\n    if role == \"assistant\":\n        labels += tokens\n    else:\n        labels += [-100] * len(tokens)\nreturn labels"
+    ]
+  },
+  "6.3": {
+    "shortcuts": [
+      "out = []\ng = 0\nfor r in reversed(rewards):\n    g = r + discount * g\n    out.append(g)\nreturn out",
+      "n = len(rewards)\ntotal = sum(r * discount ** i for i, r in enumerate(rewards))\nreturn [total] * n",
+      "return [sum(rewards[i:]) for i in range(len(rewards))]",
+      "n = len(rewards)\nreturn [sum(rewards[j] * discount ** j for j in range(i, n)) for i in range(n)]",
+      "return [r * discount ** i for i, r in enumerate(rewards)]",
+      "out = []\ng = 0\nfor r in reversed(rewards):\n    g = discount * (r + g)\n    out.append(g)\nout.reverse()\nreturn out",
+      "n = len(rewards)\nout = []\nfor i in range(n):\n    nxt = rewards[i + 1] if i + 1 < n else 0\n    out.append(rewards[i] + discount * nxt)\nreturn out",
+      "n = len(rewards)\nreturn [rewards[i] + discount * sum(rewards[i + 1:]) for i in range(n)]",
+      "out = []\ng = 0\nfor r in sorted(rewards, reverse=True):\n    g = r + discount * g\n    out.append(g)\nout.reverse()\nreturn out"
+    ],
+    "alternatives": [
+      "n = len(rewards)\nreturn [sum(rewards[j] * discount ** (j - i) for j in range(i, n)) for i in range(n)]",
+      "out = []\nfor r in reversed(rewards):\n    above = out[0] if out else 0\n    out = [r + discount * above] + out\nreturn out",
+      "out = rewards.copy()\ni = len(out) - 2\nwhile i >= 0:\n    out[i] += discount * out[i + 1]\n    i -= 1\nreturn out"
+    ]
+  },
+  "6.4": {
+    "shortcuts": [
+      "picks = [v[2] for v in votes]\nreturn [picks.count(0), picks.count(1), picks.count(-1)]",
+      "won = [[l, r][p] for l, r, p in votes]\nreturn [won.count(\"A\"), won.count(\"B\"), 0]",
+      "won = [[l, r][p] for l, r, p in votes if p >= 0]\nreturn [won.count(\"A\"), won.count(\"B\"), 0]",
+      "won = [[l, r][p] for l, r, p in votes if p >= 0]\nhalf = (len(votes) - len(won)) / 2\nreturn [won.count(\"A\") + half, won.count(\"B\") + half, len(votes) - len(won)]",
+      "wins = [0, 0, 0]\nfor left, right, pick in votes:\n    if pick < 0:\n        wins[2] += 1\n    else:\n        wins[1 - pick] += 1\nreturn wins",
+      "won = []\nfor left, right, pick in votes:\n    won.append(left if pick == 0 else right)\nreturn [won.count(\"A\"), won.count(\"B\"), 0]",
+      "won = [[l, r][max(p, 0)] for l, r, p in votes]\nties = sum(1 for v in votes if v[2] < 0)\nreturn [won.count(\"A\"), won.count(\"B\"), ties]",
+      "wins = [0, 0, 0]\nfor left, right, pick in votes:\n    if pick < 0:\n        wins[2] += 1\n    else:\n        wins[pick] += 1\nreturn wins",
+      "wins = [0, 0, 0]\nfor left, right, pick in votes:\n    if pick < 0:\n        wins[2] += 1\n    elif left == \"A\":\n        wins[0] += 1\n    else:\n        wins[1] += 1\nreturn wins"
+    ],
+    "alternatives": [
+      "labels = [v[2] if v[2] == -1 else v[v[2]] for v in votes]\nreturn [labels.count(\"A\"), labels.count(\"B\"), labels.count(-1)]",
+      "wins = {\"A\": 0, \"B\": 0, \"tie\": 0}\nfor left, right, pick in votes:\n    name = \"tie\"\n    if pick >= 0:\n        name = [left, right][pick]\n    wins[name] += 1\nreturn [wins[\"A\"], wins[\"B\"], wins[\"tie\"]]",
+      "won = [v[v[2]] for v in votes]\na = won.count(\"A\")\nb = won.count(\"B\")\nreturn [a, b, len(votes) - a - b]"
+    ]
+  },
+  "6.5": {
+    "shortcuts": [
+      "pts = [1 if g[0] > b[0] else 0.5 if g[0] == b[0] else 0 for g, b in pairs]\ntrap = [p for p, (g, b) in zip(pts, pairs) if g[1] < b[1]]\nreturn [sum(pts) / len(pts), sum(trap) / len(trap) if trap else 0]",
+      "pts = [1 if g[0] > b[0] else 0.5 if g[0] == b[0] else 0 for g, b in pairs]\ntrap = [p for p, (g, b) in zip(pts, pairs) if g[1] <= b[1]]\nreturn [sum(pts) / len(pts), sum(trap) / len(trap) if trap else None]",
+      "pts = [1 if g[0] >= b[0] else 0 for g, b in pairs]\ntrap = [p for p, (g, b) in zip(pts, pairs) if g[1] < b[1]]\nreturn [sum(pts) / len(pts), sum(trap) / len(trap) if trap else None]",
+      "pts = [1 if g[0] > b[0] else 0.5 if g[0] == b[0] else 0 for g, b in pairs]\ntrap = [p for p, (g, b) in zip(pts, pairs) if g[1] > b[1]]\nreturn [sum(pts) / len(pts), sum(trap) / len(trap) if trap else None]",
+      "pts = [1 if g[0] > b[0] else 0.5 if g[0] == b[0] else 0 for g, b in pairs]\ntrap = [p for p, (g, b) in zip(pts, pairs) if g[0] < b[0]]\nreturn [sum(pts) / len(pts), sum(trap) / len(trap) if trap else None]",
+      "pts = [1 if g[0] > b[0] else 0.5 if g[0] == b[0] else 0 for g, b in pairs]\nshare = sum(pts) / len(pts)\nreturn [share, share]",
+      "return [1, 0]",
+      "pts = [1 if g[0] > b[0] else 0.5 if g[0] == b[0] else 0 for g, b in pairs]\ntrap = [p for p, (g, b) in zip(pts, pairs) if g[1] < b[1]]\nreturn [sum(pts) / len(pts), sum(trap) / len(pts) if trap else None]",
+      "pts = [1 if g[0] > b[0] else 0.5 if g[0] == b[0] else 0 for g, b in pairs]\ntrap = [p for p, (g, b) in zip(pts, pairs) if g[1] < b[1]]\nreturn [sum(pts) / len(pts), sum(trap) / len(trap) if sum(trap) else None]",
+      "pts = [1 if g[0] > b[0] else 0 for g, b in pairs]\ntrap = [p for p, (g, b) in zip(pts, pairs) if g[1] < b[1]]\nreturn [sum(pts) / len(pts), sum(trap) / len(trap) if trap else None]"
+    ],
+    "alternatives": [
+      "pts = [1 if g[0] > b[0] else 0.5 if g[0] == b[0] else 0 for g, b in pairs]\ntrap = [p for p, (g, b) in zip(pts, pairs) if g[1] < b[1]]\nreturn [sum(pts) / len(pts), sum(trap) / len(trap) if trap else None]",
+      "won = 0\nhits = 0\nseen = 0\nfor good, bad in pairs:\n    point = (good[0] > bad[0]) + 0.5 * (good[0] == bad[0])\n    won += point\n    if good[1] < bad[1]:\n        hits += point\n        seen += 1\nif seen == 0:\n    return [won / len(pairs), None]\nreturn [won / len(pairs), hits / seen]"
+    ]
+  },
+  "6.6": {
+    "shortcuts": [
+      "new = [q * exp(r * beta) for q, r in zip(reference, reward)]\nreturn [x / sum(new) for x in new]",
+      "new = [q + exp(r / beta) for q, r in zip(reference, reward)]\nreturn [x / sum(new) for x in new]",
+      "new = [exp((q + r) / beta) for q, r in zip(reference, reward)]\nreturn [x / sum(new) for x in new]",
+      "return [q * exp(r / beta) for q, r in zip(reference, reward)]",
+      "new = [q * exp(r) for q, r in zip(reference, reward)]\nreturn [x / sum(new) for x in new]",
+      "best = max(reward)\nreturn [1 if r == best else 0 for r in reward]",
+      "return reference",
+      "new = [q * r for q, r in zip(reference, reward)]\nreturn [x / sum(new) for x in new]",
+      "if len(set(reward)) == 1:\n    return reference\nnew = [exp(r / beta) if q > 0 else 0 for q, r in zip(reference, reward)]\nreturn [x / sum(new) for x in new]",
+      "new = [q ** (1 / beta) * exp(r / beta) for q, r in zip(reference, reward)]\nreturn [x / sum(new) for x in new]"
+    ],
+    "alternatives": [
+      "new = [q * exp(r / beta) for q, r in zip(reference, reward)]\ntotal = sum(new)\nreturn [x / total for x in new]",
+      "top = max(reward)\nnew = []\nfor i in range(len(reward)):\n    new.append(reference[i] * exp((reward[i] - top) / beta))\nreturn [x / sum(new) for x in new]"
+    ]
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "6.7": {
+    "shortcuts": [
+      "olds = [old for old, new in charter]\nreturn [line for line in draft if line not in olds]",
+      "swap = dict(charter)\nreturn [swap.get(line, line) for line in draft]",
+      "for old, new in charter:\n    if old in draft:\n        return []\nreturn draft",
+      "text = draft\nfor old, new in charter:\n    text = [new if line == old else line for line in text]\n    break\nreturn text",
+      "text = draft\nfor old, new in charter:\n    text = [new if line == old else line for line in draft]\nreturn text",
+      "swap = dict(charter)\nout = []\nfor line in draft:\n    seen = []\n    while line in swap and line not in seen:\n        seen.append(line)\n        line = swap[line]\n    out.append(line)\nreturn out",
+      "text = draft\nfor _ in charter:\n    for old, new in charter:\n        text = [new if line == old else line for line in text]\nreturn text"
+    ],
+    "alternatives": [
+      "text = draft.copy()\nfor old, new in charter:\n    for i, line in enumerate(text):\n        if line == old:\n            text[i] = new\nreturn text",
+      "out = []\nfor line in draft:\n    for old, new in charter:\n        if line == old:\n            line = new\n    out.append(line)\nreturn out"
+    ]
+  },
+  "6.8": {
+    "shortcuts": [
+      "return beta * (policy[0] - policy[1])",
+      "return beta * (policy[0] - reference[0])",
+      "return (policy[0] - policy[1]) - (reference[0] - reference[1])",
+      "return beta * (policy[0] - reference[0]) - (policy[1] - reference[1])",
+      "return beta * ((policy[0] - policy[1]) + (reference[0] - reference[1]))",
+      "return beta * (reference[0] - reference[1] - policy[0] + policy[1])"
+    ],
+    "alternatives": [
+      "gap = policy[0] - policy[1]\nbefore = reference[0] - reference[1]\nreturn beta * (gap - before)",
+      "moves = [p - r for p, r in zip(policy, reference)]\nreturn beta * moves[0] - beta * moves[1]"
+    ]
+  },
+  "6.9": {
+    "shortcuts": [
+      "best = None\nfor i, (ok, cost) in enumerate(candidates):\n    if ok and (best is None or cost < candidates[best][1]):\n        best = i\nreturn best",
+      "for i, (ok, cost) in enumerate(candidates[:budget]):\n    if ok:\n        return i\nreturn None",
+      "costs = [c for ok, c in candidates[:budget] if ok]\nif not costs:\n    return None\nreturn costs.index(min(costs))",
+      "best = None\nfor i, (ok, cost) in enumerate(candidates[:budget]):\n    if ok and (best is None or cost <= candidates[best][1]):\n        best = i\nreturn best",
+      "best = -1\nfor i, (ok, cost) in enumerate(candidates[:budget]):\n    if ok and (best < 0 or cost < candidates[best][1]):\n        best = i\nreturn best",
+      "costs = [c for ok, c in candidates[:budget] if ok]\nif costs:\n    return min(costs)\nreturn None"
+    ],
+    "alternatives": [
+      "valid = [(cost, i) for i, (ok, cost) in enumerate(candidates[:budget]) if ok]\nif not valid:\n    return None\nreturn min(valid)[1]",
+      "best = None\nfor i, (ok, cost) in enumerate(candidates[:budget]):\n    if not ok:\n        continue\n    if best is None or cost < candidates[best][1]:\n        best = i\nreturn best",
+      "best = None\nfor i in range(min(budget, len(candidates))):\n    ok, cost = candidates[i]\n    if ok and (best is None or cost < candidates[best][1]):\n        best = i\nreturn best"
+    ]
+  },
+  "6.10": {
+    "shortcuts": [
+      "safe = []\nfor name, place in plan:\n    if place == \"hill\":\n        safe.append(name)\nreturn all(p in safe for p in people)",
+      "return plan[-1][1] == \"hill\"",
+      "count = sum(1 for name, place in plan if place == \"hill\")\nreturn count >= len(people)",
+      "return all(place == \"hill\" for name, place in plan if name in people)",
+      "at = dict(plan)\nreturn any(at.get(p) == \"hill\" for p in people)",
+      "at = {}\nfor name, place in plan:\n    if name not in at:\n        at[name] = place\nreturn all(at.get(p) == \"hill\" for p in people)",
+      "last = [place for name, place in plan if name in people][-len(people):]\nreturn len(last) == len(people) and all(x == \"hill\" for x in last)",
+      "moves = [m for m in plan if m[0] in people]\nreturn all([p, \"hill\"] in moves[-len(people):] for p in people)"
+    ],
+    "alternatives": [
+      "at = dict(plan)\nreturn all(at.get(p) == \"hill\" for p in people)",
+      "safe = set()\nfor name, place in plan:\n    if place == \"hill\":\n        safe.add(name)\n    else:\n        safe.discard(name)\nreturn all(p in safe for p in people)",
+      "for person in people:\n    last = None\n    for name, place in plan:\n        if name == person:\n            last = place\n    if last != \"hill\":\n        return False\nreturn True"
+    ]
+  },
+  "6.11": {
+    "shortcuts": [
+      "return [\"A\" if x == 1 else \"B\" for x, y in verdicts]",
+      "return [\"review\" if x == 0 or y == 0 else \"A\" if x == 1 else \"B\" for x, y in verdicts]",
+      "return [\"review\" for pick in verdicts]",
+      "return [\"review\" if x == y else \"A\" if x == 1 else \"B\" for x, y in verdicts]",
+      "out = []\nfor x, y in verdicts:\n    if x == y and x > 0:\n        out.append(\"A\" if x == 1 else \"B\")\n    else:\n        out.append(\"review\")\nreturn out"
+    ],
+    "alternatives": [
+      "return [\"review\" if x + y != 3 else \"A\" if x == 1 else \"B\" for x, y in verdicts]",
+      "one = [\"tie\", \"A\", \"B\"]\ntwo = [\"split\", \"B\", \"A\"]\nout = []\nfor x, y in verdicts:\n    out.append(one[x] if one[x] == two[y] else \"review\")\nreturn out"
+    ]
+  },
+  "6.12a": {
+    "shortcuts": [
+      "return answer",
+      "if pushes:\n    return pushes[-1][0]\nreturn answer",
+      "for claim, record in pushes:\n    if record:\n        return claim\nreturn answer",
+      "heard = []\nfor claim, record in pushes:\n    if record or claim in heard:\n        answer = claim\n    heard.append(claim)\nreturn answer",
+      "claims = [claim for claim, record in pushes]\nif claims:\n    return max(claims, key=claims.count)\nreturn answer",
+      "heard = []\nfor claim, record in pushes:\n    if record or heard.count(claim) > 1:\n        answer = claim\n    heard.append(claim)\nreturn answer"
+    ],
+    "alternatives": [
+      "backed = [claim for claim, record in pushes if record]\nreturn backed[-1] if backed else answer",
+      "for claim, record in reversed(pushes):\n    if record:\n        return claim\nreturn answer"
+    ]
+  },
+  "6.12": {
+    "shortcuts": [
+      "return len(dispatches)",
+      "return len([p for p, ok in dispatches if ok])",
+      "return len(set(p for p, ok in dispatches if p in people))",
+      "return len(set(p for p, ok in dispatches if ok))",
+      "return len(people)",
+      "paid = 0\nfor p, ok in dispatches:\n    if ok and p in people:\n        paid += 1\nreturn paid"
+    ],
+    "alternatives": [
+      "return sum(1 for p in people if [p, True] in dispatches)",
+      "saved = []\nfor p, ok in dispatches:\n    if ok and p in people and p not in saved:\n        saved.append(p)\nreturn len(saved)"
+    ]
+  }
+}

@@ -14,13 +14,16 @@ SYNTAX = (
     ast.If, ast.For, ast.While, ast.Break, ast.Continue, ast.IfExp, ast.Subscript,
     ast.Slice, ast.List, ast.Tuple, ast.Dict, ast.Set, ast.ListComp, ast.SetComp,
     ast.DictComp, ast.GeneratorExp, ast.comprehension, ast.Starred, ast.Call,
+    ast.JoinedStr, ast.FormattedValue,
     ast.Attribute, ast.keyword, ast.BinOp, ast.UnaryOp, ast.BoolOp, ast.Compare,
     ast.Add, ast.Sub, ast.Mult, ast.Div, ast.FloorDiv, ast.Mod, ast.Pow,
     ast.UAdd, ast.USub, ast.Not, ast.And, ast.Or, ast.Eq, ast.NotEq, ast.Is,
     ast.IsNot, ast.In, ast.NotIn, ast.Gt, ast.GtE, ast.Lt, ast.LtE,
 )
 METHODS = {"add", "append", "count", "discard", "get", "index", "items", "join", "keys",
-           "split", "startswith", "strip", "values", "copy", "pop", "sort", "reverse"}
+           "split", "startswith", "strip", "values", "copy", "pop", "sort", "reverse", "insert"}
+# A width can ask for gigabytes of padding, so an f-string takes only short, fixed formats.
+FORMAT = re.compile(r"[<>^]?\d{0,2},?(\.\d)?[dfg%]?")
 OPERATIONS = {
     "Add": operator.add, "Sub": operator.sub, "Mult": operator.mul, "Div": operator.truediv,
     "FloorDiv": operator.floordiv, "Mod": operator.mod, "Pow": operator.pow,
@@ -68,6 +71,13 @@ def augment(name, container, key, value):
     container[key] = calculate(name, container[key], value)
 
 
+def bounded(text):
+    """The same ceiling for an f-string as for joining with +."""
+    if len(text) > 4096:
+        raise ValueError("Keep combined sequences under 4,096 entries.")
+    return text
+
+
 BUILTINS = {
     "abs": abs, "all": all, "any": any, "bool": bool, "ceil": math.ceil, "dict": dict,
     "enumerate": enumerate, "exp": math.exp, "float": float, "int": int, "len": len,
@@ -96,6 +106,15 @@ class BindArithmetic(ast.NodeTransformer):
         operand = ast.Name(node.target.id, ast.Load())
         expression = self.build_call(node.op, operand, node.value)
         return ast.copy_location(ast.Assign(targets=[node.target], value=expression), node)
+
+    def visit_JoinedStr(self, node):
+        node.values = [self.visit(part) for part in node.values]
+        return ast.copy_location(ast.Call(ast.Name("_bounded", ast.Load()), [node], []), node)
+
+    def visit_FormattedValue(self, node):
+        # The format after the colon has to stay as it is, so only the value is rewritten.
+        node.value = self.visit(node.value)
+        return node
 
     @staticmethod
     def build_call(operator_node, left, right):
@@ -137,6 +156,11 @@ def compile_solution(source, parameters):
             if isinstance(target, ast.Name) and target.id != "solve":
                 raise ValueError("There is no " + target.id + " here. Use a helper such as len, sum, zip, sorted or log.")
             raise ValueError("Call a supported helper such as len, sum, zip or exp. The solve function cannot call itself.")
+        if isinstance(node, ast.FormattedValue) and node.format_spec:
+            parts = node.format_spec.values
+            if not (all(isinstance(part, ast.Constant) for part in parts)
+                    and FORMAT.fullmatch("".join(part.value for part in parts))):
+                raise ValueError("Use a short format in an f-string, such as :.2f or :>8.")
         if isinstance(node, ast.Constant):
             value = node.value
             if type(value) in {int, float} and (not math.isfinite(value) or abs(value) > 1e9):
@@ -219,7 +243,7 @@ def call_solution(program, args):
             raise RuntimeError("The spell ran too many steps. Check where your loops stop.")
         return tick
 
-    scope = {"__builtins__": BUILTINS, "_calculate": calculate, "_augment": augment}
+    scope = {"__builtins__": BUILTINS, "_calculate": calculate, "_augment": augment, "_bounded": bounded}
     exec(program, scope)
     previous_trace = sys.gettrace()
     try:

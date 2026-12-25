@@ -1,0 +1,69 @@
+/* The Runaway Herald: a ruled page and the words he would add under it. */
+.r6a-page { background: #f1e6cb; color: #282237; border-radius: 6px; padding: 8px 10px 10px; }
+.r6a-page .r6a-head { margin: 0 0 4px; font-size: .72em; font-weight: 900; text-transform: uppercase; color: #6d5f3d; }
+.r6a-page ol, .r6a-page ul { margin: 0; padding: 0 0 0 1.9em; }
+.r6a-page ul { list-style: none; padding: 0; }
+.r6a-page li { border-bottom: 1px solid #cdbd93; padding: 2px 0; font: 700 .86em/1.35 'Nunito Sans Variable', sans-serif; overflow-wrap: anywhere; white-space: pre-wrap; }
+.r6a-page li::marker { color: #8a7a52; font-size: .8em; }
+.r6a-page .r6a-reply { color: #1d5c52; }
+.r6a-page .r6a-ask { background: #ffdf9a; }
+.r6a-page .r6a-given b { color: #1d5c52; margin-left: 6px; }
+.r6a-page .r6a-skip { border-top: 3px dotted #8a7a52; }
+.r6a-page .r6a-next { margin: 8px 0 0; padding: 5px 8px; border-radius: 4px; background: var(--tone); color: var(--ink); font-size: .86em; font-weight: 900; overflow-wrap: anywhere; }
+.r6a-page .r6a-next small { display: block; font-weight: 700; opacity: .8; }
+
+/* Lessons at Court: turns on two sides of the hall. */
+.r6a-talk { display: grid; gap: 6px; max-width: 440px; }
+.r6a-turn { display: grid; gap: 3px; justify-self: start; max-width: 88%; padding: 6px 8px; border-radius: 9px 9px 9px 2px; background: #131d44; border: 1px solid #38446e; }
+.r6a-turn.r6a-mine { justify-self: end; border-radius: 9px 9px 2px 9px; border-color: #6af1d6; }
+
+/* Shared drawing text. */
+.r6a-stairs, .r6a-council, .r6a-mirror, .r6a-habits, .r6a-betas { display: block; width: 100%; margin: 0 auto; }
+.r6a-stairs text, .r6a-council text, .r6a-mirror text, .r6a-habits text, .r6a-betas text { fill: #bbcce5; font: 700 5px 'Nunito Sans Variable', sans-serif; text-anchor: middle; }
+.r6a-night { fill: #0d1433; stroke: #38446e; stroke-width: 1; }
+.r6a-ground { stroke: #7782ac; stroke-width: .8; }
+
+/* Coins on the Stair. */
+.r6a-step { fill: #2a3566; stroke: #7782ac; stroke-width: .6; }
+.r6a-coin { fill: #ffcb6b; stroke: #8a5a12; stroke-width: .8; }
+.r6a-coin.r6a-none { fill: #17214a; stroke: #59658f; stroke-dasharray: 1.6 1; }
+.r6a-coin.r6a-debt { fill: #ffa591; stroke: #7a2d20; }
+.r6a-stairs .r6a-pay { fill: #2e1d00; font-weight: 900; font-size: 4.6px; }
+.r6a-stairs .r6a-coin.r6a-none + .r6a-pay { fill: #bbcce5; }
+.r6a-tag { fill: var(--tone); stroke: #0b1026; stroke-width: .6; }
+.r6a-stairs .r6a-worth { fill: var(--ink); font-weight: 900; }
+.r6a-stairs .r6a-need { fill: #fff3c8; font-size: 4.4px; }
+.r6a-stairs .r6a-extra { fill: #ffa591; text-anchor: end; }
+
+/* The Split Council. */
+.r6a-seat rect { fill: #17214a; stroke: #59658f; stroke-width: .8; }
+.r6a-seat.r6a-picked rect { fill: #ffcb6b; stroke: #fff3c8; }
+.r6a-seat.r6a-tied rect { stroke: #8fb0ff; stroke-dasharray: 2.4 1.6; }
+.r6a-council .r6a-seat text { fill: #fff; font-weight: 900; font-size: 7px; }
+.r6a-council .r6a-seat.r6a-picked text { fill: #2e1d00; }
+.r6a-council .r6a-between { fill: #fff3c8; font-weight: 900; font-size: 6px; }
+.r6a-toward { fill: #ffcb6b; }
+
+/* The Flattering Mirror. */
+.r6a-trap { fill: #47254f; stroke: #c79bff; stroke-width: .6; stroke-dasharray: 2 1.4; }
+.r6a-long { fill: #59658f; }
+.r6a-long.good { fill: #3f8f86; }
+.r6a-mirror .r6a-words { fill: #fff; paint-order: stroke; stroke: #0d1433; stroke-width: 1.4px; text-anchor: start; }
+.r6a-mirror .r6a-words[text-anchor='end'] { text-anchor: end; }
+.r6a-score circle { fill: #17214a; stroke: #7782ac; stroke-width: .7; }
+.r6a-score.r6a-shine circle { stroke: #ffcb6b; stroke-width: 1.8; }
+.r6a-mirror .r6a-score text { fill: #fff; font-weight: 900; }
+.r6a-mirror .r6a-mark { fill: var(--tone); font-weight: 900; font-size: 7px; }
+.r6a-mirror .r6a-flag { fill: #e3c9ff; font-size: 4.4px; font-weight: 900; }
+
+/* The King's Reward. */
+.r6a-old { fill: none; stroke: #dfe6ff; stroke-width: .7; stroke-dasharray: 2 1.2; }
+.r6a-new { stroke: #0b1026; stroke-width: .4; }
+.r6a-act0 { fill: #8fb0ff; }
+.r6a-act1 { fill: #ffcb6b; }
+.r6a-act2 { fill: #c79bff; }
+.r6a-act3 { fill: #6af1d6; }
+.r6a-target { stroke: #fff3c8; stroke-width: 1.3; }
+.r6a-habits .r6a-share { fill: #fff; font-weight: 900; font-size: 5.4px; }
+.r6a-habits .r6a-king { fill: #ffcb6b; }
+.r6a-betas { margin-top: 8px; }

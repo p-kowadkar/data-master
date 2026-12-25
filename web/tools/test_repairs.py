@@ -107,6 +107,18 @@ class SandboxTests(unittest.TestCase):
         self.assertIn("list", self.check("    b = 'ab'\n    b[0] += 'c'\n    return 1")["checks"][0]["error"])
         self.assertIn("small", self.check("    a[0] += 10 ** 60\n    a[0] *= a[0]\n    return 1")["checks"][0]["error"])
 
+    def test_f_strings_and_insert_are_allowed(self):
+        body = "    b = a.copy()\n    b.insert(0, 7)\n    return f'{b[0]}-{a[1]:03d} {sum(a) / 2:.2f} {{}}'"
+        self.assertTrue(self.check(body, "7-002 1.50 {}")["checks"][0]["ok"])
+
+    def test_an_f_string_stays_bounded(self):
+        doubled = "    s = 'ab'\n    for _ in range(40):\n        s = f'{s}{s}'\n    return 1"
+        self.assertIn("4,096", self.check(doubled)["checks"][0]["error"])
+        self.assertIn("exponent", self.check("    return f'{a[0] ** 100}'")["checks"][0]["error"])
+        for spec in ("f'{a[0]:999999999}'", "f'{a[0]:.999999f}'", "f'{a[0]:{a[1]}}'"):
+            with self.subTest(spec):
+                self.assertIn("short format", self.check("    return " + spec)["error"])
+
     def test_a_missing_helper_is_named(self):
         self.assertIn("log2", self.check("    return log2(a[0])")["error"])
         self.assertIn("call itself", self.check("    return solve(a)")["error"])

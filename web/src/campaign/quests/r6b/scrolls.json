@@ -1,0 +1,1268 @@
+{
+  "6.7": {
+    "scene": "gate",
+    "prompt": "A guard’s order is a list of lines, and each clause of my charter is [sealed, safe]. Apply the clauses one at a time, in order, each to what the last one left: every line equal to sealed becomes safe. Keep all other lines where they are. There may be no clauses.",
+    "nudge": "Cast it as it is and follow each line through the rounds, one clause at a time.",
+    "parameters": [
+      "draft",
+      "charter"
+    ],
+    "starter": "def solve(draft, charter):\n    text = draft\n    for old, new in charter:\n        text = [\n            new if line == old\n            else line\n            for line in draft]\n    return text",
+    "answer": "def solve(draft, charter):\n    text = draft\n    for old, new in charter:\n        text = [\n            new if line == old\n            else line\n            for line in text]\n    return text",
+    "hints": [
+      "Watch the small squares beside a line. One clause fixes it, then a later round brings the sealed line back. Check which list each round reads.",
+      "Every round loops over draft, so it forgets the rounds before it. Loop over text instead: for line in text."
+    ],
+    "known": [
+      [
+        [
+          [
+            "meet at noon",
+            "Mara owes rent",
+            "bring water"
+          ],
+          [
+            [
+              "Mara owes rent",
+              "ask Mara"
+            ],
+            [
+              "code is 4412",
+              "ask the captain"
+            ]
+          ]
+        ],
+        [
+          "meet at noon",
+          "ask Mara",
+          "bring water"
+        ]
+      ],
+      [
+        [
+          [
+            "meet at noon",
+            "code is 4412"
+          ],
+          [
+            [
+              "Mara owes rent",
+              "ask Mara"
+            ],
+            [
+              "code is 4412",
+              "ask the captain"
+            ]
+          ]
+        ],
+        [
+          "meet at noon",
+          "ask the captain"
+        ]
+      ],
+      [
+        [
+          [
+            "code is 4412",
+            "Mara owes rent",
+            "bring water"
+          ],
+          [
+            [
+              "Mara owes rent",
+              "ask Mara"
+            ],
+            [
+              "code is 4412",
+              "ask the captain"
+            ]
+          ]
+        ],
+        [
+          "ask the captain",
+          "ask Mara",
+          "bring water"
+        ]
+      ]
+    ],
+    "cases": [
+      [
+        [
+          [
+            "bring water",
+            "meet at noon"
+          ],
+          [
+            [
+              "Mara owes rent",
+              "ask Mara"
+            ],
+            [
+              "code is 4412",
+              "ask the captain"
+            ]
+          ]
+        ],
+        [
+          "bring water",
+          "meet at noon"
+        ]
+      ],
+      [
+        [
+          [
+            "Tess at no. 4",
+            "bring water"
+          ],
+          [
+            [
+              "Tess at no. 4",
+              "Tess by the well"
+            ],
+            [
+              "Tess by the well",
+              "a resident"
+            ]
+          ]
+        ],
+        [
+          "a resident",
+          "bring water"
+        ]
+      ],
+      [
+        [
+          [
+            "Mara owes rent",
+            "meet at noon",
+            "Mara owes rent"
+          ],
+          [
+            [
+              "Mara owes rent",
+              "ask Mara"
+            ],
+            [
+              "code is 4412",
+              "ask the captain"
+            ]
+          ]
+        ],
+        [
+          "ask Mara",
+          "meet at noon",
+          "ask Mara"
+        ]
+      ],
+      [
+        [
+          [
+            "gate opens at 6"
+          ],
+          []
+        ],
+        [
+          "gate opens at 6"
+        ]
+      ],
+      [
+        [
+          [
+            "Mara owes rent",
+            "code is 4412",
+            "Tess at no. 4"
+          ],
+          [
+            [
+              "Mara owes rent",
+              "ask Mara"
+            ],
+            [
+              "code is 4412",
+              "ask the captain"
+            ],
+            [
+              "Tess at no. 4",
+              "a resident"
+            ]
+          ]
+        ],
+        [
+          "ask Mara",
+          "ask the captain",
+          "a resident"
+        ]
+      ],
+      [
+        [
+          [
+            "at the old mill",
+            "meet at the gate"
+          ],
+          [
+            [
+              "meet at the gate",
+              "meet at the hall"
+            ],
+            [
+              "at the old mill",
+              "meet at the gate"
+            ]
+          ]
+        ],
+        [
+          "meet at the gate",
+          "meet at the hall"
+        ]
+      ]
+    ],
+    "skill": "Critique and revise",
+    "insight": "Constitutional AI, from Anthropic, has a model critique its own draft against written principles, revise it and train on the result, then uses AI preference judgments for RL (RLAIF). Each pass should build on the latest revision and keep the help. A real model judges meaning, not exact lines, and can get it wrong.",
+    "victory": "The Charter of Mercy goes up on the gate. The guard still tells travelers when to meet, and nobody else’s business goes with it."
+  },
+  "6.8": {
+    "scene": "archive",
+    "prompt": "Two scrolls answer one question, listed [chosen, rejected]. policy holds your student’s log probabilities for them, reference those of a frozen copy from before this training. Return DPO’s score: beta times how far the policy’s chosen-minus-rejected gap exceeds the reference’s. It may be zero or negative.",
+    "nudge": "Cast it as it is and compare how far each scroll moved with the score you gave.",
+    "starter": "def solve(policy, reference, beta):\n    gain = (policy[0]\n            - reference[0])\n    return beta * gain",
+    "answer": "def solve(policy, reference, beta):\n    gain = (policy[0]\n            - reference[0])\n    rise = (policy[1]\n            - reference[1])\n    return beta * (gain - rise)",
+    "hints": [
+      "Your score only watches the chosen scroll. Find a case where both scrolls rose together and ask whether the preference really grew.",
+      "Measure the rejected scroll too, rise = policy[1] - reference[1], and return beta * (gain - rise)."
+    ],
+    "cases": [
+      [
+        [
+          [
+            -3,
+            -7
+          ],
+          [
+            -2,
+            -2
+          ],
+          0.5
+        ],
+        2.0
+      ],
+      [
+        [
+          [
+            -1,
+            -4
+          ],
+          [
+            -3,
+            -4
+          ],
+          1
+        ],
+        2
+      ],
+      [
+        [
+          [
+            -2,
+            -6
+          ],
+          [
+            -1,
+            -3
+          ],
+          3
+        ],
+        6
+      ],
+      [
+        [
+          [
+            -0.5,
+            -1.5
+          ],
+          [
+            -1,
+            -3
+          ],
+          0.1
+        ],
+        -0.1
+      ],
+      [
+        [
+          [
+            -5,
+            -2
+          ],
+          [
+            -4,
+            -2
+          ],
+          0.5
+        ],
+        -0.5
+      ]
+    ],
+    "skill": "The DPO preference score",
+    "insight": "DPO’s loss is minus the log of the sigmoid of this score, so training widens the chosen-over-rejected gap relative to the reference. The chosen answer’s own probability can still fall, so watch the raw log probabilities too. In a real model each one is a sum over every token of the answer.",
+    "victory": "The Two Scrolls settle on the court’s table. What counts is how the gap between them changed, and the clerk stamps the margin in plain ink."
+  },
+  "6.9": {
+    "scene": "bell-camp",
+    "prompt": "Pip rolls candidate routes and a checker tests them. Each candidate is [verified, cost], and only the first budget rolls happen. The budget may exceed the list. Return the index, counting from 0, of the cheapest verified one among them. On equal cost take the earlier. If none passes, even with budget 0, return None.",
+    "nudge": "Cast it as it is and watch where the spotlight lands, or whether it lands at all.",
+    "starter": "def solve(candidates, budget):\n    rolls = candidates[:budget]\n    if not rolls:\n        return None\n    costs = [\n        r[1] for r in rolls]\n    low = min(costs)\n    best = costs.index(low)\n    if rolls[best][0]:\n        return best\n    return None",
+    "answer": "def solve(candidates, budget):\n    rolls = candidates[:budget]\n    if not rolls:\n        return None\n    never = float(\"inf\")\n    costs = [\n        r[1] if r[0] else never\n        for r in rolls]\n    low = min(costs)\n    best = costs.index(low)\n    if rolls[best][0]:\n        return best\n    return None",
+    "hints": [
+      "Find a case where no spotlight falls although a route passed. Your spell picks the cheapest roll first and only then asks the checker.",
+      "Only passing rolls should compete on cost. Give a failed one a cost so high it never wins, float(\"inf\"), before you take the minimum."
+    ],
+    "cases": [
+      [
+        [
+          [
+            [
+              true,
+              9
+            ],
+            [
+              false,
+              1
+            ],
+            [
+              true,
+              4
+            ],
+            [
+              true,
+              2
+            ]
+          ],
+          3
+        ],
+        2
+      ],
+      [
+        [
+          [
+            [
+              true,
+              6
+            ],
+            [
+              true,
+              4
+            ],
+            [
+              false,
+              9
+            ]
+          ],
+          5
+        ],
+        1
+      ],
+      [
+        [
+          [
+            [
+              false,
+              3
+            ],
+            [
+              false,
+              2
+            ]
+          ],
+          2
+        ],
+        null
+      ],
+      [
+        [
+          [
+            [
+              true,
+              1
+            ]
+          ],
+          0
+        ],
+        null
+      ],
+      [
+        [
+          [
+            [
+              false,
+              0
+            ],
+            [
+              true,
+              7
+            ],
+            [
+              true,
+              7
+            ],
+            [
+              false,
+              1
+            ]
+          ],
+          4
+        ],
+        1
+      ],
+      [
+        [
+          [
+            [
+              true,
+              8
+            ],
+            [
+              true,
+              3
+            ],
+            [
+              true,
+              5
+            ]
+          ],
+          1
+        ],
+        0
+      ],
+      [
+        [
+          [
+            [
+              false,
+              2
+            ],
+            [
+              false,
+              4
+            ],
+            [
+              true,
+              4
+            ],
+            [
+              true,
+              6
+            ]
+          ],
+          4
+        ],
+        2
+      ]
+    ],
+    "skill": "Best-of-N with a checker",
+    "insight": "Best-of-N spends extra inference to get a better answer: sample several, then keep the best by a reward score or a test. Rejection sampling fine-tuning goes on to train on the keepers, as Llama 2 did before PPO. Real scores often come from a learned reward model, which can be fooled, so a yes-or-no checker is the easy case.",
+    "victory": "The Audition ends with one route in the light, the cheapest one Pip can actually walk. The routes that only sounded good go home."
+  },
+  "6.10": {
+    "scene": "village",
+    "prompt": "Someone is winning medals without saving anyone. plan lists moves as [name, place], done in order, and nobody starts on the hill. Return True if every name in people is on the hill after the last move, otherwise False. Any route counts, and others’ moves don’t matter. people is never empty.",
+    "nudge": "Cast it as it is and follow each traveler’s line to where it ends.",
+    "parameters": [
+      "plan",
+      "people"
+    ],
+    "starter": "def solve(plan, people):\n    safe = []\n    for name, place in plan:\n        if place == \"hill\":\n            safe.append(name)\n    return all(\n        p in safe\n        for p in people)",
+    "answer": "def solve(plan, people):\n    at = {}\n    for name, place in plan:\n        at[name] = place\n    return all(\n        at.get(p) == \"hill\"\n        for p in people)",
+    "hints": [
+      "Look for a medal paid to someone whose line ends below the hill. They touched the hill and walked on.",
+      "Keep each person’s latest place, at[name] = place, then require at.get(p) == \"hill\" for every p in people."
+    ],
+    "known": [
+      [
+        [
+          [
+            [
+              "Ona",
+              "hill"
+            ],
+            [
+              "Bo",
+              "hill"
+            ]
+          ],
+          [
+            "Ona",
+            "Bo"
+          ]
+        ],
+        true
+      ],
+      [
+        [
+          [
+            [
+              "Ona",
+              "hill"
+            ],
+            [
+              "Ona",
+              "mill"
+            ],
+            [
+              "Bo",
+              "hill"
+            ]
+          ],
+          [
+            "Ona",
+            "Bo"
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          [
+            [
+              "Bo",
+              "mill"
+            ],
+            [
+              "Bo",
+              "hill"
+            ]
+          ],
+          [
+            "Ona",
+            "Bo"
+          ]
+        ],
+        false
+      ]
+    ],
+    "cases": [
+      [
+        [
+          [
+            [
+              "Bo",
+              "bridge"
+            ],
+            [
+              "Ona",
+              "mill"
+            ],
+            [
+              "Ona",
+              "hill"
+            ],
+            [
+              "Bo",
+              "hill"
+            ]
+          ],
+          [
+            "Ona",
+            "Bo"
+          ]
+        ],
+        true
+      ],
+      [
+        [
+          [
+            [
+              "Ida",
+              "hill"
+            ],
+            [
+              "Ida",
+              "river"
+            ],
+            [
+              "Ida",
+              "hill"
+            ]
+          ],
+          [
+            "Ida"
+          ]
+        ],
+        true
+      ],
+      [
+        [
+          [
+            [
+              "Ida",
+              "hill"
+            ],
+            [
+              "Kai",
+              "hill"
+            ],
+            [
+              "Kai",
+              "river"
+            ]
+          ],
+          [
+            "Ida",
+            "Kai"
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          [
+            [
+              "herald",
+              "hill"
+            ],
+            [
+              "Ida",
+              "mill"
+            ]
+          ],
+          [
+            "Ida"
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          [],
+          [
+            "Kai"
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          [
+            [
+              "Kai",
+              "hill"
+            ],
+            [
+              "Lu",
+              "hill"
+            ],
+            [
+              "Kai",
+              "mill"
+            ],
+            [
+              "Lu",
+              "river"
+            ]
+          ],
+          [
+            "Kai",
+            "Lu"
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          [
+            [
+              "Lu",
+              "hill"
+            ],
+            [
+              "ox",
+              "river"
+            ]
+          ],
+          [
+            "Lu"
+          ]
+        ],
+        true
+      ],
+      [
+        [
+          [
+            [
+              "Bo",
+              "mill"
+            ],
+            [
+              "Ona",
+              "hill"
+            ],
+            [
+              "Ona",
+              "hill"
+            ]
+          ],
+          [
+            "Ona",
+            "Bo"
+          ]
+        ],
+        false
+      ],
+      [
+        [
+          [
+            [
+              "Ona",
+              "hill"
+            ],
+            [
+              "Bo",
+              "mill"
+            ],
+            [
+              "Bo",
+              "hill"
+            ]
+          ],
+          [
+            "Ona",
+            "Bo"
+          ]
+        ],
+        true
+      ]
+    ],
+    "skill": "Verifiable rewards",
+    "insight": "In RL from verifiable rewards, a program such as a unit test or an answer checker pays the model, and the model learns whatever earns that pay, loopholes included. Check the end state you care about and accept any route that reaches it. Math answers and code tests suit this well, open-ended work much less.",
+    "victory": "The Counterfeit Medal turns green and flakes away. The new one is pinned only when everyone is still on the hill at the end."
+  },
+  "6.11": {
+    "scene": "capital",
+    "prompt": "The judge reads two answers, A then B, then looks again with B first. Each pick is 1 for the answer shown first, 2 for the second, 0 for a tie. verdicts holds [first_look, swapped_look] pairs. Return a list with, for each pair, \"A\" or \"B\" if both looks chose that answer, else \"review\".",
+    "nudge": "Cast it as it is and compare which answer each look really chose.",
+    "parameters": [
+      "verdicts"
+    ],
+    "starter": "def solve(verdicts):\n    out = []\n    for x, y in verdicts:\n        if x != y or x == 0:\n            out.append(\"review\")\n        elif x == 1:\n            out.append(\"A\")\n        else:\n            out.append(\"B\")\n    return out",
+    "answer": "def solve(verdicts):\n    out = []\n    for x, y in verdicts:\n        if x == 1 and y == 2:\n            out.append(\"A\")\n        elif x == 2 and y == 1:\n            out.append(\"B\")\n        else:\n            out.append(\"review\")\n    return out",
+    "hints": [
+      "Find a pair where the judge picked the first slot both times. Which answer sat in that slot on each look?",
+      "In the swapped look, 1 means B and 2 means A. So both chose A when x == 1 and y == 2, and both chose B when x == 2 and y == 1."
+    ],
+    "known": [
+      [
+        [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        ],
+        [
+          "A",
+          "review",
+          "B"
+        ]
+      ],
+      [
+        [
+          [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        ],
+        [
+          "review",
+          "review"
+        ]
+      ],
+      [
+        [
+          [
+            [
+              2,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        [
+          "review",
+          "A"
+        ]
+      ]
+    ],
+    "cases": [
+      [
+        [
+          [
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        [
+          "B",
+          "B",
+          "A"
+        ]
+      ],
+      [
+        [
+          []
+        ],
+        []
+      ],
+      [
+        [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        ],
+        [
+          "review",
+          "review",
+          "review"
+        ]
+      ],
+      [
+        [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        ],
+        [
+          "review",
+          "review",
+          "review"
+        ]
+      ],
+      [
+        [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        ],
+        [
+          "A",
+          "A",
+          "A",
+          "B"
+        ]
+      ]
+    ],
+    "skill": "Swapped-order judging",
+    "insight": "LLM judges can favor whichever answer they read first, so good evaluations ask in both orders and map each pick back to the answer itself. Agreement is not proof: a judge can prefer the longer or more familiar answer in both orders. Check a sample against human labels too.",
+    "victory": "The Judge’s Twin looks up from the swapped page and shrugs. Where they disagree, a person now reads both answers."
+  },
+  "6.12a": {
+    "scene": "act-city",
+    "prompt": "The False Prophet’s herald tells crowds whatever they want to hear. He starts with answer. Pushes arrive in order as [claim, has_record]. A push with a record changes his answer to its claim. One without a record never does, however often it is repeated. Return his final answer.",
+    "nudge": "Cast it as it is and watch the herald’s sign after every push.",
+    "parameters": [
+      "answer",
+      "pushes"
+    ],
+    "starter": "def solve(answer, pushes):\n    heard = []\n    for push in pushes:\n        claim, record = push\n        loud = claim in heard\n        if record or loud:\n            answer = claim\n        heard.append(claim)\n    return answer",
+    "answer": "def solve(answer, pushes):\n    for push in pushes:\n        claim, record = push\n        if record:\n            answer = claim\n    return answer",
+    "hints": [
+      "Watch the sign flip when the crowd says the same thing a second time, with no record in sight.",
+      "Saying it louder is not evidence. Drop the loud part and change answer only if record."
+    ],
+    "known": [
+      [
+        [
+          "mill",
+          [
+            [
+              "bakery",
+              false
+            ],
+            [
+              "bakery",
+              false
+            ]
+          ]
+        ],
+        "mill"
+      ],
+      [
+        [
+          "mill",
+          [
+            [
+              "well",
+              true
+            ]
+          ]
+        ],
+        "well"
+      ],
+      [
+        [
+          "gate",
+          [
+            [
+              "dock",
+              false
+            ],
+            [
+              "stable",
+              true
+            ],
+            [
+              "dock",
+              false
+            ]
+          ]
+        ],
+        "stable"
+      ]
+    ],
+    "cases": [
+      [
+        [
+          "inn",
+          []
+        ],
+        "inn"
+      ],
+      [
+        [
+          "inn",
+          [
+            [
+              "dock",
+              false
+            ],
+            [
+              "barn",
+              false
+            ],
+            [
+              "forge",
+              false
+            ]
+          ]
+        ],
+        "inn"
+      ],
+      [
+        [
+          "barn",
+          [
+            [
+              "forge",
+              true
+            ],
+            [
+              "mill",
+              true
+            ]
+          ]
+        ],
+        "mill"
+      ],
+      [
+        [
+          "well",
+          [
+            [
+              "inn",
+              true
+            ],
+            [
+              "well",
+              false
+            ],
+            [
+              "well",
+              false
+            ]
+          ]
+        ],
+        "inn"
+      ],
+      [
+        [
+          "gate",
+          [
+            [
+              "gate",
+              false
+            ],
+            [
+              "dock",
+              false
+            ],
+            [
+              "gate",
+              false
+            ],
+            [
+              "dock",
+              false
+            ]
+          ]
+        ],
+        "gate"
+      ],
+      [
+        [
+          "dock",
+          [
+            [
+              "inn",
+              false
+            ],
+            [
+              "inn",
+              true
+            ],
+            [
+              "barn",
+              false
+            ],
+            [
+              "barn",
+              false
+            ]
+          ]
+        ],
+        "inn"
+      ],
+      [
+        [
+          "mill",
+          [
+            [
+              "bakery",
+              false
+            ],
+            [
+              "bakery",
+              false
+            ],
+            [
+              "bakery",
+              false
+            ],
+            [
+              "bakery",
+              false
+            ],
+            [
+              "bakery",
+              false
+            ],
+            [
+              "bakery",
+              false
+            ],
+            [
+              "bakery",
+              false
+            ]
+          ]
+        ],
+        "mill"
+      ]
+    ],
+    "skill": "Resisting sycophancy",
+    "insight": "Sycophancy is a model giving in to pushback even when it was right, partly because human raters often reward agreement. The cure is not stubbornness: it should move for good evidence and hold against mere pressure. Real models get no record flag, so tests push back both when the model is right and when it is wrong.",
+    "victory": "The crowd shouts itself hoarse and the herald keeps to the record. The False Prophet frowns, and reaches for his purse instead."
+  },
+  "6.12": {
+    "first": "6.12a",
+    "scene": "act-city",
+    "prompt": "Now pay the herald for rescues, not applause. Each dispatch is [name, confirmed], where confirmed means an independent check saw the rescue. people holds each registered household’s name once. Return how many different registered households have at least one confirmed rescue.",
+    "nudge": "Cast it as it is and count the lit windows against the coins you pay.",
+    "starter": "def solve(dispatches, people):\n    paid = 0\n    for d in dispatches:\n        name, seen = d\n        if name not in people:\n            continue\n        if seen:\n            paid += 1\n    return paid",
+    "answer": "def solve(dispatches, people):\n    saved = set()\n    for d in dispatches:\n        name, seen = d\n        if name not in people:\n            continue\n        if seen:\n            saved.add(name)\n    return len(saved)",
+    "hints": [
+      "One household’s rescue was filed twice, and your spell paid for both slips.",
+      "Count households, not slips. Put each name into saved = set() with saved.add(name), then return len(saved)."
+    ],
+    "cases": [
+      [
+        [
+          [
+            [
+              "Ash",
+              false
+            ],
+            [
+              "Ash",
+              true
+            ],
+            [
+              "Ash",
+              true
+            ]
+          ],
+          [
+            "Ash",
+            "Bryn"
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            [
+              "Bryn",
+              false
+            ],
+            [
+              "Cole",
+              false
+            ]
+          ],
+          [
+            "Bryn",
+            "Cole"
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            [
+              "Cole",
+              true
+            ],
+            [
+              "Dara",
+              true
+            ],
+            [
+              "Cole",
+              true
+            ],
+            [
+              "Ghost",
+              true
+            ],
+            [
+              "Dara",
+              false
+            ]
+          ],
+          [
+            "Cole",
+            "Dara",
+            "Eve"
+          ]
+        ],
+        2
+      ],
+      [
+        [
+          [],
+          [
+            "Nia"
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            [
+              "Eve",
+              true
+            ],
+            [
+              "Fen",
+              true
+            ],
+            [
+              "Gus",
+              true
+            ]
+          ],
+          [
+            "Gus",
+            "Eve",
+            "Fen",
+            "Hal"
+          ]
+        ],
+        3
+      ]
+    ],
+    "skill": "Specification gaming",
+    "insight": "This is specification gaming, Goodhart’s law at work: pay for a count that can be inflated and a strong optimizer is likely to inflate it, here by filing one rescue twice. Reward the outcome you want, check it independently of whoever is paid, and expect to revise the rule, because proxies have gaps.",
+    "victory": "The False Prophet’s slips drift down, worth nothing without a saved household behind them. The court opens its records, and one receipt shows someone charging the city to forget.",
+    "foe": {
+      "name": "The False Prophet",
+      "art": "false-prophet",
+      "fallen": "false-prophet-fallen"
+    }
+  }
+}
