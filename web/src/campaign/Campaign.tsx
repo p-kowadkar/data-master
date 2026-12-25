@@ -5,21 +5,28 @@ import { chime } from '../rpg/music';
 import { labs } from './labs';
 import Repair from './Repair';
 import { phases, repairs } from './repairs';
+import { blankScroll, daysUntil, firstPatrol, patrolled, readPatrols } from './patrol';
+import type { Patrol } from './patrol';
 import { loadRecords } from '../workshop/records';
 import type { Lab, Reading } from './labs';
 import { lessons, regions, story } from './content';
 import type { Lesson, Region } from './content';
 
 const storageKey = 'aiatlas:campaign:v1';
-type Save = { cleared: string[]; relics: string[]; current: string; sound: boolean; drafts: Record<string, string> };
+type Save = {
+  cleared: string[]; relics: string[]; current: string; sound: boolean; drafts: Record<string, string>;
+  patrols: Record<string, Patrol>;
+};
 
 function readSave(): Save {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
     if (saved && Array.isArray(saved.cleared) && Array.isArray(saved.relics)) {
       const allowed = new Set([...lessons.map(lesson => lesson.id), ...repairs.keys(), 'capstone', 'ferry-return']);
+      const cleared = [...new Set<string>(saved.cleared.filter((id: string) => allowed.has(id)))];
       return {
-        cleared: [...new Set<string>(saved.cleared.filter((id: string) => allowed.has(id)))],
+        cleared,
+        patrols: readPatrols(saved.patrols, cleared, id => repairs.has(id), Date.now()),
         relics: regions.map(region => region.id).filter(id => saved.relics.includes(id)),
         current: allowed.has(saved.current) ? saved.current : '',
         sound: saved.sound !== false,
@@ -28,7 +35,7 @@ function readSave(): Save {
       };
     }
   } catch { /* Playable with storage unavailable. */ }
-  return { cleared: [], relics: [], current: '', sound: true, drafts: {} };
+  return { cleared: [], relics: [], current: '', sound: true, drafts: {}, patrols: {} };
 }
 
 function remember(save: Save) {
@@ -66,15 +73,35 @@ const relicStories: Record<string, string> = {
   '12': 'On the back of the recovered page is a blank space for a new author.',
 };
 
+const encounters = () => {
+  const earlier = new Set([...repairs.values()].map(repair => repair.first));
+  return [...repairs.keys()].filter(id => !earlier.has(id));
+};
+function patrolName(id: string) {
+  const encounter = encounters().find(key => phases(key).includes(id)) ?? id;
+  const lesson = lessons.find(entry => entry.id === encounter);
+  const name = lesson?.name ?? (encounter === 'ferry-return' ? 'The Last Ferry · Second Crossing' : 'Become the Sage');
+  const fight = phases(encounter);
+  return { encounter, step: fight.indexOf(id), name: fight.length > 1 ? name + ' · phase ' + (fight.indexOf(id) + 1) : name,
+    topic: lesson?.topic ?? repairs.get(id)!.skill };
+}
+/** Repairs due for a patrol, the longest waiting first. */
+const duePatrols = (patrols: Record<string, Patrol>, now: number) =>
+  Object.keys(patrols).filter(id => patrols[id].due <= now).sort((a, b) => patrols[a].due - patrols[b].due);
+
 function SoundButton({ enabled, change }: { enabled: boolean; change: () => void }) {
   return <button className="hud-btn" aria-label={enabled ? 'Mute sounds' : 'Enable sounds'} onClick={change}>
     <Icon name={enabled ? 'sound' : 'mute'} />
   </button>;
 }
 
-function QuestBoard({ cleared, next, relics, close, open }: {
-  cleared: Set<string>; next?: string; relics: string[]; close: () => void; open: (id: string) => void;
+function QuestBoard({ cleared, next, relics, patrols, close, open, patrol }: {
+  cleared: Set<string>; next?: string; relics: string[]; patrols: Record<string, Patrol>; close: () => void;
+  open: (id: string) => void; patrol: (id: string) => void;
 }) {
+  const now = Date.now();
+  const due = duePatrols(patrols, now);
+  const waiting = Object.values(patrols).filter(entry => entry.due > now);
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current!;
@@ -86,6 +113,18 @@ function QuestBoard({ cleared, next, relics, close, open }: {
       <header><h2 id="expedition-title">Expedition journal</h2>
         <button aria-label="Close journal" onClick={close}><Icon name="close" /></button></header>
       <p>{lessons.filter(lesson => cleared.has(lesson.id)).length} / {lessons.length} lesson encounters cleared · {relics.length} relics found</p>
+      {due.length > 0 ? <section className="patrols" aria-labelledby="patrols-title">
+        <h3 id="patrols-title">Patrols ready · {due.length}</h3>
+        <p>Write a cleared spell again from a blank scroll. Doing it days later is what shows it stuck.</p>
+        {due.slice(0, 5).map(id => {
+          const { name, topic } = patrolName(id);
+          return <button className="book-quest" key={id} onClick={() => patrol(id)}>
+            <Icon name="wand" /><span>{name}<small>{topic}</small></span><b>Patrol</b>
+          </button>;
+        })}
+      </section> : waiting.length > 0 && <p className="patrols-next">
+        Your next patrol is ready in {Math.min(...waiting.map(entry => daysUntil(entry, now)))} {Math.min(...waiting.map(entry => daysUntil(entry, now))) === 1 ? 'day' : 'days'}.
+      </p>}
       {regions.map(region => {
         const finished = region.story.every(id => cleared.has(id));
         const available = finished || region.lessons.some(lesson => lesson.id === next);
@@ -226,6 +265,8 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
   const resume = (id: string) => save.cleared.includes(id) ? 0 : phases(id).findIndex(phase => !save.cleared.includes(phase));
   const [step, setStep] = useState(() => resume(current));
   const [struck, setStruck] = useState(false);
+  // A patrol replays one cleared spell from a blank scroll. Its draft is not kept.
+  const [patrol, setPatrol] = useState<{ id: string; draft?: string; assisted: boolean }>();
   const cleared = new Set(save.cleared);
   const next = story.find(id => !cleared.has(id));
   const lesson = lessons.find(entry => entry.id === current);
@@ -234,7 +275,10 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
   const fight = phases(current);
   const repairId = fight[Math.max(0, step)];
   const repair = repairs.get(repairId);
-  const last = step === fight.length - 1;
+  const last = step === fight.length - 1 || !!patrol;
+  const scroll = repair && patrol
+    ? { ...repair, starter: blankScroll(repair.parameters), nudge: 'The scroll is blank. Write the spell from the rule.' } : repair;
+  const waitingPatrols = duePatrols(save.patrols, Date.now()).length;
   const exercise = lesson?.name ?? (current === 'ferry-return' ? 'The Last Ferry · Second Crossing' : 'Become the Sage');
   const restored = region.story.every(id => cleared.has(id));
   const wonRelic = save.relics.includes(region.id);
@@ -243,6 +287,7 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
 
   useEffect(() => remember({ ...save, current }), [save, current]);
   function reset(id = current) {
+    setPatrol(undefined);
     setStep(resume(id));
     setStruck(false);
     setWon(false);
@@ -254,7 +299,23 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
     if (last || !repair) setWon(true);
     else setStruck(true);
     const id = repair ? repairId : current;
-    update(previous => ({ ...previous, cleared: [...new Set([...previous.cleared, id])] }));
+    const now = Date.now();
+    update(previous => {
+      const record = previous.patrols[id];
+      const patrols = !repairs.has(id) ? previous.patrols
+        : { ...previous.patrols, [id]: patrol && record ? patrolled(record, patrol.assisted, now) : record ?? firstPatrol(now) };
+      return { ...previous, patrols, cleared: [...new Set([...previous.cleared, id])] };
+    });
+  }
+  function startPatrol(id: string) {
+    const { encounter, step } = patrolName(id);
+    select(encounter);
+    setIntro(false);
+    setJournal(false);
+    reset(encounter);
+    setStep(step);
+    setPatrol({ id, assisted: false });
+    window.scrollTo(0, 0);
   }
   function play(sound: Parameters<typeof chime>[0]) {
     if (save.sound) chime(sound);
@@ -276,6 +337,8 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
   }
 
   const lessonLearned = repair && <p className="insight"><strong>{repair.skill}</strong> · {repair.insight}</p>;
+  const patrolDue = duePatrols(save.patrols, Date.now()).filter(id => id !== patrol?.id)[0];
+  const patrolRecord = patrol && save.patrols[patrol.id];
   const victory = struck ? <div className="quest-clear" role="status">
     <strong>Phase {step + 1} of {fight.length} won</strong>
     <p>{repair?.victory}</p>
@@ -283,6 +346,16 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
     <button className="cast-btn" onClick={() => { setStep(step + 1); setStruck(false); window.scrollTo(0, 0); }}>
       Start the next phase <Icon name="arrow" />
     </button>
+  </div> : won && patrol ? <div className="quest-clear" role="status">
+    <strong>Patrol passed</strong>
+    <p>{patrol.assisted ? 'You had help this time, so this one comes back tomorrow.'
+      : 'Written from a blank scroll. It comes back in ' + (patrolRecord ? daysUntil(patrolRecord, Date.now()) : 1) + ' days.'}</p>
+    {lessonLearned}
+    <div className="road-actions">
+      {patrolDue && <button className="cast-btn" onClick={() => startPatrol(patrolDue)}>Next patrol <Icon name="arrow" /></button>}
+      <button className="text-btn" onClick={() => setJournal(true)}>See the journal</button>
+      {next && <button className="text-btn" onClick={() => open(next)}>Continue the story</button>}
+    </div>
   </div> : won && <div className="quest-clear" role="status">
     <strong>{current === 'capstone' ? 'You became the Sage' : 'Encounter cleared'}</strong>
     {workshopVerified && current === requested && !turn && !repair && <p>Your verified Workshop spell takes effect.</p>}
@@ -302,16 +375,22 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
 
   return <main className="emberfall atlas-expedition" data-lesson={current}>
     <header className="quest-hud">
-      <div className="location"><h1><Icon name="pin" />{region.name}</h1><span>{exercise}</span></div>
+      <div className="location"><h1><Icon name="pin" />{region.name}</h1><span>{patrol ? 'Patrol · ' : ''}{exercise}</span></div>
       <nav aria-label="Expedition controls">
-        <button className="hud-btn" onClick={() => setJournal(true)}><Icon name="book" />Journal</button>
+        <button className="hud-btn" onClick={() => setJournal(true)}><Icon name="book" />Journal
+          {waitingPatrols > 0 && <b className="due-count" aria-label={waitingPatrols + ' patrols ready'}>{waitingPatrols}</b>}
+        </button>
         <SoundButton enabled={save.sound} change={() => update(previous => ({ ...previous, sound: !previous.sound }))} />
       </nav>
     </header>
     <Stage key={region.id} region={region} lessonId={current} restored={won} health={1 - (step + Number(struck)) / fight.length} wisp={wisp}
       secret={restored && !wonRelic ? recoverRelic : undefined} />
     <Dialogue speaker={intro || won || struck || returnedToEnding ? 'Nia' : 'Sage'} hint={!won && !struck && !intro && (lesson || repair)
-      ? <button className="hint-btn" aria-expanded={hint > 0} onClick={() => setHint((hint + 1) % (repair ? 4 : 2))}>
+      ? <button className="hint-btn" aria-expanded={hint > 0} onClick={() => {
+        const help = (hint + 1) % (repair ? 4 : 2);
+        if (help && patrol) setPatrol({ ...patrol, assisted: true });
+        setHint(help);
+      }}>
         <Icon name="hint" />{repair ? ['Hint', 'Another hint', 'Show spell', 'Back to spell'][hint] : 'Hint'}
       </button> : undefined}>
       {intro ? <>
@@ -326,9 +405,10 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
           <button className="text-btn" onClick={() => reset()}>Replay the finale</button>
         </div>
       </div> : <>
-        {repair ? <Repair key={repairId + ':' + turn} id={repairId} scroll={repair} draft={save.drafts[repairId]}
-          onDraft={code => update(previous => ({ ...previous, drafts: { ...previous.drafts, [repairId]: code } }))}
-          help={hint} closeHelp={() => setHint(0)} carried={workshopVerified && repair.carries && repairId === requested && !turn}
+        {scroll ? <Repair key={repairId + ':' + turn} id={repairId} scroll={scroll} draft={patrol ? patrol.draft : save.drafts[repairId]}
+          onDraft={code => patrol ? setPatrol(run => run && { ...run, draft: code })
+            : update(previous => ({ ...previous, drafts: { ...previous.drafts, [repairId]: code } }))}
+          help={hint} closeHelp={() => setHint(0)} carried={workshopVerified && !!repair?.carries && repairId === requested && !turn}
           won={won || struck} onWin={clear} play={play}>{victory}</Repair>
           : <SceneActions key={current + ':' + turn} lesson={lesson} lab={lab} display={exercise} play={play} win={clear} />}
         {hint > 0 && !repair && <p className="insight">Look for evidence that carries into another case. {lesson?.action}</p>}
@@ -346,6 +426,7 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
         <button className="text-btn" onClick={onBack}>Return to Bellwood</button>
       </div>
     </Dialogue>
-    {journal && <QuestBoard cleared={cleared} next={next} relics={save.relics} close={() => setJournal(false)} open={open} />}
+    {journal && <QuestBoard cleared={cleared} next={next} relics={save.relics} patrols={save.patrols}
+      close={() => setJournal(false)} open={open} patrol={startPatrol} />}
   </main>;
 }

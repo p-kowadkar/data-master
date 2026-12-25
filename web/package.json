@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "test": "tsc --noEmit && python -B tools/test_spells.py && python -B tools/validate_workshop.py && python -B tools/test_repairs.py && node tools/test_replays.mjs && node tools/test_expeditions.mjs",
+    "test": "tsc --noEmit && python -B tools/test_spells.py && python -B tools/validate_workshop.py && python -B tools/test_repairs.py && node tools/test_replays.mjs && node tools/test_patrol.mjs && node tools/test_expeditions.mjs",
     "build": "vite build",
     "preview": "vite preview --port 4173",
     "validate": "python -B tools/validate_campaign.py && python tools/validate_concepts.py public/concepts.json --schema public/concepts.schema.json --volumes-dir ../volumes && python tools/validate_depths.py public/concepts.json --volumes-dir ../volumes --depths-dir public/depths"

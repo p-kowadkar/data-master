@@ -146,6 +146,10 @@
 .world-board.spellbook { width: min(92vw, 640px); max-height: 90svh; }
 .world-board details { border-bottom: 1px solid #ffffff22; padding: 9px 0; }
 .world-board summary { cursor: pointer; }
+.world-board .patrols { border: 1px solid #ffd36e55; border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; }
+.world-board .patrols h3 { margin: 0; color: var(--sun); font-size: 18px; }
+.world-board .patrols p, .world-board .patrols-next { margin: 4px 0 8px; font-size: 14px; }
+.due-count { min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--sun); color: #2b1d3d; font-size: 13px; line-height: 18px; }
 .academy {
   min-height: 100svh; background: #0c1224; color: #ece5d3;
   font-family: 'Nunito Sans Variable', sans-serif;

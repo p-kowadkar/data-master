@@ -95,7 +95,7 @@ A repair is finished when:
 | 14 | Frontier Isles: 12.1 to 12.8 | Planned |
 | 15 | A two-phase boss with its own pixel art in every region | Planned |
 | 16 | Finale and ferry return as multi-phase repairs, then removal of the old labs | Planned |
-| 17 | Patrols: rewrite a cleared spell from a blank scroll after a gap | Planned |
+| 17 | Patrols: rewrite a cleared spell from a blank scroll after a gap | Done |
 | 18 | Whole-game review: curriculum accuracy, phones, accessibility, old saves and full playthroughs | Planned |
 
 Transformer Empire puzzles that were checked against the Python sandbox before building:
