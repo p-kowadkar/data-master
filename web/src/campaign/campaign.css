@@ -95,25 +95,11 @@
 .relic-discovery { margin-top: 12px !important; }
 .expedition-links { border-top: 1px solid #f3c58742; padding-top: 8px; }
 .journey-next { margin-top: 13px; }
-.scene-actions, .instrument-controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
-.emberfall .quest-move {
-  flex: 1 1 230px; min-height: 48px; text-align: left; justify-content: flex-start;
-  padding: 10px 13px; border: 1px solid #9b875e;
-  border-radius: 6px; background: #0d1832; color: #fff0c8;
-}
-.emberfall .quest-move:hover { background: #29354f; }
-.encounter-result { border-left: 2px solid #eeaa73; padding: 5px 10px; background: #6e473538; }
 .quest-clear { margin: 15px 0 5px; padding: 12px 15px; border: 1px solid #4d9a89; border-radius: 6px; background: #122a3a; }
 .quest-clear > strong { color: #8df5d1; }
 .quest-clear p + p { margin-top: 8px; }
+.quest-clear .region-exit { color: #ffdc83; }
 .atlas-expedition pre.answer { margin: 10px 0; }
-.expedition-instrument { margin-top: 11px; }
-.instrument-controls { align-items: end; }
-.instrument-controls label { display: grid; gap: 6px; flex: 1 1 130px; color: #ffe3b4; font-size: .86em; }
-.instrument-controls select { padding: 8px; min-height: 44px; width: 100%; background: #10192e; border: 1px solid #6d7c9e; border-radius: 5px; color: #f1f5ff; font: inherit; }
-.expedition-readings { list-style: none; margin: 9px 0 0; padding: 0; display: grid; gap: 5px; }
-.expedition-readings li { padding: 5px 9px; background: #0e1933; border-left: 2px solid #e7aa80; font-size: .88em; overflow-wrap: anywhere; }
-.expedition-readings li[data-pass='true'] { border-color: #7ae4ba; }
 .repair-outcome { margin-top: 14px; scroll-margin: 16px; }
 .repair-won { display: grid; grid-template-columns: minmax(200px, 340px) 1fr; gap: 6px 22px; align-items: start; scroll-margin: 16px; }
 .repair-won .quest-clear { margin-top: 12px; }

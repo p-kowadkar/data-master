@@ -3,13 +3,11 @@ import type { ReactNode } from 'react';
 import { Dialogue } from '../rpg/Dialogue';
 import { Icon } from '../rpg/Scene';
 import { chime } from '../rpg/music';
-import { labs } from './labs';
 import Repair from './Repair';
 import { phases, repairs } from './repairs';
 import { blankScroll, daysUntil, firstPatrol, patrolled, readPatrols } from './patrol';
 import type { Patrol } from './patrol';
 import { loadRecords } from '../workshop/records';
-import type { Lab, Reading } from './labs';
 import { lessons, regions, story } from './content';
 import type { Lesson, Region } from './content';
 
@@ -194,54 +192,6 @@ function Stage({ region, lessonId, restored, health, wisp, secret }: {
   </div>;
 }
 
-function Instrument({ lab, onClear, play }: {
-  lab: Lab; onClear: () => void; play: (sound: Parameters<typeof chime>[0]) => void;
-}) {
-  const [inputs, choose] = useState(lab.fields.map(() => 0));
-  const [readings, setReadings] = useState<Reading[]>();
-  return <form className="expedition-instrument" onSubmit={event => {
-    event.preventDefault();
-    const run = lab.check(inputs);
-    setReadings(run);
-    const success = run.length > 0 && run.every(reading => reading.pass);
-    play(success ? 'clear' : 'miss');
-    if (success) onClear();
-  }}>
-    <p>{lab.task}</p>
-    <div className="instrument-controls">
-      {lab.fields.map((item, i) => <label key={item.name}>{item.name}
-        <select value={inputs[i]} onChange={event => {
-          const next = [...inputs];
-          next[i] = Number(event.target.value);
-          choose(next);
-        }}>{item.options.map((option, value) => <option key={option} value={value}>{option}</option>)}</select>
-      </label>)}
-      <button className="cast-btn" type="submit"><Icon name="wand" /> Run the test</button>
-    </div>
-    {readings && <ul className="expedition-readings" aria-label="Test results" aria-live="polite">{readings.map(reading =>
-      <li key={reading.name} data-pass={reading.pass}><strong>{reading.pass ? 'Pass' : 'Miss'} · {reading.name}</strong> {reading.output}</li>
-    )}</ul>}
-  </form>;
-}
-
-function SceneActions({ lesson, lab, display, win, play }: {
-  lesson?: Lesson; lab?: Lab; display: string; win: () => void; play: (sound: Parameters<typeof chime>[0]) => void;
-}) {
-  const [result, setResult] = useState('');
-  return <>
-    {lesson && <p>{lesson.brief}</p>}
-    {lab ? <Instrument lab={lab} onClear={win} play={play} />
-      : lesson && <div className="scene-actions" aria-label={display + ' actions'}>
-        {lesson.options.map(option => <button className="quest-move" key={option.action} onClick={() => {
-          setResult(option.works ? '' : option.result);
-          play(option.works ? 'clear' : 'miss');
-          if (option.works) win();
-        }}>{option.action}</button>)}
-      </div>}
-    {result && <p className="encounter-result" role="status">{result}</p>}
-  </>;
-}
-
 export default function Campaign({ requested, workshopVerified, onBack, onLibrary, onWorkshop, onExpeditions, wisp }: {
   requested?: string; workshopVerified: boolean; onBack: () => void; onLibrary: (lesson?: Lesson) => void;
   onWorkshop: (lesson?: string) => void; onExpeditions: () => void; wisp: boolean;
@@ -249,11 +199,9 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
   const [save, update] = useState(() => {
     const previous = readSave();
     if (requested && workshopVerified) {
-      // A verified spell still has to be cast where the story has a repair of its own.
+      // A verified spell still has to be cast in the story.
       const spell = loadRecords()[requested]?.verifiedCode;
-      if (repairs.has(requested)) {
-        if (spell && repairs.get(requested)!.carries) previous.drafts[requested] = spell;
-      } else if (!previous.cleared.includes(requested)) previous.cleared.push(requested);
+      if (spell && repairs.get(requested)?.carries) previous.drafts[requested] = spell;
     }
     return previous;
   });
@@ -261,7 +209,7 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
   const [intro, setIntro] = useState(() => !requested && save.cleared.length === 0);
   const [current, select] = useState(() => requested || save.current || story.find(id => !save.cleared.includes(id)) || 'capstone');
   const [hint, setHint] = useState(0);
-  const [won, setWon] = useState(workshopVerified && !repairs.has(requested ?? ''));
+  const [won, setWon] = useState(false);
   const [secret, setSecret] = useState('');
   const [turn, setTurn] = useState(0);
   // A boss fight has several phases. Leaving part way resumes at the first one still unwon.
@@ -274,7 +222,6 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
   const next = story.find(id => !cleared.has(id));
   const lesson = lessons.find(entry => entry.id === current);
   const region = regions.find(entry => entry.id === (current === 'ferry-return' ? 'A' : lesson?.region)) ?? regions[regions.length - 1];
-  const lab = labs[current];
   const fight = phases(current);
   const repairId = fight[Math.max(0, step)];
   const repair = repairs.get(repairId);
@@ -286,6 +233,8 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
   const restored = region.story.every(id => cleared.has(id));
   const wonRelic = save.relics.includes(region.id);
   const showExit = !next || lessons.find(entry => entry.id === next)?.region !== region.id;
+  // How a region ends is told once its last story encounter is won.
+  const ending = restored && showExit && current === region.story[region.story.length - 1];
   const returnedToEnding = current === 'capstone' && cleared.has('capstone') && turn === 0 && !won;
 
   useEffect(() => remember({ ...save, current }), [save, current]);
@@ -366,12 +315,10 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
     </div>
   </div> : won && <div className="quest-clear" role="status">
     <strong>{current === 'capstone' ? 'You became the Sage' : 'Encounter cleared'}</strong>
-    {workshopVerified && current === requested && !turn && !repair && <p>Your verified Workshop spell takes effect.</p>}
     {current === 'capstone'
       ? <><p>{repair?.victory}</p>
         <p>Nia lights the new bell. Arin’s name returns to the village register. Your apprentice keeps the first correction and waits for a traveler to challenge it.</p></>
-      : <p>{repair?.victory ?? (restored && showExit ? told(region.exit)
-        : lesson?.options.find(option => option.works)?.result ?? 'The ferry sails within the deadline.')}</p>}
+      : <><p>{repair?.victory}</p>{ending && <p className="region-exit">{told(region.exit)}</p>}</>}
     {lessonLearned}
     <div className="road-actions">
       {current !== 'capstone' && <button className="cast-btn" onClick={() => open(next ?? 'capstone')}>
@@ -395,13 +342,13 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
     </header>
     <Stage key={region.id} region={region} lessonId={current} restored={won || returnedToEnding} health={1 - (step + Number(struck)) / fight.length} wisp={wisp}
       secret={restored && !wonRelic ? recoverRelic : undefined} />
-    <Dialogue speaker={intro || won || struck || returnedToEnding ? 'Nia' : 'Sage'} hint={!won && !struck && !intro && !returnedToEnding && (lesson || repair)
+    <Dialogue speaker={intro || won || struck || returnedToEnding ? 'Nia' : 'Sage'} hint={!won && !struck && !intro && !returnedToEnding && repair
       ? <button className="hint-btn" aria-expanded={hint > 0} onClick={() => {
-        const help = (hint + 1) % (repair ? 4 : 2);
+        const help = (hint + 1) % 4;
         if (help && patrol) setPatrol({ ...patrol, assisted: true });
         setHint(help);
       }}>
-        <Icon name="hint" />{repair ? ['Hint', 'Another hint', 'Show spell', 'Back to spell'][hint] : 'Hint'}
+        <Icon name="hint" />{['Hint', 'Another hint', 'Show spell', 'Back to spell'][hint]}
       </button> : undefined}>
       {intro ? <>
         <p className="act-label">{region.act}</p>
@@ -416,14 +363,11 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
           <button className="text-btn" onClick={() => reset()}>Replay the finale</button>
         </div>
       </div> : <>
-        {scroll ? <Repair key={repairId + ':' + turn} id={repairId} scroll={scroll} draft={patrol ? patrol.draft : save.drafts[repairId]}
+        {scroll && <Repair key={repairId + ':' + turn} id={repairId} scroll={scroll} draft={patrol ? patrol.draft : save.drafts[repairId]}
           onDraft={code => patrol ? setPatrol(run => run && { ...run, draft: code })
             : update(previous => ({ ...previous, drafts: { ...previous.drafts, [repairId]: code } }))}
           help={hint} closeHelp={() => setHint(0)} carried={workshopVerified && !!repair?.carries && repairId === requested && !turn}
-          won={won || struck} onWin={clear} play={play}>{victory}</Repair>
-          : <SceneActions key={current + ':' + turn} lesson={lesson} lab={lab} display={exercise} play={play} win={clear} />}
-        {hint > 0 && !repair && <p className="insight">Look for evidence that carries into another case. {lesson?.action}</p>}
-        {!repair && victory}
+          won={won || struck} onWin={clear} play={play}>{victory}</Repair>}
       </>}
       {secret && <p className="relic-discovery" role="status">{secret}</p>}
       <div className="road-actions expedition-links">

@@ -1,6 +1,6 @@
 # AI Atlas | Claude and Codex handoff
 
-**Updated 23 December 2026.** Open this file first in a fresh session. The project is in `D:\My-Projects\DataMaster`. Pranav is building an open-source AI learning RPG. Sage teaches a beginner to cast a Python spell against a lesser demon. The long-term goal is to build a personal version of Sage.
+**Updated 25 December 2026.** Open this file first in a fresh session. The project is in `D:\My-Projects\DataMaster`. Pranav is building an open-source AI learning RPG. Sage teaches a beginner to cast a Python spell against a lesser demon. The long-term goal is to build a personal version of Sage.
 
 ## Read the right plan
 
@@ -18,15 +18,16 @@ The [design studies](DESIGN_NOTES.md), [mechanics research](GAME_MECHANICS_RESEA
 - **Source pipeline.** [parse_nodes.py](../pipeline/parse_nodes.py) feeds [extract_depths.py](../web/tools/extract_depths.py). [validate_concepts.py](../web/tools/validate_concepts.py) checks the route against its schema and source anchors. [validate_depths.py](../web/tools/validate_depths.py) checks extracted content against the original Markdown. Preserve this provenance.
 - **New material.** [A.4 to A.6](../volumes/AppendixA_Agent_Layer.md#a4-multi-agent-orchestration) include the NYC talk's twelve patterns, dispatch and review exercises, framework mappings and interoperability notes. Their exercises run offline in Python. The sequel with the two warnings is a design experiment.
 - **Default adventure.** [Emberfall](../web/src/rpg/Adventure.tsx) has four Python quests, General Traptrix’s trainable neural ward, a secret wisp and an authored Sage. Use the spellbook to reach the coast.
+- **Campaign.** All 115 lessons are [broken spells to repair](../web/src/campaign/quests/), with a replay of the player's own function, a two-phase boss in every region, spaced patrols and a multi-phase finale.
 - **Still planned.** First-time player and delayed-transfer studies, a reusable mission engine, map expansion, live Sage service, multiplayer, offline web packs and capstone.
 
 ## The next working session
 
-Follow Pranav's current request. Keep Emberfall's one-action opening, character dialogue, editable Python, visible spell effects and small optional hints. The [campaign](CAMPAIGN.md) runs from Bellwood Road through 115 curriculum encounters and the finale. Use the episode briefs to extend the short incident decisions into deeper simulations. The Library holds the full source and all five depths for each lesson.
+Follow Pranav's current request. Keep Emberfall's one-action opening, character dialogue, editable Python, visible spell effects and small optional hints. The [campaign](CAMPAIGN.md) runs from Bellwood Road through 115 curriculum encounters and the finale. The Library holds the full source and all five depths for each lesson.
 
-The current work is the [Neural Territories rebuild](BUILD_PLAN.md#neural-territories-rebuild). It turns the region's five story quests into broken spells to repair. Check its sprint table before starting.
+The current work is sprint 18, the whole-game review, in the [sprint table](BUILD_PLAN.md#every-quest-a-broken-spell): thin quests, drawing fixes, accessibility, old saves, phones and the places where a campaign row and its lesson disagree.
 
-1. In `web/`, install dependencies if needed. Run `npm test`, `npm run validate` and `npm run build`. The campaign check compares design rows to source lessons. It does not count playable quests.
+1. In `web/`, install dependencies if needed. Run `npm test`, `npm run validate` and `npm run build`. The campaign check compares design rows to source lessons. The [repair tests](../web/tools/test_repairs.py) require a playable repair for every one of them.
 2. Preserve the five current Emberfall quest IDs, previous saves, wisp, sound and coast unlocks. Try a new profile and an old completion. Keep graph navigation, service integration and multiplayer separate from the next chapter.
 3. Observe actual players separately from automated checks. Test delayed transfer with a changed rule on the road and [the lighthouse return](BUILD_PLAN.md#e--a-return-trip-that-tests-understanding). Record the sample size and assistance observed before drawing conclusions.
 

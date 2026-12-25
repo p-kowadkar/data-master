@@ -1,6 +1,6 @@
 # AI Atlas | Build plan
 
-**23 December 2026** · [Product and campaign](MASTER_PLAN.md) · [Mission and Sage design](LIVING_WORLD_AND_SAGE.md) · [Session handoff](KICKOFF_PROMPT.md)
+**25 December 2026** · [Product and campaign](MASTER_PLAN.md) · [Mission and Sage design](LIVING_WORLD_AND_SAGE.md) · [Session handoff](KICKOFF_PROMPT.md)
 
 **Emberfall is the playable opening.** The [RPG](../web/src/rpg/Adventure.tsx) begins in a battle with a lesser demon. Four Python encounters lead to a neural network boss, a three-row bridge and a homecoming. Play solo with an authored Sage, saved quests, a spellbook and a hidden companion. Multiplayer and the live Sage service remain future work.
 
@@ -12,18 +12,18 @@
 
 ## Baseline
 
-The browser build includes Emberfall, Bellwood Road, the coast, and The Second Bell through the finale. Bellwood Road leads to the Launchpad. The 115 curriculum encounters use authored incident outcomes, 28 local instruments and five Python repairs. The Library exposes 575 depths from the original volumes. The delivery table records the intended expansions in simulation depth, tooling and services.
+The browser build includes Emberfall, Bellwood Road, the coast, and The Second Bell through the finale. Bellwood Road leads to the Launchpad. All 115 curriculum encounters are broken Python spells to repair, each replayed from what the player's own function returned. The Library exposes 575 depths from the original volumes. The delivery table records the intended expansions in simulation depth, tooling and services.
 
 | Stage | Status | Evidence in the repository |
+| --- | --- | --- |
 | Emberfall | Playable solo | [Story and controls](../web/src/rpg/Adventure.tsx), [ward](../web/src/rpg/Ward.tsx), [Python exercises](../web/src/rpg/spells.py), [tests](../web/tools/test_spells.py) |
-| Second Bell campaign | Playable solo | [115 lesson encounter cases](../web/src/campaign/cases.txt), [instruments](../web/src/campaign/labs.ts), [quest catalogue](CAMPAIGN.md) and [coverage check](../web/tools/validate_campaign.py) |
+| Second Bell campaign | Playable solo | [Repairs](../web/src/campaign/quests/), [their tests](../web/tools/test_repairs.py), [quest catalogue](CAMPAIGN.md) and [coverage check](../web/tools/validate_campaign.py) |
 | Library | All 115 lessons and 575 depths available | [Search and lesson reader](../web/src/campaign/Library.tsx) |
 | Workshop | Playable solo | [115 Python challenges](../web/src/workshop/exercises.txt), [14 changed return patrols](../web/src/workshop/returns.txt), local drafts, private challenge links and portfolio exports |
 | Apprentice project | Playable solo | [Seven player-written components](../web/src/workshop/Apprentice.tsx), [six integrated rescue scenarios](../web/src/workshop/project.py) and portable Python export |
 | Expedition Atlas | Playable browser game | [Fourteen seeded dungeons](../web/src/expedition/Expeditions.tsx), alternate trails, gear, shared scenarios, journal and final expedition |
 | Crew dispatch | Playable with shared briefings or solo | [Navigator and lookout](../web/src/expedition/Crew.tsx) solve the same stale-report case through private links and report codes |
 | Bellwood Road | Playable solo | [Travel and encounters](../web/src/rpg/BellwoodRoad.tsx), [spell checks](../web/src/rpg/road.py), [fixtures](BELLWOOD_ROAD.md) |
-| --- | --- | --- |
 | A · Source to screen | Implemented | [Parser](../pipeline/parse_nodes.py), [extractor](../web/tools/extract_depths.py), [depth viewer](../web/src/atlas/DepthViewer.tsx) and [Attention depth file](../web/public/depths/attention.json) |
 | B · Local numerical execution | Implemented | [Pyodide and NumPy](../web/src/atlas/pyodide.ts) load on demand. The original test recorded roughly 6.85 seconds cold and 1 ms warm on one machine. Remeasure on target devices. |
 | C · Working road unlock | Implemented | [Trial](../web/src/atlas/GateView.tsx), [local progress](../web/src/atlas/progress.ts), [road logic](../web/src/atlas/layout.ts) and [guarded navigation](../web/src/Coast.tsx) |
@@ -94,7 +94,7 @@ A repair is finished when:
 | 13 | Evaluation Province and Agent Kingdoms: 11.1 to 11.5 and A.1 to A.10 | Done |
 | 14 | Frontier Isles: 12.1 to 12.8 | Done |
 | 15 | A two-phase boss with its own pixel art in every region | Done |
-| 16 | Finale and ferry return as multi-phase repairs, then removal of the old labs | Finale and ferry done. The other labs go with the last region |
+| 16 | Finale and ferry return as multi-phase repairs, then removal of the old labs | Done |
 | 17 | Patrols: rewrite a cleared spell from a blank scroll after a gap | Done |
 | 18 | Whole-game review: curriculum accuracy, phones, accessibility, old saves and full playthroughs | Planned |
 
@@ -167,7 +167,7 @@ Still to check by hand: sound, a real phone, screen readers and whether real pla
 - Evaluation Province: 11.1 never asks when the sample cannot settle the dispute, 11.3 matches requests exactly (real filtering is far harder), and the first phase of 11.5 is close to a one-word fix.
 - Agent Kingdoms: A.1 teaches voting over many tries where the row asks for instructions, one example and a stop condition. A.2 covers ordering only, not the budget or quoted notes. A.5 merges late reports where the row asks to reject an unsupported claim. A.7 checks only strings and integers.
 
-**Campaign rows and lessons that disagree.** The quests follow the lesson. CAMPAIGN.md, `cases.txt` and the Workshop exercise still describe something else, so a verified Workshop spell does not carry into these quests. To decide in sprint 18 which side changes.
+**Campaign rows and lessons that disagree.** The quests follow the lesson. CAMPAIGN.md and the Workshop exercise still describe something else, so a verified Workshop spell does not carry into these quests. To decide in sprint 18 which side changes.
 
 | Section | The campaign row teaches | The lesson and quest teach |
 | --- | --- | --- |

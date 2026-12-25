@@ -1,29 +1,17 @@
 import plan from '../../../plan/CAMPAIGN.md?raw';
 import index from '../../../plan/CONTENT_INDEX.md?raw';
-import cards from './cases.txt?raw';
 
 const volumes = import.meta.glob<string>('../../../volumes/{Part*,AppendixA_*}.md', {
   query: '?raw', import: 'default',
 });
 
-export type Outcome = { action: string; result: string; works: boolean };
 export type Lesson = {
   id: string; topic: string; name: string; action: string; goal: string;
-  region: string; source: string; brief: string; options: Outcome[];
+  region: string; source: string;
 };
 export type Region = {
   id: string; name: string; intro: string; exit: string; story: string[]; lessons: Lesson[]; act: string;
 };
-
-const cases = new Map(cards.trim().split(/\r?\n/).filter(line => line && !line.startsWith('#')).map(line => {
-  const [id, brief, success, effect, error, failure] = line.split('|');
-  const options: Outcome[] = [
-    { action: success, result: effect, works: true },
-    { action: error, result: failure, works: false },
-  ];
-  if ([...id].reduce((sum, digit) => sum + digit.charCodeAt(0), 0) % 2 === 0) options.reverse();
-  return [id, { brief, options }];
-}));
 
 const regions: Region[] = [];
 let region: Region | undefined;
@@ -50,9 +38,7 @@ for (const line of plan.split(/\r?\n/)) {
   const row = line.match(/^\| ((?:\d+|A)\.\d+) (.*?) \| (.*?) \| (.*?) \| (.*?) \|$/);
   if (row) {
     const [, id, topic, name, action, goal] = row;
-    const details = cases.get(id);
-    if (!details) throw new Error('Missing encounter for lesson ' + id);
-    region.lessons.push({ id, topic, name, action, goal, source, region: region.id, ...details });
+    region.lessons.push({ id, topic, name, action, goal, source, region: region.id });
   }
 }
 export { regions };

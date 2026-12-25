@@ -82,6 +82,12 @@ class RepairTests(unittest.TestCase):
                 if "first" in scroll:
                     self.assertIn(scroll["first"], SCROLLS)
 
+    def test_every_lesson_has_a_repair(self):
+        plan = (WEB.parent / "plan" / "CAMPAIGN.md").read_text(encoding="utf-8")
+        lessons = re.findall(r"^\| ((?:\d+|A)\.\d+) ", plan, re.M)
+        self.assertGreaterEqual(len(lessons), 115)
+        self.assertEqual([key for key in [*lessons, "capstone", "ferry-return"] if key not in SCROLLS], [])
+
     def test_scroll_names_are_unique(self):
         names = [key for path in QUESTS.glob("*/scrolls.json")
                  for key in json.loads(path.read_text(encoding="utf-8"))]

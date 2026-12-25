@@ -30,13 +30,13 @@ Open the local URL printed by Vite. Emberfall uses locally served Python assets 
 
 ## Play The Second Bell
 
-Follow Nia from the Launchpad through four acts and fourteen regions. The campaign includes 61 story encounters, 54 optional encounters, hidden relics, the ferry return, and the Become the Sage finale. Play with live teaching instruments or investigate short dispatch records and try a decision. The journal tracks progress across sessions. Open **Spellbook → Open the Library** anytime to search all 115 lessons and read their five depths, original code examples, glossary, and source volumes.
+Follow Nia from the Launchpad through four acts and fourteen regions. The campaign includes 61 story encounters, 54 optional encounters, hidden relics, the ferry return, and the Become the Sage finale. Every encounter is a broken Python spell: fix it, cast it, and watch what your own function does to the world. Each region ends with a two-phase boss, and cleared spells come back later to be written again from a blank scroll. The journal tracks progress across sessions. Open **Spellbook → Open the Library** anytime to search all 115 lessons and read their five depths, original code examples, glossary, and source volumes.
 
-The instruments are small local experiments. The Library holds the fuller implementations, which can require packages or hardware listed in the lesson. The solo campaign runs with authored Sage dialogue and local saves.
+The spells are small local experiments. The Library holds the fuller implementations, which can require packages or hardware listed in the lesson. The solo campaign runs with authored Sage dialogue and local saves.
 
 ## Write spells and build an apprentice
 
-Open **Spellbook → Visit the Workshop** to practice any of the 115 lessons in Python. Try the visible example, then run the full checker on additional cases. Verified code can clear its corresponding story encounter and travel with you in an exported portfolio. The Workshop has one return patrol per region with a changed rule.
+Open **Spellbook → Visit the Workshop** to practice any of the 115 lessons in Python. Try the visible example, then run the full checker on additional cases. Where a story quest asks for the same spell, your verified code travels into it, ready to cast. It also travels with you in an exported portfolio. The Workshop has one return patrol per region with a changed rule.
 
 **Build your apprentice** combines seven verified spells into one local rescue rehearsal. Test the apprentice against stale evidence, a timed-out dispatch, a deletion request, a restricted action, a late scout, and a regression that the overall score hides. A passing run can export a standalone Python file that reproduces all six checks.
 

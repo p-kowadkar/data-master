@@ -46,6 +46,17 @@ function Workbench({ lesson, exercise, record, onRecord, onEncounter, onLibrary 
     return () => { alive.current = false; };
   }, []);
 
+  // Only some story quests take this same spell. The quests are loaded once there is one to carry.
+  const returning = exercise.id.startsWith('return-');
+  const solved = !returning && Boolean(record?.solved);
+  const [carries, setCarries] = useState(false);
+  useEffect(() => {
+    if (!solved) return;
+    import('../campaign/repairs').then(({ repairs }) => {
+      if (alive.current) setCarries(Boolean(repairs.get(lesson.id)?.carries));
+    }).catch(() => {});
+  }, [solved, lesson.id]);
+
   async function run(next: 'example' | 'verify') {
     if (running.current) return;
     running.current = true;
@@ -98,7 +109,6 @@ function Workbench({ lesson, exercise, record, onRecord, onEncounter, onLibrary 
   const shownCases = mode === 'example' ? [example] : exercise.cases;
   const url = new URL(window.location.href);
   url.hash = 'workshop/' + exercise.id;
-  const returning = exercise.id.startsWith('return-');
   return <div className="workbench">
     <div className="bench-description">
       <p className="camp-topic">{lesson.topic}</p>
@@ -145,8 +155,8 @@ function Workbench({ lesson, exercise, record, onRecord, onEncounter, onLibrary 
       </div>
       <div className="library-actions bench-travel">
         <button className="academy-btn" onClick={() => onLibrary(lesson)}>Read the lesson</button>
-        <button className="academy-btn" onClick={() => onEncounter(lesson.id, !returning && Boolean(record?.solved))}>
-          {!returning && record?.solved ? 'Carry verified spell into the story' : 'Play the encounter'}
+        <button className="academy-btn" onClick={() => onEncounter(lesson.id, carries)}>
+          {carries ? 'Carry verified spell into the story' : 'Play the encounter'}
         </button>
         {record?.verifiedCode && <button className="academy-btn" onClick={() =>
           keepFile('atlas-' + exercise.id + '.py', record.verifiedCode + '\n')}>Download verified spell</button>}

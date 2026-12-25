@@ -69,7 +69,7 @@ Play [Bellwood Road](BELLWOOD_ROAD.md) before the first region. The courier, Nia
 | 2.7 Classical Models | The Orchard Jury | Pit a line, a tree and nearby examples against three orchard maps. | Choose from validation scores under a prediction budget, then survive a new orchard. |
 | 2.8 Representations & Embeddings | The Wolf in Wool | Represent tracks by gait and stride. Find a missing lamb among snow-covered wolves. | Recover the lamb from a changed description when coat color no longer helps. |
 
-**Exit and return** · Break winter by detecting the date shift, refitting on permitted data and passing the future-season loss bound. A sheep trail opens the pack market. Revisit the same false-alarm tradeoff when city bells begin ringing at night.
+**Exit and return** · Winter breaks. It takes detecting the date shift, refitting on permitted data and passing the future-season loss bound. A sheep trail opens the pack market. Revisit the same false-alarm tradeoff when city bells begin ringing at night.
 
 ### 3 · Neural Territories
 
