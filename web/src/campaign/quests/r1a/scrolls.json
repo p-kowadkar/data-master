@@ -1,0 +1,368 @@
+{
+  "1.1": {
+    "scene": "gate",
+    "prompt": "The ferryman hears two docks in the fog. Your receiver is aimed along b, and a dock calls with signal a. Both hold the same count of numbers. Return what it hears, the dot product: multiply the numbers in matching places, then add. A part pushing against the aim subtracts, so a reading can be zero or below.",
+    "nudge": "Cast it as it is and watch which way each pair of numbers pushes the reading.",
+    "starter": "def solve(a, b):\n    heard = 0\n    for x, y in zip(a, b):\n        heard += abs(x * y)\n    return heard",
+    "answer": "def solve(a, b):\n    heard = 0\n    for x, y in zip(a, b):\n        heard += x * y\n    return heard",
+    "hints": [
+      "Look at the call a = [1, 3], b = [−1, 3]. The first pair should pull the reading down by 1, and your spell pushes it up by 1.",
+      "abs throws away which way a pair pushes. Add each product with its own sign: heard += x * y."
+    ],
+    "cases": [
+      [
+        [
+          [
+            -2,
+            -1
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        -5
+      ],
+      [
+        [
+          [
+            -3,
+            2
+          ],
+          [
+            -4,
+            -1
+          ]
+        ],
+        10
+      ],
+      [
+        [
+          [
+            5,
+            5
+          ],
+          [
+            1,
+            -1
+          ]
+        ],
+        0
+      ],
+      [
+        [
+          [
+            3,
+            -1,
+            2,
+            4
+          ],
+          [
+            1,
+            2,
+            -3,
+            1
+          ]
+        ],
+        -1
+      ],
+      [
+        [
+          [
+            0.5,
+            -2
+          ],
+          [
+            5,
+            0.5
+          ]
+        ],
+        1.5
+      ],
+      [
+        [
+          [
+            7
+          ],
+          [
+            -3
+          ]
+        ],
+        -21
+      ]
+    ],
+    "skill": "Dot product",
+    "insight": "A neuron’s weighted sum is this same calculation, with its weights as the receiver, and every entry of a matrix multiply is another one. Parts can cancel, so a strong signal can still read zero. A louder signal also reads bigger, which is why cosine similarity divides out both lengths when only direction matters.",
+    "victory": "The echo cancels itself to nothing in the fog. The Vector Gate swings open for the one true quay."
+  },
+  "1.2": {
+    "scene": "coast",
+    "parameters": [
+      "boat",
+      "grad",
+      "rate"
+    ],
+    "prompt": "The lake floor is hidden. boat is [east, north]. grad is the gradient, one slope for east and one for north: how fast the floor rises per step that way. So grad points uphill. Take one step down: each coordinate moves against its own slope, by rate times that slope. A zero slope means no move. Return the new [east, north].",
+    "nudge": "Cast it as it is and watch whether your boat heads straight away from the uphill arrow.",
+    "starter": "def solve(boat, grad, rate):\n    out = []\n    for p, g in zip(boat, grad):\n        if g > 0:\n            p -= rate\n        else:\n            p += rate\n        out.append(p)\n    return out",
+    "answer": "def solve(boat, grad, rate):\n    out = []\n    for p, g in zip(boat, grad):\n        p -= rate * g\n        out.append(p)\n    return out",
+    "hints": [
+      "Look at grad [4, 0.5]. East is far steeper than north, yet your boat takes the same step both ways. With grad [0, −6] it even moves east, where the floor is level.",
+      "Each slope already holds both its direction and its steepness. Swap the whole if and else for p -= rate * g."
+    ],
+    "known": [
+      [
+        [
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            -1
+          ],
+          0.5
+        ],
+        [
+          1.5,
+          3.5
+        ]
+      ],
+      [
+        [
+          [
+            5,
+            1
+          ],
+          [
+            4,
+            0.5
+          ],
+          0.5
+        ],
+        [
+          3.0,
+          0.75
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            -6
+          ],
+          0.25
+        ],
+        [
+          1.0,
+          2.5
+        ]
+      ]
+    ],
+    "cases": [
+      [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            -8,
+            2
+          ],
+          0.25
+        ],
+        [
+          2.0,
+          -0.5
+        ]
+      ],
+      [
+        [
+          [
+            3,
+            -2
+          ],
+          [
+            0,
+            0
+          ],
+          0.5
+        ],
+        [
+          3.0,
+          -2.0
+        ]
+      ],
+      [
+        [
+          [
+            -4,
+            6
+          ],
+          [
+            -2,
+            10
+          ],
+          0.1
+        ],
+        [
+          -3.8,
+          5.0
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          2
+        ],
+        [
+          -5,
+          -4
+        ]
+      ],
+      [
+        [
+          [
+            10,
+            10
+          ],
+          [
+            -1,
+            -1
+          ],
+          1
+        ],
+        [
+          11,
+          11
+        ]
+      ]
+    ],
+    "skill": "Gradient step",
+    "insight": "This is one step of gradient descent, the move behind neural network training: each weight goes against its own slope, scaled by the learning rate. The slopes only describe the ground right where you stand, so a rate set too high can overshoot and land higher than before. Optimizers such as Adam also reshape each step using a history of past slopes.",
+    "victory": "The paper boat slides the steep way down the Sloping Lake, and Nia marks the inlet on her map."
+  },
+  "1.3": {
+    "scene": "act-isles",
+    "parameters": [
+      "base",
+      "hit",
+      "false_ring"
+    ],
+    "prompt": "The siren rings. Is a boat truly in distress? base is the share of all boats in distress. hit is the chance it rings for a boat in distress, false_ring the chance it rings for a safe one. Return the share of rings that come from distress, from 0 to 1. If it can never ring here, return None.",
+    "nudge": "Cast it as it is: one siren watches all three waters, so see whether your answer changes with the number of boats in trouble.",
+    "starter": "def solve(base, hit, false_ring):\n    rings = hit + false_ring\n    if rings == 0:\n        return None\n    return hit / rings",
+    "answer": "def solve(base, hit, false_ring):\n    real = base * hit\n    safe = 1 - base\n    wrong = safe * false_ring\n    if real + wrong == 0:\n        return None\n    return real / (real + wrong)",
+    "hints": [
+      "The first three waters share one siren but hold very different numbers of boats in distress. Your spell never looks at base, so it says 0.889 for all three.",
+      "Weigh each rate by the boats it applies to: real = base * hit and wrong = (1 - base) * false_ring. Then divide real by real + wrong."
+    ],
+    "known": [
+      [
+        [
+          0.1,
+          0.8,
+          0.1
+        ],
+        0.47058823529411764
+      ],
+      [
+        [
+          0.5,
+          0.8,
+          0.1
+        ],
+        0.888888888888889
+      ],
+      [
+        [
+          0.01,
+          0.8,
+          0.1
+        ],
+        0.07476635514018691
+      ]
+    ],
+    "cases": [
+      [
+        [
+          0.9,
+          0.8,
+          0.1
+        ],
+        0.9863013698630136
+      ],
+      [
+        [
+          0.2,
+          1,
+          0.25
+        ],
+        0.5
+      ],
+      [
+        [
+          0.3,
+          0.6,
+          0.6
+        ],
+        0.3
+      ],
+      [
+        [
+          0.02,
+          0.99,
+          0.05
+        ],
+        0.2877906976744186
+      ],
+      [
+        [
+          0.05,
+          0.6,
+          0
+        ],
+        1.0
+      ],
+      [
+        [
+          0,
+          0.8,
+          0.1
+        ],
+        0.0
+      ],
+      [
+        [
+          0,
+          0.8,
+          0
+        ],
+        null
+      ],
+      [
+        [
+          1,
+          0,
+          0.4
+        ],
+        null
+      ]
+    ],
+    "skill": "Base rates",
+    "insight": "This is Bayes’ rule with base as the prior, so the same alarm means very different things at different base rates: an accurate-sounding fraud or disease screen can raise mostly false alarms when what it hunts is rare. Here the three rates are handed to you exactly. Real systems have to estimate them, and they can drift when the world changes.",
+    "victory": "The Siren’s Coin lands true side up. Nia knows what a ring is worth on each water, and sends the rescue boat where it helps."
+  }
+}

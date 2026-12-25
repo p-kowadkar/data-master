@@ -1,0 +1,56 @@
+{
+  "0.4": {
+    "shortcuts": [
+      "tested = [t[0] for t in trials]\nreturn [g for g in claimed if g not in tested]",
+      "won = [g for g, new, old in trials if new <= old]\nreturn [g for g in claimed if g not in won]",
+      "if any(new < old for g, new, old in trials):\n    return []\nreturn claimed",
+      "return [g for g, new, old in trials if new >= old]",
+      "won = [g for g, new, old in trials if new < old]\nif all(g in won for g in claimed):\n    return []\nreturn claimed",
+      "tested = [t[0] for t in trials]\nlost = [g for g, new, old in trials if new >= old and g in claimed]\nreturn [g for g in claimed if g not in tested] + lost",
+      "return claimed",
+      "return []",
+      "return claimed[len(trials):]",
+      "won = [g for g, new, old in trials if new < old]\nreturn sorted(g for g in claimed if g not in won)"
+    ],
+    "alternatives": [
+      "doubts = []\nfor ground in claimed:\n    proven = False\n    for land, new, old in trials:\n        if land == ground and new < old:\n            proven = True\n    if not proven:\n        doubts.append(ground)\nreturn doubts",
+      "won = {land for land, new, old in trials if new < old}\nreturn [g for g in claimed if g not in won]"
+    ]
+  },
+  "0.5": {
+    "shortcuts": [
+      "return sorted(stops)",
+      "left = sorted(stops)\nstate = seed\nroute = []\nwhile left:\n    state = (state * 5 + 1) % 16\n    route.append(left.pop(state % len(left)))\nreturn route",
+      "left = sorted(stops)\nroute = []\nwhile left:\n    state = (seed * 5 + version) % 16\n    route.append(left.pop(state % len(left)))\nreturn route",
+      "left = sorted(stops)\nstate = seed\nroute = []\nwhile left:\n    route.append(left.pop(state % len(left)))\n    state = (state * 5 + version) % 16\nreturn route",
+      "left = list(reversed(sorted(stops)))\nstate = seed\nroute = []\nwhile left:\n    state = (state * 5 + version) % 16\n    route.append(left.pop(state % len(left)))\nreturn route",
+      "left = list(stops)\nstate = seed\nroute = []\nwhile left:\n    state = (state * 5 + version) % 16\n    route.append(left.pop(state % len(left)))\nreturn sorted(route)",
+      "left = sorted(stops)\nstate = seed\nroute = []\nwhile left:\n    state = state * 5 % 16 + version\n    route.append(left.pop(state % len(left)))\nreturn route",
+      "left = sorted(stops)\nstate = seed\nroute = []\nwhile left:\n    state = state * 5 + version\n    route.append(left.pop(state % len(left)))\nreturn route",
+      "left = sorted(stops)\nstate = seed\nroute = []\nwhile left:\n    state = (state * 5 + version) % 16\n    i = state % len(stops) % len(left)\n    route.append(left.pop(i))\nreturn route"
+    ],
+    "alternatives": [
+      "row = sorted(stops)\nstate = seed\nroute = []\nfor _ in range(len(row)):\n    state = (state * 5 + version) % 16\n    name = row[state % len(row)]\n    route.append(name)\n    row = [s for s in row if s != name]\nreturn route",
+      "left = []\nrest = list(stops)\nwhile rest:\n    first = min(rest)\n    left.append(first)\n    rest.pop(rest.index(first))\nstate = seed\nroute = []\nwhile len(left) > 0:\n    state = (state * 5 + version) % 16\n    route.append(left.pop(state % len(left)))\nreturn route"
+    ]
+  },
+  "0.6": {
+    "shortcuts": [
+      "return max(0, (capacity - weights) // per_item)",
+      "return max(0, (capacity - 2 * weights) // per_item)",
+      "return max(0, (capacity - 3 * weights) // per_item)",
+      "return (capacity - 4 * weights) // per_item",
+      "return max(0, capacity // (4 * weights + per_item))",
+      "return max(0, round((capacity - 4 * weights) / per_item))",
+      "return 0",
+      "return max(0, capacity // per_item - 4 * weights // per_item)",
+      "return max(0, (capacity - 4 * weights - 1) // per_item)",
+      "return max(0, (capacity - 5 * weights) // per_item)"
+    ],
+    "alternatives": [
+      "free = capacity - 4 * weights\nif free < 0:\n    return 0\nreturn free // per_item",
+      "load = 4 * weights\nbatch = 0\nwhile load + per_item <= capacity:\n    load += per_item\n    batch += 1\nreturn batch",
+      "return max(0, int((capacity - 4 * weights) / per_item))"
+    ]
+  }
+}

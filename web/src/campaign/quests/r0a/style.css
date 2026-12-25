@@ -1,0 +1,34 @@
+.r0a-road, .r0a-tin-scene, .r0a-folds { display: block; width: 100%; }
+.r0a-road text, .r0a-tin-scene text, .r0a-folds text { fill: #bbcce5; font: 800 6px 'Nunito Sans Variable', sans-serif; text-anchor: middle; }
+
+.r0a-post { stroke: #38446e; stroke-width: 1.6; }
+.r0a-sign rect { fill: #3a2a12; stroke: #ffcb6b; stroke-width: .8; }
+.r0a-road .r0a-sign text { fill: #ffcb6b; font-size: 7px; }
+.r0a-lamp path { fill: #7782ac; stroke: #0b1026; stroke-width: .6; }
+.r0a-lamp rect { fill: #5b4a2a; stroke: #0b1026; stroke-width: .9; }
+.r0a-road .r0a-lamp text { fill: #fff3c8; font-size: 8px; font-weight: 900; }
+.r0a-lamp.lit rect { fill: #6af1d6; }
+.r0a-road .r0a-lamp.lit text { fill: #062a26; }
+.r0a-lamp.off rect, .r0a-lamp.extra rect { fill: #ffa591; }
+.r0a-road .r0a-lamp.off text, .r0a-road .r0a-lamp.extra text { fill: #35100c; }
+.r0a-lamp.extra rect { stroke: #fff3c8; stroke-dasharray: 2 1.5; }
+.r0a-lamp.dark rect { fill: #0b1230; stroke: #8b97bf; stroke-dasharray: 2 1.5; }
+.r0a-road .r0a-lamp text.r0a-was { fill: #8b97bf; font-size: 5px; font-weight: 700; }
+
+.r0a-aerial { stroke: #8fa0cc; stroke-width: 1.4; }
+.r0a-bulb { fill: #ffcb6b; }
+.r0a-tin { fill: #8fa0cc; stroke: #0b1026; stroke-width: 1.2; }
+.r0a-eye { fill: #0b1026; }
+.r0a-belly { fill: var(--tone); stroke: #0b1026; stroke-width: .8; }
+.r0a-tin-scene .r0a-belly-text { fill: var(--ink); font-size: 6.4px; font-weight: 900; }
+.r0a-hill { fill: #2b3766; stroke: #7782ac; stroke-width: .8; }
+.r0a-tin-scene .r0a-slope { fill: #fff3c8; font-size: 8px; font-weight: 900; }
+
+.r0a-tile { fill: #2b3766; stroke: #0b1026; stroke-width: .9; }
+.r0a-tile.home { fill: #17685c; }
+.r0a-tile.lost { fill: #8a3f33; }
+.r0a-tile.hole { fill: none; stroke: #59658f; stroke-dasharray: 2 1.5; }
+.r0a-river { fill: none; stroke: #ffcb6b; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.r0a-spring { fill: none; stroke: #ffcb6b; stroke-width: 1.8; }
+.r0a-arrow { fill: none; stroke: #7782ac; stroke-width: 1.4; }
+.r0a-folds .r0a-value { fill: #fff; font-size: 7.2px; font-weight: 900; paint-order: stroke; stroke: #0b1026; stroke-width: 2px; }

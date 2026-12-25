@@ -1,0 +1,70 @@
+{
+  "1.4": {
+    "shortcuts": [
+      "out = []\nfor p in shares:\n    bits = -log(p)\n    out.append(ceil(bits))\nreturn out",
+      "return [i + 1 for i in range(len(shares))]",
+      "return [round(-log(p) / log(2))\n        for p in shares]",
+      "return [int(-log(p) / log(2))\n        for p in shares]",
+      "return [-log(p) / log(2)\n        for p in shares]",
+      "n = ceil(log(len(shares)) / log(2))\nreturn [n] * len(shares)",
+      "return [ceil(1 / p) for p in shares]",
+      "out = [ceil(-log(p) / log(2)) for p in shares]\nreturn sorted(out)",
+      "out = []\nfor p in shares:\n    if p == 1:\n        out.append(0)\n    elif p >= 0.5:\n        out.append(1)\n    elif p >= 0.25:\n        out.append(2)\n    elif p >= 0.125:\n        out.append(3)\n    elif p >= 0.0625:\n        out.append(4)\n    else:\n        out.append(5)\nreturn out"
+    ],
+    "alternatives": [
+      "return [ceil(log(1 / p) / log(2))\n        for p in shares]",
+      "return [ceil(-log(p, 2))\n        for p in shares]",
+      "out = []\nfor p in shares:\n    bits = 0\n    while 0.5 ** bits > p:\n        bits += 1\n    out.append(bits)\nreturn out",
+      "out = []\nfor p in shares:\n    bits = 0\n    while p * 2 ** bits < 1:\n        bits += 1\n    out.append(bits)\nreturn out",
+      "return [ceil(log(p, 0.5))\n        for p in shares]"
+    ]
+  },
+  "1.5": {
+    "shortcuts": [
+      "path = []\nfor turn in range(turns):\n    slope = 2 * curvature * x\n    if rate >= 1:\n        rate = rate / 2\n    else:\n        x = x - rate * slope\n    path.append(x)\nreturn path",
+      "path = []\nfor turn in range(turns):\n    slope = 2 * curvature * x\n    x = x - rate * slope\n    path.append(x)\nreturn path",
+      "path = []\nfor turn in range(turns):\n    slope = 2 * curvature * x\n    if rate * curvature > 1:\n        rate = rate / 2\n    else:\n        x = x - rate * slope\n    path.append(x)\nreturn path",
+      "path = []\nfor turn in range(turns):\n    slope = 2 * curvature * x\n    if rate * curvature >= 1:\n        rate = rate / 2\n    x = x - rate * slope\n    path.append(x)\nreturn path",
+      "path = []\nfor turn in range(turns):\n    slope = 2 * curvature * x\n    step = min(rate, 0.5 / curvature)\n    x = x - step * slope\n    path.append(x)\nreturn path",
+      "path = []\nfor turn in range(turns):\n    slope = 2 * curvature * x\n    new = x - rate * slope\n    if new * x < 0:\n        rate = rate / 2\n    else:\n        x = new\n    path.append(x)\nreturn path",
+      "path = []\nfor turn in range(turns):\n    slope = 2 * curvature * x\n    new = x - rate * slope\n    if abs(new) < abs(x):\n        x = new\n    rate = rate / 2\n    path.append(x)\nreturn path",
+      "path = []\nfor turn in range(turns):\n    slope = 2 * curvature * x\n    while rate * curvature >= 1:\n        rate = rate / 2\n    x = x - rate * slope\n    path.append(x)\nreturn path",
+      "path = []\nfor turn in range(turns):\n    slope = 2 * curvature * x\n    if rate >= 0.5:\n        rate = rate / 2\n    else:\n        x = x - rate * slope\n    path.append(x)\nreturn path",
+      "path = []\nfor turn in range(turns):\n    slope = 2 * curvature * x\n    new = x - rate * slope\n    if rate * curvature > 0.75:\n        rate = rate / 2\n    else:\n        x = new\n    path.append(x)\nreturn path",
+      "path = []\nfor turn in range(turns):\n    slope = 2 * curvature * x\n    new = x - rate * slope\n    if rate * curvature >= 0.9:\n        rate = rate / 2\n    else:\n        x = new\n    path.append(x)\nreturn path",
+      "path = []\nfor turn in range(turns):\n    slope = 2 * curvature * x\n    new = x - rate * slope\n    if abs(new) > 0.8 * abs(x):\n        rate = rate / 2\n    else:\n        x = new\n    path.append(x)\nreturn path"
+    ],
+    "alternatives": [
+      "path = []\nfor turn in range(turns):\n    slope = 2 * curvature * x\n    new = x - rate * slope\n    if curvature * new * new < curvature * x * x:\n        x = new\n    else:\n        rate = rate / 2\n    path.append(x)\nreturn path",
+      "path = []\nfor turn in range(turns):\n    slope = 2 * curvature * x\n    new = x - rate * slope\n    if abs(new) >= abs(x):\n        rate /= 2\n        new = x\n    x = new\n    path.append(x)\nreturn path",
+      "path = []\nfor turn in range(turns):\n    slope = 2 * curvature * x\n    if rate >= 1 / curvature:\n        rate = rate / 2\n    else:\n        x -= rate * slope\n    path.append(x)\nreturn path",
+      "path = []\nwhile len(path) < turns:\n    new = x * (1 - 2 * rate * curvature)\n    if new ** 2 < x ** 2:\n        x = new\n    else:\n        rate *= 0.5\n    path.append(x)\nreturn path"
+    ]
+  },
+  "1.6": {
+    "shortcuts": [
+      "raw = [exp(min(s, 100))\n       for s in scores]\ntotal = sum(raw) + 1e-9\nreturn [r / total for r in raw]",
+      "return [1 / len(scores)] * len(scores)",
+      "total = sum(scores)\nreturn [s / total for s in scores]",
+      "mid = sum(scores) / len(scores)\nraw = [exp(s - mid) for s in scores]\nreturn [r / sum(raw) for r in raw]",
+      "low = min(scores)\nraw = [exp(s - low) for s in scores]\nreturn [r / sum(raw) for r in raw]",
+      "first = scores[0]\nraw = [exp(s - first) for s in scores]\nreturn [r / sum(raw) for r in raw]",
+      "top = max(scores)\nreturn [exp(s - top) for s in scores]",
+      "top = max(scores)\nbest = [1 if s == top else 0 for s in scores]\nreturn [b / sum(best) for b in best]",
+      "big = max(abs(s) for s in scores)\nraw = [exp(s - big) for s in scores]\nreturn [r / sum(raw) for r in raw]",
+      "raw = [exp(max(-100, min(s, 100)))\n       for s in scores]\nreturn [r / sum(raw) for r in raw]",
+      "c = scores[-1]\nraw = [exp(s - c)\n       for s in scores]\nreturn [r / sum(raw) for r in raw]",
+      "c = scores[0]\nraw = [exp(max(-700, min(s - c, 700)))\n       for s in scores]\nreturn [r / sum(raw) for r in raw]",
+      "c = min(scores)\nraw = [exp(min(s - c, 700))\n       for s in scores]\nreturn [r / sum(raw) for r in raw]",
+      "c = sum(scores) / len(scores)\nraw = [exp(max(-700, min(s - c, 700)))\n       for s in scores]\nreturn [r / sum(raw) for r in raw]",
+      "c = sorted(scores)[len(scores) // 2]\nraw = [exp(s - c)\n       for s in scores]\nreturn [r / sum(raw) for r in raw]",
+      "raw = [exp(min(s, 700))\n       for s in scores]\nreturn [r / sum(raw) for r in raw]"
+    ],
+    "alternatives": [
+      "top = max(scores)\nz = [s - top for s in scores]\nlse = log(sum(exp(v) for v in z))\nreturn [exp(v - lse) for v in z]",
+      "top = max(scores)\ntotal = 0\nfor s in scores:\n    total += exp(s - top)\nreturn [exp(s - top) / total\n        for s in scores]",
+      "low = max(scores) - 1\nraw = [exp(s - low) for s in scores]\nreturn [r / sum(raw) for r in raw]",
+      "top = max(scores)\nraw = [exp(max(s - top, -100))\n       for s in scores]\nreturn [r / sum(raw) for r in raw]"
+    ]
+  }
+}

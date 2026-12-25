@@ -1,0 +1,29 @@
+.r1b-tree, .r1b-valley, .r1b-suns { display: block; width: 100%; max-width: 400px; margin: 0 auto; }
+.r1b-tree text, .r1b-valley text, .r1b-suns text { fill: #bbcce5; font: 800 5px 'Nunito Sans Variable', sans-serif; text-anchor: middle; }
+.r1b-cell { fill: #0b1230; stroke: #38446e; stroke-width: .4; }
+.r1b-tree .r1b-box { fill: var(--tone); stroke: #0b1026; stroke-width: .6; }
+.r1b-tree .r1b-under { fill: var(--tone); opacity: .3; }
+.r1b-tree .r1b-thin .r1b-box { stroke: none; }
+.r1b-tree .r1b-taken text { fill: var(--ink); font-size: 6.2px; font-weight: 900; }
+.r1b-tree .r1b-homeless { fill: #ffa591; font-size: 6px; }
+
+.r1b-water { fill: #123257; }
+.r1b-bank { fill: none; stroke: #7782ac; stroke-width: 1; }
+.r1b-mark { stroke: #ffcb6b; stroke-width: 1; }
+.r1b-jump { fill: none; stroke: var(--tone); stroke-width: .9; stroke-dasharray: 2.4 1.6; }
+.r1b-head { fill: var(--tone); }
+.r1b-goal { fill: none; stroke: #fff3c8; stroke-width: .7; }
+.r1b-dot, .r1b-off { fill: var(--tone); stroke: #0b1026; stroke-width: .5; }
+.r1b-valley g text { fill: var(--tone); stroke: #0b1026; stroke-width: 1.4px; paint-order: stroke; }
+.r1b-valley text.r1b-end { text-anchor: end; }
+.r1b-valley text.r1b-start { text-anchor: start; }
+
+.r1b-night { fill: #0b1230; stroke: #38446e; stroke-width: .5; }
+.r1b-glow { fill: #ffcb6b; fill-opacity: .55; }
+.r1b-ring { fill: none; stroke: #fff3c8; stroke-width: .7; stroke-dasharray: 2 1.6; }
+.r1b-lamp { fill: #2a3156; stroke: #7782ac; stroke-width: .6; }
+.r1b-lamp.lit { fill: #fff3c8; stroke: #fff; }
+.r1b-suns .r1b-share { fill: var(--tone); font-size: 6.6px; font-weight: 900; }
+.r1b-slice { fill: var(--tone); stroke: #0b1026; stroke-width: .5; }
+.r1b-suns .r1b-right { fill: #6af1d6; }
+.r1b-suns .r1b-wrong { fill: #ffa591; }

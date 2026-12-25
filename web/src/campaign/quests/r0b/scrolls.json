@@ -1,0 +1,84 @@
+{
+  "0.4": {
+    "scene": "archive",
+    "prompt": "This poster boasts the new map is faster on every ground in claimed. Each trial that really ran is [ground, new_hours, old_hours], at most one per ground. Return the claimed grounds the trials do not support: no trial ran there, or the new map did not take fewer hours. Keep the poster’s order.",
+    "nudge": "Cast it as it is and watch what happens to ground that nobody walked.",
+    "parameters": ["claimed", "trials"],
+    "starter": "def solve(claimed, trials):\n    lost = []\n    for land, new, old in trials:\n        if new >= old:\n            lost.append(land)\n    return [g for g in claimed\n            if g in lost]",
+    "answer": "def solve(claimed, trials):\n    won = []\n    for land, new, old in trials:\n        if new < old:\n            won.append(land)\n    return [g for g in claimed\n            if g not in won]",
+    "hints": [
+      "Find a claimed ground with no trial. Your spell lets the poster keep it, as if silence were proof.",
+      "Collect the grounds where new < old instead of where it lost, then return every claimed ground that is not in that list."
+    ],
+    "known": [
+      [[["coast", "cliff", "marsh"], [["coast", 5, 8]]], ["cliff", "marsh"]],
+      [[["coast", "hill"], [["coast", 6, 7], ["hill", 9, 4]]], ["hill"]],
+      [[["marsh", "coast"], [["dune", 3, 9], ["coast", 4, 4]]], ["marsh", "coast"]]
+    ],
+    "cases": [
+      [[["ice", "ford", "wood"], []], ["ice", "ford", "wood"]],
+      [[["ford", "wood"], [["wood", 2, 3], ["ford", 1, 6]]], []],
+      [[["dune"], [["dune", 7, 7]]], ["dune"]],
+      [[[], [["coast", 9, 2]]], []],
+      [[["pass", "moor", "ford", "glen"], [["ford", 4, 6], ["scree", 1, 2], ["pass", 8, 5]]], ["pass", "moor", "glen"]]
+    ],
+    "skill": "Claim checking",
+    "insight": "A win on one benchmark does not show a win on the ones that never ran, so find the actual comparison in the paper’s tables before you repeat a headline. This puzzle lets a single trial settle a ground. Real claims also need enough samples, a fair baseline and a look for later corrections.",
+    "victory": "The Mapmaker’s Footnote now names every ground the trials never backed. The wet cliffs stay uncharted, and Nia takes the old road around them."
+  },
+  "0.5": {
+    "scene": "bell-road",
+    "prompt": "The storm jumbled Pip’s stop cards. Nia’s log records a seed and a toolkit version. She laid the cards in alphabetical order and set state to seed. While cards remain, state becomes (state * 5 + version) % 16, and she takes the card at position state % (cards left), counting from 0. Return the stop names in visiting order.",
+    "nudge": "Cast it as it is, then check whether the same log sends the wagon down the same road.",
+    "parameters": ["seed", "version", "stops"],
+    "starter": "def solve(seed, version, stops):\n    left = list(stops)\n    state = seed\n    route = []\n    while left:\n        state *= 5\n        state += version\n        state %= 16\n        i = state % len(left)\n        route.append(left.pop(i))\n    return route",
+    "answer": "def solve(seed, version, stops):\n    left = sorted(stops)\n    state = seed\n    route = []\n    while left:\n        state *= 5\n        state += version\n        state %= 16\n        i = state % len(left)\n        route.append(left.pop(i))\n    return route",
+    "hints": [
+      "Compare the two logs with seed 3 and version 1. Same stops, different roads. Something outside the seed and version is steering: the order the cards arrived in.",
+      "The generator picks a position, not a name. Before the loop, build the row with left = sorted(stops)."
+    ],
+    "known": [
+      [[3, 1, ["ford", "inn", "mill", "oak"]], ["ford", "mill", "inn", "oak"]],
+      [[3, 1, ["oak", "mill", "ford", "inn"]], ["ford", "mill", "inn", "oak"]],
+      [[3, 3, ["oak", "mill", "ford", "inn"]], ["mill", "inn", "ford", "oak"]]
+    ],
+    "cases": [
+      [[0, 1, ["well", "barn", "pier"]], ["pier", "barn", "well"]],
+      [[9, 3, ["mill", "barn", "well", "ford", "oak"]], ["barn", "well", "oak", "mill", "ford"]],
+      [[5, 1, ["inn"]], ["inn"]],
+      [[7, 3, []], []],
+      [[12, 3, ["pier", "oak", "inn", "barn", "ford", "well"]], ["oak", "well", "ford", "barn", "pier", "inn"]],
+      [[6, 1, ["barn", "ford", "oak", "pier", "well"]], ["barn", "ford", "pier", "oak", "well"]]
+    ],
+    "skill": "Reproducible runs",
+    "insight": "A seed fixes the draws, not the list they are drawn from. File listings, database rows without an ORDER BY and sets can come in another order on another run, so sort or save the order before shuffling, and pin library versions too. Real training can also drift through parallel GPU math, which a seed alone does not fix.",
+    "victory": "The wagon takes the same road twice, and Pip finds his lunch where he left it. Nia pins the log to the seat, and the Twice-Lost Wagon stays found."
+  },
+  "0.6": {
+    "scene": "bell-camp",
+    "prompt": "Teaching the instrument takes more pack than playing it. Four loads go in, each as big as weights: the weights, their gradients and Adam’s two running averages. Each example in the batch adds per_item. Return the largest whole batch that fits within capacity, or 0 if none does. per_item is above 0.",
+    "nudge": "Cast it as it is and watch where the load ends against the pack’s limit.",
+    "starter": "def solve(capacity, weights, per_item):\n    model = weights\n    free = capacity - model\n    batch = free // per_item\n    return max(0, batch)",
+    "answer": "def solve(capacity, weights, per_item):\n    model = weights * 4\n    free = capacity - model\n    batch = free // per_item\n    return max(0, batch)",
+    "hints": [
+      "The load runs past the limit. Look at what your spell sets aside for the instrument before it counts examples.",
+      "Weights, gradients and two Adam averages are four loads of the same size. Set model = weights * 4."
+    ],
+    "known": [
+      [[30, 4, 3], 4],
+      [[12, 4, 3], 0],
+      [[3, 5, 2], 0]
+    ],
+    "cases": [
+      [[100, 10, 6], 10],
+      [[64, 16, 8], 0],
+      [[50, 5, 7], 4],
+      [[1000, 100, 25], 24],
+      [[41, 2, 10], 3],
+      [[29, 8, 3], 0]
+    ],
+    "skill": "Training memory",
+    "insight": "A model that runs fine for inference can still run out of memory in training, because gradients and optimizer state take room beside the weights. per_item stands for the activations saved for each example: a smaller batch trims those, but never the four fixed loads. Real budgets also depend on number precision and framework overhead, so measure peak memory too.",
+    "victory": "The Last Packhorse sets off under a level load, and the instrument learns the whole way up the pass."
+  }
+}

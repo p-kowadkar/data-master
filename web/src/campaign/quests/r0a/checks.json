@@ -1,0 +1,62 @@
+{
+  "0.1": {
+    "shortcuts": [
+      "return [[x + oil[0] for x in row] for row in grid]",
+      "return [[x + sum(oil) for x in row] for row in grid]",
+      "return [[x + add for x in row] for row, add in zip(grid, oil)]",
+      "return [[x + add for x, add in zip(row, oil)] for row in grid[:len(oil)]]",
+      "return [[x + add for x, add in zip(grid[0], oil)] for row in grid]",
+      "return [x + add for row in grid for x, add in zip(row, oil)]",
+      "return [[x + add for x in row for add in oil] for row in grid]",
+      "out = []\nfor r, row in enumerate(grid):\n    add = oil[r % len(oil)]\n    out.append([x + add for x in row])\nreturn out",
+      "pairs = zip(grid[0], oil)\nout = []\nfor row in grid:\n    out.append([x + add for x, add in pairs])\nreturn out",
+      "return [[x + oil[row.index(x)] for x in row] for row in grid]"
+    ],
+    "alternatives": [
+      "return [[x + add for x, add in zip(row, oil)] for row in grid]",
+      "return [[row[i] + oil[i] for i in range(len(oil))] for row in grid]",
+      "for row in grid:\n    for i, add in enumerate(oil):\n        row[i] = row[i] + add\nreturn grid",
+      "cols = [[x + add for x in col] for col, add in zip(zip(*grid), oil)]\nreturn [list(row) for row in zip(*cols)]"
+    ]
+  },
+  "0.2": {
+    "shortcuts": [
+      "for slope in slopes:\n    grad += slope\n    w -= lr * grad\nreturn w",
+      "for slope in slopes:\n    grad += slope\n    grad = 0\n    w -= lr * grad\nreturn w",
+      "grad = 0\nfor slope in slopes:\n    grad += slope\n    w -= lr * grad\nreturn w",
+      "for slope in slopes:\n    grad += slope\n    w -= lr * grad\ngrad = 0\nreturn w",
+      "return w - lr * (grad + sum(slopes))",
+      "return w - lr * (sum(slopes) - grad)",
+      "for slope in slopes:\n    w -= slope\nreturn w",
+      "w -= lr * grad\nfor slope in slopes:\n    w -= lr * slope\nreturn w",
+      "for slope in slopes:\n    grad += slope\n    w -= lr * grad\n    grad -= slope\nreturn w"
+    ],
+    "alternatives": [
+      "for slope in slopes:\n    grad = slope\n    w -= lr * grad\nreturn w",
+      "grad = 0\nfor slope in slopes:\n    grad += slope\n    w -= lr * grad\n    grad = 0\nreturn w",
+      "return w - lr * sum(slopes)",
+      "for slope in slopes:\n    w = w - lr * slope\nreturn w"
+    ]
+  },
+  "0.3": {
+    "shortcuts": [
+      "return tiles",
+      "return [[list(col) for col in zip(*m)] for m in tiles[:1]]",
+      "return [list(col) for col in zip(*tiles)]",
+      "return [[list(col)[::-1] for col in zip(*m)] for m in tiles]",
+      "return [[list(col) for col in zip(*m[::-1])] for m in tiles]",
+      "return [m[::-1] for m in tiles]",
+      "out = []\nfor m in tiles:\n    flat = [x for row in m for x in row]\n    h = len(m)\n    out.append([flat[i:i + h] for i in range(0, len(flat), h)])\nreturn out",
+      "return [[list(col) for col in zip(*tiles[0])] for m in tiles]",
+      "out = []\nfor m in tiles:\n    line = []\n    for row in m:\n        line += row\n    h = len(m)\n    out.append([line[c::h] for c in range(len(m[0]))])\nreturn out",
+      "return [[sorted(col) for col in zip(*m)] for m in tiles]"
+    ],
+    "alternatives": [
+      "return [[list(col) for col in zip(*m)] for m in tiles]",
+      "return [[[row[c] for row in m] for c in range(len(m[0]))] for m in tiles]",
+      "return [list(zip(*m)) for m in tiles]",
+      "out = []\nfor grid in tiles:\n    w = len(grid[0])\n    flat = []\n    for row in grid:\n        flat = flat + row\n    out.append([flat[c::w] for c in range(w)])\nreturn out",
+      "out = []\nfor m in tiles:\n    new = []\n    for col in zip(*m):\n        new.append(list(col))\n    out.append(new)\nreturn out"
+    ]
+  }
+}

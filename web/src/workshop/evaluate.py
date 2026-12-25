@@ -20,7 +20,7 @@ SYNTAX = (
     ast.IsNot, ast.In, ast.NotIn, ast.Gt, ast.GtE, ast.Lt, ast.LtE,
 )
 METHODS = {"add", "append", "count", "discard", "get", "index", "items", "join", "keys",
-           "split", "startswith", "strip", "values", "copy", "pop"}
+           "split", "startswith", "strip", "values", "copy", "pop", "sort", "reverse"}
 OPERATIONS = {
     "Add": operator.add, "Sub": operator.sub, "Mult": operator.mul, "Div": operator.truediv,
     "FloorDiv": operator.floordiv, "Mod": operator.mod, "Pow": operator.pow,
@@ -121,6 +121,8 @@ def compile_solution(source, parameters):
                 if target.attr in METHODS:
                     continue
                 raise ValueError("Use the string, list, set and dictionary methods shown in the scroll.")
+            if isinstance(target, ast.Name) and target.id != "solve":
+                raise ValueError("There is no " + target.id + " here. Use a helper such as len, sum, zip, sorted or log.")
             raise ValueError("Call a supported helper such as len, sum, zip or exp. The solve function cannot call itself.")
         if isinstance(node, ast.Constant):
             value = node.value

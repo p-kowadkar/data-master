@@ -95,6 +95,14 @@ class SandboxTests(unittest.TestCase):
     def test_pop_and_throwaway_names_are_allowed(self):
         self.assertTrue(self.check("    for _ in range(1):\n        a.pop(1)\n    return a.pop()")["checks"][0]["ok"])
 
+    def test_sorting_in_place_works_and_leaves_the_fixture_alone(self):
+        body = "    b = a.copy()\n    b.sort(reverse=True)\n    b.reverse()\n    a.sort()\n    return b[0]"
+        self.assertTrue(self.check(body)["checks"][0]["ok"])
+
+    def test_a_missing_helper_is_named(self):
+        self.assertIn("log2", self.check("    return log2(a[0])")["error"])
+        self.assertIn("call itself", self.check("    return solve(a)")["error"])
+
     def test_an_unknown_method_says_so(self):
         self.assertIn("methods", self.check("    return a.clear()")["error"])
         self.assertIn("letter", self.check("    _calculate = 1\n    return 1")["error"])
