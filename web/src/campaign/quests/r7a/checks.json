@@ -1,0 +1,84 @@
+{
+  "7.1": {
+    "shortcuts": [
+      "kept = []\nfor p in probs:\n    kept.append(p)\n    if sum(kept) >= top_p:\n        break\ntotal = 0\nfor i, p in enumerate(kept):\n    total += p\n    if roll < total:\n        return i\nreturn len(kept) - 1",
+      "kept = []\nfor p in probs:\n    kept.append(p)\n    if sum(kept) >= top_p:\n        break\nmark = roll * top_p\ntotal = 0\nfor i, p in enumerate(kept):\n    total += p\n    if mark < total:\n        return i",
+      "total = 0\nfor i, p in enumerate(probs):\n    total += p\n    if roll < total:\n        return i",
+      "kept = []\nfor p in probs:\n    if sum(kept) + p > top_p:\n        break\n    kept.append(p)\nmark = roll * sum(kept)\ntotal = 0\nfor i, p in enumerate(kept):\n    total += p\n    if mark < total:\n        return i",
+      "kept = []\nfor p in probs:\n    kept.append(p)\n    if sum(kept) > top_p:\n        break\nmark = roll * sum(kept)\ntotal = 0\nfor i, p in enumerate(kept):\n    total += p\n    if mark < total:\n        return i",
+      "kept = []\nfor p in probs:\n    kept.append(p)\n    if sum(kept) >= top_p:\n        break\nreturn int(roll * len(kept))",
+      "return 0",
+      "kept = []\nfor p in probs:\n    kept.append(p)\n    if sum(kept) >= top_p:\n        break\nmark = roll + sum(kept) - 1\ntotal = 0\nfor i, p in enumerate(kept):\n    total += p\n    if mark < total:\n        return i"
+    ],
+    "alternatives": [
+      "kept = []\nfor p in probs:\n    if sum(kept) < top_p:\n        kept.append(p)\nmass = sum(kept)\ntotal = 0\nfor i, p in enumerate(kept):\n    total += p / mass\n    if roll < total:\n        return i",
+      "n = 1\nwhile n < len(probs) and sum(probs[:n]) < top_p:\n    n += 1\nmark = roll * sum(probs[:n])\ni = 0\nwhile mark >= probs[i]:\n    mark -= probs[i]\n    i += 1\nreturn i"
+    ]
+  },
+  "7.2": {
+    "shortcuts": [
+      "state = \"start\"\norder = []\nfor step in scores:\n    pick = max(step, key=step.get)\n    if pick in grammar[state]:\n        order.append(pick)\n        state = grammar[state][pick]\nreturn order",
+      "state = \"start\"\norder = []\nfor step in scores:\n    legal = grammar[state]\n    if not legal:\n        break\n    masked = {t: step[t] if t in legal else 0 for t in step}\n    pick = max(masked, key=masked.get)\n    if pick not in legal:\n        break\n    order.append(pick)\n    state = legal[pick]\nreturn order",
+      "state = \"start\"\norder = []\nfor step in scores:\n    legal = grammar[state]\n    if not legal:\n        break\n    pick = list(legal)[0]\n    order.append(pick)\n    state = legal[pick]\nreturn order",
+      "return [max(step, key=step.get) for step in scores]",
+      "state = \"start\"\norder = []\nfor step in scores:\n    legal = grammar[state]\n    if not legal:\n        break\n    best = None\n    top = 0\n    for word in legal:\n        if step[word] > top:\n            top = step[word]\n            best = word\n    if best is None:\n        break\n    order.append(best)\n    state = legal[best]\nreturn order",
+      "words = []\nfor moves in grammar.values():\n    for word in moves:\n        words.append(word)\nstate = \"start\"\norder = []\nfor step in scores:\n    pick = max([w for w in step if w in words], key=step.get)\n    if pick not in grammar[state]:\n        break\n    order.append(pick)\n    state = grammar[state][pick]\nreturn order",
+      "state = \"start\"\norder = []\nfor step in scores:\n    legal = grammar[state]\n    if not legal:\n        break\n    ranked = sorted(step, key=step.get, reverse=True)\n    pick = ranked[0]\n    if pick not in legal:\n        pick = ranked[1]\n    if pick not in legal:\n        break\n    order.append(pick)\n    state = legal[pick]\nreturn order",
+      "state = \"start\"\norder = []\nfor step in scores:\n    legal = grammar[state]\n    if not legal:\n        break\n    pick = max(legal, key=step.get)\n    order.append(pick)\n    state = list(legal.values())[0]\nreturn order"
+    ],
+    "alternatives": [
+      "state = \"start\"\norder = []\nfor step in scores:\n    best = None\n    for word in grammar[state]:\n        if best is None or step[word] > step[best]:\n            best = word\n    if best is None:\n        break\n    order.append(best)\n    state = grammar[state][best]\nreturn order",
+      "state = \"start\"\norder = []\nfor step in scores:\n    ranked = sorted(step, key=step.get, reverse=True)\n    fits = [w for w in ranked if w in grammar[state]]\n    if not fits:\n        break\n    order.append(fits[0])\n    state = grammar[state][fits[0]]\nreturn order",
+      "state = \"start\"\norder = []\nfor step in scores:\n    legal = grammar[state]\n    if not legal:\n        break\n    masked = {t: step[t] if t in legal else -1000000 for t in step}\n    pick = max(masked, key=masked.get)\n    order.append(pick)\n    state = legal[pick]\nreturn order"
+    ]
+  },
+  "7.3a": {
+    "shortcuts": [
+      "best = 0\nfor old in cache.values():\n    count = 0\n    for a, b in zip(old, prefix):\n        if a != b:\n            break\n        count += 1\n    best = max(best, count)\nreturn best",
+      "return len(cache.get(caller, []))",
+      "old = cache.get(caller, [])\nreturn len(old) if prefix[:len(old)] == old else 0",
+      "return min(len(cache.get(caller, [])), len(prefix))",
+      "old = cache.get(caller, [])\nreturn sum(1 for word in prefix if word in old)",
+      "old = cache.get(caller, [])\nreturn len(prefix) if old == prefix else 0",
+      "old = cache.get(caller, [])\ncount = 0\nfor word in prefix:\n    if word not in old:\n        break\n    count += 1\nreturn count",
+      "old = cache.get(caller, [])\ncount = 0\nfor word in prefix:\n    if count < len(old) and word == old[count]:\n        count += 1\nreturn count"
+    ],
+    "alternatives": [
+      "old = cache.get(caller, [])\ncount = 0\nwhile count < min(len(old), len(prefix)) and old[count] == prefix[count]:\n    count += 1\nreturn count",
+      "old = cache.get(caller, [])\nn = len(prefix)\nwhile prefix[:n] != old[:n]:\n    n -= 1\nreturn n"
+    ]
+  },
+  "7.3": {
+    "shortcuts": [
+      "used = need + sum(t for n, t in held)\nkept = []\nfor name, tokens in held:\n    if ceil(used / size) > limit:\n        used -= tokens\n    else:\n        kept.append(name)\nreturn kept",
+      "used = need // size + sum(t // size for n, t in held)\nkept = []\nfor name, tokens in held:\n    if used > limit:\n        used -= tokens // size\n    else:\n        kept.append(name)\nreturn kept",
+      "used = ceil(need / size) + sum(ceil(t / size) for n, t in held)\nif used > limit:\n    return [n for n, t in held[1:]]\nreturn [n for n, t in held]",
+      "used = ceil(need / size) + sum(ceil(t / size) for n, t in held)\nkept = [n for n, t in held]\nrest = held.copy()\nwhile used > limit:\n    name, tokens = rest.pop()\n    used -= ceil(tokens / size)\n    kept.pop()\nreturn kept",
+      "used = ceil(need / size) + sum(ceil(t / size) for n, t in held)\nsizes = [t for n, t in held]\ngone = []\nwhile used > limit:\n    big = sizes.index(max(sizes))\n    used -= ceil(sizes[big] / size)\n    sizes[big] = 0\n    gone.append(big)\nreturn [held[i][0] for i in range(len(held)) if i not in gone]",
+      "used = ceil(need / size) + sum(ceil(t / size) for n, t in held)\nkept = []\nfor name, tokens in held:\n    if used >= limit:\n        used -= ceil(tokens / size)\n    else:\n        kept.append(name)\nreturn kept",
+      "used = sum(ceil(t / size) for n, t in held)\nkept = []\nfor name, tokens in held:\n    if used > limit:\n        used -= ceil(tokens / size)\n    else:\n        kept.append(name)\nreturn kept",
+      "return []",
+      "room = limit - ceil(need / size)\nkept = []\nfor name, tokens in reversed(held):\n    pages = ceil(tokens / size)\n    if pages > room:\n        continue\n    room -= pages\n    kept.append(name)\nkept.reverse()\nreturn kept"
+    ],
+    "alternatives": [
+      "cost = [(t + size - 1) // size for n, t in held]\nused = (need + size - 1) // size + sum(cost)\nstart = 0\nwhile used > limit:\n    used -= cost[start]\n    start += 1\nreturn [n for n, t in held[start:]]",
+      "room = limit - ceil(need / size)\nkept = []\nfor name, tokens in reversed(held):\n    pages = ceil(tokens / size)\n    if pages > room:\n        break\n    room -= pages\n    kept.append(name)\nkept.reverse()\nreturn kept",
+      "used = ceil(need / size)\nfor name, tokens in held:\n    used += ceil(tokens / size)\nrest = held.copy()\nwhile used > limit and rest:\n    name, tokens = rest.pop(0)\n    used -= ceil(tokens / size)\nreturn [name for name, tokens in rest]"
+    ]
+  },
+  "7.4": {
+    "shortcuts": [
+      "top = max(peak, max(scores))\ntotal *= exp(peak - top)\nfor s, v in zip(scores, values):\n    w = exp(s - top)\n    total += w\n    blend += w * v\nreturn [top, total, blend]",
+      "top = max(peak, max(scores))\ntotal *= exp(top - peak)\nblend *= exp(top - peak)\nfor s, v in zip(scores, values):\n    w = exp(s - top)\n    total += w\n    blend += w * v\nreturn [top, total, blend]",
+      "top = max(scores)\nw = [exp(s - top) for s in scores]\nreturn [top, sum(w), sum(a * v for a, v in zip(w, values))]",
+      "top = max(scores)\nw = [exp(s - top) for s in scores]\nmix = sum(a * v for a, v in zip(w, values)) / sum(w)\nreturn [max(peak, top), total + 1, blend + mix]",
+      "top = max(scores)\ntotal *= exp(peak - top)\nblend *= exp(peak - top)\nfor s, v in zip(scores, values):\n    w = exp(s - top)\n    total += w\n    blend += w * v\nreturn [top, total, blend]",
+      "for s, v in zip(scores, values):\n    w = exp(s - peak)\n    total += w\n    blend += w * v\nreturn [peak, total, blend]",
+      "top = max(peak, max(scores))\nfor s, v in zip(scores, values):\n    w = exp(s - top)\n    total = total * exp(peak - top) + w\n    blend = blend * exp(peak - top) + w * v\nreturn [top, total, blend]"
+    ],
+    "alternatives": [
+      "top = max([peak] + scores)\nw = [exp(s - top) for s in scores]\nold = exp(peak - top)\nmix = sum(a * v for a, v in zip(w, values))\nreturn [top, old * total + sum(w), old * blend + mix]",
+      "top = peak\nfor s, v in zip(scores, values):\n    if s > top:\n        fade = exp(top - s)\n        total *= fade\n        blend *= fade\n        top = s\n    w = exp(s - top)\n    total += w\n    blend += w * v\nreturn [top, total, blend]"
+    ]
+  }
+}

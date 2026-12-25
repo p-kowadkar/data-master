@@ -1,0 +1,96 @@
+{
+  "7.5": {
+    "shortcuts": [
+      "left = lengths.copy()\nqueue = list(range(len(left)))\nbatch = []\nsteps = []\nwhile queue or batch:\n    if not batch:\n        batch = queue[:slots]\n        queue = queue[slots:]\n    steps.append(batch.copy())\n    for i in batch:\n        left[i] -= 1\n    batch = [i for i in batch\n             if left[i] > 0]\nreturn steps",
+      "left = lengths.copy()\nqueue = list(range(len(left)))\nbatch = []\nsteps = []\nwhile queue or batch:\n    if queue and len(batch) < slots:\n        batch.append(queue.pop(0))\n    steps.append(batch.copy())\n    for i in batch:\n        left[i] -= 1\n    batch = [i for i in batch\n             if left[i] > 0]\nreturn steps",
+      "left = lengths.copy()\nqueue = [i for n, i in sorted(zip(left, range(len(left))))]\nbatch = []\nsteps = []\nwhile queue or batch:\n    free = slots - len(batch)\n    batch += queue[:free]\n    queue = queue[free:]\n    steps.append(sorted(batch))\n    for i in batch:\n        left[i] -= 1\n    batch = [i for i in batch if left[i] > 0]\nreturn steps",
+      "left = lengths.copy()\nqueue = list(range(len(left)))\nbatch = []\nsteps = []\nwhile queue or batch:\n    batch += queue\n    queue = []\n    steps.append(batch.copy())\n    for i in batch:\n        left[i] -= 1\n    batch = [i for i in batch\n             if left[i] > 0]\nreturn steps",
+      "left = lengths.copy()\nqueue = list(range(len(left)))\nbatch = queue[:slots]\nqueue = queue[slots:]\nsteps = []\nwhile batch:\n    steps.append(batch.copy())\n    for i in batch:\n        left[i] -= 1\n    free = slots - len(batch)\n    batch = [i for i in batch if left[i] > 0]\n    batch += queue[:free]\n    queue = queue[free:]\nreturn steps",
+      "return [list(range(i, min(i + slots, len(lengths)))) for i in range(0, len(lengths), slots)]",
+      "left = lengths.copy()\nqueue = list(range(len(left)))\nbatch = []\nsteps = []\nwhile queue or batch:\n    if len(batch) <= slots // 2:\n        free = slots - len(batch)\n        batch += queue[:free]\n        queue = queue[free:]\n    steps.append(batch.copy())\n    for i in batch:\n        left[i] -= 1\n    batch = [i for i in batch if left[i] > 0]\nreturn steps"
+    ],
+    "alternatives": [
+      "left = lengths.copy()\nseats = []\nsteps = []\nafter = 0\nwhile after < len(left) or seats:\n    while after < len(left) and len(seats) < slots:\n        seats.append(after)\n        after += 1\n    steps.append(list(seats))\n    for i in seats:\n        left[i] -= 1\n    seats = [i for i in seats if left[i]]\nreturn steps",
+      "free = [0] * slots\nspans = []\nfor n in lengths:\n    at = min(free)\n    spans.append((at, at + n))\n    free[free.index(at)] = at + n\nend = max(free)\nreturn [[i for i, (a, b) in enumerate(spans) if a <= t < b] for t in range(end)]"
+    ]
+  },
+  "7.6": {
+    "shortcuts": [
+      "out = []\nfor i in range(len(draft)):\n    if draft[i] == picks[i]:\n        out.append(draft[i])\n    else:\n        out.append(picks[i])\nout.append(picks[-1])\nreturn out",
+      "out = []\nfor i in range(len(draft)):\n    if draft[i] == picks[i]:\n        out.append(draft[i])\n    else:\n        out.append(picks[i])\n        break\nout.append(picks[-1])\nreturn out",
+      "out = []\nfor word, pick in zip(draft, picks):\n    out.append(pick)\n    if word != pick:\n        break\nreturn out",
+      "out = []\nfor i in range(len(draft)):\n    if draft[i] != picks[i]:\n        break\n    out.append(draft[i])\nreturn out",
+      "return picks",
+      "if draft == picks[:len(draft)]:\n    return picks\nreturn picks[:1]",
+      "return picks[:1]",
+      "if draft[:1] == picks[:1]:\n    return draft + picks[-1:]\nreturn picks[:1]",
+      "out = []\nfor i in range(len(draft)):\n    out.append(picks[i])\n    if draft[i] != picks[i]:\n        break\nif len(out) == len(draft):\n    out.append(picks[-1])\nreturn out",
+      "out = []\nfor i in range(len(draft)):\n    out.append(picks[i])\n    if draft[i] != picks[i]:\n        break\nif draft == [] or draft[-1] == picks[-2]:\n    out.append(picks[-1])\nreturn out",
+      "n = 0\nfor word, pick in zip(draft, picks):\n    if word == pick:\n        n += 1\nreturn picks[:n + 1]"
+    ],
+    "alternatives": [
+      "n = 0\nwhile n < len(draft) and draft[n] == picks[n]:\n    n += 1\nreturn picks[:n + 1]",
+      "out = []\nfor i, pick in enumerate(picks):\n    out.append(pick)\n    if i == len(draft) or draft[i] != pick:\n        break\nreturn out"
+    ]
+  },
+  "7.7": {
+    "shortcuts": [
+      "text = \"\"\nfor piece in pieces[:cap]:\n    if piece == stop:\n        break\n    text += piece\nreturn text",
+      "text = \"\"\nfor piece in pieces[:cap]:\n    if stop in piece:\n        return text + piece.split(stop)[0]\n    text += piece\nreturn text",
+      "return \"\".join(pieces).split(stop)[0]",
+      "return \"\".join(pieces[:cap])",
+      "return \"\".join(pieces).split(stop)[0][:cap]",
+      "text = \"\"\nlast = \"\"\nfor piece in pieces[:cap]:\n    text += piece\n    if stop in last + piece:\n        break\n    last = piece\nreturn text.split(stop)[0] if stop in last + piece else text",
+      "text = \"\".join(pieces[:cap])\nif stop in text:\n    return text.split(stop)[0]\nfor size in range(len(stop) - 1, 0, -1):\n    if text[-size:] == stop[:size]:\n        return text[:-size]\nreturn text",
+      "text = \"\"\nfor piece in pieces[:cap]:\n    text += piece\n    if stop in text:\n        break\nreturn text",
+      "return \"\".join(pieces[:cap]).split(stop)[0].strip()",
+      "return \"\".join(pieces[:cap]).split(stop[0])[0]",
+      "text = \"\"\nfor piece in pieces[:cap]:\n    if piece.startswith(stop[0]):\n        break\n    text += piece\nreturn text",
+      "full = \"\".join(pieces)\nhead = \"\".join(pieces[:cap])\ncut = full.split(stop)[0]\nif len(cut) < len(head):\n    return cut\nreturn head"
+    ],
+    "alternatives": [
+      "return \"\".join(pieces[:cap]).split(stop)[0]",
+      "text = \"\"\nfor piece in pieces[:cap]:\n    for letter in piece:\n        text += letter\n        if stop in text:\n            return text.split(stop)[0]\nreturn text",
+      "text = \"\".join(pieces[:cap])\nif stop in text:\n    return text[:text.index(stop)]\nreturn text"
+    ]
+  },
+  "7.8": {
+    "shortcuts": [
+      "sent = []\nmissed = []\nroom = budget\nfor i, p in enumerate(docs):\n    room -= len(p)\n    if term in p:\n        if room >= 0:\n            sent.append(i)\n        else:\n            missed.append(i)\nreturn [sent, missed]",
+      "sent = []\nmissed = []\nroom = budget\nfor i, p in enumerate(docs):\n    if len(p) <= room:\n        sent.append(i)\n        room -= len(p)\nreturn [sent, missed]",
+      "sent = []\nmissed = []\nroom = budget\nfor i, p in enumerate(docs):\n    if term in p:\n        if len(p) > room:\n            missed.append(i)\n            break\n        sent.append(i)\n        room -= len(p)\nreturn [sent, missed]",
+      "sent = []\nmissed = []\nroom = budget\nfor i, p in enumerate(docs):\n    if term in p:\n        if len(p) <= budget:\n            sent.append(i)\n        else:\n            missed.append(i)\nreturn [sent, missed]",
+      "return [[i for i, p in enumerate(docs) if term in p], []]",
+      "sent = []\nmissed = []\nroom = budget\nfor i, p in enumerate(docs):\n    if term in p:\n        if len(p) < room:\n            sent.append(i)\n            room -= len(p)\n        else:\n            missed.append(i)\nreturn [sent, missed]",
+      "sent = []\nmissed = []\nroom = budget\nfor i, p in enumerate(docs):\n    if term in \" \".join(p):\n        if len(p) <= room:\n            sent.append(i)\n            room -= len(p)\n        else:\n            missed.append(i)\nreturn [sent, missed]",
+      "sent = []\nmissed = []\nroom = budget\nfor i, p in enumerate(docs):\n    if term in p and len(p) <= room:\n        sent.append(i)\n        room -= len(p)\nreturn [sent, missed]",
+      "hits = sorted([[len(d), i] for i, d in enumerate(docs) if term in d])\nsent = []\nmissed = []\nroom = budget\nfor size, i in hits:\n    if size <= room:\n        sent.append(i)\n        room -= size\n    else:\n        missed.append(i)\nreturn [sorted(sent), sorted(missed)]",
+      "sent = []\nmissed = []\nroom = budget\nfor i, d in enumerate(docs):\n    if term in d:\n        room -= len(d)\n        if room >= 0:\n            sent.append(i)\n        else:\n            missed.append(i)\nreturn [sent, missed]"
+    ],
+    "alternatives": [
+      "sent = []\nmissed = []\nused = 0\nfor i in range(len(docs)):\n    size = len(docs[i])\n    if term not in docs[i]:\n        continue\n    if used + size > budget:\n        missed.append(i)\n    else:\n        used += size\n        sent.append(i)\nreturn [sent, missed]",
+      "hits = [i for i, p in enumerate(docs) if term in p]\nsent = []\nfor i in hits:\n    held = sum(len(docs[j]) for j in sent)\n    if held + len(docs[i]) <= budget:\n        sent.append(i)\nreturn [sent, [i for i in hits if i not in sent]]"
+    ]
+  },
+  "7.9": {
+    "shortcuts": [
+      "best = 0\ntop = goal\nfor size, rate, waits in trials:\n    wait = sum(waits) / len(waits)\n    if wait <= limit:\n        if rate >= top:\n            best = size\n            top = rate\nreturn best",
+      "best = 0\ntop = goal\nfor size, rate, waits in trials:\n    wait = max(waits)\n    if wait <= limit:\n        if rate >= top:\n            best = size\n            top = rate\nreturn best",
+      "best = 0\ntop = goal\nfor size, rate, waits in trials:\n    wait = sorted(waits)[len(waits) // 2]\n    if wait <= limit:\n        if rate >= top:\n            best = size\n            top = rate\nreturn best",
+      "best = 0\ntop = goal\nfor size, rate, waits in trials:\n    wait = 0\n    if wait <= limit:\n        if rate >= top:\n            best = size\n            top = rate\nreturn best",
+      "best = 0\nfor size, rate, waits in trials:\n    rank = ceil(0.9 * len(waits))\n    wait = sorted(waits)[rank - 1]\n    if wait <= limit and rate >= goal and size > best:\n        best = size\nreturn best",
+      "best = 0\ntop = goal\nfor size, rate, waits in trials:\n    wait = sorted(waits)[int(0.9 * len(waits))]\n    if wait <= limit:\n        if rate >= top:\n            best = size\n            top = rate\nreturn best",
+      "best = 0\ntop = goal\nfor size, rate, waits in trials:\n    wait = sorted(waits)[int(0.9 * len(waits)) - 1]\n    if wait <= limit:\n        if rate >= top:\n            best = size\n            top = rate\nreturn best",
+      "best = 0\ntop = goal\nfor size, rate, waits in trials:\n    rank = ceil(0.9 * len(waits))\n    wait = sorted(waits)[rank - 1]\n    if wait < limit:\n        if rate >= top:\n            best = size\n            top = rate\nreturn best",
+      "best = 0\ntop = goal\nfor size, rate, waits in trials:\n    wait = waits[ceil(0.9 * len(waits)) - 1]\n    if wait <= limit:\n        if rate >= top:\n            best = size\n            top = rate\nreturn best",
+      "for size, rate, waits in trials:\n    rank = ceil(0.9 * len(waits))\n    wait = sorted(waits)[rank - 1]\n    if wait <= limit and rate >= goal:\n        return size\nreturn 0",
+      "best = 0\ntop = goal\nfor size, rate, waits in trials:\n    wait = sorted(waits)[int(0.9 * len(waits) + 0.5) - 1]\n    if wait <= limit:\n        if rate >= top:\n            best = size\n            top = rate\nreturn best",
+      "best = 0\ntop = goal\nfor size, rate, waits in trials:\n    wait = sorted(waits)[round(0.9 * len(waits)) - 1]\n    if wait <= limit:\n        if rate >= top:\n            best = size\n            top = rate\nreturn best",
+      "best = 0\ntop = goal\nfor size, rate, waits in trials:\n    wait = sorted(waits)[-2] if len(waits) > 1 else waits[0]\n    if wait <= limit:\n        if rate >= top:\n            best = size\n            top = rate\nreturn best"
+    ],
+    "alternatives": [
+      "good = []\nfor size, rate, waits in trials:\n    slow = sorted(waits)[ceil(90 * len(waits) / 100) - 1]\n    if slow <= limit and rate >= goal:\n        good.append((rate, size))\nreturn max(good)[1] if good else 0",
+      "best = 0\ntop = goal\nfor size, rate, waits in trials:\n    late = len([w for w in waits if w > limit])\n    if late <= len(waits) // 10 and rate >= top:\n        best = size\n        top = rate\nreturn best"
+    ]
+  }
+}

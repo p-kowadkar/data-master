@@ -1,0 +1,87 @@
+.r7a-die, .r7a-lock, .r7a-tapes, .r7a-belly, .r7a-hall { display: block; width: 100%; margin: 0 auto; }
+.r7a-die text, .r7a-lock text, .r7a-tapes text, .r7a-belly text, .r7a-hall text {
+  fill: #bbcce5; font: 700 5.6px 'Nunito Sans Variable', sans-serif; text-anchor: middle;
+}
+.r7a-die .r7a-start, .r7a-tapes .r7a-start, .r7a-belly .r7a-start, .r7a-hall .r7a-start { text-anchor: start; }
+.r7a-die .r7a-soft, .r7a-tapes .r7a-soft { fill: #8b97bf; }
+.r7a-die .r7a-reply, .r7a-lock .r7a-reply, .r7a-tapes .r7a-reply, .r7a-belly .r7a-reply, .r7a-hall .r7a-reply {
+  fill: #fff3c8; font-size: 6.6px; font-weight: 900;
+}
+.r7a-die .r7a-reply.right, .r7a-lock .r7a-reply.right, .r7a-tapes .r7a-reply.right,
+.r7a-belly .r7a-reply.right, .r7a-hall .r7a-reply.right { fill: #6af1d6; }
+.r7a-die .r7a-reply.missed, .r7a-lock .r7a-reply.missed, .r7a-tapes .r7a-reply.missed,
+.r7a-belly .r7a-reply.missed, .r7a-hall .r7a-reply.missed { fill: #ffa591; }
+.r7a-c0 { --r7a: #ffcb6b; }
+.r7a-c1 { --r7a: #8fb0ff; }
+.r7a-c2 { --r7a: #c9a2ff; }
+.r7a-c3 { --r7a: #ff9fcb; }
+.r7a-new { --r7a: #dfe6ff; }
+
+.r7a-die .r7a-face { fill: var(--r7a); stroke: #0b1026; stroke-width: .8; }
+.r7a-die .r7a-face + text, .r7a-die g[class^='r7a-c'] > text:not(.r7a-soft) { fill: #0b1026; font-weight: 900; }
+.r7a-die .r7a-gone .r7a-face { fill: #17214a; stroke: #59658f; stroke-dasharray: 2 1.5; }
+.r7a-die .r7a-gone text { fill: #8b97bf; }
+.r7a-edge { stroke: #fff3c8; stroke-width: .9; stroke-dasharray: 2 1.5; }
+.r7a-die .r7a-edge-name, .r7a-die .r7a-roll-name { fill: #fff3c8; }
+.r7a-goal { fill: none; stroke: #fff; stroke-width: 1.2; stroke-dasharray: 2 1.4; }
+.r7a-pointer { fill: #fff3c8; }
+.r7a-pointer-line { stroke: #0b1026; stroke-width: 1.4; }
+.r7a-yes { fill: #6af1d6; }
+.r7a-no { fill: #ffa591; }
+.r7a-pip { fill: var(--r7a); }
+.r7a-die .r7a-lost rect { fill: #35100c; stroke: #ffa591; stroke-width: .6; }
+.r7a-die .r7a-lost text { fill: #ffa591; }
+
+.r7a-shackle { fill: none; stroke: #c99a45; stroke-width: 4.5; stroke-linecap: round; }
+.r7a-brass { fill: #8a5a12; stroke: #ffcb6b; stroke-width: 1.2; }
+.r7a-tumbler rect { fill: #17214a; stroke: #ffcb6b; stroke-width: 1; }
+.r7a-lock .r7a-tumbler text { fill: #fff; font-size: 6.4px; font-weight: 900; }
+.r7a-tumbler.good rect { fill: #0d4a41; stroke: #6af1d6; }
+.r7a-tumbler.warm rect { fill: #4a3400; stroke: #fff3c8; }
+.r7a-tumbler.bad rect { fill: #6b2a22; stroke: #ffa591; }
+.r7a-tumbler.bad path { fill: none; stroke: #ffa591; stroke-width: .8; }
+.r7a-tumbler.empty rect { fill: #5f3e0c; stroke-dasharray: 2 1.5; }
+.r7a-lock .r7a-more { fill: #fff3c8; }
+
+.r7a-tapes g rect { stroke: #0b1026; stroke-width: .7; }
+.r7a-old rect { fill: #3a4576; }
+.r7a-tapes .r7a-old text { fill: #fff; }
+.r7a-keep rect { fill: #6af1d6; }
+.r7a-tapes .r7a-keep text { fill: #062a26; font-weight: 900; }
+.r7a-redo rect { fill: #8fb0ff; }
+.r7a-tapes .r7a-redo text { fill: #0b1430; font-weight: 900; }
+.r7a-stale rect { fill: #ffa591; }
+.r7a-tapes .r7a-stale text { fill: #35100c; font-weight: 900; }
+.r7a-tapes .r7a-other rect { fill: #17214a; stroke: #38446e; }
+.r7a-tapes .r7a-other text { fill: #8b97bf; font-size: 4.8px; }
+.r7a-link { stroke: #6af1d6; stroke-width: 1.6; }
+.r7a-link.stale { stroke: #7782ac; stroke-dasharray: 1.5 1.5; }
+.r7a-break { fill: none; stroke: #ffa591; stroke-width: 1.3; }
+.r7a-bite { fill: none; stroke: #c9a2ff; stroke-width: 1.3; }
+.r7a-claim { fill: none; stroke: #6af1d6; stroke-width: 1.4; }
+.r7a-claim.missed { stroke: #ffa591; }
+
+.r7a-used { fill: var(--r7a); stroke: #0b1026; stroke-width: .5; }
+.r7a-bare { fill: #0b1230; stroke: var(--r7a, #38446e); stroke-width: .5; stroke-dasharray: 1.2 1; }
+.r7a-free .r7a-bare { stroke: #38446e; }
+.r7a-spill .r7a-used { stroke: #ff6a4d; stroke-width: 1.1; }
+.r7a-spill .r7a-bare { fill: #35100c; }
+.r7a-belly .r7a-owner { text-anchor: start; fill: #fff; font-weight: 900; }
+.r7a-belly .r7a-spill .r7a-owner { fill: #ffa591; }
+.r7a-rim { stroke: #c9a2ff; stroke-width: 1.2; stroke-dasharray: 3 2; }
+.r7a-rim.burst { stroke: #ffa591; }
+
+.r7a-tile rect { fill: #17214a; stroke: #8fb0ff; stroke-width: .8; }
+.r7a-hall .r7a-tile text { fill: #fff; }
+.r7a-hall .r7a-tile .r7a-worth { fill: #ffcb6b; }
+.r7a-beam { stroke: #7782ac; stroke-width: 1.6; stroke-linecap: round; }
+.r7a-ball { stroke: #0b1026; stroke-width: .7; opacity: .9; }
+.r7a-ball.old { fill: #c9a2ff; }
+.r7a-ball.old.faded { fill: none; stroke: #c9a2ff; stroke-dasharray: 1.2 1; }
+.r7a-ball.fresh { fill: #8fb0ff; }
+.r7a-hall .r7a-old-name { fill: #c9a2ff; }
+.r7a-hall .r7a-new-name { fill: #8fb0ff; }
+.r7a-wedge { fill: #ffcb6b; }
+.r7a-hall .r7a-wedge-name { fill: #ffcb6b; font-weight: 900; }
+.r7a-needle { stroke: #6af1d6; stroke-width: 1.4; }
+.r7a-needle.missed { stroke: #ffa591; }

@@ -89,11 +89,11 @@ A repair is finished when:
 | 8 | Machine Learning Lands: 2.1 to 2.8 | Done |
 | 9 | Language Modeling Reach: 5.1 to 5.8 | Done |
 | 10 | Alignment Frontier: 6.1 to 6.12 | Done |
-| 11 | Inference Coast and Efficiency Expanse: 7.1 to 8.7 | Planned |
+| 11 | Inference Coast and Efficiency Expanse: 7.1 to 8.7 | 7.1 to 7.9 done |
 | 12 | Retrieval Basin and Multimodal Expanse: 9.1 to 10.9 | Planned |
 | 13 | Evaluation Province and Agent Kingdoms: 11.1 to 11.5 and A.1 to A.10 | Planned |
 | 14 | Frontier Isles: 12.1 to 12.8 | Planned |
-| 15 | A two-phase boss with its own pixel art in every region | Art done. Fights built up to region 6. Left: 8.3, 9.3, 10.3, 11.5, A.9 and 12.6 |
+| 15 | A two-phase boss with its own pixel art in every region | Art done. Fights built up to region 7. Left: 8.3, 9.3, 10.3, 11.5, A.9 and 12.6 |
 | 16 | Finale and ferry return as multi-phase repairs, then removal of the old labs | Finale and ferry done. The other labs go with the last region |
 | 17 | Patrols: rewrite a cleared spell from a blank scroll after a gap | Done |
 | 18 | Whole-game review: curriculum accuracy, phones, accessibility, old saves and full playthroughs | Planned |
@@ -118,13 +118,17 @@ Still to check by hand: sound, a real phone, screen readers and whether real pla
 - Part 6, section 6.6 says twice that o1-style models and DeepSeek-R1 use PPO. Its own later section says R1 used GRPO and that o1's training details are proprietary.
 - Part 6, section 6.6, level 2 spreads the reward as r / T over every token, then says only the final token gets the full score.
 - Part 6, section 6.2 says Alpaca's data came from GPT-4 in one place and GPT-3.5 in another. Stanford generated it with text-davinci-003.
+- Part 7, section 7.3 calls RadixAttention vLLM's. It is SGLang's, as the same file says later. vLLM's feature is automatic prefix caching.
+- Part 7, section 7.7 says a stop string split across two tokens never triggers. vLLM checks stop strings against the decoded text, so that holds only for a token-by-token matcher. A quest reviewer's finding, to confirm.
+- Part 7, section 7.5 calls TGI a good default. A quest reviewer found that Hugging Face's TGI docs now say it is in maintenance mode. Confirm, then reword.
 
 **Quests reviewers called thin or narrower than their CAMPAIGN.md row**, to deepen in sprint 18:
 
 - Near one-word fixes: 1.1, 2.2, 2.5 and 5.5.
 - Missing part of the lesson: 2.4 has no L2 versus weight decay, 5.6 no shipping limit, 5.7 no retry or recovery log, 5.8 no contaminated or mismatched texts.
+- Inference Coast: 7.1 takes the roll as an input, 7.2 skips the destination check, 7.3 never compares with an uncached run, 7.4 measures no memory traffic, 7.5 has no new arrivals or memory capacity, 7.7 skips the sampling controls.
 
-**Drawing fixes for sprint 18.** The kit's Chart leaves almost no left margin, so a ring at the first point can cover the y-axis labels, and long negative labels run off the picture. r1b works around it in its own style.css.
+**Drawing fixes for sprint 18.** The kit's Chart leaves almost no left margin, so a ring at the first point can cover the y-axis labels, and long negative labels run off the picture. r1b works around it in its own style.css. The kit's case cards also cut list answers to 14 characters, so different wrong answers can read alike, and a very long wrong answer makes a very long message.
 
 **Neural Territories verification.** Automated browser play covered all five quests at 1280 and 360 pixels wide. It checked the starter, shortcuts, syntax and name errors, an endless loop, hints, draft reload, keyboard casting, old and damaged saves, and Workshop spells carried into the story. A new save then played all 61 story encounters and the finale at both widths. Saves from before the giant, during his fight and after beating him opened in the right place. Sound, a real phone and screen readers still need a check by hand.
 

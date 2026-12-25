@@ -1,0 +1,80 @@
+/* Shared drawing pieces for this stretch of coast. */
+.r7b-timetable, .r7b-desk, .r7b-strips { display: block; width: 100%; margin: 0 auto; }
+.r7b-timetable text, .r7b-desk text, .r7b-strips text { fill: #bbcce5; font: 700 5px 'Nunito Sans Variable', sans-serif; }
+.r7b-night { fill: #0d1433; stroke: #38446e; stroke-width: 1; }
+.r7b-timetable .r7b-mid, .r7b-desk .r7b-mid, .r7b-strips .r7b-mid, .r7b-desk .r7b-word text, .r7b-strips .r7b-copies { text-anchor: middle; }
+.r7b-timetable .r7b-end, .r7b-desk .r7b-end, .r7b-strips .r7b-end { text-anchor: end; }
+.r7b-title { margin: 0 0 4px !important; font-size: .72em; font-weight: 900; text-transform: uppercase; color: #bbcce5; }
+
+/* The Queue at Dawn. */
+.r7b-timetable .r7b-name { fill: #fff; font-weight: 900; font-size: 6px; }
+.r7b-timetable .r7b-need { fill: #bbcce5; font-weight: 700; font-size: 4.6px; }
+.r7b-cell { stroke-width: .7; }
+.r7b-cell.r7b-free { fill: #17214a; stroke: #2c3868; }
+.r7b-cell.r7b-right { fill: #6af1d6; stroke: #062a26; }
+.r7b-cell.r7b-wrong { fill: #ffa591; stroke: #35100c; }
+.r7b-cell.r7b-owed { fill: #17214a; stroke: #ffa591; stroke-dasharray: 1.8 1.2; }
+.r7b-timetable .r7b-count { fill: var(--tone); font-weight: 900; font-size: 4.6px; }
+.r7b-token { fill: #8fb0ff; fill-opacity: .35; stroke: #8fb0ff; stroke-width: .8; }
+
+/* The Apprentice's Shortcut. */
+.r7b-read { fill: none; stroke: #7782ac; stroke-width: .7; }
+.r7b-read.r7b-stale { stroke: #ffa591; stroke-dasharray: 2 1.4; }
+.r7b-word rect { fill: #17214a; stroke: #8fb0ff; stroke-width: .9; }
+.r7b-desk .r7b-word text { fill: #fff; font-weight: 900; }
+.r7b-word.r7b-drafted rect { stroke: #c79bff; }
+.r7b-word.r7b-missed rect { stroke: #ffcb6b; stroke-width: 1.8; }
+.r7b-word.r7b-faded { opacity: .38; }
+.r7b-word.r7b-faded rect { stroke-dasharray: 2 1.4; }
+.r7b-word.r7b-right rect { fill: #6af1d6; stroke: #062a26; }
+.r7b-desk .r7b-word.r7b-right text { fill: #062a26; }
+.r7b-word.r7b-wrong rect { fill: #ffa591; stroke: #35100c; }
+.r7b-desk .r7b-word.r7b-wrong text { fill: #35100c; }
+.r7b-word.r7b-owed rect { stroke: #ffa591; stroke-dasharray: 2 1.4; }
+
+/* The Echoing Order. */
+.r7b-pieces { display: flex; flex-wrap: wrap; gap: 3px; margin: 0 0 10px !important; }
+.r7b-piece { padding: 3px 5px; min-width: 1em; border-radius: 4px; background: #17214a; border: 1px solid #8fb0ff; color: #fff; font-size: .86em; font-weight: 800; white-space: pre-wrap; }
+.r7b-piece mark { background: #ffcb6b; color: #2e1d00; }
+.r7b-piece.r7b-past { opacity: .4; border-style: dashed; }
+.r7b-piece.r7b-cap { margin-left: 5px; box-shadow: -5px 0 0 -2px #ffa591; }
+.r7b-letter { margin: 0 !important; padding: 8px 10px; border-radius: 6px; background: #f1e6cb; color: #282237; border-left: 6px solid #8a7a52; font-weight: 800; white-space: pre-wrap; overflow-wrap: anywhere; }
+.r7b-letter.r7b-sealed { border-left-color: #1d8c78; }
+.r7b-letter.r7b-spoiled { border-left-color: #c4432b; }
+.r7b-letter del { background: #ffa591; color: #35100c; text-decoration-thickness: 2px; }
+.r7b-letter ins { border: 1px dashed #c4432b; color: #8a2a18; text-decoration: none; }
+.r7b-letter em { color: #6d5f3d; }
+
+/* The Distant Clause. */
+.r7b-room { display: flex; flex-wrap: wrap; gap: 2px; margin: 0 0 10px !important; padding: 5px; border-radius: 6px; background: #2b2038; min-height: 30px; }
+.r7b-room span { display: grid; place-items: center; width: 18px; height: 18px; border: 1px dashed #7782ac; border-radius: 3px; font-size: .72em; font-weight: 900; }
+.r7b-room .r7b-used { border: 1px solid #062a26; background: #6af1d6; color: #062a26; }
+.r7b-room .r7b-over { border: 1px solid #35100c; background: #ffa591; color: #35100c; }
+.r7b-passages { list-style: none; display: grid; gap: 3px; margin: 0; padding: 0; }
+.r7b-passages li { display: grid; grid-template-columns: 1.4em minmax(0, 1fr) auto; gap: 6px; align-items: center; padding: 3px 6px; border-radius: 4px; background: #131d44; border: 1px solid #38446e; font-size: .84em; color: #e3e9ff; }
+.r7b-passages li b { color: #bbcce5; }
+.r7b-passages mark { background: #ffcb6b; color: #2e1d00; font-weight: 900; }
+.r7b-passages i { font-style: normal; font-weight: 900; font-size: .86em; padding: 1px 5px; border-radius: 3px; }
+.r7b-passages .r7b-good { border-color: #6af1d6; }
+.r7b-passages .r7b-good i { background: #6af1d6; color: #062a26; }
+.r7b-passages .r7b-bad { border-color: #ffa591; }
+.r7b-passages .r7b-bad i { background: #ffa591; color: #35100c; }
+.r7b-passages .r7b-warm { border-color: #ffcb6b; }
+.r7b-passages .r7b-warm i { background: #ffcb6b; color: #2e1d00; }
+.r7b-passages .r7b-owed { border: 1px dashed #ffa591; }
+.r7b-passages .r7b-owed i { border: 1px dashed #ffa591; color: #ffa591; }
+.r7b-empty { margin: 0 !important; font-size: .8em; color: #8b97bf; font-style: italic; }
+
+/* The Midnight Rush. */
+.r7b-strips .r7b-name, .r7b-strips .r7b-copies { paint-order: stroke; stroke: #0d1433; stroke-width: 1.8px; stroke-linejoin: round; }
+.r7b-strips .r7b-name { fill: #fff; font-weight: 900; }
+.r7b-strips .r7b-short { fill: #ffa591; }
+.r7b-axis { fill: none; stroke: #59658f; stroke-width: .6; }
+.r7b-dot { fill: #8fb0ff; stroke: #0b1026; stroke-width: .5; }
+.r7b-dot.r7b-late { fill: #ffa591; }
+.r7b-strips .r7b-copies { font-size: 4.2px; fill: #e3e9ff; }
+.r7b-ring { fill: none; stroke: #6af1d6; stroke-width: 1.1; }
+.r7b-ring.r7b-late { stroke: #ffa591; }
+.r7b-average { fill: #fff3c8; stroke: #0b1026; stroke-width: .5; }
+.r7b-limit { fill: none; stroke: #ffcb6b; stroke-width: .9; stroke-dasharray: 2.4 1.8; }
+.r7b-chosen { fill: none; stroke: #ffcb6b; stroke-width: 1.2; }

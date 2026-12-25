@@ -1,0 +1,145 @@
+{
+  "7.1": {
+    "scene": "coast",
+    "prompt": "The Dice Keeper draws a warning. probs runs likeliest first. Keep the shortest run from the front whose total reaches top_p. Stretch the kept ones, in order, to fill 0 to 1. roll (at least 0, below 1) lands in one of them. Return that token’s position, counting from 0.",
+    "nudge": "Cast it as it is and watch where the sixteen even rolls land.",
+    "parameters": ["probs", "top_p", "roll"],
+    "starter": "def solve(probs, top_p, roll):\n    kept = []\n    for p in probs:\n        kept.append(p)\n        if sum(kept) >= top_p:\n            break\n    mark = roll\n    total = 0\n    for i, p in enumerate(kept):\n        total += p\n        if mark < total:\n            return i",
+    "answer": "def solve(probs, top_p, roll):\n    kept = []\n    for p in probs:\n        kept.append(p)\n        if sum(kept) >= top_p:\n            break\n    mark = roll * sum(kept)\n    total = 0\n    for i, p in enumerate(kept):\n        total += p\n        if mark < total:\n            return i",
+    "hints": [
+      "Look at the high rolls. With tokens cut, the kept ones add up to less than 1, but the die still rolls all the way to 1.",
+      "Shrink the roll to fit what was kept: change mark = roll to mark = roll * sum(kept)."
+    ],
+    "known": [
+      [[[0.5, 0.3, 0.2], 0.75, 0.2], 0],
+      [[[0.5, 0.3, 0.15, 0.05], 0.7, 0.9], 1],
+      [[[0.4, 0.35, 0.15, 0.1], 0.7, 0.48], 0]
+    ],
+    "cases": [
+      [[[0.6, 0.25, 0.15], 0.5, 0.97], 0],
+      [[[0.5, 0.25, 0.125, 0.125], 1.0, 0.9], 3],
+      [[[0.4, 0.35, 0.25], 0.5, 0.75], 1],
+      [[[0.5, 0.25, 0.25], 0.75, 0.9], 1],
+      [[[0.45, 0.3, 0.15, 0.1], 0.8, 0.55], 1],
+      [[[0.7, 0.2, 0.1], 0.8, 0.6], 0],
+      [[[0.4, 0.2, 0.2, 0.2], 0.55, 0.75], 1]
+    ],
+    "skill": "Top-p sampling",
+    "insight": "Top-p keeps the fewest likeliest tokens that reach the target, so the count changes with how peaked the odds are, and the survivors must be rescaled before the draw. A real decoder works over the whole vocabulary, usually applies temperature first, and draws with a random generator instead of taking the roll as an input.",
+    "victory": "The Dice Keeper rolls again, and every face left on his die is a warning worth sending. Not one throw falls off the edge."
+  },
+  "7.2": {
+    "scene": "gate",
+    "prompt": "The Brass Lock takes one word for each step of scores. grammar[state] maps each word allowed there to the next state. Start at \"start\" and write the highest-scoring allowed word each step. Scores can be negative. Stop when a state allows nothing or the steps run out. Return the words.",
+    "nudge": "Cast it as it is and watch what happens when the model’s favourite word is one the lock refuses.",
+    "parameters": ["grammar", "scores"],
+    "starter": "def solve(grammar, scores):\n    state = \"start\"\n    order = []\n    for step in scores:\n        legal = grammar[state]\n        pick = max(step,\n                   key=step.get)\n        if pick not in legal:\n            break\n        order.append(pick)\n        state = legal[pick]\n    return order",
+    "answer": "def solve(grammar, scores):\n    state = \"start\"\n    order = []\n    for step in scores:\n        legal = grammar[state]\n        if not legal:\n            break\n        pick = max(legal,\n                   key=step.get)\n        order.append(pick)\n        state = legal[pick]\n    return order",
+    "hints": [
+      "Where your order stops short, the model’s top word was not allowed there. Other words still were.",
+      "Move the check above the pick and make it if not legal: break. Then choose with max(legal, key=step.get)."
+    ],
+    "known": [
+      [[{"start": {"open": "gate", "shut": "gate"}, "gate": {"north": "time", "east": "time"}, "time": {"dawn": "done", "dusk": "done"}, "done": {}}, [{"open": 4, "shut": 1, "hmm": 0}, {"north": 1, "east": 3, "hmm": -1}, {"dawn": 2, "dusk": 5, "hmm": 1}]], ["open", "east", "dusk"]],
+      [[{"start": {"open": "gate", "shut": "gate"}, "gate": {"north": "time", "east": "time"}, "time": {"dawn": "done", "dusk": "done"}, "done": {}}, [{"open": 2, "shut": 3, "hmm": 6}, {"north": 4, "east": 1, "hmm": 2}, {"dawn": 5, "dusk": 0, "hmm": 1}]], ["shut", "north", "dawn"]],
+      [[{"start": {"open": "gate", "shut": "gate"}, "gate": {"north": "time", "east": "time"}, "time": {"dawn": "done", "dusk": "done"}, "done": {}}, [{"open": 3, "shut": 0, "hmm": 1}, {"north": -1, "east": -4, "open": 7}, {"dawn": 1, "dusk": 4, "shut": 2}]], ["open", "north", "dusk"]]
+    ],
+    "cases": [
+      [[{"start": {"open": "gate", "shut": "seal"}, "gate": {"north": "done", "east": "done"}, "seal": {}, "done": {}}, [{"open": 1, "shut": 5, "hmm": 9}, {"north": 2, "east": 1, "hmm": 0}]], ["shut"]],
+      [[{"start": {"open": "gate", "shut": "gate"}, "gate": {"north": "time", "east": "time"}, "time": {"dawn": "done", "dusk": "done"}, "done": {}}, [{"open": -2, "shut": -5, "hmm": -1}, {"north": -3, "east": -8, "dawn": 4}, {"dawn": -6, "dusk": -4, "open": 0}]], ["open", "north", "dusk"]],
+      [[{"start": {"open": "gate", "shut": "gate"}, "gate": {"north": "time", "east": "time"}, "time": {"dawn": "done", "dusk": "done"}, "done": {}}, [{"open": 1, "shut": 2, "dusk": 8}]], ["shut"]],
+      [[{"start": {"open": "gate", "shut": "gate"}, "gate": {"north": "time", "east": "time"}, "time": {"dawn": "done", "dusk": "done"}, "done": {}}, [{"open": 2, "shut": 1, "hmm": 0}, {"north": 0, "east": 1, "hmm": -3}, {"dawn": 2, "dusk": 1, "hmm": 0}, {"open": 9, "hmm": 5}]], ["open", "east", "dawn"]],
+      [[{"start": {"ring": "who"}, "who": {"mill": "done", "quay": "done", "inn": "done"}, "done": {}}, [{"ring": 0, "hmm": 3}, {"mill": 1, "quay": 6, "inn": 2, "ring": 9}]], ["ring", "quay"]],
+      [[{"start": {"sail": "port", "march": "road"}, "port": {"north": "done", "south": "done"}, "road": {"mill": "done", "inn": "done"}, "done": {}}, [{"sail": 1, "march": 4, "fly": 9, "swim": 6}, {"mill": 2, "inn": 3, "north": 8, "south": 1}]], ["march", "inn"]]
+    ],
+    "skill": "Constrained decoding",
+    "insight": "Masking illegal tokens before the pick means the model cannot write one, so you never reject and retry over a bad token. It guarantees shape only: a well-formed order can still name a closed gate, and output cut off early can be incomplete. Real grammars have to work on subword tokens, which tools such as Outlines precompile into masks.",
+    "victory": "The Brass Lock turns with a clean click, word after word. The harbor guard still walks down to see that the gate is open before he sends anyone through it."
+  },
+  "7.3a": {
+    "scene": "act-city",
+    "prompt": "The Devourer swallowed the old work. cache maps each caller to the words they sent before. Return how many positions of the new prefix can reuse this caller’s keys and values: match from the first word and stop at the first difference. Use only the caller’s own cache. No cache means 0.",
+    "nudge": "Cast it as it is and see which stale words your spell tries to reuse.",
+    "parameters": ["caller", "prefix", "cache"],
+    "starter": "def solve(caller, prefix, cache):\n    old = cache.get(caller, [])\n    count = 0\n    for a, b in zip(old, prefix):\n        if a == b:\n            count += 1\n    return count",
+    "answer": "def solve(caller, prefix, cache):\n    old = cache.get(caller, [])\n    count = 0\n    for a, b in zip(old, prefix):\n        if a == b:\n            count += 1\n        else:\n            break\n    return count",
+    "hints": [
+      "Look past the first changed word. Your spell keeps counting matches there, but those keys and values were built on the old word.",
+      "Stop at the first difference: under count += 1, add an else: that runs break."
+    ],
+    "known": [
+      [["Nia", ["you", "keep", "bells", "who", "rang"], {"Nia": ["you", "keep", "bells"]}], 3],
+      [["Nia", ["mon", "you", "keep", "bells"], {"Nia": ["sun", "you", "keep", "bells"]}], 0],
+      [["Pip", ["you", "keep", "bells"], {"Nia": ["you", "keep", "bells"], "Pip": ["you", "ring", "bells"]}], 1]
+    ],
+    "cases": [
+      [["Ash", ["you", "keep"], {"Nia": ["you", "keep"]}], 0],
+      [["Nia", ["ring", "at"], {"Nia": ["ring", "at", "dawn", "only"]}], 2],
+      [["Bea", ["to", "the", "mill", "now"], {"Bea": ["to", "the", "mill", "at"], "Cy": ["to", "the", "mill", "now"]}], 3],
+      [["Cy", ["now", "ring", "the", "bell"], {"Cy": ["ring", "the", "bell", "now"]}], 0],
+      [["Ash", ["ask", "sage", "the", "sage"], {"Ash": ["ask", "the", "sage"]}], 1],
+      [["Nia", ["who", "rang", "the", "low", "bell"], {"Nia": ["who", "rang", "the", "low", "bell"]}], 5],
+      [["Dov", ["a", "red", "flag", "at", "the", "quay"], {"Dov": ["a", "red", "sail", "at", "the", "quay"]}], 2]
+    ],
+    "skill": "Prefix caching",
+    "insight": "Past the first layer, a token’s keys and values depend on the tokens before it, so one changed word spoils everything after it. That is why a timestamp at the top of a system prompt can wipe out a cache hit. Many servers match whole blocks of tokens and share a prefix across users, so who may share is a policy choice.",
+    "victory": "The Memory Devourer gags on the stale keys and spits out the good ones. The queue behind him starts to move, but his belly is still full."
+  },
+  "7.3": {
+    "first": "7.3a",
+    "scene": "act-city",
+    "foe": {"name": "The Memory Devourer", "art": "memory-devourer", "fallen": "memory-devourer-fallen"},
+    "prompt": "The Devourer’s belly holds limit pages of size tokens each. Every caller takes whole pages of its own, even a nearly empty last one. held lists [caller, tokens], least recently used first. A newcomer needs need tokens. Drop callers from the front, only until the newcomer fits. Return the kept names, in order.",
+    "nudge": "Cast it as it is and watch for pages spilling below the dashed line.",
+    "parameters": ["held", "need", "limit", "size"],
+    "starter": "def solve(held, need,\n          limit, size):\n    used = need\n    for name, toks in held:\n        used += toks\n    kept = []\n    for name, toks in held:\n        if used > limit * size:\n            used -= toks\n        else:\n            kept.append(name)\n    return kept",
+    "answer": "def solve(held, need,\n          limit, size):\n    used = ceil(need / size)\n    for name, toks in held:\n        used += ceil(toks / size)\n    kept = []\n    for name, toks in held:\n        if used > limit:\n            used -= ceil(\n                toks / size)\n        else:\n            kept.append(name)\n    return kept",
+    "hints": [
+      "Your token sum fits, yet the belly bursts. A caller with 5 tokens and pages of 4 fills two whole pages.",
+      "Count pages, not tokens: use ceil(toks / size) for every caller and for need, and compare the sum with limit."
+    ],
+    "known": [
+      [[[["Nia", 5], ["Pip", 3]], 4, 4, 4], ["Nia", "Pip"]],
+      [[[["Nia", 5], ["Pip", 5]], 3, 4, 4], ["Pip"]],
+      [[[["Ash", 9], ["Bea", 2], ["Cy", 2]], 6, 5, 4], ["Bea", "Cy"]]
+    ],
+    "cases": [
+      [[[["Nia", 4], ["Pip", 4]], 8, 4, 4], ["Nia", "Pip"]],
+      [[[["Nia", 1], ["Pip", 1]], 8, 2, 4], []],
+      [[[["Ash", 1], ["Bea", 1], ["Cy", 1], ["Dov", 1]], 1, 3, 8], ["Cy", "Dov"]],
+      [[[["Ash", 2], ["Bea", 12], ["Cy", 2]], 4, 5, 4], ["Bea", "Cy"]],
+      [[[["Ash", 8], ["Bea", 3], ["Cy", 7], ["Dov", 1]], 9, 6, 4], ["Cy", "Dov"]],
+      [[[["Ash", 4], ["Bea", 12], ["Cy", 4]], 4, 4, 4], ["Cy"]]
+    ],
+    "skill": "KV cache paging",
+    "insight": "Each cached token stores a key and a value for every layer and key-value head, so this memory fills fast. vLLM’s PagedAttention hands it out in fixed blocks, so a sequence wastes at most part of its last block not a long reserved stretch, and requests with the same prefix can share blocks. Dropping the least recently used is one simple policy; a server can also pause a request and recompute it later.",
+    "victory": "The Memory Devourer coughs up his last page and shrinks to a size the coast can afford. Every caller’s lantern sits on its own shelf, and the newest warning finds room."
+  },
+  "7.4": {
+    "scene": "capital",
+    "prompt": "The hall holds one tile at a time. Of earlier tiles you keep peak (their top score), total (sum of exp(score - peak)) and blend (sum of exp(score - peak) * value). Add the new tile and return [peak, total, blend] for everything so far. Scores can be near 1000 or far below zero.",
+    "nudge": "Cast it as it is and watch your needle when the new tile brings a higher score.",
+    "parameters": ["peak", "total", "blend", "scores", "values"],
+    "starter": "def solve(peak, total, blend,\n          scores, values):\n    top = max(peak, max(scores))\n    for s, v in zip(scores,\n                    values):\n        w = exp(s - top)\n        total += w\n        blend += w * v\n    return [top, total, blend]",
+    "answer": "def solve(peak, total, blend,\n          scores, values):\n    top = max(peak, max(scores))\n    total *= exp(peak - top)\n    blend *= exp(peak - top)\n    for s, v in zip(scores,\n                    values):\n        w = exp(s - top)\n        total += w\n        blend += w * v\n    return [top, total, blend]",
+    "hints": [
+      "Look at the tiles where the peak rises. The old total and blend were measured against the old peak, so they now weigh far too much.",
+      "Before the loop, shrink both old sums: total *= exp(peak - top), and the same for blend."
+    ],
+    "known": [
+      [[2, 2, 10, [1, 0], [4, 8]], [2, 2.503214724408055, 12.55420003057867]],
+      [[0, 2, 12, [3], [1]], [3, 1.099574136735728, 1.5974448204143674]],
+      [[5, 1.5, 3, [1005, 1000], [8, 2]], [1005, 1.0067379469990854, 8.013475893998171]]
+    ],
+    "cases": [
+      [[1000, 1, 7, [999, 998], [1, 3]], [1000, 1.5032147244080551, 7.773885290881281]],
+      [[-1005, 1.25, -2.5, [-1003, -1004], [6, -6]], [-1003, 1.5370485452172082, 3.454385144879814]],
+      [[2, 1, 4, [2], [10]], [2, 2.0, 14.0]],
+      [[0, 3, 6, [-1, 2, 2], [9, 0, 5]], [2, 2.455792918077702, 6.260095314730451]],
+      [[-7, 1, 8, [-9], [2]], [-7, 1.1353352832366128, 8.270670566473225]]
+    ],
+    "skill": "Online softmax",
+    "insight": "FlashAttention uses this running max and sum to compute softmax tile by tile in fast on-chip memory, so the full N by N score matrix is never written to the GPU’s slower main memory. It is the same math and the work still grows with N squared; the gain is far less memory traffic. Real kernels run it for many queries and vector values at once.",
+    "victory": "The Tiled Hall lights one floor tile at a time, and the sum on its wall never loses a thing. A warning far too long for the room now passes through it."
+  }
+}
