@@ -1,0 +1,83 @@
+{
+  "12.1": {
+    "scene": "bell-camp",
+    "prompt": "The Proof Merchant’s plans have been walked. routes holds one list for each route: the judge’s reward for every plan, such as 1 for arriving. Give each plan its advantage: its reward minus the average of its own route. Keep the same shape and do not round. Skip GRPO’s usual divide by the spread.",
+    "nudge": "Cast it as it is and watch the route where every plan arrives.",
+    "parameters": ["routes"],
+    "starter": "def solve(routes):\n    pool = []\n    for g in routes:\n        pool += g\n    mean = sum(pool)\n    mean /= len(pool)\n    out = []\n    for g in routes:\n        adv = [r - mean\n               for r in g]\n        out.append(adv)\n    return out",
+    "answer": "def solve(routes):\n    out = []\n    for g in routes:\n        mean = sum(g) / len(g)\n        adv = [r - mean\n               for r in g]\n        out.append(adv)\n    return out",
+    "hints": [
+      "On a route where every plan arrived, nobody did better than anyone else, yet your spell praises them all. Look at whose rewards go into mean.",
+      "Take the mean inside the second loop, from that route alone: mean = sum(g) / len(g). The pool can go."
+    ],
+    "known": [
+      [[[[1, 1, 1, 1], [0, 0, 0, 1]]], [[0, 0, 0, 0], [-0.25, -0.25, -0.25, 0.75]]],
+      [[[[1, 0, 0, 1]]], [[0.5, -0.5, -0.5, 0.5]]],
+      [[[[0, 0, 0], [1, 1, 1]]], [[0, 0, 0], [0, 0, 0]]]
+    ],
+    "cases": [
+      [[[[1, 0, 0, 0, 0], [1, 1, 1, 1, 0], [0, 0, 1, 1, 0]]], [[0.8, -0.2, -0.2, -0.2, -0.2], [0.2, 0.2, 0.2, 0.2, -0.8], [-0.4, -0.4, 0.6, 0.6, -0.4]]],
+      [[[[1.5, 0.5, 1.5, 0.5], [0.5, 0, 0, 0.5]]], [[0.5, -0.5, 0.5, -0.5], [0.25, -0.25, -0.25, 0.25]]],
+      [[[[1, 0], [0, 1], [1, 0]]], [[0.5, -0.5], [-0.5, 0.5], [0.5, -0.5]]],
+      [[[[1, 1, 0], [0, 0, 0], [1, 0, 0]]], [[0.333333333333, 0.333333333333, -0.666666666667], [0, 0, 0], [0.666666666667, -0.333333333333, -0.333333333333]]],
+      [[[[0], [1, 1, 0, 0]]], [[0], [0.5, 0.5, -0.5, -0.5]]]
+    ],
+    "skill": "Group-relative advantage",
+    "insight": "GRPO, used in DeepSeek-R1’s reasoning training, grades each answer against other answers to the same prompt, so it needs no separate value network. One average over the whole batch would mostly praise answers to easy prompts and scold answers to hard ones, even when a prompt’s answers are all equally good. The original recipe also divides by each group’s spread, which the later Dr. GRPO paper drops, arguing that it biases training.",
+    "victory": "The Proof Merchant can no longer sell an easy road as a clever plan. Praise now goes only to plans that beat their own road’s average."
+  },
+  "12.2": {
+    "scene": "act-isles",
+    "prompt": "The Scout learns from its pay. lit counts the beacons burning before its first tool call, then after each call. Pay each call the change it made to that count, up or down, and charge cost for every call, useful or not. Return the total pay.",
+    "nudge": "Cast it as it is and watch the pay while the Scout puts a beacon out and relights it.",
+    "parameters": ["lit", "cost"],
+    "starter": "def solve(lit, cost):\n    total = 0\n    before = lit[0]\n    for after in lit[1:]:\n        gain = after - before\n        if gain > 0:\n            total += gain\n        total -= cost\n        before = after\n    return total",
+    "answer": "def solve(lit, cost):\n    total = 0\n    before = lit[0]\n    for after in lit[1:]:\n        gain = after - before\n        total += gain\n        total -= cost\n        before = after\n    return total",
+    "hints": [
+      "The Scout can put a beacon out, light it again and be paid for it again. Look at what your spell does on a call where gain is below zero.",
+      "Delete the line if gain > 0: and move total += gain back four spaces, so a lost beacon takes its pay back."
+    ],
+    "known": [
+      [[[0, 1, 0, 1, 0, 1], 0.25], -0.25],
+      [[[0, 1, 2, 3], 0.5], 1.5],
+      [[[2, 2, 2, 2, 2], 0.5], -2]
+    ],
+    "cases": [
+      [[[3, 1], 0], -2],
+      [[[1, 3, 2, 5], 1], 1],
+      [[[5, 0, 5, 0, 5], 0.5], -2],
+      [[[4], 2], 0],
+      [[[6, 6, 7], 2], -3]
+    ],
+    "skill": "Loop-proof reward shaping",
+    "insight": "Progress rewards help when final success is too rare to learn from, but if lost ground costs nothing, an agent can farm them by breaking and refixing. Paying the change in a score cancels such loops; this is undiscounted potential-based shaping, and with a discount the new score must be discounted too. The score also has to be one the agent cannot fake, for example by editing its own tests.",
+    "victory": "The Scout stops flicking the same beacon and sets off for the dark ones. Its pay follows the light now, not the busywork."
+  },
+  "12.3": {
+    "scene": "bell-road",
+    "prompt": "The Branching Grove says its forked wiring predicts the fMRI record better. Each run is [wires, score], scored on responses held out from fitting. Using only runs with exactly budget wires, from both groves, return the branched mean score minus the plain mean. Zero is a tie. Each grove has such a run.",
+    "nudge": "Cast it as it is, then compare your claim with what the runs of equal size show.",
+    "parameters": ["plain", "branched", "budget"],
+    "starter": "def solve(plain, branched,\n          budget):\n    old = [s for w, s in plain\n           if w == budget]\n    new = [s for w, s\n           in branched]\n    gap = sum(new) / len(new)\n    gap -= sum(old) / len(old)\n    return gap",
+    "answer": "def solve(plain, branched,\n          budget):\n    old = [s for w, s in plain\n           if w == budget]\n    new = [s for w, s\n           in branched\n           if w == budget]\n    gap = sum(new) / len(new)\n    gap -= sum(old) / len(old)\n    return gap",
+    "hints": [
+      "Your claim counts runs that the shaded column does not hold. Check which runs go into old and which go into new.",
+      "The plain grove is held to the budget and the branched grove is not. Give new the same filter: add if w == budget."
+    ],
+    "known": [
+      [[[[12, 30], [12, 32], [24, 40], [24, 42]], [[12, 31], [12, 31], [24, 41], [24, 43]], 12], 0],
+      [[[[12, 20], [12, 22]], [[12, 25], [12, 27]], 12], 5],
+      [[[[12, 30], [24, 36]], [[24, 34]], 24], -2]
+    ],
+    "cases": [
+      [[[[8, 15], [16, 21]], [[8, 14], [8, 18], [32, 30]], 8], 1],
+      [[[[16, 25], [16, 27], [8, 10]], [[8, 18], [16, 23], [16, 25]], 16], -2],
+      [[[[12, 30], [12, 34], [12, 35]], [[12, 33], [12, 33], [12, 33]], 12], 0],
+      [[[[12, 30], [24, 40]], [[24, 41], [48, 60], [12, 29], [12, 30]], 12], -0.5],
+      [[[[6, 11]], [[6, 12], [6, 13], [6, 17]], 6], 3]
+    ],
+    "skill": "Matched comparisons",
+    "insight": "A new design given more parameters than its baseline can win for that reason alone, so match the budget, repeat across seeds and report a tie when that is what you get. A real study would judge the gap against the spread across seeds, not against exact zero, and would match data and tuning effort as well as wire count. Predicting fMRI well is evidence of similar representations, not proof that a model works as a brain does, and whether brain-like wiring helps is still open.",
+    "victory": "The Branching Grove gets a fair trial at last. Whatever it wins from now on, it wins at equal size."
+  }
+}

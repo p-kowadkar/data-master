@@ -23,7 +23,7 @@ SYNTAX = (
 )
 METHODS = {"add", "append", "count", "discard", "get", "index", "items", "join", "keys",
            "split", "startswith", "strip", "values", "copy", "pop", "sort", "reverse", "insert",
-           "union", "intersection", "difference"}
+           "union", "intersection", "difference", "update"}
 # A width can ask for gigabytes of padding, so an f-string takes only short, fixed formats.
 FORMAT = re.compile(r"[<>^]?\d{0,2},?(\.\d)?[dfg%]?")
 OPERATIONS = {
@@ -44,7 +44,8 @@ def bounded_range(*args):
 
 
 def calculate(name, left, right):
-    if name in {"Sub", "BitOr", "BitAnd", "BitXor"} and type(left) in SETS and type(right) in SETS:
+    sets = name in {"Sub", "BitOr", "BitAnd", "BitXor"} and type(left) in SETS and type(right) in SETS
+    if sets or name == "BitOr" and type(left) is dict and type(right) is dict:
         result = OPERATIONS[name](left, right)
         if len(result) > 4096:
             raise ValueError("Keep combined sequences under 4,096 entries.")
@@ -78,6 +79,15 @@ def augment(name, container, key, value):
     if type(container) not in (list, dict):
         raise ValueError("Change an item of a list or a dictionary.")
     container[key] = calculate(name, container[key], value)
+
+
+def update(target, /, *others, **named):
+    """`totals.update(extra)`, with the same ceiling as joining lists."""
+    if type(target) not in (dict, set):
+        raise ValueError("Use update on a dictionary or a set.")
+    target.update(*others, **named)
+    if len(target) > 4096:
+        raise ValueError("Keep combined sequences under 4,096 entries.")
 
 
 def bounded(text):
@@ -115,6 +125,13 @@ class BindArithmetic(ast.NodeTransformer):
         operand = ast.Name(node.target.id, ast.Load())
         expression = self.build_call(node.op, operand, node.value)
         return ast.copy_location(ast.Assign(targets=[node.target], value=expression), node)
+
+    def visit_Call(self, node):
+        self.generic_visit(node)
+        if isinstance(node.func, ast.Attribute) and node.func.attr == "update":
+            call = ast.Call(ast.Name("_update", ast.Load()), [node.func.value, *node.args], node.keywords)
+            return ast.copy_location(call, node)
+        return node
 
     def visit_JoinedStr(self, node):
         node.values = [self.visit(part) for part in node.values]
@@ -260,7 +277,8 @@ def call_solution(program, args):
             raise RuntimeError("The spell ran too many steps. Check where your loops stop.")
         return tick
 
-    scope = {"__builtins__": BUILTINS, "_calculate": calculate, "_augment": augment, "_bounded": bounded}
+    scope = {"__builtins__": BUILTINS, "_calculate": calculate, "_augment": augment, "_bounded": bounded,
+             "_update": update}
     exec(program, scope)
     previous_trace = sys.gettrace()
     try:

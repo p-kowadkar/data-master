@@ -1,0 +1,66 @@
+{
+  "12.1": {
+    "shortcuts": [
+      "return routes",
+      "return [[r - 0.5 for r in g] for g in routes]",
+      "return [[r - max(g) for r in g] for g in routes]",
+      "return [[0 for r in g] for g in routes]",
+      "means = [sum(g) / len(g) for g in routes]\nbase = sum(means) / len(means)\nreturn [[r - base for r in g] for g in routes]",
+      "out = []\nfor g in routes:\n    mean = sum(g) / len(g)\n    spread = sqrt(sum((r - mean) ** 2 for r in g) / len(g))\n    out.append([(r - mean) / (spread + 0.00000001) for r in g])\nreturn out",
+      "out = []\nfor g in routes:\n    mean = sum(g) / len(routes[0])\n    out.append([r - mean for r in g])\nreturn out",
+      "out = []\nfor g in routes:\n    mean = sum(g) // len(g)\n    out.append([r - mean for r in g])\nreturn out",
+      "pool = []\nfor g in routes:\n    pool += g\nmean = sum(pool) / len(pool)\nreturn [[r - mean for r in g] for g in routes]",
+      "return [[r - min(g) for r in g] for g in routes]",
+      "return [[r - sorted(g)[len(g) // 2] for r in g] for g in routes]",
+      "return [[round(r - sum(g) / len(g), 2) for r in g] for g in routes]",
+      "return [[r - (sum(g) - r) / max(1, len(g) - 1) for r in g] for g in routes]",
+      "pool = [r for g in routes if len(set(g)) > 1 for r in g]\nreturn [[0 for r in g] if len(set(g)) == 1 else [r - sum(pool) / len(pool) for r in g] for g in routes]"
+    ],
+    "alternatives": [
+      "return [[r - sum(g) / len(g) for r in g] for g in routes]",
+      "out = []\nfor g in routes:\n    total = 0\n    for r in g:\n        total += r\n    row = []\n    for r in g:\n        row.append(r - total / len(g))\n    out.append(row)\nreturn out",
+      "means = [sum(g) / len(g) for g in routes]\nreturn [[r - m for r in g] for g, m in zip(routes, means)]"
+    ]
+  },
+  "12.2": {
+    "shortcuts": [
+      "return lit[-1] - lit[0]",
+      "return lit[-1] - cost * (len(lit) - 1)",
+      "return lit[-1] - lit[0] - cost * len(lit)",
+      "return max(lit) - lit[0] - cost * (len(lit) - 1)",
+      "return sum(max(0, b - a) - cost for a, b in zip(lit, lit[1:]))",
+      "return sum(abs(b - a) - cost for a, b in zip(lit, lit[1:]))",
+      "total = 0\nfor a, b in zip(lit, lit[1:]):\n    total += b - a\n    if b != a:\n        total -= cost\nreturn total",
+      "total = 0\nfor a, b in zip(lit, lit[1:]):\n    total += b - a\n    if b <= a:\n        total -= cost\nreturn total",
+      "return sum(max(-1, b - a) - cost for a, b in zip(lit, lit[1:]))",
+      "total = 0\nfor a, b in zip(lit, lit[1:]):\n    total += (1 if b > a else -1 if b < a else 0) - cost\nreturn total"
+    ],
+    "alternatives": [
+      "return lit[-1] - lit[0] - cost * (len(lit) - 1)",
+      "return sum(b - a - cost for a, b in zip(lit, lit[1:]))",
+      "total = 0\nfor i in range(1, len(lit)):\n    total += lit[i] - lit[i - 1] - cost\nreturn total"
+    ]
+  },
+  "12.3": {
+    "shortcuts": [
+      "old = [s for w, s in plain]\nnew = [s for w, s in branched]\nreturn sum(new) / len(new) - sum(old) / len(old)",
+      "old = [s for w, s in plain]\nnew = [s for w, s in branched if w == budget]\nreturn sum(new) / len(new) - sum(old) / len(old)",
+      "old = [s for w, s in plain if w == budget]\nnew = [s for w, s in branched if w == budget]\nreturn max(new) - max(old)",
+      "old = [s for w, s in plain if w == budget]\nnew = [s for w, s in branched if w == budget]\nreturn sum(new) - sum(old)",
+      "old = [s for w, s in plain if w <= budget]\nnew = [s for w, s in branched if w <= budget]\nreturn sum(new) / len(new) - sum(old) / len(old)",
+      "old = [s for w, s in plain if w >= budget]\nnew = [s for w, s in branched if w >= budget]\nreturn sum(new) / len(new) - sum(old) / len(old)",
+      "old = [s for w, s in plain if w == budget]\nnew = [s for w, s in branched if w == budget]\nreturn abs(sum(new) / len(new) - sum(old) / len(old))",
+      "old = [s for w, s in plain if w == budget]\nnew = [s for w, s in branched if w == budget]\nreturn new[0] - old[0]",
+      "old = [s for w, s in plain if w == budget]\nnew = [s for w, s in branched if w == budget]\nreturn sorted(new)[len(new) // 2] - sorted(old)[len(old) // 2]",
+      "old = [s for w, s in plain if w == budget]\nnew = [s for w, s in branched if w == budget]\nreturn sum(old) / len(old) - sum(new) / len(new)",
+      "return 0",
+      "old = [s for w, s in plain if w == budget]\nnew = [s for w, s in branched if w <= budget]\nreturn sum(new) / len(new) - sum(old) / len(old)",
+      "old = [s for w, s in plain if w == budget]\nnew = [s for w, s in branched][:len(old)]\nreturn sum(new) / len(new) - sum(old) / len(old)",
+      "old = [s for w, s in plain if w == budget]\nlow = min(w for w, s in branched)\nnew = [s for w, s in branched if w == low]\nreturn sum(new) / len(new) - sum(old) / len(old)"
+    ],
+    "alternatives": [
+      "means = []\nfor runs in [plain, branched]:\n    total = 0\n    count = 0\n    for wires, score in runs:\n        if wires == budget:\n            total += score\n            count += 1\n    means.append(total / count)\nreturn means[1] - means[0]",
+      "old = [run[1] for run in plain if run[0] == budget]\nnew = [run[1] for run in branched if run[0] == budget]\nreturn sum(new) / len(new) - sum(old) / len(old)"
+    ]
+  }
+}

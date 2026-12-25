@@ -1,0 +1,88 @@
+{
+  "12.4": {
+    "shortcuts": [
+      "charge = 0\nlast = 0\nfired = []\nfor tick, spark in spikes:\n    charge *= keep\n    charge += spark\n    last = tick\n    if charge >= limit:\n        fired.append(tick)\n        charge = 0\nreturn fired",
+      "charge = 0\nlast = 0\nfired = []\nfor tick, spark in spikes:\n    if tick - last > 1:\n        charge = 0\n    else:\n        charge *= keep\n    charge += spark\n    last = tick\n    if charge >= limit:\n        fired.append(tick)\n        charge = 0\nreturn fired",
+      "charge = 0\nlast = 0\nfired = []\nfor tick, spark in spikes:\n    charge -= (tick - last) * (1 - keep)\n    charge = max(0, charge)\n    charge += spark\n    last = tick\n    if charge >= limit:\n        fired.append(tick)\n        charge = 0\nreturn fired",
+      "charge = 0\nlast = 0\nfired = []\nfor tick, spark in spikes:\n    charge *= keep / (tick - last)\n    charge += spark\n    last = tick\n    if charge >= limit:\n        fired.append(tick)\n        charge = 0\nreturn fired",
+      "charge = 0\nlast = 0\nfired = []\nfor tick, spark in spikes:\n    charge *= keep ** (tick - last - 1)\n    charge += spark\n    last = tick\n    if charge >= limit:\n        fired.append(tick)\n        charge = 0\nreturn fired",
+      "charge = 0\nlast = 0\nfired = []\nfor tick, spark in spikes:\n    charge *= keep ** tick\n    charge += spark\n    last = tick\n    if charge >= limit:\n        fired.append(tick)\n        charge = 0\nreturn fired",
+      "charge = 0\nlast = 0\nfired = []\nfor tick, spark in spikes:\n    charge = charge\n    charge += spark\n    last = tick\n    if charge >= limit:\n        fired.append(tick)\n        charge = 0\nreturn fired",
+      "return [tick for tick, spark in spikes if spark >= limit]",
+      "charge = 0\nfired = []\nfor tick, spark in spikes:\n    charge += spark\n    if charge >= limit:\n        fired.append(tick)\n        charge = 0\n    charge *= keep\nreturn fired",
+      "charge = 0\nlast = 0\nfired = []\nfor tick, spark in spikes:\n    charge *= keep ** (tick - last)\n    charge += spark\n    last = tick\n    if charge > limit:\n        fired.append(tick)\n        charge = 0\nreturn fired",
+      "charge = 0\nlast = 0\nfired = []\nfor tick, spark in spikes:\n    charge *= keep ** (tick - last)\n    charge += spark\n    last = tick\n    if charge >= limit:\n        fired.append(tick)\n        charge -= limit\nreturn fired",
+      "charge = 0\nlast = 0\nfired = []\nfor tick, spark in spikes:\n    charge *= keep ** min(tick - last, 5)\n    charge += spark\n    last = tick\n    if charge >= limit:\n        fired.append(tick)\n        charge = 0\nreturn fired",
+      "charge = 0\nlast = 0\nfired = []\nfor tick, spark in spikes:\n    if tick - last > 3:\n        charge = 0\n    else:\n        charge *= keep ** (tick - last)\n    charge += spark\n    last = tick\n    if charge >= limit:\n        fired.append(tick)\n        charge = 0\nreturn fired"
+    ],
+    "alternatives": [
+      "charge = 0\nlast = 0\nfired = []\nfor tick, spark in spikes:\n    for silent in range(tick - last):\n        charge *= keep\n    charge += spark\n    last = tick\n    if charge >= limit:\n        fired.append(tick)\n        charge = 0\nreturn fired",
+      "new = {}\nfor tick, spark in spikes:\n    new[tick] = spark\ncharge = 0\nfired = []\nfor t in range(spikes[-1][0] + 1):\n    charge = charge * keep + new.get(t, 0)\n    if charge >= limit:\n        fired.append(t)\n        charge = 0\nreturn fired"
+    ]
+  },
+  "12.5": {
+    "shortcuts": [
+      "pick = None\nbest = 1e9\nfor name, gb, ms, acc in races[-1][1]:\n    if gb <= room and acc >= bar and ms < best:\n        pick = name\n        best = ms\nreturn [pick for race in races]",
+      "pick = None\nbest = 1e9\nfor name, gb, ms, acc in races[0][1]:\n    if gb <= room and acc >= bar and ms < best:\n        pick = name\n        best = ms\nreturn [pick for race in races]",
+      "picks = []\nfor length, race in races:\n    pick = None\n    best = 1e9\n    for name, gb, ms, acc in race:\n        if acc >= bar:\n            if ms < best:\n                pick = name\n                best = ms\n    picks.append(pick)\nreturn picks",
+      "picks = []\nfor length, race in races:\n    pick = None\n    best = 1e9\n    for name, gb, ms, acc in race:\n        if gb <= room:\n            if ms < best:\n                pick = name\n                best = ms\n    picks.append(pick)\nreturn picks",
+      "picks = []\nfor length, race in races:\n    pick = None\n    best = 1e9\n    for name, gb, ms, acc in race:\n        if gb < room and acc >= bar:\n            if ms < best:\n                pick = name\n                best = ms\n    picks.append(pick)\nreturn picks",
+      "picks = []\nfor length, race in races:\n    pick = None\n    best = 1e9\n    for name, gb, ms, acc in race:\n        if gb <= room and acc > bar:\n            if ms < best:\n                pick = name\n                best = ms\n    picks.append(pick)\nreturn picks",
+      "picks = []\nfor length, race in races:\n    pick = None\n    best = 1e9\n    for name, gb, ms, acc in race:\n        if gb <= room and acc >= bar:\n            if ms <= best:\n                pick = name\n                best = ms\n    picks.append(pick)\nreturn picks",
+      "picks = []\nfor length, race in races:\n    pick = None\n    best = 0\n    for name, gb, ms, acc in race:\n        if gb <= room and acc >= bar and acc > best:\n            pick = name\n            best = acc\n    picks.append(pick)\nreturn picks",
+      "total = {}\nfor length, race in races:\n    for name, gb, ms, acc in race:\n        total[name] = total.get(name, 0) + acc\npick = None\nfor name in total:\n    if pick is None or total[name] > total[pick]:\n        pick = name\nreturn [pick for race in races]",
+      "picks = []\nfor length, race in races:\n    pick = None\n    best = 1e9\n    for name, gb, ms, acc in race:\n        if ms < best:\n            pick = name\n            best = ms\n            fine = gb <= room and acc >= bar\n    picks.append(pick if fine else None)\nreturn picks",
+      "picks = []\nbest = 1e9\nfor length, race in races:\n    pick = None\n    for name, gb, ms, acc in race:\n        if gb <= room and acc >= bar and ms < best:\n            pick = name\n            best = ms\n    picks.append(pick)\nreturn picks",
+      "picks = []\npick = None\nfor length, race in races:\n    best = 1e9\n    for name, gb, ms, acc in race:\n        if gb <= room and acc >= bar and ms < best:\n            pick = name\n            best = ms\n    picks.append(pick)\nreturn picks",
+      "picks = []\nfor length, race in races:\n    pick = None\n    best = 1e9\n    for name, gb, ms, acc in race:\n        if gb <= room and acc >= bar and pick is None:\n            pick = name\n            best = ms\n    picks.append(pick)\nreturn picks",
+      "picks = []\nfor length, race in races:\n    pick = race[0][0]\n    best = 1e9\n    for name, gb, ms, acc in race:\n        if gb <= room and acc >= bar and ms < best:\n            pick = name\n            best = ms\n    picks.append(pick)\nreturn picks"
+    ],
+    "alternatives": [
+      "picks = []\nfor length, race in races:\n    ok = []\n    for i in range(len(race)):\n        name, gb, ms, acc = race[i]\n        if gb <= room and acc >= bar:\n            ok.append([ms, i, name])\n    picks.append(min(ok)[2] if ok else None)\nreturn picks",
+      "picks = []\nfor heat in races:\n    ok = [r for r in heat[1] if r[1] <= room and r[3] >= bar]\n    times = [r[2] for r in ok]\n    picks.append(ok[times.index(min(times))][0] if ok else None)\nreturn picks"
+    ]
+  },
+  "12.6a": {
+    "shortcuts": [
+      "new = []\nfor i in range(len(old)):\n    column = [g[i] for g in grads]\n    fisher = (sum(column) / len(column)) ** 2\n    new.append(old[i] + (target[i] - old[i]) / (1 + lam * fisher))\nreturn new",
+      "new = []\nfor i in range(len(old)):\n    column = [g[i] for g in grads]\n    fisher = (sum(abs(x) for x in column) / len(column)) ** 2\n    new.append(old[i] + (target[i] - old[i]) / (1 + lam * fisher))\nreturn new",
+      "new = []\nfor i in range(len(old)):\n    column = [g[i] for g in grads]\n    fisher = sum(abs(x) for x in column) / len(column)\n    new.append(old[i] + (target[i] - old[i]) / (1 + lam * fisher))\nreturn new",
+      "new = []\nfor i in range(len(old)):\n    column = [g[i] for g in grads]\n    fisher = sum(x * x for x in column)\n    new.append(old[i] + (target[i] - old[i]) / (1 + lam * fisher))\nreturn new",
+      "new = []\nfor i in range(len(old)):\n    column = [g[i] for g in grads]\n    fisher = max(x * x for x in column)\n    new.append(old[i] + (target[i] - old[i]) / (1 + lam * fisher))\nreturn new",
+      "new = []\nfor i in range(len(old)):\n    column = [g[i] for g in grads]\n    fisher = column[0] ** 2\n    new.append(old[i] + (target[i] - old[i]) / (1 + lam * fisher))\nreturn new",
+      "new = []\nfor i in range(len(old)):\n    column = [g[i] for g in grads]\n    fisher = sum(x * x for x in column) / len(column)\n    new.append((old[i] if any(column) else target[i]))\nreturn new",
+      "new = []\nfor i in range(len(old)):\n    column = [g[i] for g in grads]\n    fisher = sum(x * x for x in column) / len(column)\n    new.append(target[i] / (1 + lam * fisher))\nreturn new",
+      "new = []\nfor i in range(len(old)):\n    column = [g[i] for g in grads]\n    fisher = sum(x * x for x in column) / len(column)\n    new.append(old[i] + (target[i] - old[i]) / (1 + fisher))\nreturn new",
+      "new = []\nfor i in range(len(old)):\n    column = [g[i] for g in grads]\n    fisher = sum(x * x for x in column) / len(column)\n    new.append(target[i] - lam * fisher * (target[i] - old[i]))\nreturn new",
+      "return target",
+      "return old",
+      "new = []\nfor i in range(len(old)):\n    column = [g[i] for g in grads]\n    fisher = column[-1] ** 2\n    new.append(old[i] + (target[i] - old[i]) / (1 + lam * fisher))\nreturn new",
+      "new = []\nfor i in range(len(old)):\n    column = [g[i] for g in grads]\n    fisher = max(column) ** 2\n    new.append(old[i] + (target[i] - old[i]) / (1 + lam * fisher))\nreturn new",
+      "new = []\nfor i in range(len(old)):\n    column = [g[i] for g in grads]\n    mean = sum(column) / len(column)\n    fisher = sum((x - mean) ** 2 for x in column) / len(column)\n    new.append(old[i] + (target[i] - old[i]) / (1 + lam * fisher))\nreturn new",
+      "new = []\nfor i in range(len(old)):\n    column = [g[i] for g in grads]\n    fisher = sum(column) ** 2 / len(column)\n    new.append(old[i] + (target[i] - old[i]) / (1 + lam * fisher))\nreturn new"
+    ],
+    "alternatives": [
+      "new = []\nfor o, t, column in zip(old, target, zip(*grads)):\n    fisher = sum(x * x for x in column) / len(column)\n    new.append((t + lam * fisher * o) / (1 + lam * fisher))\nreturn new",
+      "fisher = [0 for w in old]\nfor g in grads:\n    for i in range(len(old)):\n        fisher[i] += g[i] * g[i] / len(grads)\nreturn [o + (t - o) / (1 + lam * f) for o, t, f in zip(old, target, fisher)]"
+    ]
+  },
+  "12.6": {
+    "shortcuts": [
+      "memory = dict(old_tasks)\nfor key in forget:\n    memory.pop(key, None)\nfor key in new_tasks:\n    memory[key] = new_tasks[key]\nreturn memory",
+      "memory = dict(old_tasks)\nfor key in new_tasks:\n    if key not in forget:\n        memory[key] = new_tasks[key]\nreturn memory",
+      "memory = dict(new_tasks)\nfor key in old_tasks:\n    memory[key] = old_tasks[key]\nfor key in forget:\n    memory.pop(key, None)\nreturn memory",
+      "return {key: new_tasks[key] for key in new_tasks if key not in forget}",
+      "return {key: old_tasks[key] for key in old_tasks if key not in forget}",
+      "memory = dict(old_tasks)\nfor key in new_tasks:\n    memory[key] = new_tasks[key]\nreturn memory",
+      "memory = dict(old_tasks)\nfor key in new_tasks:\n    if key not in memory:\n        memory[key] = new_tasks[key]\nfor key in forget:\n    memory.pop(key, None)\nreturn memory",
+      "memory = dict(old_tasks)\nfor key in new_tasks:\n    memory[key] = new_tasks[key]\nif forget:\n    memory.pop(forget[0], None)\nreturn memory",
+      "memory = dict(old_tasks)\nfor key in new_tasks:\n    memory[key] = new_tasks[key]\nfor key in forget:\n    if key in new_tasks:\n        memory.pop(key, None)\nreturn memory",
+      "memory = {k: old_tasks[k] for k in old_tasks if k not in forget}\nfor key in new_tasks:\n    memory[key] = new_tasks[key]\nreturn memory"
+    ],
+    "alternatives": [
+      "merged = {**old_tasks, **new_tasks}\nreturn {key: law for key, law in merged.items() if key not in forget}",
+      "memory = {}\nfor source in [old_tasks, new_tasks]:\n    for key in source:\n        if key not in forget:\n            memory[key] = source[key]\nreturn memory",
+      "memory = dict(old_tasks)\nfor key in new_tasks:\n    memory[key] = new_tasks[key]\nfor key in forget:\n    if key in memory:\n        memory.pop(key)\nreturn memory"
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+.frontier-svg { display: block; width: 100%; margin: 0 auto; }
+.frontier-svg text { fill: #bbcce5; font: 800 5.5px 'Nunito Sans Variable', sans-serif; }
+.frontier-svg .frontier-title { fill: #fff3c8; font-weight: 900; }
+.frontier-svg .frontier-value { fill: var(--tone); font-weight: 900; }
+.frontier-split { stroke: #38446e; stroke-width: .8; }
+.frontier-zero { fill: none; stroke: #7782ac; stroke-width: .7; }
+.frontier-bar { fill: var(--tone); stroke: #0b1026; stroke-width: .5; }
+.frontier-due { fill: none; stroke: #fff3c8; stroke-width: 1.3; }
+.frontier-reward { fill: #17214a; stroke: #59658f; stroke-width: .7; }
+.frontier-reward.paid { fill: #2a3a78; stroke: #8fb0ff; }
+.frontier-svg .frontier-mark { fill: #fff; }
+
+/* Gold and blue for up and down: teal and coral are kept for right and wrong. */
+.frontier-step { fill: none; stroke: #7782ac; stroke-width: 1.3; stroke-linecap: round; }
+.frontier-step.up { stroke: #ffcb6b; }
+.frontier-step.down { stroke: #8fb0ff; }
+.frontier-beacon { fill: #ffcb6b; stroke: #0b1026; stroke-width: .5; }
+.frontier-pay { fill: none; stroke: var(--tone); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.frontier-node { fill: var(--tone); }
+.frontier-owed { fill: none; stroke: #fff3c8; stroke-width: 1; stroke-dasharray: 2.5 2; }
+.frontier-ring { fill: none; stroke: #fff3c8; stroke-width: .9; }
+
+.frontier-budget { fill: #ffcb6b1f; stroke: #ffcb6b; stroke-width: .6; stroke-dasharray: 2 1.5; }
+.frontier-plain { fill: #8fb0ff; stroke: #0b1026; stroke-width: .5; }
+.frontier-branched { fill: #ffcb6b; stroke: #0b1026; stroke-width: .5; }
+.frontier-branch { fill: none; stroke: #ffcb6b; stroke-width: .9; }
+.frontier-trunk { fill: none; stroke: #8fb0ff; stroke-width: .9; }
+.frontier-mean { fill: none; stroke-width: 1.1; }
+.frontier-mean.plain { stroke: #8fb0ff; }
+.frontier-mean.branched { stroke: #ffcb6b; }
+.frontier-claim { fill: var(--tone); stroke: #0b1026; stroke-width: .5; }

@@ -70,7 +70,7 @@ def play(shots, names):
                         problems += page.evaluate(LOOK)
                         button = page.locator(M + "form .cast-btn")
                         button.click()
-                        page.locator(M + ".repair-outcome strong").first.wait_for(timeout=40000)
+                        page.locator(M + ".repair-outcome [role=status] > strong").first.wait_for(timeout=40000)
                         page.wait_for_timeout(500)
                         problems += page.evaluate(LOOK)
                         shot("broken")

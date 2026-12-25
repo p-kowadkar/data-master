@@ -11,7 +11,7 @@ import unittest
 
 from spell_results import QUESTS, WEB, load_scrolls
 
-from evaluate import calculate, check_workshop, explain_syntax
+from evaluate import calculate, check_workshop, explain_syntax, update
 
 ONLY = [name for name in os.environ.get("QUESTS", "").split(",") if name]
 SCROLLS = load_scrolls()
@@ -127,6 +127,18 @@ class SandboxTests(unittest.TestCase):
         self.assertIn("numbers", self.check("    return set(a) - a")["checks"][0]["error"])
         with self.assertRaisesRegex(ValueError, "4,096"):
             calculate("BitOr", set(range(4000)), set(range(4000, 5000)))
+
+    def test_dictionaries_can_be_merged(self):
+        body = ("    old = {'k': 1}\n    both = old | {'j': 2}\n    both |= {'i': 3}\n"
+                "    both.update({'k': 4}, h=5)\n    seen = set()\n    seen.update(a)\n"
+                "    return [old['k'], sum(both.values()), len(seen)]")
+        self.assertTrue(self.check(body, [1, 14, 2])["checks"][0]["ok"])
+        self.assertIn("dictionary", self.check("    a.update([1])\n    return 1")["checks"][0]["error"])
+        wide, more = {i: 0 for i in range(4000)}, {i: 0 for i in range(4000, 5000)}
+        with self.assertRaisesRegex(ValueError, "4,096"):
+            calculate("BitOr", wide, more)
+        with self.assertRaisesRegex(ValueError, "4,096"):
+            update(wide, more)
 
     def test_a_missing_helper_is_named(self):
         self.assertIn("log2", self.check("    return log2(a[0])")["error"])

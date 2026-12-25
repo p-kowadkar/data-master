@@ -92,8 +92,8 @@ A repair is finished when:
 | 11 | Inference Coast and Efficiency Expanse: 7.1 to 8.7 | Done |
 | 12 | Retrieval Basin and Multimodal Expanse: 9.1 to 10.9 | Done |
 | 13 | Evaluation Province and Agent Kingdoms: 11.1 to 11.5 and A.1 to A.10 | Done |
-| 14 | Frontier Isles: 12.1 to 12.8 | Planned |
-| 15 | A two-phase boss with its own pixel art in every region | Art done. Fights built everywhere but the Frontier Isles (12.6) |
+| 14 | Frontier Isles: 12.1 to 12.8 | Done |
+| 15 | A two-phase boss with its own pixel art in every region | Done |
 | 16 | Finale and ferry return as multi-phase repairs, then removal of the old labs | Finale and ferry done. The other labs go with the last region |
 | 17 | Patrols: rewrite a cleared spell from a blank scroll after a gap | Done |
 | 18 | Whole-game review: curriculum accuracy, phones, accessibility, old saves and full playthroughs | Planned |
