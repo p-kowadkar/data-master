@@ -25,7 +25,9 @@ The [design studies](DESIGN_NOTES.md), [mechanics research](GAME_MECHANICS_RESEA
 
 Follow Pranav's current request. Keep Emberfall's one-action opening, character dialogue, editable Python, visible spell effects and small optional hints. The [campaign](CAMPAIGN.md) runs from Bellwood Road through 115 curriculum encounters and the finale. The Library holds the full source and all five depths for each lesson.
 
-The current work is sprint 18, the whole-game review, in the [sprint table](BUILD_PLAN.md#every-quest-a-broken-spell): thin quests, drawing fixes, accessibility, old saves, phones and the places where a campaign row and its lesson disagree.
+All eighteen sprints in the [sprint table](BUILD_PLAN.md#every-quest-a-broken-spell) are done. What is left needs people or a decision. Real players have to say whether the clues are fair and whether the skills last. Sound, a real phone and a screen reader need a check by hand. A public release, a live Sage and multiplayer each need Pranav’s go-ahead.
+
+Where a campaign row or a Workshop exercise teaches something other than its lesson in `volumes/`, the lesson wins and the row or exercise changes.
 
 1. In `web/`, install dependencies if needed. Run `npm test`, `npm run validate` and `npm run build`. The campaign check compares design rows to source lessons. The [repair tests](../web/tools/test_repairs.py) require a playable repair for every one of them.
 2. Preserve the five current Emberfall quest IDs, previous saves, wisp, sound and coast unlocks. Try a new profile and an old completion. Keep graph navigation, service integration and multiplayer separate from the next chapter.

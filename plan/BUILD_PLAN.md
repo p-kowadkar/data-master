@@ -1,6 +1,6 @@
 # AI Atlas | Build plan
 
-**25 December 2026** · [Product and campaign](MASTER_PLAN.md) · [Mission and Sage design](LIVING_WORLD_AND_SAGE.md) · [Session handoff](KICKOFF_PROMPT.md)
+**26 December 2026** · [Product and campaign](MASTER_PLAN.md) · [Mission and Sage design](LIVING_WORLD_AND_SAGE.md) · [Session handoff](KICKOFF_PROMPT.md)
 
 **Emberfall is the playable opening.** The [RPG](../web/src/rpg/Adventure.tsx) begins in a battle with a lesser demon. Four Python encounters lead to a neural network boss, a three-row bridge and a homecoming. Play solo with an authored Sage, saved quests, a spellbook and a hidden companion. Multiplayer and the live Sage service remain future work.
 
@@ -20,7 +20,7 @@ The browser build includes Emberfall, Bellwood Road, the coast, and The Second B
 | Second Bell campaign | Playable solo | [Repairs](../web/src/campaign/quests/), [their tests](../web/tools/test_repairs.py), [quest catalogue](CAMPAIGN.md) and [coverage check](../web/tools/validate_campaign.py) |
 | Library | All 115 lessons and 575 depths available | [Search and lesson reader](../web/src/campaign/Library.tsx) |
 | Workshop | Playable solo | [115 Python challenges](../web/src/workshop/exercises.txt), [14 changed return patrols](../web/src/workshop/returns.txt), local drafts, private challenge links and portfolio exports |
-| Apprentice project | Playable solo | [Seven player-written components](../web/src/workshop/Apprentice.tsx), [six integrated rescue scenarios](../web/src/workshop/project.py) and portable Python export |
+| Apprentice project | Playable solo | [Seven player-written components](../web/src/workshop/Apprentice.tsx), [seven integrated rescue scenarios](../web/src/workshop/project.py) and portable Python export |
 | Expedition Atlas | Playable browser game | [Fourteen seeded dungeons](../web/src/expedition/Expeditions.tsx), alternate trails, gear, shared scenarios, journal and final expedition |
 | Crew dispatch | Playable with shared briefings or solo | [Navigator and lookout](../web/src/expedition/Crew.tsx) solve the same stale-report case through private links and report codes |
 | Bellwood Road | Playable solo | [Travel and encounters](../web/src/rpg/BellwoodRoad.tsx), [spell checks](../web/src/rpg/road.py), [fixtures](BELLWOOD_ROAD.md) |
@@ -96,7 +96,7 @@ A repair is finished when:
 | 15 | A two-phase boss with its own pixel art in every region | Done |
 | 16 | Finale and ferry return as multi-phase repairs, then removal of the old labs | Done |
 | 17 | Patrols: rewrite a cleared spell from a blank scroll after a gap | Done |
-| 18 | Whole-game review: curriculum accuracy, phones, accessibility, old saves and full playthroughs | In progress: the review is done, the thin quests are being deepened |
+| 18 | Whole-game review: curriculum accuracy, phones, accessibility, old saves and full playthroughs | Done |
 
 Transformer Empire puzzles that were checked against the Python sandbox before building:
 
@@ -108,33 +108,30 @@ Transformer Empire puzzles that were checked against the Python sandbox before b
 | 4.4 The Silent Lighthouse, phase 2 | Attention without scaling | Divide the dot products by the square root of the key size |
 | 4.9 The Unfinished Oath | Never feeds the new word back | Use each new word as the next input until the stop word or the limit |
 
-Still to check by hand: sound, a real phone, screen readers and whether real players find the clues fair.
+**Curriculum errata found while building** are fixed, and the sprint 18 review checked each one against the current lessons. The last unverified sources in Part 12 are checked too. The Mamba-3 context claim in 12.5 now gives the paper's own figures, and the papers and posts that were cited only by name have links. Lesson 5.6 counted the traffic of a gradient step wrongly. It now says about 4 bytes per parameter for each GPU in fp16, 28 GB for a 7B model.
 
-**Curriculum errata found while building** are fixed, and the sprint 18 review checked each one against the current lessons. Still unverified in Part 12: the Mamba-3 context figure in 12.5 and the press and blog items cited only by name. Its section footers still say June 2026.
+**The thin quests are deepened.** Reviewers had called 36 quests near one-word fixes, or narrower than their row in the campaign plan. Each now makes the player build the missing part of its lesson, twelve of them in a new phase. Players who saw only the task text then tried every one of them, in two rounds, and the wording was changed wherever it could be read two ways. The game has 146 repairs across the 115 lessons, the finale and the ferry return.
 
-**Quests reviewers called thin or narrower than their CAMPAIGN.md row**, to deepen in sprint 18:
+**Limits every quest keeps.** A prompt has at most 400 characters, a line of a starter or a shown answer at most 34, and a label in a drawing is at least 9 pixels tall on a screen 320 pixels wide.
 
-- Near one-word fixes: 1.1, 2.2, 2.5 and 5.5.
-- Missing part of the lesson: 2.4 has no L2 versus weight decay, 5.6 no shipping limit, 5.7 no retry or recovery log, 5.8 no contaminated or mismatched texts.
-- Inference Coast: 7.1 takes the roll as an input, 7.2 skips the destination check, 7.3 never compares with an uncached run, 7.4 measures no memory traffic, 7.5 has no new arrivals or memory capacity, 7.7 skips the sampling controls.
-- Efficiency Expanse: 8.1 has no byte budget, 8.2 no dialect test set, 8.3 trains no pupil, and 8.4 models the runtime instead of showing a trace.
-- Retrieval Basin: 9.6 is thin (the guest's last event is the answer, and a Workshop 9.6 spell wins it at once), 9.4 has no timeout or duplicate dispatch, 9.5 no second phrasing, 9.2 no lookup cost.
-- Multimodal Expanse: 10.2 has no shifted picture, 10.3 trains no matcher, 10.4 never asks the witness to decline, and 10.9 teaches the EMA target encoder where the campaign row asks for an ambiguous future, which the lesson does not cover.
-- Evaluation Province: 11.1 never asks when the sample cannot settle the dispute, and 11.3 matches requests exactly (real filtering is far harder).
-- Agent Kingdoms: A.1 teaches voting over many tries where the row asks for instructions, one example and a stop condition. A.2 covers ordering only, not the budget or quoted notes. A.5 merges late reports where the row asks to reject an unsupported claim. A.7 handles only strings and integers.
-- Frontier Isles: 12.1 never counts attempts per correct case, 12.2 has no policy training or unseen maps, 12.3 should be checked against the lesson's matched-budget comparison, 12.7 is close to a one-word fix, 12.8 takes "reproduced" as a ready-made flag, and a verified Workshop spell passes the second phase of 12.6 outright. A.7 checks only strings and integers.
+**The spell checker is roomier and stricter.** It now takes `lambda`, `del` and the everyday list, string and set methods. When it refuses something, it names the line and the word and says what to write instead. An attack on it closed several old holes: loops that could run past the step limit, spells that call themselves without end, growth that skipped the size limit, and values left behind for the next cast. A single step that does enormous work, such as a list doubled inside itself, still relies on the five-second limit in the game.
+
+**Known simplifications.**
+
+- 8.4 checks which weights stay and what the timed runs show. It does not measure how good the pruned model still is.
+- 12.8 accepts a rerun within a given slack of the claim. That is a rule of the game, and real reproduction takes more judgment.
+- 11.3 matches requests exactly in its second phase. Real filtering is far harder, and the insight says so.
+- A verified Workshop spell loads into 30 quests. The deepened quests ask for more than their Workshop exercise does, so nine of them no longer take one.
 
 **Campaign rows and lessons that disagreed** (11.4, 11.5, A.8, A.9 and A.10) were settled in favour of the lessons. The campaign rows, the Workshop exercises and the apprentice's A.10 module now ask what the quests ask, a verified Workshop spell carries into each of these quests, and a pass recorded for one of the old exercises no longer counts.
 
 **Drawing faults** listed for sprint 18 (chart margins, cut-off case cards, `nan` shown as text, crowding on A.3, long shown answers on A.8 and A.9) are fixed.
 
-**Left open by the sprint 18 review:**
+**What the review left open is closed.** Drawing labels are readable at 320 pixels, every campaign spell and shown answer fits there without wrapping, and the Bellwood spells stay inside their box. After a win, the news and the way on are on the first screen. Coming back to a cleared quest, "Resume the story" is the first line, and once only the finale is left it offers the finale. Keyboard focus no longer drops in the ward, the case buttons, the lantern or the first battles. A patrol breaks a long header over several lines.
 
-- At 320px the labels inside the drawings of 3.11, 5.8, 6.3, 6.5, 7.9 and 10.7 are very small, 11 starter spells still wrap, and the Bellwood fare code runs past the right edge.
-- A region's "Continue the story" button sits below the fold.
-- Some shown answers have lines over 31 characters (capstone 41, 4.10 42).
-- Keyboard focus still drops on opening and closing "Inside the ward", on Previous and Next case at the ends, and after "Recover the lantern".
-- Lessons cleared in the old multiple-choice labs get a patrol a day later. Kept as is.
+Lessons cleared in the old multiple-choice labs still get a patrol a day later. That is kept as is.
+
+**Never checked by hand:** sound, a real phone, a real screen reader, and whether real players find the clues fair and remember the skills later.
 
 **Neural Territories verification.** Automated browser play covered all five quests at 1280 and 360 pixels wide. It checked the starter, shortcuts, syntax and name errors, an endless loop, hints, draft reload, keyboard casting, old and damaged saves, and Workshop spells carried into the story. A new save then played all 61 story encounters and the finale at both widths. Saves from before the giant, during his fight and after beating him opened in the right place. Sound, a real phone and screen readers still need a check by hand.
 
