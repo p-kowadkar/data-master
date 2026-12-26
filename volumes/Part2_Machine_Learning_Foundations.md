@@ -845,49 +845,35 @@ print("Lasso zeros out irrelevant features -- it selects the support.")
 print()
 
 # Show weight decay vs L2 under Adam
-# Simple 1D example: minimize 0.5*(w-3)^2 with regularization
-# Under SGD: L2 reg and weight decay are identical.
-# Under Adam: they diverge because Adam scales the L2 gradient adaptively.
-print("Weight decay vs L2 under Adam (1D, target w* = 3.0, lambda = 0.5)")
+# Two weights start at 1.0. Their loss gradients only flip sign, so on average
+# the loss pulls neither weight anywhere and any shrinking comes from the regularizer.
+# The first weight sees gradients of size 0.1, the second sees gradients of size 10.
+print("Weight decay vs L2 under Adam (two weights, both start at 1.0)")
 print()
 
-def adam_l2(target, lam, lr=0.01, steps=5000):
-    w = 0.0; m = 0.0; v = 0.0; b1 = 0.9; b2 = 0.999; eps = 1e-8
+def adam(scales, lam, decoupled, lr=0.01, steps=500):
+    b1, b2, eps = 0.9, 0.999, 1e-8
+    w = np.ones(len(scales)); m = np.zeros(len(scales)); v = np.zeros(len(scales))
     for t in range(1, steps + 1):
-        g = (w - target) + lam * w  # gradient of 0.5*(w-target)^2 + 0.5*lam*w^2
+        g = scales * (1 if t % 2 else -1)
+        if decoupled:
+            w = (1 - lr * lam) * w  # AdamW: decay applied directly, before the Adam step
+        else:
+            g = g + lam * w         # L2: the penalty goes through m and v like any gradient
         m = b1 * m + (1 - b1) * g
         v = b2 * v + (1 - b2) * g * g
         m_hat = m / (1 - b1 ** t)
         v_hat = v / (1 - b2 ** t)
-        w -= lr * m_hat / (np.sqrt(v_hat) + eps)
+        w = w - lr * m_hat / (np.sqrt(v_hat) + eps)
     return w
 
-def adamw(target, lam, lr=0.01, steps=5000):
-    w = 0.0; m = 0.0; v = 0.0; b1 = 0.9; b2 = 0.999; eps = 1e-8
-    for t in range(1, steps + 1):
-        g = (w - target)  # gradient of loss only
-        m = b1 * m + (1 - b1) * g
-        v = b2 * v + (1 - b2) * g * g
-        m_hat = m / (1 - b1 ** t)
-        v_hat = v / (1 - b2 ** t)
-        w -= lr * m_hat / (np.sqrt(v_hat) + eps)
-        w -= lr * lam * w  # weight decay applied directly, not through gradient
-    return w
-
-# True L2-regularized optimum: argmin 0.5*(w-3)^2 + 0.5*lam*w^2 = 3/(1+lam)
-lam = 0.5
-w_opt = 3.0 / (1 + lam)  # = 2.0
-w_adam_l2 = adam_l2(target=3.0, lam=lam)
-w_adamw    = adamw(target=3.0, lam=lam)
-
-print("True L2-regularized optimum (SGD converges here): %.4f" % w_opt)
-print("Adam + L2:  w = %.4f  (error: %+.4f)" % (w_adam_l2, w_adam_l2 - w_opt))
-print("AdamW:      w = %.4f  (error: %+.4f)" % (w_adamw,    w_adamw    - w_opt))
+scales = np.array([0.1, 10.0])
+print("gradient size:   %8.1f %8.1f" % tuple(scales))
+print("Adam + L2:   w = %8.3f %8.3f" % tuple(adam(scales, 0.1, decoupled=False)))
+print("AdamW:       w = %8.3f %8.3f" % tuple(adam(scales, 0.1, decoupled=True)))
 print()
-print("Adam+L2 drifts from the correct regularized solution: the λ*w gradient")
-print("is adaptively rescaled by sqrt(v), so effective weight decay is non-uniform.")
-print("AdamW applies decay outside the adaptive step; in 1D it converges to the")
-print("L2-regularized optimum when the loss gradient dominates the curvature of v.")
+print("Adam + L2 divides the penalty by sqrt(v), so the weight with large")
+print("gradients is barely regularized. AdamW shrinks both by the same factor.")
 ```
 
 ---
