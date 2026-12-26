@@ -1086,7 +1086,7 @@ ZeRO-3 / FSDP (Fully Sharded Data Parallel): parameters are sharded across GPUs 
 ### L3
 
 **Communication volume.** For data parallelism with N GPUs and model size Φ parameters (fp16):
-- Gradient all-reduce: 2Φ × (N-1)/N bytes per step ≈ 2Φ bytes. For a 7B model, ~14GB per step.
+- Gradient all-reduce: in a ring, each GPU sends 2 × (N-1)/N × Φ numbers, once around to sum and once to share the result. At 2 bytes each in fp16 that is ≈ 4Φ bytes, ~28GB per step for a 7B model.
 - Ring-allreduce runs at O(Φ) communication per step regardless of N.
 
 For tensor parallelism with t-way split: one all-reduce of hidden-dimension size per attention and FFN block, total ~2 × hidden_dim × sequence_length per layer per step.
