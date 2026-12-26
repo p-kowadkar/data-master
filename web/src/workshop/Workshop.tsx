@@ -149,7 +149,7 @@ function Workbench({ lesson, exercise, record, onRecord, onEncounter, onLibrary 
             <summary>{check.ok ? 'Pass' : 'Review'} · {i === 0 ? 'Example' : 'Additional case ' + i}</summary>
             <pre>{inputText(exercise, shownCases[i])}</pre>
             <p>Expected <code>{pythonValue(shownCases[i][1])}</code></p>
-            <p>{check.error ? 'Python says ' + check.error : 'Returned ' + check.actual}</p>
+            <p>{check.error ? (/^[A-Z].*\.$/.test(check.error) ? '' : 'Python says ') + check.error : 'Returned ' + check.actual}</p>
           </details>)}
         </>}
       </div>

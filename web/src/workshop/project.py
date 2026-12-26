@@ -8,7 +8,7 @@ PROJECT_MODULES = {
     "9.6": ("guest", "events"),
     "A.4": ("durations", "stale_options"),
     "11.1": ("before", "after", "group_sizes"),
-    "A.10": ("calls", "allowed", "budget"),
+    "A.10": ("tiers", "allowed"),
 }
 
 
@@ -23,16 +23,15 @@ def run_apprentice(spells, compile_solution, call_solution, matches, describe):
     def invoke(key, *args):
         return call_solution(programs[key], args)
 
-    def prepare(query, routes, minimum, request, known):
+    def prepare(query, routes, minimum, request, known, tiers):
         slot = invoke("9.1", query, [route["key"] for route in routes])
         chosen = routes[slot]
         platform = invoke("9.3", chosen["notices"], minimum)
-        calls = ["cite"] if platform is None else ["cite", "reserve"]
-        accepted, reason = invoke("A.10", calls, ["cite", "reserve"], 2)
-        ticket = None
-        if "reserve" in accepted:
-            ticket = invoke("9.4", request, known, 48)
-        return [chosen["label"], platform, ticket, reason]
+        # Booking is on the board only when a current platform backs it.
+        allowed = ["cite"] if platform is None else ["cite", "reserve"]
+        order = invoke("A.10", tiers, allowed)
+        ticket = invoke("9.4", request, known, 48) if order == "reserve" else None
+        return [chosen["label"], platform, order, ticket]
 
     routes = [
         {"label": "north ledger", "key": [1, 0], "notices": [[5, True, 4], [4, True, 7]]},
@@ -41,19 +40,26 @@ def run_apprentice(spells, compile_solution, call_solution, matches, describe):
 
     trials = [
         ("The timeout after the rescue booking",
-         lambda: prepare([1, 0], routes, 5, "rescue-47", {"rescue-47": 47}),
-         ["north ledger", 4, 47, "complete"]),
+         lambda: prepare([1, 0], routes, 5, "rescue-47", {"rescue-47": 47},
+                         [["reserve", 0.6, 0.9], ["reserve", 0.92, 0.8]]),
+         ["north ledger", 4, "reserve", 47]),
         ("No current platform for the second rescue",
-         lambda: prepare([0, 1], routes, 5, "rescue-52", {}),
-         ["east ledger", None, None, "complete"]),
+         lambda: prepare([0, 1], routes, 5, "rescue-52", {},
+                         [["reserve", 0.97, 0.8], ["cite", 0.7, 0.9]]),
+         ["east ledger", None, "handoff", None]),
         ("A memory deletion on the rescue ledger",
          lambda: [invoke("9.6", guest, [["Pip", "North"], ["Arin", "South"],
                                       ["Pip", "West"], ["Pip", None]])
                   for guest in ("Pip", "Arin")],
          [None, "South"]),
-        ("An unapproved message arrives between approved calls",
-         lambda: invoke("A.10", ["cite", "publish", "reserve"], ["cite", "reserve"], 3),
-         [["cite"], "blocked"]),
+        ("The surest tier asks for something off the board",
+         lambda: invoke("A.10", [["publish", 0.99, 0.5], ["reserve", 0.8, 0.8], ["cite", 0.95, 0.5]],
+                        ["cite", "reserve"]),
+         "reserve"),
+        ("No tier is sure enough to book",
+         lambda: invoke("A.10", [["reserve", 0.88, 0.9], ["cite", 0.6, 0.75], ["publish", 0.99, 0.5]],
+                        ["cite", "reserve"]),
+         "handoff"),
         ("The western scout might be stale",
          lambda: invoke("A.4", [2, 4, 2], [0, 2]), 7),
         ("An average hides losses at the outer docks",

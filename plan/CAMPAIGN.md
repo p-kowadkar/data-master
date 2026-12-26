@@ -254,8 +254,8 @@ The city prepares to strike the bell one last time. Nia’s brother Arin is aliv
 | 11.1 Evaluation | The Trial of Two Bells | Choose cases and metrics before hearing the candidates. Compare on identical incidents. | Detect a regression hidden by the mean and state when the sample cannot settle the dispute. |
 | 11.2 Interpretability | The Glass Witness | Intervene on a suspected signal and compare against a control. | Distinguish a correlated pattern from an effect of the tested intervention. Record remaining uncertainty. |
 | 11.3 Safety & Alignment Research | The Council’s Oath | Audit a fictional clerk against approved and restricted requests. | Protect sealed records while serving legitimate requests. Track both kinds of error. |
-| 11.4 Reliability | The Broken Chain | Interrupt a dispatch, replay it and bring back a delayed response. | Finish once, report unresolved states accurately and recover within the retry budget. |
-| 11.5 Provenance | The Wax Seal | Trace three copies of a claim to their underlying source and correction history. | Detect circular attribution, preserve the original and cite the surviving independent evidence. |
+| 11.4 Reliability | The Broken Chain | Measure how far a clerk’s stated confidence strays from how often each band of reports is right. | Weigh each band’s gap by its share of all reports, so too sure and not sure enough cannot cancel. |
+| 11.5 Provenance | The Wax Seal | Count a watermark’s green words around the wax blots, then weigh a count against chance. | Judge only the links that can still be checked. Declare a seal only more than four spreads above chance. |
 
 **Exit and return** · The hearing can now be replayed with evidence attached. The apprentice earns independent checking. A correction dated after the hearing opens a voluntary appeal.
 
@@ -274,9 +274,9 @@ The city prepares to strike the bell one last time. Nia’s brother Arin is aliv
 | A.5 Agent Frameworks | The Rival Shipyards | Build the crew twice with different coordination styles. Break one reviewer with a misleading report. | Replay the same faults. Accept a correct repair and reject a claim unsupported by the log. |
 | A.6 Interoperability Protocols | The Foreign Port | Distinguish using a local tool from delegating work to a remote harbor. | Match each request to the correct contract and track completion or cancellation in the mock exchange. |
 | A.7 Tool & Function-Calling Standards | The Harbor Master’s Stamp | Map two tool descriptions to the same typed action with explicit validation. | Preserve required arguments and report a malformed request without executing it. |
-| A.8 Agent Ops & Observability | The Lost Minute | Inspect a crew trace to locate a repeated tool call. Repair the handoff and replay. | Reconcile calls, time and outcome. Keep exactly one reservation after interruption. |
-| A.9 Agent Evaluation | The Thousand Voices | Compare a single scout with competing crews on the same sealed dispatches. | Resolve a stale majority from independent evidence and achieve one correct outcome within budget. |
-| A.10 Harness Engineering | The Dry Dock | Package clock, fixtures, tool permissions and replay controls around a crew. | A second player reproduces a success, a controlled outage and a safe stop using only the kit. |
+| A.8 Agent Ops & Observability | The Lost Minute | Read a crew’s trace as a clock and work out what speeding up one call would save. | Calls side by side share the clock, so only a change that shortens a whole step saves time. |
+| A.9 Agent Evaluation | The Thousand Voices | Test the Voices’ boasts: how often a dispatch passes on every run, then which crew is worth its cost. | Count only dispatches with no failed run. Rank crews by accuracy / (1 + lambda × cost). |
+| A.10 Harness Engineering | The Dry Dock | Gate the dock’s orders with a board of allowed actions and a confidence bar for each tier. | Launch the cheapest proposal that is on the board and meets its bar, or hand off to a person. |
 
 **Exit and return** · The ferry brings the witnesses home. The apprentice can lead a crew. A bottle on the pier contains the opposite warning. Replaying yesterday’s solution fails. Keep the eight-tick and seven-tick rule sets separate.
 

@@ -3,7 +3,6 @@
     "scene": "capital",
     "prompt": "The dispatch chain broke. The clerk marks every report with how sure it is. Each band is [n, hit, p]: n reports marked p sure, hit of them right. Return the calibration error: the size of each band’s gap between p and its share right, weighted by its share of all reports. An empty band adds nothing.",
     "nudge": "Cast it as it is and compare your error with the gaps you can see in the links.",
-    "parameters": ["bands"],
     "starter": "def solve(bands):\n    total = 0\n    right = 0\n    said = 0\n    for n, hit, p in bands:\n        total += n\n        right += hit\n        said += n * p\n    miss = abs(right - said)\n    return miss / total",
     "answer": "def solve(bands):\n    total = 0\n    gap = 0\n    for n, hit, p in bands:\n        total += n\n        gap += abs(hit - n * p)\n    return gap / total",
     "hints": [
@@ -20,38 +19,40 @@
       [[[[90, 81, 0.95], [10, 1, 0.6], [0, 0, 0.3]]], 0.095],
       [[[[50, 20, 0.6], [150, 120, 0.7]]], 0.125],
       [[[[4, 4, 0.5], [36, 18, 0.75]]], 0.275],
-      [[[[10, 10, 0.8], [30, 24, 0.6]]], 0.2]
+      [[[[10, 10, 0.8], [30, 24, 0.6]]], 0.2],
+      [[[[10, 9, 0.6], [20, 12, 0.5], [20, 12, 0.9]]], 0.22]
     ],
     "skill": "Calibration error",
-    "insight": "Expected calibration error compares stated confidence with how often the model is right, band by band, so overconfidence in one range cannot hide underconfidence in another. Real runs have to sort the answers into bands themselves, and the number shifts with how those are drawn. A low score does not make a model useful: saying 70% about everything and being right 70% of the time scores zero.",
+    "insight": "Expected calibration error compares stated confidence with how often the model is right, band by band, so overconfidence in one range cannot hide underconfidence in another. Real runs have to sort the answers into bands themselves. A low score does not make a model useful: saying 70% about everything and being right 70% of the time scores zero.",
     "victory": "Every link of the Broken Chain now shows how far it really strayed, and the clerk stops swearing to what he only half knows. The dispatch runs again."
   },
   "11.5a": {
     "scene": "archive",
-    "prompt": "The council’s writing engine hides a seal: after each word it favors the words in after[word]. Count the words that are on the list of the word just before them. The first word follows nothing, so it never counts. A pair that repeats counts every time.",
-    "nudge": "Cast it as it is and watch which links of the chain your spell reads right.",
+    "prompt": "The council’s writing engine hides a seal: after each word it favors the words in after[word]. A wax blot, None, hides a word. Return [green, total]. total counts the links that can still be checked, each from a word to the very next one, and green counts those whose later word is on the earlier word’s list. The first word follows nothing, and a pair that repeats counts every time.",
+    "nudge": "Cast it as it is and watch what your spell makes of the words on each side of a blot.",
     "parameters": ["words", "after"],
-    "starter": "def solve(words, after):\n    count = 0\n    last = words[0]\n    for word in words[1:]:\n        if last in after[word]:\n            count += 1\n        last = word\n    return count",
-    "answer": "def solve(words, after):\n    count = 0\n    last = words[0]\n    for word in words[1:]:\n        if word in after[last]:\n            count += 1\n        last = word\n    return count",
+    "starter": "def solve(words, after):\n    clear = [w for w in words if w]\n    green = 0\n    for i in range(1, len(clear)):\n        last = clear[i - 1]\n        word = clear[i]\n        if word in after[last]:\n            green += 1\n    return [green, len(clear) - 1]",
+    "answer": "def solve(words, after):\n    green = 0\n    total = 0\n    for i in range(1, len(words)):\n        last = words[i - 1]\n        word = words[i]\n        if last and word:\n            total += 1\n            if word in after[last]:\n                green += 1\n    return [green, total]",
     "hints": [
-      "Read one link by hand: the earlier word picks a list, and the later word is on it or not. Your spell asks the question the other way round.",
-      "The list belongs to the earlier word. Change the test to if word in after[last]:"
+      "In the first letter your spell checks “the gate”, but those two never touched. “gate” was drawn from the list of the word under the blot, and nobody can read which list that was.",
+      "Walk words itself, not a cleaned copy. Only when words[i - 1] and words[i] are both words, add 1 to total, then 1 to green if words[i] is in after[words[i - 1]]."
     ],
     "known": [
-      [[["the", "bell", "rings", "at", "dawn"], {"the": ["bell", "gate"], "bell": ["rings", "holds"], "rings": ["at"], "at": ["noon", "dusk"], "dawn": ["the"]}], 3],
-      [[["ring", "and", "ring", "and"], {"ring": ["and"], "and": ["ring"]}], 3],
-      [[["keep", "the", "gate", "shut"], {"keep": ["the"], "the": ["keep", "gate"], "gate": ["the"], "shut": ["gate"]}], 2]
+      [[["keep", "the", null, "gate", "shut"], {"keep": ["the"], "the": ["gate"], "gate": ["shut"], "shut": ["keep"]}], [2, 2]],
+      [[["the", "bell", "rings", "at", "dawn"], {"the": ["bell", "gate"], "bell": ["rings", "holds"], "rings": ["at"], "at": ["noon", "dusk"], "dawn": ["the"]}], [3, 4]],
+      [[["ring", "and", null, "and", "ring", null], {"ring": ["and"], "and": ["ring"]}], [2, 2]]
     ],
     "cases": [
-      [[["bell"], {"bell": ["bell"]}], 0],
-      [[["the", "tide", "the", "tide", "the", "tide"], {"the": ["tide"], "tide": ["rose"]}], 3],
-      [[["we", "hold", "the", "low", "gate"], {"we": ["hold"], "hold": ["the", "fast"], "the": ["low"], "low": ["gate"], "gate": ["now"]}], 4],
-      [[["gate", "the", "dawn"], {"gate": ["dawn"], "the": ["gate"], "dawn": ["the"]}], 0],
-      [[["no", "no", "more"], {"no": ["no", "more"], "more": []}], 2]
+      [[["bell"], {"bell": ["bell"]}], [0, 0]],
+      [[["the", "tide", "the", "tide", "the", "tide"], {"the": ["tide"], "tide": ["rose"]}], [3, 5]],
+      [[["we", null, null, "the", "low", "gate"], {"we": ["the"], "the": ["low"], "low": ["gate"], "gate": ["now"]}], [2, 2]],
+      [[[null, "gate", "the", "dawn", null], {"gate": ["dawn"], "the": ["gate"], "dawn": ["the"]}], [0, 2]],
+      [[["no", "no", "more"], {"no": ["no", "more"], "more": []}], [2, 2]],
+      [[[null, "tide", null], {"tide": ["tide"]}], [0, 0]]
     ],
     "skill": "Reading a watermark",
-    "insight": "The best-known green-list watermark draws each list from a secret key and the text just before, so a detector holding the key can rebuild every list without the model. When a list depends on one word, as here, swapping a word can break two links, its own and the next. In practice the lists hold tokens, the model is only nudged toward green, and many detectors count a repeated pair just once.",
-    "victory": "Link by link the hidden seal shows itself in the council’s own letters. The Forger of Seals stops smiling, then holds up one short scrap and swears it proves everything."
+    "insight": "The best-known green-list watermark draws each list from a secret key and the text just before, so a detector holding the key can rebuild every list without the model. When a list depends on one word, as here, an unreadable word takes two links with it, its own and the next, and joining its neighbors would judge a pair nobody wrote. In practice the lists hold tokens and the model is only nudged toward green.",
+    "victory": "Link by link the hidden seal shows itself in the council’s own letters, and no blot smuggles in a false one. The Forger of Seals stops smiling, then holds up one short scrap and swears it proves everything."
   },
   "11.5": {
     "first": "11.5a",
@@ -59,7 +60,6 @@
     "scene": "archive",
     "prompt": "The Forger of Seals swears these letters carry our seal. Unsealed writing makes each word green with chance gamma. Of total words, chance expects gamma × total to be green, with spread sqrt(total × gamma × (1 − gamma)). Return True only if green is more than 4 spreads above that chance count, else False.",
     "nudge": "Cast it as it is and watch your verdict as the same share of green stretches over longer letters.",
-    "parameters": ["green", "total", "gamma"],
     "starter": "def solve(green, total, gamma):\n    share = green / total\n    return share > gamma + 0.2",
     "answer": "def solve(green, total, gamma):\n    gap = green - gamma * total\n    vary = gamma * (1 - gamma)\n    spread = sqrt(total * vary)\n    return gap > 4 * spread",
     "hints": [
@@ -79,10 +79,12 @@
       [[300, 1000, 0.25], false],
       [[330, 1000, 0.25], true],
       [[310, 1000, 0.25], true],
-      [[60, 200, 0.5], false]
+      [[60, 200, 0.5], false],
+      [[57, 80, 0.5], false],
+      [[58, 80, 0.5], true]
     ],
     "skill": "Weighing a watermark",
-    "insight": "The same share of green words can be luck in a short note and strong evidence in a long one, so watermark detectors score how far the count sits from chance. A low score does not prove a human wrote the text, since another model, or a short passage that was reworded, may show no mark. Researchers have also shown that some schemes can be learned by querying the model many times, and then forged.",
-    "victory": "The Wax Seal holds: long letters give up their proof, short scraps prove nothing, and the Forger of Seals is left clutching wax that marks no one."
+    "insight": "The same share of green words can be luck in a short note and strong evidence in a long one, so watermark detectors score how far the count sits from chance. A low score does not prove a human wrote the text, since another model, or a short passage that was reworded, may show no mark. A cut of 4 spreads is strict: only about 3 long unmarked texts in 100,000 would cross it.",
+    "victory": "The Wax Seal holds: long letters give up their proof, short scraps prove little, and the Forger of Seals is left clutching wax that marks no one."
   }
 }

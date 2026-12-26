@@ -10,6 +10,7 @@
       "total = sum(n for n, hit, p in bands)\nreturn sum(max(0, n * p - hit) for n, hit, p in bands) / total",
       "total = sum(n for n, hit, p in bands)\nreturn sum(abs(hit - n * p) ** 2 / n for n, hit, p in bands if n) / total",
       "right = sum(hit for n, hit, p in bands)\nreturn sum(hit * abs(hit / n - p) for n, hit, p in bands if n) / right",
+      "total = sum(n for n, hit, p in bands[:2])\nreturn sum(abs(hit - n * p) for n, hit, p in bands[:2]) / total",
       "return 0.3"
     ],
     "alternatives": [
@@ -21,19 +22,21 @@
   },
   "11.5a": {
     "shortcuts": [
-      "return len(words) - 1",
-      "allowed = after[words[0]]\ncount = 0\nfor word in words[1:]:\n    if word in allowed:\n        count += 1\nreturn count",
-      "count = 0\nfor word in words[1:]:\n    if any(word in after[key] for key in after):\n        count += 1\nreturn count",
-      "count = 0\nfor word in words[1:]:\n    if word in after[word]:\n        count += 1\nreturn count",
-      "seen = []\ncount = 0\nfor i in range(1, len(words)):\n    pair = [words[i - 1], words[i]]\n    if pair not in seen and pair[1] in after[pair[0]]:\n        count += 1\n        seen.append(pair)\nreturn count",
-      "count = 0\nfor i in range(len(words)):\n    if words[i] in after[words[i - 1]]:\n        count += 1\nreturn count",
-      "count = 0\nfor i in range(1, len(words)):\n    if any(words[i] in after[w] for w in words[:i]):\n        count += 1\nreturn count",
-      "run = 0\nbest = 0\nfor a, b in zip(words, words[1:]):\n    if b in after[a]:\n        run += 1\n    else:\n        run = 0\n    best = max(best, run)\nreturn best",
-      "return 3"
+      "clear = [w for w in words if w]\ngreen = sum(b in after[a] for a, b in zip(clear, clear[1:]))\nreturn [green, max(0, len(clear) - 1)]",
+      "green = 0\nfor i in range(1, len(words)):\n    last = words[i - 1]\n    if last and words[i] in after[last]:\n        green += 1\nreturn [green, len(words) - 1]",
+      "green = 0\nfor i in range(1, len(words)):\n    last = words[i - 1]\n    if last and words[i] in after[last]:\n        green += 1\nblots = len([w for w in words if not w])\nreturn [green, len(words) - 1 - blots]",
+      "green = 0\nfor i in range(1, len(words)):\n    last = words[i - 1]\n    if last and words[i] in after[last]:\n        green += 1\nblots = len([w for w in words if not w])\nreturn [green, max(0, len(words) - 1 - 2 * blots)]",
+      "green = 0\ntotal = 0\nfor i in range(1, len(words)):\n    if words[i]:\n        total += 1\n        if words[i] in after.get(words[i - 1], []):\n            green += 1\nreturn [green, total]",
+      "green = 0\ntotal = 0\nfor i in range(1, len(words)):\n    last = words[i - 1]\n    word = words[i]\n    if not word:\n        break\n    if last:\n        total += 1\n        if word in after[last]:\n            green += 1\nreturn [green, total]",
+      "green = 0\ntotal = 0\nfor i in range(1, len(words)):\n    last = words[i - 1]\n    word = words[i]\n    if last and word:\n        total += 1\n        if last in after.get(word, []):\n            green += 1\nreturn [green, total]",
+      "seen = []\ngreen = 0\nfor a, b in zip(words, words[1:]):\n    if a and b and [a, b] not in seen:\n        seen.append([a, b])\n        green += b in after[a]\nreturn [green, len(seen)]",
+      "green = 0\ntotal = 0\nfor i in range(1, len(words)):\n    last = words[i - 1]\n    word = words[i]\n    if last and word:\n        total += 1\n        if word in after[last]:\n            green += 1\nreturn green",
+      "return [2, 2]"
     ],
     "alternatives": [
-      "return sum(b in after[a] for a, b in zip(words, words[1:]))",
-      "count = 0\nfor i in range(1, len(words)):\n    if words[i] in after[words[i - 1]]:\n        count += 1\nreturn count"
+      "links = [[a, b] for a, b in zip(words, words[1:]) if a and b]\nreturn [sum(b in after[a] for a, b in links), len(links)]",
+      "green = 0\ntotal = 0\nlast = None\nfor word in words:\n    if last is not None and word is not None:\n        total += 1\n        if word in after[last]:\n            green += 1\n    last = word\nreturn [green, total]",
+      "green = 0\ntotal = 0\nfor i in range(1, len(words)):\n    last = words[i - 1]\n    word = words[i]\n    if last is None or word is None:\n        continue\n    total += 1\n    if word in after[last]:\n        green += 1\nreturn [green, total]"
     ]
   },
   "11.5": {
@@ -48,7 +51,9 @@
       "return green - gamma * total > 4 * sqrt(total)",
       "return green - gamma * total > 2 * sqrt(total)",
       "return green / total > gamma + 2 / sqrt(total)",
-      "return green - gamma * total > 2 * sqrt(total * gamma * (1 - gamma))"
+      "return green - gamma * total > 2 * sqrt(total * gamma * (1 - gamma))",
+      "return green - gamma * total > 4 * int(sqrt(total * gamma * (1 - gamma)))",
+      "return green - gamma * total > 16 and green / total > gamma + 0.055"
     ],
     "alternatives": [
       "z = (green / total - gamma) / sqrt(gamma * (1 - gamma) / total)\nreturn z > 4",

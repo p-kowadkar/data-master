@@ -142,7 +142,7 @@ Each major encounter exposes a failure that ordinary play has prepared the playe
 | The Silent Collapse | Representations lose useful distinctions | Recover separation on unseen examples while retaining meaningful similarity |
 | The Eternal Winter | Input distributions shift | Detect the shift and recover performance on a future slice |
 | The Memory Devourer | Context and KV cache exhaust memory | Fit a workload in memory without breaking output checks |
-| The Thousand Voices | Several agents disagree or duplicate actions | Resolve evidence conflicts and achieve one verified outcome under a call limit |
+| The Thousand Voices | Crews boast of runs that do not hold up every time | Count only what passes on every run, then weigh accuracy against cost |
 
 ### Shared world events
 

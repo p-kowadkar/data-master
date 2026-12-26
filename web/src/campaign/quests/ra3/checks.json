@@ -64,7 +64,9 @@
       "best = \"handoff\"\ntop = 0\nfor a, sure, bar in tiers:\n    if a in allowed and sure >= bar and sure > top:\n        best, top = a, sure\nreturn best",
       "for a, sure, bar in tiers:\n    if a in allowed and sure >= 0.75:\n        return a\nreturn \"handoff\"",
       "for name in allowed:\n    for a, sure, bar in tiers:\n        if a == name and sure >= bar:\n            return a\nreturn \"handoff\"",
-      "for a, sure, bar in tiers:\n    if a in allowed:\n        return a\nreturn \"handoff\""
+      "for a, sure, bar in tiers:\n    if a in allowed:\n        return a\nreturn \"handoff\"",
+      "for a, sure, bar in tiers[:2]:\n    if a in allowed and sure >= bar:\n        return a\nreturn \"handoff\"",
+      "for a, sure, bar in tiers:\n    if a in allowed and round(sure, 1) >= round(bar, 1):\n        return a\nreturn \"handoff\""
     ],
     "alternatives": [
       "good = [a for a, sure, bar in tiers if a in allowed and sure >= bar]\nreturn good[0] if good else \"handoff\"",

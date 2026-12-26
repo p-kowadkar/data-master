@@ -327,6 +327,13 @@ def explain_syntax(error, source):
     return f"Python stopped at line {number}{shown}. {advice}"
 
 
+def explain_failure(error):
+    """Python reports a missing key as the bare key, which says nothing on its own."""
+    if isinstance(error, KeyError) and error.args and error.args[0] != "pop from an empty set":
+        return f"There is no key {repr(error.args[0])[:120]} in that dictionary."
+    return str(error)[:180] or type(error).__name__
+
+
 def check_workshop(source, parameters, cases):
     try:
         program = compile_solution(source, parameters)
@@ -346,6 +353,6 @@ def check_workshop(source, parameters, cases):
                 result["value"] = plain(actual)
             check_results.append(result)
         except (ArithmeticError, IndexError, KeyError, NameError, TypeError, ValueError, RuntimeError, AttributeError) as error:
-            check_results.append({"ok": False, "error": str(error)[:180] or type(error).__name__})
+            check_results.append({"ok": False, "error": explain_failure(error)})
 
     return {"checks": check_results}

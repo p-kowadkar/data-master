@@ -120,19 +120,11 @@ Still to check by hand: sound, a real phone, screen readers and whether real pla
 - Efficiency Expanse: 8.1 has no byte budget, 8.2 no dialect test set, 8.3 trains no pupil, and 8.4 models the runtime instead of showing a trace.
 - Retrieval Basin: 9.6 is thin (the guest's last event is the answer, and a Workshop 9.6 spell wins it at once), 9.4 has no timeout or duplicate dispatch, 9.5 no second phrasing, 9.2 no lookup cost.
 - Multimodal Expanse: 10.2 has no shifted picture, 10.3 trains no matcher, 10.4 never asks the witness to decline, and 10.9 teaches the EMA target encoder where the campaign row asks for an ambiguous future, which the lesson does not cover.
-- Evaluation Province: 11.1 never asks when the sample cannot settle the dispute, 11.3 matches requests exactly (real filtering is far harder), and the first phase of 11.5 is close to a one-word fix.
+- Evaluation Province: 11.1 never asks when the sample cannot settle the dispute, and 11.3 matches requests exactly (real filtering is far harder).
 - Agent Kingdoms: A.1 teaches voting over many tries where the row asks for instructions, one example and a stop condition. A.2 covers ordering only, not the budget or quoted notes. A.5 merges late reports where the row asks to reject an unsupported claim. A.7 handles only strings and integers.
 - Frontier Isles: 12.1 never counts attempts per correct case, 12.2 has no policy training or unseen maps, 12.3 should be checked against the lesson's matched-budget comparison, 12.7 is close to a one-word fix, 12.8 takes "reproduced" as a ready-made flag, and a verified Workshop spell passes the second phase of 12.6 outright. A.7 checks only strings and integers.
 
-**Campaign rows and lessons that disagree.** The quests follow the lesson. CAMPAIGN.md and the Workshop exercise still describe something else, so a verified Workshop spell does not carry into these quests. To decide in sprint 18 which side changes.
-
-| Section | The campaign row teaches | The lesson and quest teach |
-| --- | --- | --- |
-| 11.4 | Finishing an interrupted dispatch once | Calibration, hallucination and bias |
-| 11.5 | Tracing claims that cite each other | Watermarks and AI-text detection |
-| A.8 | Finding a repeated tool call in a trace | Which call on the critical path is worth speeding up |
-| A.9 | Settling a stale majority with fresh evidence | Success on every run, and accuracy weighed against cost |
-| A.10 | A kit that reproduces a success, an outage and a safe stop | Taking the cheapest allowed action that clears its confidence bar |
+**Campaign rows and lessons that disagreed** (11.4, 11.5, A.8, A.9 and A.10) were settled in favour of the lessons. The campaign rows, the Workshop exercises and the apprentice's A.10 module now ask what the quests ask, a verified Workshop spell carries into each of these quests, and a pass recorded for one of the old exercises no longer counts.
 
 **Drawing faults** listed for sprint 18 (chart margins, cut-off case cards, `nan` shown as text, crowding on A.3, long shown answers on A.8 and A.9) are fixed.
 

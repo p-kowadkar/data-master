@@ -26,6 +26,13 @@ REGIONS = [*map(str, range(12)), "A", "12"]
 PROLOGUE = ["demon", "echo", "swarm", "floor", "ward"]
 # A lesson whose scroll takes the Workshop's own signature, so a verified spell carries into the story.
 CARRIES = "0.3"
+# Workshop scrolls that changed what they ask, with the header a pass for the old question was written to.
+RETIRED = {"11.4": "def solve(events):", "11.5": "def solve(sources, start):", "A.8": "def solve(events):",
+           "A.9": "def solve(reports, minimum_date):", "A.10": "def solve(calls, allowed, budget):"}
+# The same headers laid out other ways. Python read each as the old question, so it passed back then.
+LAID_OUT = {"11.4": "def solve(events,):", "11.5": "def solve(\n    sources,\n    start,\n):",
+            "A.8": "def solve(events  # the log\n):", "A.9": "def solve(reports, minimum_date\\\n):",
+            "A.10": "def \\\nsolve(calls, allowed, budget):"}
 DAY = 86_400_000
 DESK = {"width": 1280, "height": 800}
 # What Edge does with cookies blocked: even touching the property throws.
@@ -52,6 +59,12 @@ def workshop_solution(key):
             _, signature, _, body, _ = line.split("|")
             return "def solve(" + signature + "):\n" + "\n".join("    " + row for row in body.split("\\n"))
     raise KeyError(key)
+
+
+def passed(code):
+    """A Workshop record the way a verified run writes it."""
+    return {"code": code, "solved": True, "revealed": False, "verifiedCode": code,
+            "verifiedAt": "2026-12-24T10:00:00.000Z"}
 
 
 class Game:
@@ -317,6 +330,125 @@ def old_workshop_spell_carries(g, S):
     g.holds(code, "the carried spell")
 
 
+def retired_workshop_spells_are_forgotten(g, S):
+    records = {key: passed(header + "\n    return None") for key, header in RETIRED.items()}
+    # A draft already written to the new header over an old pass, and a pass won with a new one.
+    draft = "def solve(steps, call, new):\n    return 0"
+    records["A.8"]["code"] = draft
+    records["A.9"] = passed(workshop_solution("A.9"))
+    g.seed({WORKSHOP: records}, at="#workshop")
+    g.wait(".library-region button")
+    g.need("1 verified" in g.page.locator(".bench-filters").inner_text(), "an old pass still counts as verified")
+    g.hash("workshop/apprentice")
+    g.wait(".apprentice-modules")
+    g.need("A.10 · Needs a verified spell" in g.page.locator(".apprentice-modules").inner_text(),
+           "the apprentice takes an old spell")
+    for key in ("11.4", "11.5", "A.8", "A.10"):
+        g.hash("workshop/" + key)
+        g.wait("#workshop-code")
+        code = g.page.locator("#workshop-code").input_value()
+        blank = f"def solve({', '.join(S[key]['parameters'])}):\n    # Write your spell here.\n    return None"
+        g.need(code == (draft if key == "A.8" else blank), f"{key}: the Workshop holds {code[:60]!r}")
+        g.need(not g.button("Carry verified spell into the story").count(), f"{key}: offers to carry an old spell")
+        g.need(not g.button("Download verified spell").count(), f"{key}: offers an old spell as verified")
+        g.button("Play the encounter").click()
+        g.opened(key)
+        g.holds(S[chain(S, key)[0]]["starter"], f"{key} from the Workshop")
+        g.need(not g.page.get_by_text("Your Workshop spell is on the scroll").count(), f"{key}: claims a spell")
+    g.hash("workshop/A.9")
+    g.wait("#workshop-code")
+    g.button("Carry verified spell into the story").wait_for()
+
+
+def blank_bench(S, key):
+    return f"def solve({', '.join(S[key]['parameters'])}):\n    # Write your spell here.\n    return None"
+
+
+def old_headers_laid_out_otherwise_are_forgotten(g, S):
+    """None of them counts, and none may be carried over the work already on the story scrolls."""
+    drafts = {phase: "# mine " + phase for key in LAID_OUT for phase in chain(S, key)}
+    g.seed({WORKSHOP: {key: passed(header + "\n    return None") for key, header in LAID_OUT.items()},
+            CAMPAIGN: {"cleared": [], "relics": [], "current": "11.4", "sound": False, "drafts": drafts}},
+           at="#workshop")
+    g.wait(".library-region button")
+    g.need("0 verified" in g.page.locator(".bench-filters").inner_text(), "an old pass still counts as verified")
+    g.need(not g.button("Export my portfolio").count(), "offers to export old passes")
+    g.hash("workshop/apprentice")
+    g.wait(".apprentice-modules")
+    g.need("A.10 · Needs a verified spell" in g.page.locator(".apprentice-modules").inner_text(),
+           "the apprentice takes an old spell")
+    for key in LAID_OUT:
+        g.hash("workshop/" + key)
+        g.wait("#workshop-code")
+        g.need(g.page.locator("#workshop-code").input_value() == blank_bench(S, key), f"{key}: shows the old spell")
+        g.need(not g.button("Download verified spell").count(), f"{key}: offers an old spell as verified")
+        g.button("Play the encounter").click()
+        g.opened(key)
+        g.holds(drafts[chain(S, key)[0]], f"{key} story draft")
+        g.need(not g.page.get_by_text("Your Workshop spell is on the scroll").count(), f"{key}: claims a spell")
+    g.need(g.stored(CAMPAIGN)["drafts"] == drafts, "the story drafts changed")
+
+
+def half_written_old_drafts_are_not_passes(g, S):
+    """Opening the old worked example, or stopping half way, saved a draft under the old header."""
+    for body in ("\n    # Write your spell here.\n    return None", "\n    seen = set(\n    for", ""):
+        g.seed({WORKSHOP: {key: {"code": header + body, "solved": False, "revealed": True}
+                           for key, header in RETIRED.items()}}, at="#workshop")
+        g.wait(".library-region button")
+        g.need("0 verified" in g.page.locator(".bench-filters").inner_text(), "a draft counts as verified")
+        for key in RETIRED:
+            g.hash("workshop/" + key)
+            g.wait("#workshop-code")
+            code = g.page.locator("#workshop-code").input_value()
+            g.need(code == blank_bench(S, key), f"{key}: the Workshop holds {code[:60]!r}")
+            g.need(not g.button("Carry verified spell into the story").count(), f"{key}: offers to carry a draft")
+
+
+def drafts_typed_on_a_rewritten_scroll_stay(g, S):
+    """Even an old spell pasted in to be rewritten. Only a save from before the change loses its old draft."""
+    old = RETIRED["11.4"] + "\n    return 0"
+    for what, draft in (("a pasted old spell", old),
+                        ("an old spell kept above the new one", old + "\n\ndef solve(bands):\n    return 1")):
+        g.seed(at="#workshop/11.4")
+        g.wait("#workshop-code")
+        g.page.get_by_text("Python helpers and hints").click()
+        g.button("Show worked example").click()
+        g.page.locator("#workshop-code").fill(draft)
+        # A save on another scroll writes every record again.
+        g.hash("workshop/0.3")
+        g.wait("#workshop-code[aria-label]")
+        g.page.locator("#workshop-code").fill("# elsewhere")
+        g.page.reload()
+        g.wait("#workshop-code")
+        g.hash("workshop/11.4")
+        g.page.wait_for_function("location.hash === '#workshop/11.4' && document.querySelector('.bench-description')"
+                                 ".innerText.includes('calibration')")
+        g.need(g.page.locator("#workshop-code").input_value() == draft, f"{what}: the draft is gone")
+        record = g.stored(WORKSHOP)["11.4"]
+        g.need(record["revealed"] and not record["solved"] and "verifiedCode" not in record,
+               f"{what}: saved as {({k: v for k, v in record.items() if k != 'code'})}")
+
+
+def rewritten_workshop_spells_carry(g, S):
+    """A pass won now on each rewritten scroll reaches the last phase of its quest, and wins it."""
+    for key in RETIRED:
+        spell = workshop_solution(key)
+        g.seed(at="#workshop/" + key)
+        g.wait("#workshop-code")
+        g.page.locator("#workshop-code").fill(spell)
+        g.button("Run all checks").click()
+        g.page.get_by_text("Verified spell", exact=True).wait_for(timeout=40000)
+        g.button("Carry verified spell into the story").click()
+        g.opened(key)
+        for earlier in chain(S, key)[:-1]:
+            g.holds(S[earlier]["starter"], earlier)
+            g.cast(S[earlier]["answer"])
+            g.button("Start the next phase").click()
+        g.holds(spell, f"{key}, carried")
+        g.need(g.page.get_by_text("Your Workshop spell is on the scroll").count(), f"{key}: the story does not say so")
+        g.cast(spell)
+
+
 def old_expedition_resumes(g, S):
     route = {"kind": "route", "route": "ridge"}
     run = {"version": 1, "region": "0", "seed": 7, "gear": "compass", "commands": [route]}
@@ -496,10 +628,13 @@ def full_storage_keeps_the_visit(g, S):
 
 CHECKS = [first_build_story, left_on_a_cleared_lesson, finished_before_the_finale_had_phases, drafts_and_patrols,
           bosses_resume, finale_left_part_way, emberfall_count_imports,
-          old_workshop_spell_carries, old_expedition_resumes, old_coast_progress, very_long_drafts,
+          old_workshop_spell_carries, retired_workshop_spells_are_forgotten,
+          old_headers_laid_out_otherwise_are_forgotten, half_written_old_drafts_are_not_passes,
+          drafts_typed_on_a_rewritten_scroll_stay, rewritten_workshop_spells_carry,
+          old_expedition_resumes, old_coast_progress, very_long_drafts,
           unknown_ids_are_dropped, odd_saved_values, odd_session_values, blocked_storage_runs,
           blocked_storage_keeps_the_visit, full_storage_keeps_the_visit]
-CASTS = {drafts_and_patrols, finale_left_part_way}
+CASTS = {drafts_and_patrols, finale_left_part_way, rewritten_workshop_spells_carry}
 # These change what storage does, so each gets a browser profile of its own.
 ALONE = {blocked_storage_runs: BLOCKED, blocked_storage_keeps_the_visit: BLOCKED, full_storage_keeps_the_visit: None}
 

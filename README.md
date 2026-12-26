@@ -38,7 +38,7 @@ The spells are small local experiments. The Library holds the fuller implementat
 
 Open **Spellbook → Visit the Workshop** to practice any of the 115 lessons in Python. Try the visible example, then run the full checker on additional cases. Where a story quest asks for the same spell, your verified code travels into it, ready to cast. It also travels with you in an exported portfolio. The Workshop has one return patrol per region with a changed rule.
 
-**Build your apprentice** combines seven verified spells into one local rescue rehearsal. Test the apprentice against stale evidence, a timed-out dispatch, a deletion request, a restricted action, a late scout, and a regression that the overall score hides. A passing run can export a standalone Python file that reproduces all six checks.
+**Build your apprentice** combines seven verified spells into one local rescue rehearsal. Test the apprentice against stale evidence, a timed-out dispatch, a deletion request, a restricted action, an unsure one, a late scout, and a regression that the overall score hides. A passing run can export a standalone Python file that reproduces all seven checks.
 
 ## Explore the Expedition Atlas
 

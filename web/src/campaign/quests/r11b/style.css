@@ -18,6 +18,10 @@
 .r11b-oval.loose { stroke-dasharray: 2 1.4; }
 .r11b-wax { fill: #0b1230; stroke: #7782ac; stroke-width: .7; }
 .r11b-wax.full { fill: var(--tone); stroke: var(--tone); }
+.r11b-blot { fill: #3a1d26; stroke: #ffa591; stroke-width: .9; }
+.r11b-join { fill: none; stroke: #ffa591; stroke-width: 1.3; stroke-dasharray: 2.5 1.6; }
+.r11b-join.head { stroke-dasharray: none; }
+.r11b-letter .warn { fill: #ffa591; font-weight: 900; }
 
 .r11b-area { fill: #8fb0ff38; stroke: #8fb0ff; stroke-width: .9; }
 .r11b-seal { fill: none; stroke: #ffa591; stroke-width: 1; stroke-dasharray: 2.5 2; }

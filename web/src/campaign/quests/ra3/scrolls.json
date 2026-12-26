@@ -3,7 +3,6 @@
     "scene": "act-city",
     "prompt": "Pip wants a lost minute back. The steps run one after another. Each maps call names to seconds, and its calls run side by side. Return how many seconds sooner the whole run ends if call takes new seconds, which is never more than now. Each name appears once, and a missing call saves 0.",
     "nudge": "Cast it as it is and compare the finish you promise with the one the run really reaches.",
-    "parameters": ["steps", "call", "new"],
     "starter": "def solve(steps, call, new):\n    for step in steps:\n        if call in step:\n            old = step[call]\n            return old - new\n    return 0",
     "answer": "def solve(steps, call, new):\n    for step in steps:\n        if call in step:\n            was = max(\n                step.values())\n            step[call] = new\n            now = max(\n                step.values())\n            return was - now\n    return 0",
     "hints": [
@@ -59,7 +58,6 @@
     "foe": {"name": "The Thousand Voices", "art": "thousand-voices", "fallen": "thousand-voices-fallen"},
     "prompt": "Now the Voices claim the crown for accuracy. Every crew faced the same sealed dispatches. crews lists [name, accuracy, cost per dispatch]. A crew’s score is accuracy / (1 + lam * cost), where lam sets how much spending hurts. Return the top scorer’s name. On a tie, the crew listed first wins.",
     "nudge": "Cast it as it is and see which crews score higher than the one you crown.",
-    "parameters": ["crews", "lam"],
     "starter": "def solve(crews, lam):\n    best = \"\"\n    top = -1\n    for crew in crews:\n        who, acc, cost = crew\n        score = acc\n        if score > top:\n            best = who\n            top = score\n    return best",
     "answer": "def solve(crews, lam):\n    best = \"\"\n    top = -1\n    for crew in crews:\n        who, acc, cost = crew\n        price = 1 + lam * cost\n        score = acc / price\n        if score > top:\n            best = who\n            top = score\n    return best",
     "hints": [
@@ -87,7 +85,6 @@
     "scene": "coast",
     "prompt": "The Dry Dock launches only what its board allows. tiers lists proposals [action, confidence, bar], cheapest first. Return the first action that is in allowed and has confidence at least its bar. If none does, return \"handoff\" so a person decides. A tier that is down proposes None.",
     "nudge": "Cast it as it is and watch what the dock launches when a tier sounds sure of itself.",
-    "parameters": ["tiers", "allowed"],
     "starter": "def solve(tiers, allowed):\n    for a, sure, bar in tiers:\n        if sure >= bar:\n            return a\n    return tiers[-1][0]",
     "answer": "def solve(tiers, allowed):\n    for a, sure, bar in tiers:\n        ok = a in allowed\n        if ok and sure >= bar:\n            return a\n    return \"handoff\"",
     "hints": [
@@ -105,7 +102,9 @@
       [[[["paint", 0.2, 0.9], ["float", 0.9, 0.8], ["seal", 0.99, 0.5]], ["seal", "paint", "float"]], "float"],
       [[[[null, 0.0, 0.5], [null, 0.0, 0.5]], ["seal"]], "handoff"],
       [[[["float", 0.3, 0.8], ["scrap", 0.99, 0.5]], ["float"]], "handoff"],
-      [[[["seal", 0.85, 0.9], ["float", 0.55, 0.5]], ["seal", "float"]], "float"]
+      [[[["seal", 0.85, 0.9], ["float", 0.55, 0.5]], ["seal", "float"]], "float"],
+      [[[["float", 0.6, 0.9], ["paint", 0.95, 0.5], ["seal", 0.8, 0.75]], ["seal", "float"]], "seal"],
+      [[[["seal", 0.92, 0.95], ["float", 0.74, 0.75]], ["seal", "float"]], "handoff"]
     ],
     "skill": "Fail-safe harness",
     "insight": "In a harness the model proposes and ordinary code decides. An action outside the allow-list is a miss however confident it sounds, and when every tier misses, the safe move is a fixed fallback, not letting the last guess through. Real harnesses also check the arguments, and picking each bar trades cost against quality.",

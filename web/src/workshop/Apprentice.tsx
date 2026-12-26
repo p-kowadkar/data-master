@@ -14,7 +14,7 @@ const components = [
   ['9.6', 'Remember an update and honor deletion'],
   ['A.4', 'Coordinate the scouting crew'],
   ['11.1', 'Audit who the rescue missed'],
-  ['A.10', 'Enforce permissions and the tool budget'],
+  ['A.10', 'Launch only an approved, confident order'],
 ];
 
 function exportProject(spells: Record<string, string>) {
