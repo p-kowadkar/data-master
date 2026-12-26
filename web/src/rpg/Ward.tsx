@@ -11,10 +11,13 @@ function Gems({ values }: { values: number[] }) {
 function InsideWard({ examples, close }: { examples: Stone[]; close: () => void }) {
   const [left, setLeft] = useState(false);
   const [right, setRight] = useState(true);
+  // The button that opens this view goes with the old one, so the keyboard starts at the top of the new one.
+  const top = useRef<HTMLParagraphElement>(null);
+  useEffect(() => top.current?.focus(), []);
   const stone = examples[Number(left) * 2 + Number(right)];
   const count = stone.signals.length;
   return <>
-    <p>Flip the gems. {count === 2
+    <p ref={top} tabIndex={-1}>Flip the gems. {count === 2
       ? 'One neuron lights up for at least one lit gem. The other lights up for at most one. Both together signal a trap!'
       : count === 0 ? 'The ward balances the two gems equally and scores every pair at 50%. It calls a tie a trap.'
       : 'Training adjusted how strongly each neuron responds to the gems. The ward combines those signals into a trap score.'}</p>
@@ -45,6 +48,13 @@ export function Ward({ busy, train, onWin, onMiss, step, advance }: {
   const crossing = Boolean(row);
   // Training that works swaps the controls for the bridge, so the keyboard goes to the news.
   useEffect(() => { if (crossing) line.current?.focus({ preventScroll: true }); }, [crossing]);
+  // Coming back out puts the keyboard on the button that led in.
+  const door = useRef<HTMLButtonElement>(null);
+  const visited = useRef(false);
+  useEffect(() => {
+    if (!inside && visited.current) door.current?.focus();
+    visited.current = inside;
+  }, [inside]);
 
   function cross(stone: Stone) {
     // The bridge itself uses its physical rule, independent of predictions.
@@ -60,7 +70,7 @@ export function Ward({ busy, train, onWin, onMiss, step, advance }: {
   }
 
   if (inside && report) return <InsideWard examples={report.examples} close={() => setInside(false)} />;
-  const inspect = report && <button className="text-btn" onClick={() => setInside(true)}>Inside the ward</button>;
+  const inspect = report && <button className="text-btn" ref={door} onClick={() => setInside(true)}>Inside the ward</button>;
 
   if (row) return <>
     <p role="status" ref={line} tabIndex={-1}>{wrong ? 'Spikes! I pulled you back. Try matching gems.' :

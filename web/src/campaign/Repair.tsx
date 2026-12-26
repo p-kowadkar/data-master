@@ -46,7 +46,10 @@ export default function Repair({ id, scroll, draft, onDraft, help, closeHelp, ca
   useEffect(() => {
     if (!checks && !error) return;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    outcome.current?.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
+    const whole = outcome.current;
+    // A result taller than the screen would not scroll at all, so show the news and the way on.
+    const news = whole && whole.offsetHeight > window.innerHeight - 32 && whole.querySelector('.quest-clear');
+    (news || whole)?.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
   }, [checks, error, won]);
 
   async function attempt(code: string) {
@@ -83,8 +86,8 @@ export default function Repair({ id, scroll, draft, onDraft, help, closeHelp, ca
   }
 
   if (won) return <div className="repair-won" ref={outcome}>
-    <replay.View cases={cases} checks={checks} painted={painted} selected={replay.showcase ?? 0} />
     {children}
+    <replay.View cases={cases} checks={checks} painted={painted} selected={replay.showcase ?? 0} />
   </div>;
   return <>
     <p>{scroll.prompt}</p>

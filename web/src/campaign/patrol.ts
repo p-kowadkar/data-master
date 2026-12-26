@@ -15,7 +15,20 @@ export function patrolled(patrol: Patrol, assisted: boolean, now: number): Patro
   return { passes, due: now + GAPS[assisted ? 0 : Math.min(passes, GAPS.length - 1)] * DAY };
 }
 
-export const blankScroll = (parameters: string[]) => 'def solve(' + parameters.join(', ') + '):\n    return None';
+// As many characters as the editor fits on one line of a small phone.
+const WIDTH = 34;
+
+export function blankScroll(parameters: string[]) {
+  const lines = ['def solve('];
+  parameters.forEach((name, i) => {
+    const part = name + (i < parameters.length - 1 ? ',' : '');
+    const line = lines[lines.length - 1];
+    const joined = i ? line + ' ' + part : line + part;
+    if (i && joined.length > WIDTH - 2) lines.push(' '.repeat(10) + part);
+    else lines[lines.length - 1] = joined;
+  });
+  return lines.join('\n') + '):\n    return None';
+}
 
 /** Saved patrols for real repairs, plus a first one for any cleared repair that has none yet. */
 export function readPatrols(saved: unknown, cleared: string[], known: (id: string) => boolean, now: number) {

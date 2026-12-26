@@ -95,6 +95,8 @@
 .relic-discovery { margin-top: 12px !important; }
 .expedition-links { border-top: 1px solid #f3c58742; padding-top: 8px; }
 .journey-next { margin-top: 13px; }
+.cleared-note { margin-bottom: 8px !important; font-size: .91em; color: #c7d1ea; }
+.emberfall .cleared-note button { font-size: 1em; }
 .quest-clear { margin: 15px 0 5px; padding: 12px 15px; border: 1px solid #4d9a89; border-radius: 6px; background: #122a3a; }
 .quest-clear > strong { color: #8df5d1; }
 .quest-clear p + p { margin-top: 8px; }
@@ -102,7 +104,8 @@
 .atlas-expedition pre.answer { margin: 10px 0; }
 .repair-outcome { margin-top: 14px; scroll-margin: 16px; }
 .repair-won { display: grid; grid-template-columns: minmax(200px, 340px) 1fr; gap: 6px 22px; align-items: start; scroll-margin: 16px; }
-.repair-won .quest-clear { margin-top: 12px; }
+/* On a phone the news and the way on come before the drawing. A wide screen keeps the drawing on their left. */
+.repair-won .quest-clear { order: 1; margin-top: 12px; scroll-margin: 16px; }
 .replay { display: grid; grid-template-columns: minmax(180px, 320px) 1fr; gap: 6px 20px; align-items: center; margin-top: 8px; }
 .replay.visor { grid-template-columns: minmax(150px, 210px) 1fr; }
 .repair-won .replay { grid-template-columns: 1fr; margin-top: 8px; }
@@ -183,11 +186,12 @@
 .academy .depth-body table, .academy-paper table { display: block; overflow: auto; }
 .academy pre, .academy .katex-display { overflow-x: auto; }
 .academy-paper a { color: #263a73; }
-/* A long signature wraps at any width, so no code is ever cut off. */
-.atlas-expedition .spell-line textarea { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* A long line wraps at any width, so no code is ever cut off. */
+:is(.atlas-expedition, .bellwood) .spell-line textarea { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 740px) {
   .atlas-scene { min-height: 310px; }
   .replay, .replay.visor, .repair-won { grid-template-columns: 1fr; }
+  .repair-won .quest-clear { order: 0; }
   .replay figure { width: min(100%, 260px); justify-self: center; }
   .replay.visor figure { width: min(100%, 200px); }
   .repair-won .replay-side { text-align: center; }
@@ -202,13 +206,17 @@
   .foe .foe-tag { transform: translateX(min(-50%, calc(25vw - 8px - 100%))); }
 }
 @media (max-width: 375px) {
-  .atlas-expedition .spell-line textarea { letter-spacing: -.03em; }
+  :is(.atlas-expedition, .bellwood) .spell-line textarea { letter-spacing: -.03em; }
   /* At 320px most spells would wrap in mid line, so the code reaches nearly to the edges. */
-  .atlas-expedition .dialogue { width: calc(100% - 12px); }
-  .atlas-expedition .incantation { align-self: stretch; width: auto; margin-inline: -8px; }
-  .atlas-expedition .spell-line { padding-inline: 5px 3px; }
+  :is(.atlas-expedition, .bellwood) .dialogue { width: calc(100% - 12px); }
+  :is(.atlas-expedition, .bellwood) .incantation { align-self: stretch; width: auto; margin-inline: -8px; }
+  :is(.atlas-expedition, .bellwood) .spell-line { padding-inline: 5px 3px; }
   /* No room for a second ring inside the box. The box's own glow shows where the keyboard is. */
-  .atlas-expedition .spell-line textarea:focus-visible { outline: none; }
+  :is(.atlas-expedition, .bellwood) .spell-line textarea:focus-visible { outline: none; }
+}
+/* A shown answer has lines of up to 34 letters, like the spells in the editor. */
+@media (max-width: 350px) {
+  :is(.atlas-expedition, .bellwood) pre.answer { font-size: 14.5px; }
 }
 /* A phone held sideways: the stage gives up height, so the task starts on the first screen. */
 @media (max-height: 500px) {

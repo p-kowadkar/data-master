@@ -105,6 +105,7 @@ function Encounter({ quest, wisp, discover, play, onWin, onNext, cast, busy, set
   const victory = useRef<HTMLParagraphElement>(null);
   // The spell editor is gone once the fight is won, so the keyboard goes to what comes of it.
   useEffect(() => { if (won) victory.current?.focus({ preventScroll: true }); }, [won]);
+  const told = useRef<HTMLDivElement>(null);
 
   function win() {
     setWon(true);
@@ -171,7 +172,7 @@ function Encounter({ quest, wisp, discover, play, onWin, onNext, cast, busy, set
         <button className="cast-btn" onClick={onNext}>{quest.next} <Icon name="arrow" /></button>
       </div> : <>
         {quest.id !== 'ward' ? <>
-          <div role="status">
+          <div role="status" ref={told} tabIndex={-1}>
             {moon ? <p>Something is blinking back! Print <strong>moonlight</strong> to call it here. Tap the moon again to return.</p>
               : hint === 2 ? <pre className="answer">{quest.example}</pre>
               : hint ? <p>{quest.hint}</p>
@@ -179,7 +180,11 @@ function Encounter({ quest, wisp, discover, play, onWin, onNext, cast, busy, set
                 {reading && <div className="reading"><span>You said </span>
                   <code>{reading.spoken ? reading.spoken.split('\n').join(' ↵ ') : '(nothing)'}</code>
                 </div>}
-                <p>{message} <button className="text-btn" onClick={() => setMessage('')}>Quest</button></p>
+                <p>{message} <button className="text-btn" onClick={() => {
+                  setMessage('');
+                  // This link goes with the message, so the keyboard goes to the quest it brings back.
+                  told.current?.focus({ preventScroll: true });
+                }}>Quest</button></p>
               </div> : <p>{lessons[quest.id]}</p>}
           </div>
           <SpellEditor quest={quest} busy={busy} cast={run} reading={reading} />

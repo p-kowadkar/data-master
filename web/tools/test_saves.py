@@ -2,7 +2,8 @@
 
 Old story progress has to open at the right place with its clears kept, a boss or the finale left part
 way has to resume, the first build's Emberfall count has to import, and no stored value or blocked
-storage may blank a screen or lose what the player has just done.
+storage may blank a screen or lose what the player has just done. The keyboard may not get lost either,
+on the few buttons that go away or dim when they are pressed.
 
 Needs the dev server on http://localhost:5173, Playwright for Python and Microsoft Edge.
     python -B tools/test_saves.py [part of a check's name ...]
@@ -105,6 +106,17 @@ class Game:
 
     def button(self, name):
         return self.page.get_by_role("button", name=name)
+
+    def press(self, name):
+        """Presses a button with the keyboard alone."""
+        self.button(name).focus()
+        self.page.keyboard.press("Enter")
+
+    def keyboard_on(self, words, what):
+        self.page.wait_for_timeout(200)  # it moves after the paint
+        found = self.page.evaluate(
+            "document.activeElement === document.body ? 'nothing' : document.activeElement.innerText")
+        self.need(words in found, f"{what}: the keyboard is on {found[:60]!r}")
 
     def wait(self, selector):
         """Waits for a screen, and gives up at once if the game has crashed."""
@@ -626,6 +638,54 @@ def full_storage_keeps_the_visit(g, S):
     g.need("2 / " in g.journal(), "story: the win is gone after a visit to the Library")
 
 
+def on_the_road(place, clues=()):
+    return {JOURNEY: {"prologue": PROLOGUE, "wisp": True, "sound": False,
+                      "road": {"place": place, "cleared": ["sign"], "clues": [*clues]}}}
+
+
+def going_back_to_the_quest_keeps_the_keyboard(g, S):
+    g.seed({EMBERFALL: {"cleared": 1}})
+    g.wait("main.emberfall textarea")
+    g.press("Cast spell")
+    quest = g.page.locator(".feedback").get_by_role("button", name="Quest")
+    quest.wait_for(timeout=40000)
+    quest.focus()
+    g.page.keyboard.press("Enter")
+    g.keyboard_on("This imp changes its weakness!", "going back to the quest")
+
+
+def inside_the_ward_keeps_the_keyboard(g, S):
+    g.seed({EMBERFALL: {"cleared": 4}})
+    g.wait(".train-control")
+    g.press("Train ward")
+    g.button("Inside the ward").wait_for(timeout=40000)
+    g.press("Inside the ward")
+    g.keyboard_on("Flip the gems", "opening the ward")
+    g.press("Back to the fight")
+    g.keyboard_on("Inside the ward", "closing the ward")
+
+
+def case_buttons_keep_the_keyboard(g, S):
+    g.seed(on_the_road("sign"))
+    g.wait("main.emberfall textarea")
+    # Right for the first wagon and wrong for the second, so there are two cases to step through.
+    g.page.locator("main.emberfall textarea").fill("print(stops[2])")
+    g.press("Cast spell")
+    g.button("Previous case").wait_for(timeout=40000)
+    for name, place in (("Previous case", "1 / 2"), ("Next case", "2 / 2")):
+        g.press(name)
+        g.keyboard_on(name, f"{name}, at the end")
+        g.page.keyboard.press("Enter")
+        g.need(g.page.get_by_text(place, exact=True).count(), f"{name} did not stop at {place}")
+
+
+def recovering_the_lantern_keeps_the_keyboard(g, S):
+    g.seed(on_the_road("wagon", ["drawing", "arin"]))
+    g.wait(".figure-wagon")
+    g.press("Recover the lantern")
+    g.keyboard_on("You keep Arin’s paper lantern", "taking the lantern")
+
+
 CHECKS = [first_build_story, left_on_a_cleared_lesson, finished_before_the_finale_had_phases, drafts_and_patrols,
           bosses_resume, finale_left_part_way, emberfall_count_imports,
           old_workshop_spell_carries, retired_workshop_spells_are_forgotten,
@@ -633,8 +693,12 @@ CHECKS = [first_build_story, left_on_a_cleared_lesson, finished_before_the_final
           drafts_typed_on_a_rewritten_scroll_stay, rewritten_workshop_spells_carry,
           old_expedition_resumes, old_coast_progress, very_long_drafts,
           unknown_ids_are_dropped, odd_saved_values, odd_session_values, blocked_storage_runs,
-          blocked_storage_keeps_the_visit, full_storage_keeps_the_visit]
-CASTS = {drafts_and_patrols, finale_left_part_way, rewritten_workshop_spells_carry}
+          blocked_storage_keeps_the_visit, full_storage_keeps_the_visit,
+          going_back_to_the_quest_keeps_the_keyboard, inside_the_ward_keeps_the_keyboard,
+          case_buttons_keep_the_keyboard, recovering_the_lantern_keeps_the_keyboard]
+CASTS = {drafts_and_patrols, finale_left_part_way, rewritten_workshop_spells_carry,
+         going_back_to_the_quest_keeps_the_keyboard, inside_the_ward_keeps_the_keyboard,
+         case_buttons_keep_the_keyboard}
 # These change what storage does, so each gets a browser profile of its own.
 ALONE = {blocked_storage_runs: BLOCKED, blocked_storage_keeps_the_visit: BLOCKED, full_storage_keeps_the_visit: None}
 

@@ -245,6 +245,7 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
   const relic = useRef<HTMLParagraphElement>(null);
   const cleared = new Set(save.cleared);
   const next = story.find(id => !cleared.has(id));
+  const onward = next ?? (cleared.has('capstone') ? undefined : 'capstone');
   const lesson = lessons.find(entry => entry.id === current);
   const region = regions.find(entry => entry.id === (current === 'ferry-return' ? 'A' : lesson?.region)) ?? regions[regions.length - 1];
   const fight = phases(current);
@@ -394,6 +395,10 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
       }}>
         <Icon name="hint" />{['Hint', 'Another hint', 'Show spell', 'Back to spell'][hint]}
       </button> : undefined}>
+      {/* Coming back to a cleared encounter, the way on is the first thing on the page. */}
+      {!won && !struck && cleared.has(current) && onward && <p className="cleared-note">
+        {patrol ? 'Patrol: write it again.' : 'You have cleared this one.'}{' '}
+        <button className="text-btn" onClick={() => open(onward)}>{next ? 'Resume the story' : 'Start the finale'}</button></p>}
       {intro ? <>
         <p className="act-label">{region.act}</p>
         <p>{openings[current] ?? told(region.intro)}</p>
@@ -416,7 +421,6 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
       {secret && <p className="relic-discovery" ref={relic} tabIndex={-1}>{secret}</p>}
       <div className="road-actions expedition-links">
         <button className="text-btn" onClick={onExpeditions}>Open the Expedition Atlas</button>
-        {!won && cleared.has(current) && next && <button className="text-btn" onClick={() => open(next)}>Resume the story</button>}
         <button className="text-btn" onClick={() => onLibrary(lesson)}>{lesson ? 'Study this lesson' : 'Open the Library'}</button>
         {lesson && <button className="text-btn" onClick={() => onLibrary()}>Search all lessons</button>}
         <button className="text-btn" onClick={() => onWorkshop(current === 'capstone' ? 'apprentice' : lesson?.id)}>

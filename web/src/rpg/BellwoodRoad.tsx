@@ -68,6 +68,7 @@ function RoadHub(props: RoadProps) {
   const { road, travel, clue, wisp, onCoast, play } = props;
   const { place, cleared, clues } = road;
   const [line, setLine] = useState('');
+  const news = useRef<HTMLParagraphElement>(null);
   const withLantern = clues.includes('lantern');
   const saved = cleared.includes('toll');
 
@@ -115,9 +116,13 @@ function RoadHub(props: RoadProps) {
   } else if (place === 'wagon') {
     choices = <button onClick={() => discover('lantern', 'Nia traces Arin’s name in the missing passenger ledger. She hangs his paper lantern beside yours.')}>Open the hidden ledger</button>;
     dialogue = <>
-      <p role="status">{line || (withLantern ? 'Your paper lantern still shines beside the wagon. Arin’s name is safe in the ledger.'
+      <p role="status" ref={news} tabIndex={-1}>{line || (withLantern ? 'Your paper lantern still shines beside the wagon. Arin’s name is safe in the ledger.'
         : 'The drawing and the carved name match. A wagon appears in the trees. Its passenger ledger has a torn corner.')}</p>
-      {!withLantern && <div className="road-actions"><Go onClick={() => discover('lantern', 'You keep Arin’s paper lantern. Nia folds the passenger ledger into her coat.')}>Recover the lantern</Go></div>}
+      {!withLantern && <div className="road-actions"><Go onClick={() => {
+        discover('lantern', 'You keep Arin’s paper lantern. Nia folds the passenger ledger into her coat.');
+        // The button goes once the lantern is found, so the keyboard goes to what Nia says about it.
+        requestAnimationFrame(() => news.current?.focus({ preventScroll: true }));
+      }}>Recover the lantern</Go></div>}
       <Route places={['camp', 'inn']} travel={travel} />
     </>;
   } else {
@@ -188,8 +193,8 @@ function CaseDisplay({ id, values, reading, index, onIndex }: {
     </div>
     {trace.length > 0 && <div className="trace-controls">
       <button className="text-btn" onClick={() => setTraceAt(-1)}>Rewind ledger</button>
-      {traceAt !== undefined && <button className="text-btn" disabled={visible >= trace.length}
-        onClick={() => setTraceAt(traceAt + 1)}>Next wagon</button>}
+      {traceAt !== undefined && <button className="text-btn" aria-disabled={visible >= trace.length}
+        onClick={() => { if (visible < trace.length) setTraceAt(traceAt + 1); }}>Next wagon</button>}
       {!followsArrivals && visible > 0 && <span>Spell visited {trace[visible - 1].tag}</span>}
     </div>}
   </>;
@@ -313,11 +318,13 @@ function RoadEncounter(props: RoadProps & { id: RoadSpell }) {
   </>;
 }
 
+/** At either end the button that leads nowhere is dimmed, not disabled, so the keyboard stays on it. */
 function CaseButtons({ count, turn, change }: { count: number; turn: number; change: (turn: number) => void }) {
+  const last = turn + 1 >= count;
   return <div className="trace-controls" aria-label="Test case playback">
-    <button className="text-btn" disabled={!turn} onClick={() => change(turn - 1)}>Previous case</button>
+    <button className="text-btn" aria-disabled={!turn} onClick={() => { if (turn) change(turn - 1); }}>Previous case</button>
     <span>{turn + 1} / {count}</span>
-    <button className="text-btn" disabled={turn + 1 >= count} onClick={() => change(turn + 1)}>Next case</button>
+    <button className="text-btn" aria-disabled={last} onClick={() => { if (!last) change(turn + 1); }}>Next case</button>
   </div>;
 }
 

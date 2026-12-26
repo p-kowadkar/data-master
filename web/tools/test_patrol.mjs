@@ -21,6 +21,14 @@ try {
   assert.deepEqual(readPatrols({ a: { passes: -2, due: 5 }, b: { passes: 1.5, due: 5 } }, [], known, 0), {});
   assert.equal(daysUntil({ passes: 0, due: 1 }, 0), 1);
   assert.equal(blankScroll(['a', 'b']), 'def solve(a, b):\n    return None');
+  // Every quest's blank scroll keeps its names in order and fits a small phone.
+  const { repairs } = await server.ssrLoadModule('/src/campaign/repairs.ts');
+  assert.ok(repairs.size > 115);
+  for (const { parameters } of repairs.values()) {
+    const scroll = blankScroll(parameters);
+    assert.deepEqual(scroll.match(/\(([^)]*)\)/)[1].split(',').map(name => name.trim()), parameters);
+    for (const line of scroll.split('\n')) assert.ok(line.length <= 34, line);
+  }
   console.log('Patrol spacing checks passed.');
 } finally {
   await server.close();
