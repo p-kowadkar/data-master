@@ -270,7 +270,7 @@ RSA = corr( upper_triangle(RDM_model), upper_triangle(RDM_brain) )
 ### L4 -- Research & History
 - **Yamins & DiCarlo (2014, 2016)**: deep nets predict primate ventral-stream (IT cortex) responses -- the origin of the model-brain alignment field.
 - **Schrimpf et al., "Brain-Score" (2018-2020)**: standardized benchmark scoring model-brain alignment.
-- **Meta TRIBE / TRIBE v2 (2025-2026)**: tri-modal fMRI foundation model; mapped multisensory integration topography across cortex. (Meta announcement of v2, 26 March 2026; Neuroscience News, 2025; Progressive Robot coverage, April 2026.)
+- **Meta TRIBE / TRIBE v2 (2025-2026)**: tri-modal fMRI foundation model; mapped multisensory integration topography across cortex. ([Meta's announcement of v2](https://ai.meta.com/blog/tribe-v2-brain-predictive-foundation-model/), 26 March 2026.)
 - **V-JEPA2**: the video encoder inside TRIBE v2; ties this node back to JEPA (10.9).
 
 ### L5 -- Runnable Python
@@ -331,7 +331,7 @@ print("  -> alignment shows the model's geometry matches the brain's, not just a
 
 ### Study Materials
 - Brain-Score platform (brain-score.org)
-- Meta's TRIBE v2 announcement (ai.meta.com, 26 March 2026), the primary source; coverage: Neuroscience News, Progressive Robot
+- [Meta's TRIBE v2 announcement](https://ai.meta.com/blog/tribe-v2-brain-predictive-foundation-model/) (26 March 2026), with links to the paper, code and model
 - Kriegeskorte et al., RSA tutorial
 
 ### Common Misconceptions
@@ -462,7 +462,7 @@ print("  -> cortex runs at ~1-2% activity; fewer events is not yet measured ener
 
 ## 12.5 Post-Transformer Architectures
 
-*Verified June 2026.*
+*Verified June 2026; Mamba-3 checked against its paper December 2026.*
 
 ### L1 -- 5-Minute Intuition
 Attention is O(L^2): doubling context quadruples the compute, and the KV-cache grows linearly with sequence length, eating memory at inference. The post-transformer bet is to replace attention with something that scales *linearly* in sequence length and keeps a *fixed-size* state -- state space models (Mamba), linear attention, modern RNNs (RWKV, xLSTM). In 2026 these moved from research curiosity to production option. The pragmatic consensus that emerged: don't go pure -- build *hybrids* with a small fraction of attention layers, getting most of the efficiency while keeping the few things attention is uniquely good at (precise long-range retrieval).
@@ -473,7 +473,7 @@ Attention is O(L^2): doubling context quadruples the compute, and the KV-cache g
 **SSMs (Mamba)**: a linear recurrence with a fixed-size hidden state. Compute is O(L), and crucially the state is *constant* in L -- no growing KV-cache. The "selective" mechanism (S6 in Mamba) lets the recurrence's dynamics depend on the input, which is what closed most of the quality gap with attention.
 
 **The 2026 lineup** (verify live -- this is the fastest-moving node):
-- **Mamba-3** (March 2026; CMU/Princeton/Cartesia/Together AI): an SSM with a new discretization, complex-valued states and a multi-input, multi-output (MIMO) formulation; handles 64K-128K contexts at a fraction of transformer GPU cost.
+- **Mamba-3** ([Lahoti et al., March 2026](https://arxiv.org/abs/2603.15569); CMU/Princeton/Together AI/Cartesia): an SSM with a new discretization, complex-valued states and a multi-input, multi-output (MIMO) formulation. Its MIMO version matches the perplexity of a Mamba-2 with twice the state, at half the latency. The paper's models are research-sized: up to 1.5B parameters, pretrained at a 2K-token context, with retrieval tested up to 4K. Speed and cost figures you may see for 64K-128K contexts come from hosting companies, not from the paper.
 - **RWKV-7** (paper March 2025) and **xLSTM** (paper May 2024, a 7B model in March 2025): the two other major linear-attention/RNN lines.
 - **Jamba** (AI21): production Transformer-SSM hybrids.
 
@@ -562,12 +562,12 @@ print("  -> 1-in-8 keeps attention's retrieval strength at a fraction of the cos
 - Gu et al., "Efficiently Modeling Long Sequences with Structured State Spaces" (S4, 2021)
 - Gu & Dao, "Mamba: Linear-Time Sequence Modeling with Selective State Spaces" (2023)
 - Beck et al., "xLSTM: Extended Long Short-Term Memory" (2024)
-- Mamba-3 release (CMU/Princeton/Cartesia/Together AI, March 2026)
+- Lahoti et al., "Mamba-3: Improved Sequence Modeling using State Space Principles" (ICLR 2026, arXiv 2603.15569)
+- Lieber et al., "Jamba: A Hybrid Transformer-Mamba Language Model" (arXiv 2403.19887, 2024) -- one attention layer in every eight
 
 ### Study Materials
-- Spheron, "Mamba-3 and SSMs on GPU Cloud" (2026 guide) -- verify live
 - The Annotated S4 (srush)
-- AI21 Jamba technical report
+- Spheron, a GPU cloud vendor, has a [Mamba-3 deployment guide](https://www.spheron.network/blog/mamba-3-state-space-model-gpu-cloud-deployment/) (2026); treat its speed and cost figures as the vendor's own
 
 ### Common Misconceptions
 - "SSMs make transformers obsolete" -- 2026 reality is hybrids, not replacement. Attention is still uniquely good at exact associative recall; pure SSMs regress on retrieval-heavy tasks.
@@ -678,9 +678,9 @@ print("  -> protection slows the decay; nothing fully eliminates it in the weigh
 - Chhikara et al., "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory" (2504.19413, 2025)
 
 ### Study Materials
-- MemoryAgentBench (ICLR 2026)
+- Hu et al., "Evaluating Memory in LLM Agents via Incremental Multi-Turn Interactions" (MemoryAgentBench, ICLR 2026, arXiv 2507.05257)
 - Avalanche continual-learning library
-- Cameron Wolfe, "Continual Learning with RL for LLMs" (Substack)
+- Cameron Wolfe, ["Continual Learning with RL for LLMs"](https://cameronrwolfe.substack.com/p/rl-continual-learning) (January 2026)
 
 ### Common Misconceptions
 - "RAG solves continual learning" -- RAG adds *retrievable* knowledge but doesn't update the model's skills or internalized reasoning. It's the non-parametric dodge, not parametric learning.
@@ -901,7 +901,7 @@ print("  -> invest deeply in CANON; track-and-link SURFACE. Don't swap the two."
 
 ### Study Materials
 - arXiv-sanity / alphaXiv / Semantic Scholar feeds (triage tooling)
-- Papers With Code (the 2026 relaunch at paperswithcode.co; code + leaderboard as the unit of understanding)
+- Papers With Code ([relaunched in May 2026](https://huggingface.co/blog/nielsr/paperswithcode-launch) at paperswithcode.co; code + leaderboard as the unit of understanding)
 - Hugging Face (run the model, don't just read about it)
 - A small curated set of researchers/newsletters over chasing every release
 
