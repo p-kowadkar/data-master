@@ -68,7 +68,7 @@ function RatePlan(props: ReplayProps) {
       // Non-breaking spaces, so a narrow card wraps between the two facts and never inside one.
       return <>turn {one.turn} of {one.total}<br />{'warmup\u00a0' + one.warmup + ', peak\u00a0' + say(one.peak)}</>;
     }}
-    keys="Gold dashes are the plan, and the ring is the turn this case asks about. After a cast, your spell is run at every turn: teal on the plan, coral off it.">
+    keys="Gold dashes are the plan, and the large gold ring is the turn this case asks about. After a cast, your spell is run at every turn: teal dots are on the plan, hollow coral dots are off it.">
     <div className="r1b-plan">
       {/* The y axis is named below the chart: a high curve runs right where a name beside it would sit. */}
       <Chart label={label} series={series} dots={dots} x={[0, total]} y={[Math.min(0, ...fits), Math.max(peak, ...fits)]}

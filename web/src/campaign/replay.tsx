@@ -22,8 +22,17 @@ export const say = (value: number) => String(+(Math.abs(value) < 0.001 && Math.a
   ? value.toPrecision(2) : value.toFixed(3))).replace('-', '−');
 /** The number a spell sent back, or NaN when it sent back something else. */
 export const numeric = (check?: WorkshopCheck) => check?.actual === undefined ? NaN : Number(check.actual);
+/** Words for the numbers Python writes as a word. */
+const oddNumbers: Record<string, string> = {
+  nan: 'nan, Python’s “not a number”', inf: 'inf, an endless number', '-inf': '-inf, an endless number below zero',
+};
+/** What came back, as Python prints it, short enough to sit in a sentence. */
+export function printed(check?: WorkshopCheck, limit = 70) {
+  const text = (check?.actual ?? 'nothing').replace(/^A value/, 'a value');
+  return oddNumbers[text] ?? (text.length > limit ? text.slice(0, limit - 1) + '…' : text);
+}
 export const strange = (check: WorkshopCheck, wants = 'This spell needs to return a number.') => check.actual === 'None'
-  ? 'Your spell sent nothing back. End it with return and an answer.' : 'Your spell sent back ' + check.actual + '. ' + wants;
+  ? 'Your spell sent nothing back. End it with return and an answer.' : 'Your spell sent back ' + printed(check) + '. ' + wants;
 
 export function numberVerdict([, wanted]: Fixture, check?: WorkshopCheck) {
   if (!check) return 'Needs ' + say(Number(wanted));

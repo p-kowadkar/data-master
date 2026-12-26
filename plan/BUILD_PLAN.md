@@ -96,7 +96,7 @@ A repair is finished when:
 | 15 | A two-phase boss with its own pixel art in every region | Done |
 | 16 | Finale and ferry return as multi-phase repairs, then removal of the old labs | Done |
 | 17 | Patrols: rewrite a cleared spell from a blank scroll after a gap | Done |
-| 18 | Whole-game review: curriculum accuracy, phones, accessibility, old saves and full playthroughs | Planned |
+| 18 | Whole-game review: curriculum accuracy, phones, accessibility, old saves and full playthroughs | In progress: the review is done, the thin quests are being deepened |
 
 Transformer Empire puzzles that were checked against the Python sandbox before building:
 
@@ -110,51 +110,7 @@ Transformer Empire puzzles that were checked against the Python sandbox before b
 
 Still to check by hand: sound, a real phone, screen readers and whether real players find the clues fair.
 
-**Curriculum errata found while building**, to fix in sprint 18:
-
-- Part 4, chapter 1, level 2 says tokenizer encoding chops text into the fewest known tokens. Neither BPE merge replay nor greedy longest match guarantees that.
-- Part 4, chapter 1, level 5: `merge_pair` uses a plain string replace on space-separated symbols, so merging (e, s) would also turn `xe s` into `xes`. It needs symbol boundaries.
-- Part 0, section 0.4 presents Papers with Code as current "as of mid-2026". A quest reviewer found that the site shut down in July 2025 and now redirects to Hugging Face. Confirm, then rewrite.
-- Part 6, section 6.6 says twice that o1-style models and DeepSeek-R1 use PPO. Its own later section says R1 used GRPO and that o1's training details are proprietary.
-- Part 6, section 6.6, level 2 spreads the reward as r / T over every token, then says only the final token gets the full score.
-- Part 6, section 6.2 says Alpaca's data came from GPT-4 in one place and GPT-3.5 in another. Stanford generated it with text-davinci-003.
-- Part 7, section 7.3 calls RadixAttention vLLM's. It is SGLang's, as the same file says later. vLLM's feature is automatic prefix caching.
-- Part 7, section 7.7 says a stop string split across two tokens never triggers. vLLM checks stop strings against the decoded text, so that holds only for a token-by-token matcher. A quest reviewer's finding, to confirm.
-- Part 7, section 7.5 calls TGI a good default. A quest reviewer found that Hugging Face's TGI docs now say it is in maintenance mode. Confirm, then reword.
-- Part 8, section 8.1, level 5: the outlier demo does not work. With 64 weights and one at 50, the 99.5th percentile is about 34, so the clipped scale barely differs from the naive one (a reviewer ran it).
-- Part 8, section 8.3, level 3 says that as T goes to 1 soft targets carry nothing beyond hard ones. The teacher still gives a full distribution. The gradient is also shown with 1/T^2 where the exact one has 1/T.
-- Part 8, section 8.4: the 2x on A100 and H100 is the sparse-core peak, not the whole model. The hardware needs at least two zeros per four, not exactly two, and the level 5 code keeps ties.
-- Part 8, section 8.4, level 2 calls early layers the less critical ones to drop. A reviewer cites layer-pruning work finding the deeper ones are. To confirm.
-- Part 8, section 8.5: level 5 prints an ideal of 1.0 where its own formula gives 2.0 with top-2. Level 4 gives 160 experts, top-6, for DeepSeek-V2 and V3, which is V2 only.
-- Part 8, section 8.6, level 2 says TIES picks signs by majority vote. It uses the larger total magnitude.
-- Part 8, section 8.7, levels 1 and 2 say a KV cache grows with the square of the length ("2TB"). It grows linearly, as level 3 says.
-- Part 9, section 9.1 calls InfoNCE equivalent to maximizing mutual information. It maximizes a lower bound.
-- Part 9, section 9.2: the IVF recall estimate rises for farther neighbors, which is backwards, and a radius of sqrt(d) is impossible on the unit sphere. The PQ error is called independent of M and then said to fall as M grows.
-- Part 9, section 9.3 has CRAG search the web on "ambiguous". In the paper "incorrect" does that. A reviewer's recollection, to confirm.
-- Part 9, section 9.4, level 5: the tool schema uses the types "str" and "int", where JSON Schema needs "string" and "integer". Level 2 and level 5 also disagree on the role of the tool call message.
-- Part 9, section 9.5 lists instructor among the token-masking libraries, then describes it as prompt, parse and retry.
-- Part 9, section 9.6 dates A-MEM to 2024 and calls it attention-based. It is Xu et al., 2025 (arXiv 2502.12110), a system of linked notes.
-- Part 9, sections 9.4 to 9.6 state figures with no source (90%+ correct tool calls, under 5% retries, near-lossless 10 to 20 times summaries) and call invalid JSON mathematically impossible, which ignores cut-off output.
-- Part 10, section 10.1 calls BYOL contrastive without negatives, against its own definition. A reviewer also says MoCo v3 has no queue and that SimSiam avoids collapse without an EMA target. To confirm.
-- Part 10, section 10.2 says going from 196 to 784 patches quadruples the cost. It is 16 times. Level 2 gives ViT-Ti and ViT-S 12 heads; level 5 has the right 3 and 6.
-- Part 10, section 10.3 divides by tau twice and calls 1/0.07 both temperature and logit scale. A reviewer doubts its level 4 claims on SigLIP, the CLIP variants, DataComp and the EVA-CLIP-18B date. To confirm.
-- Part 10, section 10.4: the projection matrix has the wrong shape, and level 1 puts Gemini in the projector recipe that levels 2 and 4 say it does not use.
-- Part 10, section 10.5 calls latent diffusion 8 times faster per step, then prints a 48 times data-size ratio as the speedup. SNR is not infinite at index 0 in its code.
-- Part 10, section 10.6: only Whisper's second convolution has stride 2, the token count divides by 4 and gets 750 where the text says 1500, the decoder does cross-attend to the encoder, and distil-whisper is a smaller model, not a streaming one.
-- Part 10, sections 10.7 and 10.9 date V-JEPA to 2024 and 2023 and credit Assran. A reviewer found it is Bardes et al., 2024.
-- Part 10, section 10.8 says GPT-4o uses one vocabulary and also that its design is undisclosed, gives two audio codebook sizes, and credits the 2022 Unified-IO with audio and video.
-- Part 10, section 10.9: the two encoders cannot both share weights and be an EMA copy, the loss is smooth L1 in one level and squared L2 in another, mask variety alone cannot prevent collapse, and 49 of 196 patches is 25%, not 50%.
-- Part 11, section 11.1, level 5: the bootstrap scores labelled 72% accuracy average 84.2% when run.
-- Part 11, section 11.2 credits "Scaling and evaluating sparse autoencoders" to Anthropic. That paper is OpenAI's (Gao et al.). Anthropic's work on Claude 3 Sonnet is "Scaling Monosemanticity" (Templeton et al.). Level 2 also has an induction head attending to the previous occurrence rather than the token after it, and level 5's probe baseline scores 78% on its own training data.
-- Part 11, section 11.3, level 3 treats 98% precision as a 2% false positive rate and gets 200,000 false blocks a day. They are different measures, and the level 5 code prints 193.
-- Part 11, section 11.4: level 2 says equalized odds adds to demographic parity (it asks for equal true and false positive rates instead), and level 3 says temperature scaling lowers confidence, which holds only for T above 1.
-- Part 11, section 11.5 says paraphrasing removes a watermark. Kirchenbauer et al. (arXiv 2306.04634) report it stays detectable after strong paraphrasing given enough text. Level 3's false positive rate at z = 4 is about 0.0032%, not under 0.003%.
-- Appendix A, section A.1: levels 2 and 3 give different bars for when voting helps, and level 5's temperature sweep does not fit its own vote model.
-- Appendix A, section A.2 says Karpathy coined "context engineering". He endorsed a term already in use. In level 5, `primacy_w` weights the U-shaped curve, not the primacy term.
-- Appendix A, section A.3, level 5: the reflection lesson is printed and never passed to the retry.
-- Appendix A, section A.6, level 4 lists ACP as a rival protocol. It merged into A2A in August 2025. A quest builder also reports that MCP now has a tasks extension and A2A an auth-required state. To confirm.
-- Appendix A, section A.7 says strict mode and parallel tool calls are mutually exclusive. A reviewer checked OpenAI's current guide: that limit applies only to fine-tuned models.
-- Appendix A, section A.9, level 3 has it backwards that correlated runs make pass^k worse (positive correlation raises it), and overstates when a cheaper model wins.
+**Curriculum errata found while building** are fixed, and the sprint 18 review checked each one against the current lessons. Still unverified in Part 12: the Mamba-3 context figure in 12.5 and the press and blog items cited only by name. Its section footers still say June 2026.
 
 **Quests reviewers called thin or narrower than their CAMPAIGN.md row**, to deepen in sprint 18:
 
@@ -165,7 +121,8 @@ Still to check by hand: sound, a real phone, screen readers and whether real pla
 - Retrieval Basin: 9.6 is thin (the guest's last event is the answer, and a Workshop 9.6 spell wins it at once), 9.4 has no timeout or duplicate dispatch, 9.5 no second phrasing, 9.2 no lookup cost.
 - Multimodal Expanse: 10.2 has no shifted picture, 10.3 trains no matcher, 10.4 never asks the witness to decline, and 10.9 teaches the EMA target encoder where the campaign row asks for an ambiguous future, which the lesson does not cover.
 - Evaluation Province: 11.1 never asks when the sample cannot settle the dispute, 11.3 matches requests exactly (real filtering is far harder), and the first phase of 11.5 is close to a one-word fix.
-- Agent Kingdoms: A.1 teaches voting over many tries where the row asks for instructions, one example and a stop condition. A.2 covers ordering only, not the budget or quoted notes. A.5 merges late reports where the row asks to reject an unsupported claim. A.7 checks only strings and integers.
+- Agent Kingdoms: A.1 teaches voting over many tries where the row asks for instructions, one example and a stop condition. A.2 covers ordering only, not the budget or quoted notes. A.5 merges late reports where the row asks to reject an unsupported claim. A.7 handles only strings and integers.
+- Frontier Isles: 12.1 never counts attempts per correct case, 12.2 has no policy training or unseen maps, 12.3 should be checked against the lesson's matched-budget comparison, 12.7 is close to a one-word fix, 12.8 takes "reproduced" as a ready-made flag, and a verified Workshop spell passes the second phase of 12.6 outright. A.7 checks only strings and integers.
 
 **Campaign rows and lessons that disagree.** The quests follow the lesson. CAMPAIGN.md and the Workshop exercise still describe something else, so a verified Workshop spell does not carry into these quests. To decide in sprint 18 which side changes.
 
@@ -177,7 +134,15 @@ Still to check by hand: sound, a real phone, screen readers and whether real pla
 | A.9 | Settling a stale majority with fresh evidence | Success on every run, and accuracy weighed against cost |
 | A.10 | A kit that reproduces a success, an outage and a safe stop | Taking the cheapest allowed action that clears its confidence bar |
 
-**Drawing fixes for sprint 18.** The kit's Chart leaves almost no left margin, so a ring at the first point can cover the y-axis labels, and long negative labels run off the picture. r1b works around it in its own style.css. The kit's case cards also cut list answers to 14 characters, so different wrong answers can read alike, and a very long wrong answer makes a very long message. A returned NaN shows as the text nan. A.3 is crowded at 360 pixels wide, where hold badges hide parts of the arrows. The shown answers for A.8 and A.9's first phase have lines that wrap on a phone, and A.9's first phase draws odd bars for negative or huge returns.
+**Drawing faults** listed for sprint 18 (chart margins, cut-off case cards, `nan` shown as text, crowding on A.3, long shown answers on A.8 and A.9) are fixed.
+
+**Left open by the sprint 18 review:**
+
+- At 320px the labels inside the drawings of 3.11, 5.8, 6.3, 6.5, 7.9 and 10.7 are very small, 11 starter spells still wrap, and the Bellwood fare code runs past the right edge.
+- A region's "Continue the story" button sits below the fold.
+- Some shown answers have lines over 31 characters (capstone 41, 4.10 42).
+- Keyboard focus still drops on opening and closing "Inside the ward", on Previous and Next case at the ends, and after "Recover the lantern".
+- Lessons cleared in the old multiple-choice labs get a patrol a day later. Kept as is.
 
 **Neural Territories verification.** Automated browser play covered all five quests at 1280 and 360 pixels wide. It checked the starter, shortcuts, syntax and name errors, an endless loop, hints, draft reload, keyboard casting, old and damaged saves, and Workshop spells carried into the story. A new save then played all 61 story encounters and the finale at both widths. Saves from before the giant, during his fight and after beating him opened in the right place. Sound, a real phone and screen readers still need a check by hand.
 

@@ -1,4 +1,5 @@
 import { Frame, Tokens, list, show } from '../../kit';
+import { printed } from '../../replay';
 import type { Chip, Replay, ReplayProps } from '../../kit';
 import { notNone } from './problem';
 
@@ -90,9 +91,9 @@ export const toll: Replay = {
         : 'Longest first cuts ' + quoted(text) + ' into ' + cuts.map(quoted).join(' + ') + ', numbers ' + show(wanted, 40) + '.';
     if (check.ok) return truth + ' Your spell did exactly that.';
     if (check.actual === 'None') return truth + ' Your spell sent back None.';
-    if (!Array.isArray(got)) return truth + ' Your spell sent back ' + (notNone(check) || check.actual) + ', not a list of numbers.';
+    if (!Array.isArray(got)) return truth + ' Your spell sent back ' + printed(check) + ', not a list of numbers.';
     const found = pieces(got, vocab);
-    if (found.some(piece => piece === undefined)) return truth + ' Your spell sent back ' + check.actual + '. Every entry should be a number from vocab.';
+    if (found.some(piece => piece === undefined)) return truth + ' Your spell sent back ' + printed(check) + '. Every entry should be a number from vocab.';
     return truth + (got.length ? ' Your spell sent ' + show(got, 40) + ', which stands for ' + some(found.map(piece => quoted(piece!)), ' + ') + '.'
       : ' Your spell sent back an empty list.');
   },

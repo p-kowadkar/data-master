@@ -30,9 +30,9 @@
   cursor: pointer;
   transition: filter .15s, color .15s, background .15s;
 }
-.emberfall button:disabled { opacity: .58; cursor: default; }
+.emberfall button:disabled, .emberfall button[aria-disabled='true'] { opacity: .58; cursor: default; }
 .emberfall :focus-visible { outline: 3px solid var(--ice); outline-offset: 4px; }
-.emberfall button:hover:enabled { filter: brightness(1.17); color: var(--sun); }
+.emberfall button:hover:enabled:where(:not([aria-disabled='true'])) { filter: brightness(1.17); color: var(--sun); }
 .emberfall :where(h1, h2, p, pre) { margin: 0; }
 .emberfall svg { flex-shrink: 0; }
 .quest-hud {
@@ -226,6 +226,10 @@
 .spell-line textarea::selection { background: #29648c; color: white; }
 .spell-line .reset-code { width: 28px; height: 27px; color: #8e9bbd; }
 .reset-code svg { width: 18px; }
+/* With its words showing, the button takes its own line so the code does not rewrap around it. */
+.spell-line:has(> .reset-code.undo) { flex-wrap: wrap; justify-content: flex-end; row-gap: 2px; }
+.spell-line:has(> .reset-code.undo) textarea { flex-basis: calc(100% - 30px); }
+.spell-line .reset-code.undo { width: auto; height: 32px; padding: 0 6px; font-size: 14px; color: var(--ice); }
 .given {
   padding: 9px 15px 8px 42px; color: #c8cfee; background: #20294a95;
   border-bottom: 1px solid #313d5f; display: flex; align-items: center; justify-content: space-between;
@@ -237,8 +241,8 @@
   font: 400 29px/1 var(--pixel); letter-spacing: .02em;
   box-shadow: 0 4px 0 #a65528, 0 5px 0 2px #060d24, inset 0 2px #ffefb7;
 }
-.emberfall .cast-btn:hover:enabled { color: #2c1725; filter: brightness(1.08); }
-.emberfall .cast-btn:active:enabled { transform: translateY(3px); box-shadow: 0 1px #a65528; }
+.emberfall .cast-btn:hover:enabled:where(:not([aria-disabled='true'])) { color: #2c1725; filter: brightness(1.08); }
+.emberfall .cast-btn:active:enabled:where(:not([aria-disabled='true'])) { transform: translateY(3px); box-shadow: 0 1px #a65528; }
 .emberfall .text-btn { color: var(--ice); text-decoration: underline; text-underline-offset: 4px; font-size: .89em; }
 .insight { color: #c7d1ea; font-size: .91em; margin: 8px 0 15px; }
 .reading { display: flex; gap: 12px; flex-wrap: wrap; font-size: .9em; color: #c8d6ef; }
@@ -316,6 +320,10 @@
   .emberfall .cast-btn { min-height: 45px; }
   .spell-line { padding: 11px 7px 11px 10px; gap: 7px; }
   .spell-line textarea { font-size: 16px; line-height: 25px; }
+  /* A thumb needs room: the reset button sits under the code, clear of the last line. */
+  .spell-line { flex-wrap: wrap; justify-content: flex-end; row-gap: 2px; }
+  .spell-line textarea { flex-basis: calc(100% - 30px); }
+  .spell-line .reset-code { width: 32px; height: 32px; }
   .given { padding: 6px 10px 6px 26px; font-size: 15px; }
   .closing { flex-direction: column; }
   .bridge > span { width: 100%; }
@@ -331,7 +339,6 @@
   .location svg, .hud-btn:first-child svg { display: none; }
   .dialogue { padding-inline: 13px; }
   .spell-line { gap: 4px; }
-  .spell-line .reset-code { width: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .emberfall *, .emberfall *::before, .emberfall *::after { animation: none !important; transition: none !important; }

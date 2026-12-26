@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import type { MutableRefObject } from 'react';
 import Adventure from './rpg/Adventure';
 import { loadJourney } from './rpg/journey';
 import type { Lesson } from './campaign/content';
@@ -10,6 +11,27 @@ const Library = lazy(() => import('./campaign/Library'));
 const Workshop = lazy(() => import('./workshop/Workshop'));
 const Expeditions = lazy(() => import('./expedition/Expeditions'));
 type Screen = 'home' | 'coast' | 'campaign' | 'library' | 'workshop' | 'expeditions';
+
+const titles: Record<Screen, string> = {
+  home: document.title, coast: 'Attention Route · AI Atlas', campaign: 'Story · AI Atlas',
+  library: 'The Library · AI Atlas', workshop: 'The Workshop · AI Atlas', expeditions: 'Expedition Atlas · AI Atlas',
+};
+
+/** Names the screen in the tab. After a change, it also moves the keyboard to the new screen's heading. */
+function Arrive({ screen, last }: { screen: Screen; last: MutableRefObject<Screen> }) {
+  useEffect(() => {
+    document.title = titles[screen];
+    if (last.current === screen) return;
+    last.current = screen;
+    // Whatever was pressed to get here is gone or hidden. Anything still in view keeps the keyboard.
+    if (document.activeElement !== document.body && document.activeElement?.getClientRects().length) return;
+    const heading = [...document.querySelectorAll<HTMLElement>('main h1')].find(item => item.getClientRects().length);
+    if (!heading) return;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }, [screen, last]);
+  return null;
+}
 
 function screenFromHash(): Screen {
   if (window.location.hash === '#campaign') return 'campaign';
@@ -25,6 +47,7 @@ function lessonFromHash() {
 
 export default function App() {
   const [screen, setScreen] = useState(screenFromHash);
+  const lastScreen = useRef(screen);
   const [suggested, suggest] = useState<Lesson>();
   const [entry, setEntry] = useState<string>();
   const [verified, setVerified] = useState(false);
@@ -92,6 +115,8 @@ export default function App() {
         onEncounter={enterCampaign} />}
       {screen === 'expeditions' && <Expeditions key={expeditionKey} wisp={journey.wisp} sound={journey.sound}
         onBack={() => travel(expeditionFrom)} onStudy={lesson => study('expeditions', lesson)} />}
+      {/* Inside Suspense, so it runs once the new screen is on the page. */}
+      <Arrive key={screen} screen={screen} last={lastScreen} />
     </Suspense>
   </>;
 }

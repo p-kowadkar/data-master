@@ -1,4 +1,5 @@
 import { Frame, Note, num, say } from '../../kit';
+import { printed } from '../../replay';
 import type { Fixture, Replay, ReplayProps } from '../../kit';
 import { problem, short } from './problem';
 
@@ -79,7 +80,7 @@ export const siren: Replay = {
     const none = check.value === null && check.actual === 'None';
     if (wanted === null) {
       const truth = 'No boat can set this siren off here, so there is no share to give and the answer is None.';
-      return check.ok ? truth + ' Your spell says so too.' : truth + ' Your spell sent back ' + (check.actual ?? 'nothing').replace(/^A value/, 'a value') + '.';
+      return check.ok ? truth + ' Your spell says so too.' : truth + ' Your spell sent back ' + printed(check) + '.';
     }
     const truth = 'Of 10,000 boats, ' + tally(boats.real) + ' rings come from boats in distress and ' + tally(boats.wrong)
       + ' from safe ones, so the share that is real is ' + say(wanted) + '.';

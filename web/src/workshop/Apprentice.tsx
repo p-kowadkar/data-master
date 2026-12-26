@@ -76,19 +76,22 @@ export default function Apprentice({ records, open }: {
       </li>)}
     </ul>
     <div className="library-actions">
-      <button className="academy-btn bench-primary" disabled={ready !== components.length || busy} onClick={() => void run()}>
+      <button className="academy-btn bench-primary" disabled={ready !== components.length} aria-disabled={busy} onClick={() => void run()}>
         {busy ? 'Running the apprentice…' : 'Run the rescue rehearsal'}
       </button>
       {passed && <button className="academy-btn" onClick={() => exportProject(spells)}>Export runnable Python project</button>}
     </div>
     {error && <p role="alert">{error}</p>}
-    {checks && <section className="bench-feedback" aria-live="polite">
-      <p><strong>{passed ? 'The apprentice passed the rehearsal' : checks.filter(check => check.ok).length + ' / ' + checks.length + ' incidents handled'}</strong></p>
-      {checks.map(check => <details key={check.title} open={!check.ok || undefined}>
-        <summary>{check.ok ? 'Pass' : 'Review'} · {check.title}</summary>
-        <p>{check.error ?? 'Observed ' + check.actual}</p>
-        {check.expected && <p>Expected {check.expected}</p>}
-      </details>)}
-    </section>}
+    {/* The region has to be on the page before the result is, or the result is not read out. */}
+    <section className="bench-feedback" aria-live="polite">
+      {checks && <>
+        <p><strong>{passed ? 'The apprentice passed the rehearsal' : checks.filter(check => check.ok).length + ' / ' + checks.length + ' incidents handled'}</strong></p>
+        {checks.map(check => <details key={check.title} open={!check.ok || undefined}>
+          <summary>{check.ok ? 'Pass' : 'Review'} · {check.title}</summary>
+          <p>{check.error ?? 'Observed ' + check.actual}</p>
+          {check.expected && <p>Expected {check.expected}</p>}
+        </details>)}
+      </>}
+    </section>
   </section>;
 }

@@ -2,9 +2,10 @@ const VIEWED_KEY = 'aiatlas:viewed';
 const ASSISTANCE_KEY = 'aiatlas:trial-assistance';
 const ATTEMPTS_KEY = 'aiatlas:gate-attempts';
 
-function readSession<T>(key: string, fallback: T): T {
+function readSession<T extends object>(key: string, fallback: T): T {
   try {
-    return JSON.parse(sessionStorage.getItem(key) ?? 'null') ?? fallback;
+    const value = JSON.parse(sessionStorage.getItem(key) ?? 'null');
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : fallback;
   } catch {
     return fallback;
   }
@@ -20,12 +21,14 @@ function writeSession<T>(key: string, value: T) {
 
 export function markViewed(conceptId: string, level: string) {
   const viewed = readSession<Record<string, string[]>>(VIEWED_KEY, {});
-  viewed[conceptId] = [...new Set([...(viewed[conceptId] ?? []), level])];
+  const seen = Array.isArray(viewed[conceptId]) ? viewed[conceptId] : [];
+  viewed[conceptId] = [...new Set([...seen, level])];
   writeSession(VIEWED_KEY, viewed);
 }
 
 export function viewedLevels(conceptId: string): string[] {
-  return readSession<Record<string, string[]>>(VIEWED_KEY, {})[conceptId] ?? [];
+  const seen = readSession<Record<string, string[]>>(VIEWED_KEY, {})[conceptId];
+  return Array.isArray(seen) ? seen : [];
 }
 
 export type TrialAssistance = {
@@ -38,8 +41,8 @@ export type TrialAssistance = {
 };
 
 export function readAssistance(gateId: string): TrialAssistance {
-  return readSession<Record<string, TrialAssistance>>(ASSISTANCE_KEY, {})[gateId]
-    ?? { hints: 0, solutionShown: false, traceShown: false };
+  const saved = readSession<Record<string, TrialAssistance>>(ASSISTANCE_KEY, {})[gateId];
+  return saved && typeof saved === 'object' ? saved : { hints: 0, solutionShown: false, traceShown: false };
 }
 
 export function saveAssistance(gateId: string, assistance: TrialAssistance) {
@@ -89,9 +92,12 @@ type HistoricalAttempt = {
   bucket: 'cleared-after-descent' | 'cleared-by-guessing' | 'bounced';
 };
 
+// A write the browser refuses waits here, so a change of screen keeps it for the rest of the visit.
+let unsaved: string | undefined;
+
 function readAttempts(): (GateAttempt | HistoricalAttempt)[] {
   try {
-    const stored = JSON.parse(localStorage.getItem(ATTEMPTS_KEY) ?? '[]');
+    const stored = JSON.parse(unsaved ?? localStorage.getItem(ATTEMPTS_KEY) ?? '[]');
     return Array.isArray(stored) ? stored.filter((entry) => entry && typeof entry.conceptId === 'string') : [];
   } catch {
     return [];
@@ -99,11 +105,8 @@ function readAttempts(): (GateAttempt | HistoricalAttempt)[] {
 }
 
 export function logGateAttempt(attempt: Omit<GateAttempt, 'ts'>) {
-  try {
-    localStorage.setItem(ATTEMPTS_KEY, JSON.stringify([...readAttempts(), { ...attempt, ts: Date.now() }]));
-  } catch {
-    // The current visit can still unlock the road.
-  }
+  const text = JSON.stringify([...readAttempts(), { ...attempt, ts: Date.now() }]);
+  try { localStorage.setItem(ATTEMPTS_KEY, text); unsaved = undefined; } catch { unsaved = text; }
 }
 
 function opensRoad(attempt: GateAttempt | HistoricalAttempt): boolean {

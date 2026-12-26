@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { explain, quests } from './quests';
 import type { Quest } from './quests';
@@ -33,10 +33,15 @@ function Book({ level, current, wisp, road, onClose, jump, onCoast, travel, onLi
   onLibrary: () => void; onCampaign: () => void; onWorkshop: () => void; onExpeditions: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  // Before the book leaves the page, hand the keyboard back to whatever opened it.
+  useLayoutEffect(() => {
     const dialog = ref.current!;
+    const opener = document.activeElement as HTMLElement | null;
     dialog.showModal();
-    return () => dialog.close();
+    return () => {
+      dialog.close();
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
   }, []);
   return <dialog className="spellbook" aria-labelledby="book-title" ref={ref} onCancel={onClose}
     onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
@@ -97,6 +102,9 @@ function Encounter({ quest, wisp, discover, play, onWin, onNext, cast, busy, set
   const [reading, setReading] = useState<Reading>();
   const [effect, setEffect] = useState('');
   const [moon, setMoon] = useState(false);
+  const victory = useRef<HTMLParagraphElement>(null);
+  // The spell editor is gone once the fight is won, so the keyboard goes to what comes of it.
+  useEffect(() => { if (won) victory.current?.focus({ preventScroll: true }); }, [won]);
 
   function win() {
     setWon(true);
@@ -158,7 +166,7 @@ function Encounter({ quest, wisp, discover, play, onWin, onNext, cast, busy, set
         ? () => { setMoon(!moon); setHint(0); } : undefined} />
     <Dialogue hint={help}>
       {won ? <div className="won-copy">
-        <p role="status">{quest.victory}</p>
+        <p ref={victory} tabIndex={-1}>{quest.victory}</p>
         <p className="insight"><strong>{quest.skill}</strong> · {quest.insight}</p>
         <button className="cast-btn" onClick={onNext}>{quest.next} <Icon name="arrow" /></button>
       </div> : <>
@@ -215,6 +223,8 @@ export default function Adventure({ active, onCoast, onLibrary, onCampaign, onWo
     setBook(false);
     setAt(i);
     window.scrollTo(0, 0);
+    // Whatever was pressed is gone, so the keyboard goes to the name of the place.
+    requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
   }
   const leave = () => { setBook(false); onCoast(); };
   const study = () => { setBook(false); onLibrary(); };
@@ -223,7 +233,6 @@ export default function Adventure({ active, onCoast, onLibrary, onCampaign, onWo
     if (busy || journey.cleared < quests.length || !canTravel(place, journey.road)) return;
     setJourney(state => ({ ...state, road: { ...state.road, place } }));
     jump(quests.length);
-    requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
   }
   function play(sound: Parameters<typeof chime>[0]) {
     if (journey.sound) chime(sound);

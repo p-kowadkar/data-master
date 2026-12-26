@@ -535,7 +535,7 @@
       ]
     ],
     "skill": "Reproduce before updating",
-    "insight": "Treat a new announcement as something to test, not a fact to build on, and keep each result tied to its version so old work can be replayed. Even the shelves move: Papers With Code, long a common place to find code and compare results, was shut down in 2025. Real reproduction is rarely a yes or no flag, since it depends on what was rerun and how closely.",
+    "insight": "Treat a new announcement as something to test, not a fact to build on, and keep each result tied to its version so old work can be replayed. Even the shelves move: Papers With Code, long a common place to find code and compare results, was retired by Meta in 2025, and a revival from Hugging Face opened at a new address in 2026. Real reproduction is rarely a yes or no flag, since it depends on what was rerun and how closely.",
     "victory": "The errata go up beside the old pages, not one page has to be torn out, and the Library’s final lesson is yours. Back at the inn, someone is about to knock with one more correction."
   }
 }

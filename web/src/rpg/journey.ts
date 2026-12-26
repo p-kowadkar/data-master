@@ -12,9 +12,12 @@ function defaults(cleared = 0, wisp = false, sound = true): Journey {
   return { cleared, wisp, sound, road: { place: 'inn', cleared: [], clues: [] } };
 }
 
+// A write the browser refuses waits here, so a change of screen keeps it for the rest of the visit.
+let unsaved: string | undefined;
+
 function readObject(key: string) {
   try {
-    const value = JSON.parse(localStorage.getItem(key) ?? 'null');
+    const value = JSON.parse((key === KEY ? unsaved : undefined) ?? localStorage.getItem(key) ?? 'null');
     return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
   } catch { return null; }
 }
@@ -44,9 +47,8 @@ export function loadJourney(): Journey {
 }
 
 export function saveJourney(journey: Journey) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify({
-      prologue: FIRST_QUESTS.slice(0, journey.cleared), wisp: journey.wisp, sound: journey.sound, road: journey.road,
-    }));
-  } catch { /* The game also works in memory. */ }
+  const text = JSON.stringify({
+    prologue: FIRST_QUESTS.slice(0, journey.cleared), wisp: journey.wisp, sound: journey.sound, road: journey.road,
+  });
+  try { localStorage.setItem(KEY, text); unsaved = undefined; } catch { unsaved = text; }
 }

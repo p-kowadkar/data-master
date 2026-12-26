@@ -17,6 +17,8 @@ try {
   assert.deepEqual(readPatrols({ a: { passes: 2, due: 5 }, gone: { passes: 1, due: 1 }, b: null, c: { passes: 'x', due: 1 } }, ['a', 'b', 'gone'], known, 0),
     { a: { passes: 2, due: 5 }, b: firstPatrol(0) });
   assert.deepEqual(readPatrols(undefined, [], known, 0), {});
+  // A pass count that is not a whole number of passes is dropped, or the next due date is not a number.
+  assert.deepEqual(readPatrols({ a: { passes: -2, due: 5 }, b: { passes: 1.5, due: 5 } }, [], known, 0), {});
   assert.equal(daysUntil({ passes: 0, due: 1 }, 0), 1);
   assert.equal(blankScroll(['a', 'b']), 'def solve(a, b):\n    return None');
   console.log('Patrol spacing checks passed.');

@@ -29,6 +29,9 @@ export default function Repair({ id, scroll, draft, onDraft, help, closeHelp, ca
   const alive = useRef(true);
   const outcome = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
+  // The height of the line under the spell, held while it reads "Casting…" so the drawing stays put.
+  const line = useRef<HTMLParagraphElement>(null);
+  const [held, hold] = useState(0);
   const [error, setError] = useState('');
   const [checks, setChecks] = useState<WorkshopCheck[]>();
   const [painted, setPainted] = useState<WorkshopCheck[]>();
@@ -48,6 +51,7 @@ export default function Repair({ id, scroll, draft, onDraft, help, closeHelp, ca
 
   async function attempt(code: string) {
     if (busy) return;
+    hold(line.current?.offsetHeight ?? 0);
     setBusy(true);
     closeHelp();
     play('cast');
@@ -85,12 +89,12 @@ export default function Repair({ id, scroll, draft, onDraft, help, closeHelp, ca
   return <>
     <p>{scroll.prompt}</p>
     {carried && !checks && <p className="insight">Your Workshop spell is on the scroll. This encounter may ask more of it.</p>}
-    {help > 0 && (help === 3 ? <pre className="answer">{scroll.answer}</pre> : <p className="insight">{scroll.hints[help - 1]}</p>)}
+    <div role="status">{help > 0 && (help === 3 ? <pre className="answer">{scroll.answer}</pre> : <p className="insight">{scroll.hints[help - 1]}</p>)}</div>
     <SpellEditor quest={{ id, starter: scroll.starter }} busy={busy} limit={3600}
       inputs={scroll.parameters.map((name, i) => name + ' = ' + pythonValue(inputs[i])).join('\n')}
       cast={attempt} draft={draft ?? scroll.starter} onDraft={onDraft} />
     <div className="repair-outcome" ref={outcome}>
-      <p role="status">{error || (check && checks ? <>
+      <p role="status" ref={line} style={busy ? { minHeight: held } : undefined}>{busy ? 'Casting…' : error || (check && checks ? <>
         {checks.some(entry => !entry.error) && <><strong>{checks.filter(entry => entry.ok).length}/{checks.length} {replay.score}</strong>{' '}</>}
         {check.error ? explainError(check.error) : replay.explain(selected, cases, checks, painted)}
       </> : scroll.nudge)}</p>

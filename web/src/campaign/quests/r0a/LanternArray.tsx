@@ -47,7 +47,7 @@ function Road(props: ReplayProps) {
           + (spare ? ' It also shows ' + count(spare, 'spare lamp') + '.' : '');
   const label = 'Road lamps in ' + count(grid.length, 'row') + '. Top-ups by post: ' + oil.map(signed).join(', ') + '. '
     + (grid.length ? 'Readings before the spell, ' + readings(grid) + '. ' : '') + result;
-  return <Board {...props} label="Stretches of road" keys="Each sign is that post’s top-up. Teal is right, coral is wrong or spare, an empty dashed lamp was left dark."
+  return <Board {...props} label="Stretches of road" keys="Each sign is that post’s top-up. Teal is right, coral with a cross is wrong or spare, an empty dashed lamp was left dark."
     detail={fixture => {
       const it = read(fixture);
       return <>{it.grid.length ? it.grid.length + ' × ' + it.oil.length : 'no rows'}<br />{it.oil.map(signed).join(' ')}</>;
@@ -82,6 +82,10 @@ function Road(props: ReplayProps) {
           <path d={'M' + (x - 6) + ' ' + (y + 4) + 'L' + x + ' ' + y + 'L' + (x + 6) + ' ' + (y + 4) + 'Z'} />
           <rect x={x - 9} y={y + 4} width="18" height="15" rx="3" />
           <text x={x} y={y + 14}>{!check ? say(was) : got === undefined ? '' : inCell(got, 5)}</text>
+          {(state === 'off' || state === 'extra') && <g className="r0a-cross" transform={'translate(' + (x + 8.5) + ' ' + (y + 4.5) + ')'}>
+            <circle r="3.6" />
+            <path d="M-1.6-1.6l3.2 3.2M1.6-1.6l-3.2 3.2" />
+          </g>}
           {check && was !== undefined && <text className="r0a-was" x={x} y={y + 25}>was {say(was)}</text>}
         </g>;
       }))}

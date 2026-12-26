@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
@@ -33,6 +33,14 @@ export default function Library({ suggested, onBack, onPractice, onWorkshop }: {
   const [source, setSource] = useState<{ lesson: string; text: string }>();
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const closed = useRef(false);
+  // "All lessons" goes away with the lesson. An open lesson takes the keyboard itself.
+  useEffect(() => {
+    if (!closed.current) return;
+    closed.current = false;
+    heading.current?.focus({ preventScroll: true });
+  }, [selected]);
 
   useEffect(() => {
     if (!selected) return;
@@ -46,6 +54,7 @@ export default function Library({ suggested, onBack, onPractice, onWorkshop }: {
   }, [selected, attempt]);
 
   function open(lesson?: Lesson) {
+    closed.current = !lesson;
     select(lesson);
     setView('levels');
     window.scrollTo(0, 0);
@@ -57,7 +66,7 @@ export default function Library({ suggested, onBack, onPractice, onWorkshop }: {
       .join(' ').toLowerCase().includes(word)));
   return <main className="academy">
     <header className="academy-header">
-      <div><p>AI Atlas</p><h1>The Library</h1></div>
+      <div><p>AI Atlas</p><h1 ref={heading} tabIndex={-1}>The Library</h1></div>
       <div className="library-actions">
         <button className="academy-btn" onClick={() => onWorkshop(selected?.id)}>Visit the Workshop</button>
         <button className="academy-btn" onClick={onBack}>Return to the game</button>

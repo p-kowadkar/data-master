@@ -134,8 +134,8 @@ function Workbench({ lesson, exercise, record, onRecord, onEncounter, onLibrary 
         readOnly={busy} wrap="off" maxLength={3600} autoCapitalize="off" autoCorrect="off"
         onChange={event => edit(event.target.value)} onKeyDown={onKey} />
       <div className="library-actions">
-        <button className="academy-btn" disabled={busy} onClick={() => void run('example')}>Try example</button>
-        <button className="academy-btn bench-primary" disabled={busy} onClick={() => void run('verify')}>
+        <button className="academy-btn" aria-disabled={busy} onClick={() => void run('example')}>Try example</button>
+        <button className="academy-btn bench-primary" aria-disabled={busy} onClick={() => void run('verify')}>
           {busy ? 'Running Python…' : 'Run all checks'}
         </button>
         <button className="academy-btn" disabled={busy} onClick={() => { edit(exercise.starter); textArea.current?.focus(); }}>Reset draft</button>
@@ -190,7 +190,20 @@ export default function Workshop({ id, onBack, onLibrary, onEncounter }: Props) 
     setRecords(previous => ({ ...previous, [id]: entry }));
   }
 
+  // The button that opened a view is not part of it, so the keyboard moves to the view's heading.
+  const page = useRef<HTMLElement>(null);
+  const moved = useRef(false);
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    const heading = page.current?.querySelector<HTMLElement>(selected ? '.academy-main h2' : 'h1');
+    if (!heading) return;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }, [selected]);
+
   function open(target: string) {
+    moved.current = true;
     select(target);
     const url = new URL(window.location.href);
     url.hash = target ? 'workshop/' + target : 'workshop';
@@ -210,7 +223,7 @@ export default function Workshop({ id, onBack, onLibrary, onEncounter }: Props) 
   const matches = lessons.filter(entry => (!region || entry.region === region) &&
     (!unverified || !records[entry.id]?.solved) && terms.every(term =>
       (entry.id + ' ' + entry.topic + ' ' + entry.name).toLowerCase().includes(term)));
-  return <main className="academy atlas-workshop">
+  return <main className="academy atlas-workshop" ref={page}>
     <header className="academy-header">
       <div><p>AI Atlas</p><h1>The Workshop</h1></div>
       <button className="academy-btn" onClick={onBack}>Return to the game</button>

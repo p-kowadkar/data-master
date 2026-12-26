@@ -99,14 +99,19 @@ function InfiniteLabyrinth(props: ReplayProps) {
       {[...at].map(([scout, [x, y]]) => {
         const seen = visits(scout);
         const badge = seen.length > 1 ? '×' + seen.length : String(seen[0]);
+        // The badge hangs on the far side from the middle, where no arrow runs. A loop takes the top.
+        const [dx, dy] = at.size < 3 ? [x > 60 || at.size === 1 ? 1 : -1, 0] : routes[scout] === scout ? [0, 1] : [x - 60, y - 46];
+        const reach = 13 / (Math.hypot(dx, dy) || 1);
+        const bx = Math.max(6, Math.min(114, x + dx * reach)) - x;
+        const by = Math.max(5, Math.min(87, y + dy * reach)) - y;
         return <g key={scout} transform={'translate(' + x + ' ' + y + ')'}>
           <circle className={'ra1-scout tone-' + (seen.length > 1 ? 'bad' : seen.length ? 'warm' : 'cool')} r="10.5" />
           {routes[scout] === null && <circle className="ra1-settles" r="13" />}
           <text className="ra1-name" y="2.6">{clip(scout, 4)}</text>
           {scout === start && <path className="ra1-ticket" d="M-16-13h11v3a2 2 0 0 0 0 3v3h-11v-3a2 2 0 0 0 0-3z" />}
           {seen.length > 0 && <g className={'ra1-badge tone-' + (seen.length > 1 ? 'bad' : 'warm')}>
-            <rect x="4" y="-15" width="11" height="9" rx="4.5" />
-            <text x="9.5" y="-8.4">{badge}</text>
+            <rect x={bx - 5.5} y={by - 4.5} width="11" height="9" rx="4.5" />
+            <text x={bx} y={by + 2.1}>{badge}</text>
           </g>}
         </g>;
       })}

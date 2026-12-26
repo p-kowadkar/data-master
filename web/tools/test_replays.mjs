@@ -64,7 +64,8 @@ try {
               drawn++;
               const bad = html.match(/.{0,60}(NaN|undefined|\[object Object\]).{0,20}/);
               if (bad) problems.push(where + ' case ' + selected + ' draws ' + bad[0]);
-              if (!state.checks && !/role="img"|role="group"/.test(html)) problems.push(where + ' has no labelled drawing');
+              // A table keeps its own role, so a drawing that is one counts when it has a name.
+              if (!state.checks && !/role="img"|role="group"|<table[^>]* aria-label=/.test(html)) problems.push(where + ' has no labelled drawing');
             } catch (failure) { problems.push(where + ' case ' + selected + ' throws ' + failure.message); }
           }
           if (!state.checks || checks[selected].error) continue;

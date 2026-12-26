@@ -12,6 +12,8 @@
 .r0a-lamp.off rect, .r0a-lamp.extra rect { fill: #ffa591; }
 .r0a-road .r0a-lamp.off text, .r0a-road .r0a-lamp.extra text { fill: #35100c; }
 .r0a-lamp.extra rect { stroke: #fff3c8; stroke-dasharray: 2 1.5; }
+.r0a-lamp .r0a-cross circle { fill: #35100c; stroke: #fff3c8; stroke-width: .6; }
+.r0a-lamp .r0a-cross path { fill: none; stroke: #fff3c8; stroke-width: 1.1; }
 .r0a-lamp.dark rect { fill: #0b1230; stroke: #8b97bf; stroke-dasharray: 2 1.5; }
 .r0a-road .r0a-lamp text.r0a-was { fill: #8b97bf; font-size: 5px; font-weight: 700; }
 
@@ -26,7 +28,7 @@
 
 .r0a-tile { fill: #2b3766; stroke: #0b1026; stroke-width: .9; }
 .r0a-tile.home { fill: #17685c; }
-.r0a-tile.lost { fill: #8a3f33; }
+.r0a-tile.lost { fill: #8a3f33; stroke: #ffa591; stroke-dasharray: 2 1.5; }
 .r0a-tile.hole { fill: none; stroke: #59658f; stroke-dasharray: 2 1.5; }
 .r0a-river { fill: none; stroke: #ffcb6b; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
 .r0a-spring { fill: none; stroke: #ffcb6b; stroke-width: 1.8; }

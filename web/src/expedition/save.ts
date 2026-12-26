@@ -11,9 +11,12 @@ export function emptySave(): Save {
   return { active: null, replays: [], restored: [], cache: false, summit: false, gear: 'compass' };
 }
 
+// A write the browser refuses waits here, so a change of screen keeps it for the rest of the visit.
+let unsaved: string | undefined;
+
 export function readSave(): Save {
   try {
-    const raw = JSON.parse(localStorage.getItem(key) ?? 'null');
+    const raw = JSON.parse(unsaved ?? localStorage.getItem(key) ?? 'null');
     if (!raw || typeof raw !== 'object') return emptySave();
     const replays = Array.isArray(raw.replays) ? raw.replays.slice(0, 30).flatMap((item: unknown) => {
       const replay = readExpedition(item);
@@ -50,21 +53,20 @@ export function archive(save: Save, run: Expedition): Save {
 }
 
 export function storeSave(save: Save) {
-  try {
-    const previous = readSave();
-    const restored = regionIds.filter(id => save.restored.includes(id) || previous.restored.includes(id));
-    const unique = new Map<string, Expedition>();
-    for (const item of [...save.replays, ...previous.replays]) {
-      const id = JSON.stringify(item);
-      if (!unique.has(id)) unique.set(id, item);
-    }
-    localStorage.setItem(key, JSON.stringify({
-      ...save, restored,
-      cache: save.cache || previous.cache,
-      summit: save.summit || previous.summit,
-      replays: [...unique.values()].slice(0, 30),
-    }));
-  } catch { /* The current tab can still play the run. */ }
+  const previous = readSave();
+  const restored = regionIds.filter(id => save.restored.includes(id) || previous.restored.includes(id));
+  const unique = new Map<string, Expedition>();
+  for (const item of [...save.replays, ...previous.replays]) {
+    const id = JSON.stringify(item);
+    if (!unique.has(id)) unique.set(id, item);
+  }
+  const text = JSON.stringify({
+    ...save, restored,
+    cache: save.cache || previous.cache,
+    summit: save.summit || previous.summit,
+    replays: [...unique.values()].slice(0, 30),
+  });
+  try { localStorage.setItem(key, text); unsaved = undefined; } catch { unsaved = text; }
 }
 
 export function today(now = new Date()) {

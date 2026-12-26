@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { canTravel, explainRoad, initialCases, isRoadSpell, locations, roadQuests } from './bellwood';
 import type { Clue, RoadPlace, RoadSave } from './bellwood';
@@ -209,6 +209,9 @@ function RoadEncounter(props: RoadProps & { id: RoadSpell }) {
   const [viewPaper, setViewPaper] = useState(false);
   const [practice, setPractice] = useState(false);
   const [sample, setSample] = useState(0);
+  const victory = useRef<HTMLParagraphElement>(null);
+  // The spell editor is gone once the road is won, so the keyboard goes to what comes of it.
+  useEffect(() => { if (won) victory.current?.focus({ preventScroll: true }); }, [won]);
   const reading = readings[turn];
   const sampleValues = [{ passengers: 4 }, { passengers: 0 }, { passengers: 1 }, { passengers: 6 }];
   const values = reading?.values ?? (id === 'fare' ? sampleValues[sample] : initialCases[id]);
@@ -264,7 +267,7 @@ function RoadEncounter(props: RoadProps & { id: RoadSpell }) {
       <Icon name="hint" />{['Hint', 'Another hint', 'Show spell', 'Back to spell'][help]}
     </button>}>
       {won ? <>
-        <p role="status">{quest.victory}</p>
+        <p ref={victory} tabIndex={-1}>{quest.victory}</p>
         <p className="insight"><strong>{quest.skill}</strong> · {quest.insight}</p>
         {id === 'tree' && tags > 0 && <p>{road.clues.includes('arin') ? 'Arin’s name is carved on the back.' : 'The carving continues around the back.'}</p>}
         <div className="road-actions"><Go onClick={() => travel(next)}>{id === 'toll' ? 'Enter the launch house' : 'Keep traveling'}</Go></div>
@@ -280,14 +283,14 @@ function RoadEncounter(props: RoadProps & { id: RoadSpell }) {
           {id === 'tree' && tags > 0 && <p className="insight">{road.clues.includes('arin')
             ? 'Arin’s name is carved on the back.' : 'The carving continues around the back. Look again.'}</p>}
         </div>
-        {help > 0 && (help === 3 ? <pre className="answer">{quest.answer}</pre> : <p className="insight">{quest.hints[help - 1]}</p>)}
+        <div role="status">{help > 0 && (help === 3 ? <pre className="answer">{quest.answer}</pre> : <p className="insight">{quest.hints[help - 1]}</p>)}</div>
         <CaseDisplay key={turn + ':' + readings.length} id={id} values={values} reading={reading} index={index} onIndex={setIndex} />
         {readings.length > 1 && <CaseButtons count={readings.length} turn={turn} change={setTurn} />}
         {id === 'fare' && <div className="fare-practice">
           <label>Passengers <select disabled={busy} value={sample} onChange={event => {
             setSample(Number(event.target.value)); setReadings([]);
           }}>{sampleValues.map(({ passengers }, i) => <option value={i} key={passengers}>{passengers}</option>)}</select></label>
-          <button className="text-btn" disabled={busy} onClick={() => void attempt(code, sample)}>Try this wagon</button>
+          <button className="text-btn" aria-disabled={busy} onClick={() => void attempt(code, sample)}>Try this wagon</button>
           {reading && <span>Till received <strong>{reading.actual === null ? 'nothing' : String(reading.actual)}</strong></span>}
         </div>}
         {id === 'toll' && <details className="case-review" onToggle={event => setViewPaper(event.currentTarget.open)}>

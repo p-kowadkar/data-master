@@ -1,4 +1,5 @@
 import { Frame, answer, num, say, show, unusable } from '../../kit';
+import { printed } from '../../replay';
 import type { Fixture, Replay, ReplayProps, WorkshopCheck } from '../../kit';
 
 const has = (object: object, key: string) => Object.prototype.hasOwnProperty.call(object, key);
@@ -168,7 +169,7 @@ export const belly: Replay = {
     const problem = unusable(check, Array.isArray, 'a list of caller names');
     if (problem) return problem;
     const sent = sentList(check);
-    if (!sent) return 'Your spell sent back ' + check.actual?.replace(/^A value/, 'a value') + '. Return the kept names as a list.';
+    if (!sent) return 'Your spell sent back ' + printed(check) + '. Return the kept names as a list.';
     const { held, need, limit, pages, wanted } = readBelly(cases[index]);
     const names = held.map(([name]) => name);
     const all = pages(need) + held.reduce((sum, [, tokens]) => sum + pages(tokens), 0);

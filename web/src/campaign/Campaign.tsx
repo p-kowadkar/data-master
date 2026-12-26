@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Dialogue } from '../rpg/Dialogue';
 import { Icon } from '../rpg/Scene';
@@ -19,9 +19,17 @@ type Save = {
   commission: Record<string, string>;
 };
 
+const encounters = () => {
+  const earlier = new Set([...repairs.values()].map(repair => repair.first));
+  return [...repairs.keys()].filter(id => !earlier.has(id));
+};
+
+// A write the browser refuses waits here, so a change of screen keeps it for the rest of the visit.
+let unsaved: string | undefined;
+
 function readSave(): Save {
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
+    const saved = JSON.parse(unsaved ?? localStorage.getItem(storageKey) ?? 'null');
     if (saved && Array.isArray(saved.cleared) && Array.isArray(saved.relics)) {
       const allowed = new Set([...lessons.map(lesson => lesson.id), ...repairs.keys(), 'capstone', 'ferry-return']);
       const cleared = [...new Set<string>(saved.cleared.filter((id: string) => allowed.has(id)))];
@@ -29,8 +37,8 @@ function readSave(): Save {
         cleared,
         patrols: readPatrols(saved.patrols, cleared, id => repairs.has(id), Date.now()),
         relics: regions.map(region => region.id).filter(id => saved.relics.includes(id)),
-        // A finale phase is not a place of its own. Open the fight it belongs to.
-        current: phases('capstone').includes(saved.current) ? 'capstone' : allowed.has(saved.current) ? saved.current : '',
+        // An earlier phase is not a place of its own. Open the fight it belongs to.
+        current: encounters().find(id => phases(id).includes(saved.current)) ?? (allowed.has(saved.current) ? saved.current : ''),
         sound: saved.sound !== false,
         drafts: Object.fromEntries(Object.entries(saved.drafts ?? {}).flatMap(([id, code]) =>
           repairs.has(id) && typeof code === 'string' ? [[id, code.slice(0, 3600)]] : [])),
@@ -44,7 +52,8 @@ function readSave(): Save {
 }
 
 function remember(save: Save) {
-  try { localStorage.setItem(storageKey, JSON.stringify(save)); } catch { /* In-memory session. */ }
+  const text = JSON.stringify(save);
+  try { localStorage.setItem(storageKey, text); unsaved = undefined; } catch { unsaved = text; }
 }
 
 /** Downloads the apprentice's rules as the player wrote them. */
@@ -90,10 +99,6 @@ const openings: Record<string, string> = {
   'ferry-return': 'A bottle washed up with a different warning, so yesterday’s sailing order will not do. Read today’s harbor before you send the ferry out again.',
 };
 
-const encounters = () => {
-  const earlier = new Set([...repairs.values()].map(repair => repair.first));
-  return [...repairs.keys()].filter(id => !earlier.has(id));
-};
 function patrolName(id: string) {
   const encounter = encounters().find(key => phases(key).includes(id)) ?? id;
   const lesson = lessons.find(entry => entry.id === encounter);
@@ -120,12 +125,27 @@ function QuestBoard({ cleared, next, relics, patrols, close, open, patrol, repor
   const due = duePatrols(patrols, now);
   const waiting = Object.values(patrols).filter(entry => entry.due > now);
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  const outside = useRef(false);
+  // Before the dialog leaves the page, hand the keyboard back to whatever opened it.
+  useLayoutEffect(() => {
     const dialog = ref.current!;
+    const opener = document.activeElement as HTMLElement | null;
     dialog.showModal();
-    return () => dialog.close();
+    return () => {
+      dialog.close();
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
   }, []);
-  return <dialog className="spellbook world-board" ref={ref} aria-labelledby="expedition-title" onCancel={close}>
+  // A tap on the darkened page around the journal closes it. A drag into or out of the journal does not.
+  // The dialog is also the target on its own border and scrollbar, so go by where the pointer is.
+  const beyond = (event: { target: EventTarget; clientX: number; clientY: number }) => {
+    const box = ref.current!.getBoundingClientRect();
+    return event.target === ref.current && (event.clientX < box.left || event.clientX > box.right
+      || event.clientY < box.top || event.clientY > box.bottom);
+  };
+  return <dialog className="spellbook world-board" ref={ref} aria-labelledby="expedition-title" onCancel={close}
+    onPointerDown={event => { outside.current = beyond(event); }}
+    onClick={event => { if (outside.current && beyond(event)) close(); }}>
     <div>
       <header><h2 id="expedition-title">Expedition journal</h2>
         <button aria-label="Close journal" onClick={close}><Icon name="close" /></button></header>
@@ -218,6 +238,11 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
   const [struck, setStruck] = useState(false);
   // A patrol replays one cleared spell from a blank scroll. Its draft is not kept.
   const [patrol, setPatrol] = useState<{ id: string; draft?: string; assisted: boolean }>();
+  // Buttons that move the story on disappear with the old page, so say where the keyboard goes next.
+  const speaker = useRef<HTMLHeadingElement>(null);
+  const arrived = useRef(false);
+  const result = useRef<HTMLElement>(null);
+  const relic = useRef<HTMLParagraphElement>(null);
   const cleared = new Set(save.cleared);
   const next = story.find(id => !cleared.has(id));
   const lesson = lessons.find(entry => entry.id === current);
@@ -238,7 +263,19 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
   const returnedToEnding = current === 'capstone' && cleared.has('capstone') && turn === 0 && !won;
 
   useEffect(() => remember({ ...save, current }), [save, current]);
+  useEffect(() => {
+    if (!arrived.current) return;
+    arrived.current = false;
+    speaker.current?.focus({ preventScroll: true });
+  });
+  useEffect(() => { if (won || struck) result.current?.focus({ preventScroll: true }); }, [won, struck]);
+  useEffect(() => {
+    if (!secret) return;
+    relic.current?.focus({ preventScroll: true });
+    relic.current?.scrollIntoView({ block: 'nearest' });
+  }, [secret]);
   function reset(id = current) {
+    arrived.current = true;
     setPatrol(undefined);
     setStep(resume(id));
     setStruck(false);
@@ -296,28 +333,33 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
   const lessonLearned = repair && <p className="insight"><strong>{repair.skill}</strong> · {repair.insight}</p>;
   const patrolDue = duePatrols(save.patrols, Date.now()).filter(id => id !== patrol?.id)[0];
   const patrolRecord = patrol && save.patrols[patrol.id];
-  const victory = struck ? <div className="quest-clear" role="status">
-    <strong>Phase {step + 1} of {fight.length} won</strong>
+  const comesBack = !patrol ? '' : patrol.assisted ? 'You had help this time, so this one comes back tomorrow.'
+    : 'Written from a blank scroll. It comes back in ' + (patrolRecord ? daysUntil(patrolRecord, Date.now()) : 1) + ' days.';
+  const afterword = 'Nia lights the new bell. Arin’s name returns to the village register. Your apprentice keeps the first correction and waits for a traveler to challenge it.';
+  // Read aloud when a fight is won. The line has to exist before the news does, so it is always on the page.
+  const news = struck ? repair?.victory : !won ? '' : patrol ? comesBack
+    : [repair?.victory, current === 'capstone' ? afterword : ending ? told(region.exit) : ''].filter(Boolean).join(' ');
+  const victory = struck ? <div className="quest-clear">
+    <strong ref={result} tabIndex={-1}>Phase {step + 1} of {fight.length} won</strong>
     <p>{repair?.victory}</p>
     {lessonLearned}
-    <button className="cast-btn" onClick={() => { setStep(step + 1); setStruck(false); window.scrollTo(0, 0); }}>
+    <button className="cast-btn" onClick={() => { arrived.current = true; setStep(step + 1); setStruck(false); window.scrollTo(0, 0); }}>
       Start the next phase <Icon name="arrow" />
     </button>
-  </div> : won && patrol ? <div className="quest-clear" role="status">
-    <strong>Patrol passed</strong>
-    <p>{patrol.assisted ? 'You had help this time, so this one comes back tomorrow.'
-      : 'Written from a blank scroll. It comes back in ' + (patrolRecord ? daysUntil(patrolRecord, Date.now()) : 1) + ' days.'}</p>
+  </div> : won && patrol ? <div className="quest-clear">
+    <strong ref={result} tabIndex={-1}>Patrol passed</strong>
+    <p>{comesBack}</p>
     {lessonLearned}
     <div className="road-actions">
       {patrolDue && <button className="cast-btn" onClick={() => startPatrol(patrolDue)}>Next patrol <Icon name="arrow" /></button>}
       <button className="text-btn" onClick={() => setJournal(true)}>See the journal</button>
       {next && <button className="text-btn" onClick={() => open(next)}>Continue the story</button>}
     </div>
-  </div> : won && <div className="quest-clear" role="status">
-    <strong>{current === 'capstone' ? 'You became the Sage' : 'Encounter cleared'}</strong>
+  </div> : won && <div className="quest-clear">
+    <strong ref={result} tabIndex={-1}>{current === 'capstone' ? 'You became the Sage' : 'Encounter cleared'}</strong>
     {current === 'capstone'
       ? <><p>{repair?.victory}</p>
-        <p>Nia lights the new bell. Arin’s name returns to the village register. Your apprentice keeps the first correction and waits for a traveler to challenge it.</p></>
+        <p>{afterword}</p></>
       : <><p>{repair?.victory}</p>{ending && <p className="region-exit">{told(region.exit)}</p>}</>}
     {lessonLearned}
     <div className="road-actions">
@@ -332,7 +374,8 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
 
   return <main className="emberfall atlas-expedition" data-lesson={current}>
     <header className="quest-hud">
-      <div className="location"><h1><Icon name="pin" />{current === 'capstone' ? 'Emberfall Inn' : region.name}</h1><span>{patrol ? 'Patrol · ' : ''}{exercise}</span></div>
+      <div className="location"><h1><Icon name="pin" />{current === 'capstone' ? 'Emberfall Inn' : region.name}</h1>
+        <span>{patrol ? 'Patrol · ' : ''}{exercise}{fight.length > 1 && !patrol && <i className="visually-hidden">, phase {step + 1} of {fight.length}</i>}</span></div>
       <nav aria-label="Expedition controls">
         <button className="hud-btn" onClick={() => setJournal(true)}><Icon name="book" />Journal
           {waitingPatrols > 0 && <b className="due-count" aria-label={waitingPatrols + ' patrols ready'}>{waitingPatrols}</b>}
@@ -342,7 +385,8 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
     </header>
     <Stage key={region.id} region={region} lessonId={current} restored={won || returnedToEnding} health={1 - (step + Number(struck)) / fight.length} wisp={wisp}
       secret={restored && !wonRelic ? recoverRelic : undefined} />
-    <Dialogue speaker={intro || won || struck || returnedToEnding ? 'Nia' : 'Sage'} hint={!won && !struck && !intro && !returnedToEnding && repair
+    <p className="visually-hidden" role="status">{news}</p>
+    <Dialogue heading={speaker} speaker={intro || won || struck || returnedToEnding ? 'Nia' : 'Sage'} hint={!won && !struck && !intro && !returnedToEnding && repair
       ? <button className="hint-btn" aria-expanded={hint > 0} onClick={() => {
         const help = (hint + 1) % 4;
         if (help && patrol) setPatrol({ ...patrol, assisted: true });
@@ -353,7 +397,7 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
       {intro ? <>
         <p className="act-label">{region.act}</p>
         <p>{openings[current] ?? told(region.intro)}</p>
-        <button className="cast-btn journey-next" onClick={() => setIntro(false)}>Begin the encounter <Icon name="arrow" /></button>
+        <button className="cast-btn journey-next" onClick={() => { arrived.current = true; setIntro(false); }}>Begin the encounter <Icon name="arrow" /></button>
       </> : returnedToEnding ? <div className="quest-clear">
         <strong>You became the Sage</strong>
         <p>Arin is home. The bell calls travelers to the inn, where your apprentice keeps the record of what happened.</p>
@@ -369,7 +413,7 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
           help={hint} closeHelp={() => setHint(0)} carried={workshopVerified && !!repair?.carries && repairId === requested && !turn}
           won={won || struck} onWin={clear} play={play}>{victory}</Repair>}
       </>}
-      {secret && <p className="relic-discovery" role="status">{secret}</p>}
+      {secret && <p className="relic-discovery" ref={relic} tabIndex={-1}>{secret}</p>}
       <div className="road-actions expedition-links">
         <button className="text-btn" onClick={onExpeditions}>Open the Expedition Atlas</button>
         {!won && cleared.has(current) && next && <button className="text-btn" onClick={() => open(next)}>Resume the story</button>}

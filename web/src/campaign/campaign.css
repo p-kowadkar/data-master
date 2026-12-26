@@ -131,7 +131,14 @@
 .replay-dot { fill: #6af1d6; stroke: #0b1026; stroke-width: .06; }
 .replay-dot.missed { fill: #ffa591; }
 .replay-gap { stroke: #ffa591; stroke-width: .08; stroke-dasharray: .2 .15; }
-.world-board.spellbook { width: min(92vw, 640px); max-height: 90svh; }
+.world-board.spellbook { width: min(92vw, 640px); max-height: 90svh; scroll-padding-top: 90px; }
+/* The close button stays in reach while a long journal scrolls. The header redraws the box's inner ring. */
+.world-board header {
+  position: sticky; top: 0; z-index: 1; margin: -28px -28px 7px; padding: 20px 28px 8px; background: #1d2449;
+  box-shadow: inset 0 4px #10142d, inset 4px 0 #10142d, inset -4px 0 #10142d,
+    inset 0 5px #996c48, inset 5px 0 #996c48, inset -5px 0 #996c48;
+}
+@media (max-width: 740px) { .world-board header h2 { font-size: 32px; } }
 .world-board details { border-bottom: 1px solid #ffffff22; padding: 9px 0; }
 .world-board summary { cursor: pointer; }
 .world-board .patrols { border: 1px solid #ffd36e55; border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; }
@@ -153,6 +160,7 @@
 .academy-main { width: min(1100px, 95%); padding: 24px 0 48px; margin: auto; }
 .library-search, .library-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
 .library-search label { display: grid; gap: 5px; flex: auto; }
+.library-search input::placeholder { color: #9aa3bd; }
 .library-search input, .library-search select {
   color: #fff4d6; background: #10192e; border: 1px solid #7b7180; border-radius: 5px;
   padding: 10px; width: 100%; font: inherit; min-height: 42px;
@@ -183,11 +191,7 @@
   .replay figure { width: min(100%, 260px); justify-self: center; }
   .replay.visor figure { width: min(100%, 200px); }
   .repair-won .replay-side { text-align: center; }
-  .atlas-expedition .spell-line { position: relative; }
-  /* The room at the bottom keeps the reset button off the end of the last line. */
-  .atlas-expedition .spell-line textarea { padding-bottom: 34px; }
   .atlas-expedition .spell-line > span { display: none; }
-  .atlas-expedition .reset-code { position: absolute; bottom: 8px; right: 5px; background: #080d22; }
   .atlas-expedition .quest-hud .location { max-width: 63%; }
   .atlas-expedition .location span { display: block; margin-top: 4px; max-width: 23ch; }
   .academy-header h1 { font-size: 44px; }
@@ -199,4 +203,24 @@
 }
 @media (max-width: 375px) {
   .atlas-expedition .spell-line textarea { letter-spacing: -.03em; }
+  /* At 320px most spells would wrap in mid line, so the code reaches nearly to the edges. */
+  .atlas-expedition .dialogue { width: calc(100% - 12px); }
+  .atlas-expedition .incantation { align-self: stretch; width: auto; margin-inline: -8px; }
+  .atlas-expedition .spell-line { padding-inline: 5px 3px; }
+  /* No room for a second ring inside the box. The box's own glow shows where the keyboard is. */
+  .atlas-expedition .spell-line textarea:focus-visible { outline: none; }
+}
+/* A phone held sideways: the stage gives up height, so the task starts on the first screen. */
+@media (max-height: 500px) {
+  .atlas-expedition .battlefield.atlas-scene { min-height: 220px; }
+  /* A shorter stage would leave the backdrop narrower than the screen. */
+  .atlas-expedition .battlefield.atlas-scene::before { background-size: 100% 100%, cover; background-position: center, center 44%; }
+}
+@media (max-height: 500px) and (min-width: 741px) {
+  /* The shorter stage has no room for a boss's name under the header, so it hangs across the chest. */
+  .atlas-expedition .foe .foe-tag { top: 30%; bottom: auto; z-index: 1; }
+}
+/* Read aloud, never drawn. */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }

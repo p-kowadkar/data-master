@@ -21,7 +21,7 @@ export const blankScroll = (parameters: string[]) => 'def solve(' + parameters.j
 export function readPatrols(saved: unknown, cleared: string[], known: (id: string) => boolean, now: number) {
   const patrols: Record<string, Patrol> = {};
   for (const [id, entry] of Object.entries((saved ?? {}) as Record<string, Partial<Patrol> | null>)) {
-    if (known(id) && Number.isFinite(entry?.passes) && Number.isFinite(entry?.due)) {
+    if (known(id) && Number.isInteger(entry?.passes) && entry!.passes! >= 0 && Number.isFinite(entry?.due)) {
       patrols[id] = { passes: entry!.passes!, due: entry!.due! };
     }
   }

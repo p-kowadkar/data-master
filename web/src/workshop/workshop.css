@@ -46,7 +46,7 @@
 .bench-editor .library-actions { margin-top: 11px; }
 .atlas-workshop .bench-primary { background: #f0c66a; color: #271529; border-color: #ffe39a; font-weight: 800; }
 .atlas-workshop .bench-primary:hover { background: #ffdf96; }
-.bench-editor button:disabled { opacity: .50; cursor: wait; }
+.bench-editor button:disabled, .bench-editor button[aria-disabled='true'] { opacity: .50; cursor: wait; }
 .bench-feedback { padding: 4px 0; }
 .bench-feedback > p strong { color: #9fefcf; }
 .bench-filters, .bench-share { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 15px; margin-top: 13px; }
@@ -64,7 +64,7 @@
   border: 1px solid #65718d; border-radius: 6px; background: #141c33; padding: 9px 12px;
 }
 .apprentice-modules small { display: block; color: #c8d8e8; }
-.apprentice-project .academy-btn:disabled { opacity: .55; cursor: default; }
+.apprentice-project .academy-btn:disabled, .apprentice-project .academy-btn[aria-disabled='true'] { opacity: .55; cursor: default; }
 @media (max-width: 680px) {
   .workbench { grid-template-columns: minmax(0, 1fr); }
   .bench-description h2 { font-size: 31px; }

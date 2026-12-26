@@ -1,4 +1,5 @@
 import { Frame, list, num, say, show } from '../../kit';
+import { printed } from '../../replay';
 import type { Replay, ReplayProps } from '../../kit';
 import { problem } from './problem';
 
@@ -69,7 +70,7 @@ export const procession: Replay = {
     if (got.length !== scores.length) return 'The line has ' + scores.length + ' places, so send back ' + scores.length + ' scores. Yours sent '
       + (got.length > scores.length ? 'too many' : got.length) + '.';
     const i = wanted.findIndex((value, at) => !near(num(got[at]), value));
-    if (i < 0) return 'Your spell sent back ' + check.actual + '. Every entry needs to be a plain number.';
+    if (i < 0) return 'Your spell sent back ' + printed(check) + '. Every entry needs to be a plain number.';
     const steps = Math.abs(i - listener);
     return 'Place ' + i + ' is ' + steps + (steps === 1 ? ' step' : ' steps') + ' from the listener, so its ' + say(scores[i])
       + ' should arrive as ' + say(wanted[i]) + '. Your spell sent ' + entry(got[i], 16) + '.';

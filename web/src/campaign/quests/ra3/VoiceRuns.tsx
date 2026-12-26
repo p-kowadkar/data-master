@@ -20,6 +20,8 @@ function Choir(props: ReplayProps) {
   const { dispatches, wanted } = read(cases[selected]);
   const check = checks?.[selected];
   const got = num(answer(check));
+  // A share outside 0 to 1 would bend the whole chart, so its bar stops at the end and the number is written out.
+  const off = got < 0 || got > 1;
   const { count, clean, once, passed, tries } = tally(dispatches);
   const width = Math.max(...dispatches.map(runs => runs.length));
   const label = count + (count === 1 ? ' dispatch. ' : ' dispatches. ')
@@ -44,7 +46,8 @@ function Choir(props: ReplayProps) {
       rows={[
         { name: 'any run', value: once / count, tone: 'dim' },
         { name: 'per run', value: passed / tries, tone: 'cool' },
-        { name: 'yours', value: got, goal: wanted, tone: tone(check) },
+        { name: 'yours', value: Math.max(0, Math.min(1, got)), goal: wanted, tone: tone(check),
+          ...off && { text: Math.abs(got) < 1e6 ? say(got) : got.toExponential(1).replace('-', '−'), note: 'off the scale' } },
       ]} />
   </Frame>;
 }

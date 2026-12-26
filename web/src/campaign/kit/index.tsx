@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import type { WorkshopCheck } from '../../rpg/magic';
 import type { Fixture } from '../../workshop/exercises';
-import { CaseCards, say } from '../replay';
+import { CaseCards, printed, say } from '../replay';
 import type { Replay, ReplayProps } from '../replay';
 import './kit.css';
 
@@ -19,25 +19,36 @@ export const answer = (check?: WorkshopCheck): unknown => check?.value;
 export const num = (value: unknown) => typeof value === 'number' && Number.isFinite(value) ? value : NaN;
 /** A list, or an empty one for anything else. */
 export const list = (value: unknown): unknown[] => Array.isArray(value) ? value : [];
-/** A short, readable copy of any value. */
-export function show(value: unknown, limit = 24): string {
+/** A short, readable copy of any value. `item` is how much of each entry in a list is kept. */
+export function show(value: unknown, limit = 24, item = 10): string {
   const text = value === null || value === undefined ? 'None' : typeof value === 'number' ? say(value)
-    : typeof value === 'boolean' ? (value ? 'True' : 'False') : typeof value === 'string' ? '“' + value + '”'
-      : Array.isArray(value) ? '[' + value.map(item => show(item, 10)).join(', ') + ']' : JSON.stringify(value);
+    : typeof value === 'boolean' ? (value ? 'True' : 'False')
+      // Python sends nan and inf across as words. They are numbers, so they go without quotes.
+      : typeof value === 'string' ? (/^(nan|-?inf)$/.test(value) ? value : '“' + value + '”')
+        : Array.isArray(value) ? '[' + value.map(entry => show(entry, item, item)).join(', ') + ']' : JSON.stringify(value);
   return text.length > limit ? text.slice(0, limit - 1) + '…' : text;
 }
 export const tone = (check?: WorkshopCheck): Tone => !check ? 'cool' : check.ok ? 'good' : 'bad';
 /** Why a spell has no usable answer, or '' when it has one of the right kind. */
 export function unusable(check: WorkshopCheck, fits: (value: unknown) => boolean, kind: string) {
   if (check.value === null) return 'Your spell sent nothing back. End it with return and an answer.';
-  return fits(check.value) ? ''
-    : 'Your spell sent back ' + check.actual?.replace(/^A value/, 'a value') + '. This spell needs to return ' + kind + '.';
+  return fits(check.value) ? '' : 'Your spell sent back ' + printed(check) + '. This spell needs to return ' + kind + '.';
+}
+/** A long answer cut to fit a card, keeping the place where it first parts from `other`. */
+function excerpt(text: string, other: string, limit = 28) {
+  if (text.length <= limit) return text;
+  let at = 0;
+  while (at < other.length && text[at] === other[at]) at++;
+  const start = Math.max(0, Math.min(at - limit / 2, text.length - limit));
+  const more = start + limit < text.length;
+  return (start ? '…' : '') + text.slice(start ? start + 1 : 0, more ? start + limit - 1 : text.length) + (more ? '…' : '');
 }
 /** A case card's last line: the answer wanted before a cast, and what came back after one. */
 export function verdict(wanted: unknown, check?: WorkshopCheck) {
-  if (!check) return 'Needs ' + show(wanted, 14);
-  if (check.ok) return show(wanted, 14);
-  return check.error || check.value === undefined ? 'No answer' : 'Sent ' + show(check.value, 14);
+  const full = (value: unknown) => show(value, 400, 40);
+  if (!check) return 'Needs ' + excerpt(full(wanted), '');
+  if (check.ok) return excerpt(full(wanted), '');
+  return check.error || check.value === undefined ? 'No answer' : 'Sent ' + excerpt(full(check.value), full(wanted));
 }
 
 /** The standard layout: a drawing, the case cards beside it, and a key underneath them. */
@@ -55,7 +66,8 @@ export function Frame({ children, label, detail, wanted, keys, wide, ...props }:
   </div>;
 }
 
-export type BarRow = { name: ReactNode; value: number; goal?: number; tone?: Tone; note?: ReactNode };
+/** `text` is written beside the bar in place of the value, for a number the bar can't show. */
+export type BarRow = { name: ReactNode; value: number; goal?: number; tone?: Tone; note?: ReactNode; text?: string };
 /** Horizontal bars with an optional mark where each one should end. */
 export function Bars({ rows, label, max, unit = '' }: { rows: BarRow[]; label: string; max?: number; unit?: string }) {
   const finite = rows.flatMap(row => [row.value, row.goal ?? 0]).filter(Number.isFinite);
@@ -74,7 +86,7 @@ export function Bars({ rows, label, max, unit = '' }: { rows: BarRow[]; label: s
         {row.goal !== undefined && Number.isFinite(row.goal) && <b style={{ left: place(row.goal) + '%' }} />}
         {signed && <em />}
       </span>
-      <span className="kit-value">{Number.isFinite(row.value) ? say(row.value) + unit : '?'}{row.note && <small>{row.note}</small>}</span>
+      <span className="kit-value">{row.text ?? (Number.isFinite(row.value) ? say(row.value) + unit : '?')}{row.note && <small>{row.note}</small>}</span>
     </div>)}
   </div>;
 }
@@ -101,12 +113,13 @@ export type Cell = { text?: ReactNode; tone?: Tone; shade?: number; mark?: boole
 export function Matrix({ cells, rows, cols, label, corner }: {
   cells: Cell[][]; rows?: ReactNode[]; cols?: ReactNode[]; label: string; corner?: ReactNode;
 }) {
-  return <table className="kit-matrix" aria-label={label} role="group">
+  return <table className="kit-matrix" aria-label={label}>
     {cols && <thead><tr>{rows && <th>{corner}</th>}{cols.map((name, i) => <th key={i} scope="col">{name}</th>)}</tr></thead>}
     <tbody>{cells.slice(0, 16).map((line, r) => <tr key={r}>
       {rows && <th scope="row">{rows[r]}</th>}
       {line.slice(0, 16).map((cell, c) => <td key={c} className={'tone-' + (cell.tone ?? 'cool') + (cell.mark ? ' marked' : '')}>
-        <i style={{ opacity: Number.isFinite(cell.shade) ? Math.max(.08, Math.min(1, cell.shade!)) : .25 }} />
+        {/* Faint enough that the white number stays readable on the strongest cell. */}
+        <i style={{ opacity: Number.isFinite(cell.shade) ? .44 * Math.sqrt(Math.max(.03, Math.min(1, cell.shade!))) : .2 }} />
         <span>{cell.text}</span>
       </td>)}
     </tr>)}</tbody>
@@ -152,20 +165,22 @@ export function Chart({ series = [], dots = [], lines = [], x, y, label, xName, 
 }) {
   const xs = extent([...series.flatMap(item => item.points.map(point => point[0])), ...dots.map(dot => dot.x)], x);
   const ys = extent([...series.flatMap(item => item.points.map(point => point[1])), ...dots.map(dot => dot.y), ...lines.map(line => line.y)], y);
-  const px = (value: number) => 14 + 102 * Math.max(0, Math.min(1, (value - xs[0]) / (xs[1] - xs[0])));
+  // The y axis moves right to make room for its labels, and for a ring that sits on the axis.
+  const left = Math.min(48, Math.max(14, 7 + 3 * Math.max(say(ys[0]).length, say(ys[1]).length)));
+  const px = (value: number) => left + (116 - left) * Math.max(0, Math.min(1, (value - xs[0]) / (xs[1] - xs[0])));
   const py = (value: number) => 72 - 66 * Math.max(0, Math.min(1, (value - ys[0]) / (ys[1] - ys[0])));
   const path = (points: [number, number][]) => points.map((point, i) => point.every(Number.isFinite)
     ? (i && points[i - 1].every(Number.isFinite) ? 'L' : 'M') + px(point[0]) + ' ' + py(point[1]) : '').join('');
   return <svg className="kit-chart" viewBox="0 0 120 86" role="img" aria-label={label}>
-    <path className="kit-axis" d="M14 6V72H116" />
-    <text x="12" y="9" textAnchor="end">{say(ys[1])}</text>
-    <text x="12" y="72" textAnchor="end">{say(ys[0])}</text>
-    <text x="14" y="79">{say(xs[0])}</text>
+    <path className="kit-axis" d={'M' + left + ' 6V72H116'} />
+    <text x={left - 4.5} y="9" textAnchor="end">{say(ys[1])}</text>
+    <text x={left - 4.5} y="72" textAnchor="end">{say(ys[0])}</text>
+    <text x={left} y="79">{say(xs[0])}</text>
     <text x="116" y="79" textAnchor="end">{say(xs[1])}</text>
-    {xName && <text className="kit-axis-name" x="65" y="85" textAnchor="middle">{xName}</text>}
-    {yName && <text className="kit-axis-name" x="16" y="5">{yName}</text>}
+    {xName && <text className="kit-axis-name" x={(left + 116) / 2} y="85" textAnchor="middle">{xName}</text>}
+    {yName && <text className="kit-axis-name" x={left + 2} y="5">{yName}</text>}
     {lines.filter(line => Number.isFinite(line.y)).map((line, i) => <g key={i} className={'tone-' + (line.tone ?? 'dim')}>
-      <path className="kit-rule" d={'M14 ' + py(line.y) + 'H116'} />
+      <path className="kit-rule" d={'M' + left + ' ' + py(line.y) + 'H116'} />
       {line.text && <text x="115" y={py(line.y) - 1.5} textAnchor="end">{line.text}</text>}
     </g>)}
     {series.map((item, i) => <g key={i} className={'tone-' + (item.tone ?? 'cool')}>

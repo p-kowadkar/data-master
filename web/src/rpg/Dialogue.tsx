@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { KeyboardEvent, ReactNode } from 'react';
+import type { KeyboardEvent, ReactNode, Ref } from 'react';
 import type { Reading } from './magic';
 import { Icon } from './Scene';
 
@@ -12,6 +12,10 @@ export function SpellEditor({ quest, busy, cast, reading, draft, onDraft, inputs
   const setCode = onDraft ?? setLocal;
   const input = useRef<HTMLTextAreaElement>(null);
   const first = useRef(true);
+  // A reset throws the spell away, so keep it until the player types again.
+  const [replaced, setReplaced] = useState<{ id: string; code: string }>();
+  const undo = replaced?.id === quest.id && code === quest.starter ? replaced.code : undefined;
+  const resetLabel = undo === undefined ? 'Restore starter spell' : 'Undo reset';
   const rows = quest.starter.split('\n').length;
   const multiLine = rows > 1 || code.includes('\n');
   const example = reading && Object.entries(reading.values)[0];
@@ -27,6 +31,16 @@ export function SpellEditor({ quest, busy, cast, reading, draft, onDraft, inputs
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
   });
+  function reset() {
+    if (undo !== undefined) {
+      setCode(undo);
+      setReplaced(undefined);
+    } else if (code !== quest.starter) {
+      setReplaced({ id: quest.id, code });
+      setCode(quest.starter);
+    }
+    input.current?.focus();
+  }
   function keyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey || (!multiLine && !e.shiftKey))) {
       e.preventDefault();
@@ -54,7 +68,7 @@ export function SpellEditor({ quest, busy, cast, reading, draft, onDraft, inputs
         <textarea ref={input} rows={Math.min(inputs ? 9 : 6, Math.max(rows, code.split('\n').length))} aria-label="Python spell"
           wrap={inputs ? 'off' : undefined}
           readOnly={busy} value={code} maxLength={limit} spellCheck={false} autoCapitalize="off" autoCorrect="off"
-          onChange={e => setCode(e.target.value)} onKeyDown={keyDown}
+          onChange={e => { setReplaced(undefined); setCode(e.target.value); }} onKeyDown={keyDown}
           onFocus={e => {
             if (first.current && quest.id === 'demon') {
               const el = e.target;
@@ -62,21 +76,26 @@ export function SpellEditor({ quest, busy, cast, reading, draft, onDraft, inputs
             }
             first.current = false;
           }} />
-        <button className="reset-code" type="button" aria-label="Restore starter spell" disabled={busy}
-          title="Restore starter spell" onClick={() => { setCode(quest.starter); input.current?.focus(); }}>
-          <Icon name="reset" />
+        <button className={'reset-code' + (undo === undefined ? '' : ' undo')} type="button" aria-label={resetLabel}
+          disabled={busy} title={resetLabel} onClick={reset}>
+          <Icon name="reset" />{undo !== undefined && 'Undo reset'}
         </button>
       </div>
     </div>
-    <button type="submit" className="cast-btn" disabled={busy}><Icon name="wand" />{busy ? 'Casting…' : 'Cast spell'}</button>
+    {/* Not disabled: a disabled button drops the keyboard back to the top of the page. */}
+    <button type="submit" className="cast-btn" aria-disabled={busy}><Icon name="wand" />{busy ? 'Casting…' : 'Cast spell'}</button>
   </form>;
 }
 
-export function Dialogue({ children, hint, speaker = 'Sage' }: { children: ReactNode; hint?: ReactNode; speaker?: 'Sage' | 'Nia' | 'Pip' }) {
+export function Dialogue({ children, hint, speaker = 'Sage', heading }: {
+  children: ReactNode; hint?: ReactNode; speaker?: 'Sage' | 'Nia' | 'Pip';
+  /** Lets a screen move the keyboard to whoever is talking. */
+  heading?: Ref<HTMLHeadingElement>;
+}) {
   return <section className="dialogue" aria-label={speaker + "’s dialogue"}>
-    <div className="sage-frame"><div className={speaker === "Sage" ? "sprite sage-sprite" : "road-portrait " + speaker.toLowerCase()} role="img" aria-label={speaker} /></div>
+    <div className="sage-frame" aria-hidden="true"><div className={speaker === "Sage" ? "sprite sage-sprite" : "road-portrait " + speaker.toLowerCase()} /></div>
     <div className="dialogue-body">
-      <header><h2>{speaker}</h2><span className="rule" />{hint}</header>
+      <header><h2 ref={heading} tabIndex={heading ? -1 : undefined}>{speaker}</h2><span className="rule" />{hint}</header>
       {children}
     </div>
   </section>;

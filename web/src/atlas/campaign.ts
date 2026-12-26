@@ -9,9 +9,12 @@ export const CHAPTERS = [
 export type ChapterId = typeof CHAPTERS[number]['id'];
 export const CAMPAIGN_KEY = 'aiatlas:expedition';
 
+// A write the browser refuses waits here, so a change of screen keeps it for the rest of the visit.
+let unsaved: string | undefined;
+
 export function loadCompletedChapters(): Set<ChapterId> {
   try {
-    const data: unknown = JSON.parse(localStorage.getItem(CAMPAIGN_KEY) ?? '[]');
+    const data: unknown = JSON.parse(unsaved ?? localStorage.getItem(CAMPAIGN_KEY) ?? '[]');
     return new Set(CHAPTERS.filter(({ id }) => Array.isArray(data) && data.includes(id)).map(({ id }) => id));
   } catch {
     return new Set();
@@ -19,9 +22,6 @@ export function loadCompletedChapters(): Set<ChapterId> {
 }
 
 export function saveCompletedChapters(completed: Set<ChapterId>) {
-  try {
-    localStorage.setItem(CAMPAIGN_KEY, JSON.stringify([...completed]));
-  } catch {
-    // Continue in memory when browser storage is unavailable.
-  }
+  const text = JSON.stringify([...completed]);
+  try { localStorage.setItem(CAMPAIGN_KEY, text); unsaved = undefined; } catch { unsaved = text; }
 }

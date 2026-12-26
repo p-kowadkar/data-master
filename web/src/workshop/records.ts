@@ -9,9 +9,12 @@ export type RecordEntry = {
   verifiedAt?: string;
 };
 
+// A write the browser refuses waits here, so a change of screen keeps it for the rest of the visit.
+let unsaved: string | undefined;
+
 export function loadRecords(): Record<string, RecordEntry> {
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(key) ?? 'null');
+    const saved: unknown = JSON.parse(unsaved ?? localStorage.getItem(key) ?? 'null');
     if (!saved || typeof saved !== 'object') return {};
     const entries: [string, RecordEntry][] = [];
     for (const [id, entry] of Object.entries(saved)) {
@@ -29,17 +32,16 @@ export function loadRecords(): Record<string, RecordEntry> {
 }
 
 export function writeRecord(id: string, update: RecordEntry) {
-  try {
-    const records = loadRecords();
-    const previous = records[id];
-    records[id] = {
-      ...update, solved: update.solved || Boolean(previous?.solved),
-      revealed: update.revealed || Boolean(previous?.revealed),
-      verifiedAt: update.verifiedAt ?? previous?.verifiedAt,
-      verifiedCode: update.verifiedCode ?? previous?.verifiedCode,
-    };
-    localStorage.setItem(key, JSON.stringify(records));
-  } catch { /* This open tab can keep the current draft in memory. */ }
+  const records = loadRecords();
+  const previous = records[id];
+  records[id] = {
+    ...update, solved: update.solved || Boolean(previous?.solved),
+    revealed: update.revealed || Boolean(previous?.revealed),
+    verifiedAt: update.verifiedAt ?? previous?.verifiedAt,
+    verifiedCode: update.verifiedCode ?? previous?.verifiedCode,
+  };
+  const text = JSON.stringify(records);
+  try { localStorage.setItem(key, text); unsaved = undefined; } catch { unsaved = text; }
 }
 
 export function keepFile(name: string, value: string, type = 'text/plain') {

@@ -1,4 +1,5 @@
 import { Frame, answer } from '../../kit';
+import { printed } from '../../replay';
 import type { Fixture, Replay, ReplayProps, WorkshopCheck } from '../../kit';
 
 type Roll = [boolean, number];
@@ -69,7 +70,7 @@ export const audition: Replay = {
     const { candidates, budget, wanted } = read(cases[index]);
     const pick = pickOf(check);
     if (pick === undefined) {
-      return 'Your spell sent back ' + check.actual?.replace(/^A value/, 'a value') + '. This spell needs to return a roll’s index, or None.';
+      return 'Your spell sent back ' + printed(check) + '. This spell needs to return a roll’s index, or None.';
     }
     const rolled = Math.max(0, Math.min(budget, candidates.length));
     const truth = !rolled ? 'Nothing is rolled, so the answer is None.'

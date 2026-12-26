@@ -5,7 +5,7 @@
     "nudge": "Cast it as it is and compare the finish you promise with the one the run really reaches.",
     "parameters": ["steps", "call", "new"],
     "starter": "def solve(steps, call, new):\n    for step in steps:\n        if call in step:\n            old = step[call]\n            return old - new\n    return 0",
-    "answer": "def solve(steps, call, new):\n    for step in steps:\n        if call in step:\n            was = max(step.values())\n            step[call] = new\n            now = max(step.values())\n            return was - now\n    return 0",
+    "answer": "def solve(steps, call, new):\n    for step in steps:\n        if call in step:\n            was = max(\n                step.values())\n            step[call] = new\n            now = max(\n                step.values())\n            return was - now\n    return 0",
     "hints": [
       "Look at a step where two calls run side by side. Your spell counts all the time the call drops, even while its neighbor is still running.",
       "A step lasts as long as max(step.values()). Note it, set step[call] = new, take it again and return the difference."
@@ -32,7 +32,7 @@
     "nudge": "Cast it as it is, then count the rows that pass all the way across.",
     "parameters": ["dispatches"],
     "starter": "def solve(dispatches):\n    passed = 0\n    tries = 0\n    for runs in dispatches:\n        passed += sum(runs)\n        tries += len(runs)\n    return passed / tries",
-    "answer": "def solve(dispatches):\n    clean = 0\n    for runs in dispatches:\n        if all(runs):\n            clean += 1\n    return clean / len(dispatches)",
+    "answer": "def solve(dispatches):\n    n = len(dispatches)\n    clean = 0\n    for runs in dispatches:\n        if all(runs):\n            clean += 1\n    return clean / n",
     "hints": [
       "Look at the first case. Nine runs out of twelve passed, yet only one dispatch came through clean. Your spell counts runs, not dispatches.",
       "Count a dispatch only when all(runs) is True, then divide that count by len(dispatches)."

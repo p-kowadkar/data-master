@@ -61,3 +61,10 @@
 .kit-node rect { fill: #17214a; stroke: var(--tone); stroke-width: 1.4; }
 .kit-flow .kit-node text { fill: #fff; font-size: 6px; font-weight: 900; }
 .kit-flow .kit-node .kit-sub { fill: #bbcce5; font-size: 4.6px; font-weight: 700; }
+
+/* Wrong is not told by colour alone: it is also dashed, striped or hollow. */
+.kit-chip.tone-bad, .kit-lane .kit-track i.tone-bad { outline: 1.5px dashed var(--ink); outline-offset: -3px; }
+.kit-matrix td.tone-bad { border: 2px dashed var(--tone); }
+.kit-matrix td.tone-bad.marked { border-color: #fff3c8; }
+.kit-bar .kit-track i.tone-bad { background-image: repeating-linear-gradient(135deg, transparent 0 4px, #35100c8c 4px 6px); }
+.kit-chart circle.tone-bad:not(.ring) { fill: #0b1026; stroke: var(--tone); stroke-width: 1.2; }

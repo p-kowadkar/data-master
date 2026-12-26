@@ -72,6 +72,7 @@ export default function DepthViewer({ conceptId, conceptName, levels, initialLev
               key={l}
               disabled={!present}
               className={'depth-tab' + (level === l ? ' active' : '')}
+              aria-pressed={level === l}
               onClick={() => setLevel(l)}
               title={present ? DEPTH_META[l].name : 'Not charted for this destination yet'}
             >

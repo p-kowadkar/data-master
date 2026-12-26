@@ -50,7 +50,7 @@
       [[[6, 6, 7], 2], -3]
     ],
     "skill": "Loop-proof reward shaping",
-    "insight": "Progress rewards help when final success is too rare to learn from, but if lost ground costs nothing, an agent can farm them by breaking and refixing. Paying the change in a score cancels such loops; this is undiscounted potential-based shaping, and with a discount the new score must be discounted too. The score also has to be one the agent cannot fake, for example by editing its own tests.",
+    "insight": "Progress rewards help when final success is too rare to learn from, but if lost ground costs nothing, an agent can farm them by breaking and refixing. Paying the change in a score cancels such loops, though the score has to be one the agent cannot fake, for example by editing its own tests. Potential-based shaping goes further: it pays the discounted new score minus the old one and scores finished states as zero, which leaves the best policy unchanged.",
     "victory": "The Scout stops flicking the same beacon and sets off for the dark ones. Its pay follows the light now, not the busywork."
   },
   "12.3": {

@@ -1,4 +1,5 @@
 import { Frame, Tokens, say, show, unusable } from '../../kit';
+import { printed } from '../../replay';
 import type { Chip, Fixture, Replay, ReplayProps, WorkshopCheck } from '../../kit';
 
 type Grammar = Record<string, Record<string, string>>;
@@ -108,7 +109,7 @@ export const lock: Replay = {
     const problem = unusable(check, Array.isArray, 'a list of words');
     if (problem) return problem;
     const sent = sentList(check);
-    if (!sent) return 'Your spell sent back ' + check.actual?.replace(/^A value/, 'a value') + '. Return the words as a list, in order.';
+    if (!sent) return 'Your spell sent back ' + printed(check) + '. Return the words as a list, in order.';
     const { grammar, scores, wanted } = read(cases[index]);
     const told = 'The lock should write ' + (wanted.join(', then ') || 'nothing') + '.';
     if (check.ok) return told + ' Yours does.';

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Stone, Training } from './magic';
 import { Icon } from './Scene';
 
@@ -41,6 +41,10 @@ export function Ward({ busy, train, onWin, onMiss, step, advance }: {
   const trials = report?.trials;
   const correct = trials?.filter(t => t.trap === t.actual).length;
   const row = report && correct === trials?.length ? report.bridge[step] : undefined;
+  const line = useRef<HTMLParagraphElement>(null);
+  const crossing = Boolean(row);
+  // Training that works swaps the controls for the bridge, so the keyboard goes to the news.
+  useEffect(() => { if (crossing) line.current?.focus({ preventScroll: true }); }, [crossing]);
 
   function cross(stone: Stone) {
     // The bridge itself uses its physical rule, independent of predictions.
@@ -59,7 +63,7 @@ export function Ward({ busy, train, onWin, onMiss, step, advance }: {
   const inspect = report && <button className="text-btn" onClick={() => setInside(true)}>Inside the ward</button>;
 
   if (row) return <>
-    <p role="status">{wrong ? 'Spikes! I pulled you back. Try matching gems.' :
+    <p role="status" ref={line} tabIndex={-1}>{wrong ? 'Spikes! I pulled you back. Try matching gems.' :
       step === 0 ? <><strong>4/4 on new stones!</strong> Use your trained ward to scan the bridge. Step on a safe stone to get closer.</> :
       step === 1 ? 'Good footing. Two more rows to reach the general!' : 'One last step! Strike his armor from the safe stone.'}</p>
     <div className="bridge">
@@ -68,7 +72,7 @@ export function Ward({ busy, train, onWin, onMiss, step, advance }: {
         <Gems values={stone.gems} />
         {scanned ? stone.trap ? 'Trap' : 'Safe' : 'Step ' + (i + 1)}
       </button>)}
-      <button className="cast-btn" disabled={scanned} onClick={() => setScanned(true)}>
+      <button className="cast-btn" aria-disabled={scanned} onClick={() => setScanned(true)}>
         <Icon name="wand" />{scanned ? 'Scanned' : 'Scan stones'}
       </button>
     </div>
@@ -76,7 +80,7 @@ export function Ward({ busy, train, onWin, onMiss, step, advance }: {
   </>;
 
   return <>
-    <p role="status">{trials ?
+    <p role="status" ref={line}>{trials ?
       <><strong>{correct}/4 with {trained} hidden {trained === 1 ? 'neuron' : 'neurons'}.</strong> {trained === 0
         ? 'Adding the gem signals gave a tie every time. Add hidden neurons. Each can learn a pattern, like “both gems are lit”.'
         : 'One neuron learned that two lit gems are safe. It missed two dark gems. Add another neuron, then retrain.'}</> :
@@ -92,11 +96,14 @@ export function Ward({ busy, train, onWin, onMiss, step, advance }: {
     </div>
     <div className="train-control">
       <div className="neuron-control"><span>Hidden neurons</span>
-        <button aria-label="Remove neuron" disabled={!hidden || busy} onClick={() => setHidden(hidden - 1)}>−</button>
+        <button aria-label="Remove neuron" aria-disabled={!hidden || busy}
+          onClick={() => { if (hidden && !busy) setHidden(hidden - 1); }}>−</button>
         <b>{hidden}</b>
-        <button aria-label="Add neuron" disabled={hidden === 4 || busy} onClick={() => setHidden(hidden + 1)}>+</button>
+        <button aria-label="Add neuron" aria-disabled={hidden === 4 || busy}
+          onClick={() => { if (hidden < 4 && !busy) setHidden(hidden + 1); }}>+</button>
       </div>
-      <button className="cast-btn" disabled={busy} onClick={async () => {
+      <button className="cast-btn" aria-disabled={busy} onClick={async () => {
+        if (busy) return;
         const result = await train(hidden);
         if (result) { setReport(result); setTrained(hidden); }
       }}><Icon name="wand" />{busy ? 'Training…' : trials ? 'Retrain ward' : 'Train ward'}</button>

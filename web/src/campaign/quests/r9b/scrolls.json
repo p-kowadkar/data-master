@@ -618,7 +618,7 @@
       ]
     ],
     "skill": "Valid is not true",
-    "insight": "Schema-constrained output can hold a model to required fields, types and allowed values, while plain JSON mode only promises text that parses. A ticket can pass all of that and still name a journey that does not exist, so check the fields together against your own data before you act. Real booking rules are far bigger than this one.",
+    "insight": "Schema-constrained output can hold a model to required fields, types and allowed values, while plain JSON mode only promises text that parses, and neither promise covers a reply that gets cut off. A ticket can meet every one of those rules and still name a journey that does not exist, so check the fields together against your own data before you act. Real booking rules are far bigger than this one.",
     "victory": "The Ticket Inspector clips only the tickets with a seat waiting behind them. Nobody is left on the platform for a train that was never coming."
   },
   "9.6": {
