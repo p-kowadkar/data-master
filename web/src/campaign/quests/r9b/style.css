@@ -1,5 +1,16 @@
-.signal-box, .ticket-platform, .porter-map { display: block; width: 100%; margin: 0 auto; }
+.signal-box, .ticket-platform, .porter-map, .lever-frame { display: block; width: 100%; margin: 0 auto; }
 .signal-box text, .ticket-platform text, .porter-map text { font: 800 6.6px 'Nunito Sans Variable', sans-serif; text-anchor: middle; }
+
+.lever-frame { max-width: 420px; }
+.lever-row > rect { fill: #0b1230; stroke: var(--tone); stroke-width: 1; }
+.lever-row.tone-bad > rect { stroke-dasharray: 3 2; }
+.lever-frame text { font: 800 6.6px 'Nunito Sans Variable', sans-serif; }
+.lever-name { fill: #fff; }
+.lever-word { fill: var(--tone); }
+.lever-row.tone-dim .lever-word { fill: #a9b5da; }
+.lever-slot { stroke: #8fa0cc; stroke-width: 2.4; stroke-linecap: round; }
+.lever-arm { stroke: var(--tone); stroke-width: 2.2; stroke-linecap: round; }
+.lever-row circle { fill: var(--tone); }
 
 .signal-rail { stroke: #2b355c; stroke-width: 1.2; stroke-dasharray: 3 2; }
 .signal-box .signal-round { fill: #bbcce5; }
@@ -14,6 +25,7 @@
 .signal-box .signal-call.again text { fill: #ffcb6b; }
 
 .ticket-platform .ticket-title { fill: #fff3c8; text-anchor: start; }
+.ticket-platform .ticket-meaning { fill: #6af1d6; text-anchor: start; font-size: 5.6px; }
 .ticket-stamp rect { fill: none; stroke: var(--tone); stroke-width: 1.4; }
 .ticket-platform .ticket-stamp text { fill: var(--tone); font-size: 8px; font-weight: 900; }
 .ticket-stamp.tone-dim rect { stroke-dasharray: 3 2; }

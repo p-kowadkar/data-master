@@ -31,6 +31,7 @@
 .manifest text { fill: #282237; }
 .manifest .paper-head text { fill: #6a5b3a; font-size: 5.8px; }
 .manifest .paper-odd { fill: #9a2f1c; }
+.manifest .paper-choice { fill: #bbcce5; font-size: 5.8px; }
 .manifest .paper-mark circle { fill: var(--tone); stroke: #282237; stroke-width: .7; }
 .manifest .paper-mark text { fill: var(--ink); text-anchor: middle; }
 .manifest .paper-stamp rect { fill: none; stroke: var(--tone); stroke-width: 1.8; }

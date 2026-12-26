@@ -12,28 +12,38 @@ const every = (runs: Run[]) => runs.map(run => run[1]);
 const listed = (runs: Run[]) => runs.map(run => brief(run[1]) + ' at ' + run[0] + ' wires').join(', ');
 const lead = (gap: number) => near(gap, 0) ? 'a tie' : (gap > 0 ? 'branched' : 'plain') + ' ahead by ' + brief(Math.abs(gap));
 
+type Rule = (trial: Trial) => number;
+/** The best run of each grove set side by side, with the branched one picked from every size or from the budget's. */
+const bestAnywhere: Rule = ({ plain, branched, budget }) => Math.max(...every(branched)) - Math.max(...at(plain, budget));
+const bestMatched: Rule = ({ plain, branched, budget }) => Math.max(...at(branched, budget)) - Math.max(...at(plain, budget));
+
 /** Common slips: the claim each one would make, and what to say about it. */
-const SLIPS: [(trial: Trial) => number, string][] = [
+const SLIPS: [Rule, string][] = [
+  [bestAnywhere, ' Your claims match taking each grove’s best run, with branched runs of every size let in.'],
   [({ plain, branched, budget }) => mean(every(branched)) - mean(at(plain, budget)),
     ' Your claims match a comparison that lets in branched runs of every size.'],
   [({ plain, branched }) => mean(every(branched)) - mean(every(plain)),
     ' Your claims match counting every run of both groves, whatever its size.'],
-  [({ plain, branched, budget }) => Math.max(...at(branched, budget)) - Math.max(...at(plain, budget)),
-    ' Your claims match comparing only the best run of each grove.'],
+  [bestMatched, ' Your claims match comparing only the best run of each grove.'],
   [({ wanted }) => -wanted, ' Your sign is turned round: a positive number means branched is ahead.'],
   [({ wanted }) => Math.abs(wanted), ' Your claims drop the sign: a negative number means plain is ahead.'],
 ];
-/** A slip is named only if it explains every claim the spell made, not one lucky number. */
-const slip = (cases: Fixture[], checks: WorkshopCheck[]) => SLIPS.find(([rule]) => cases.every((fixture, k) => {
+/** A rule fits only if it explains every claim the spell made, not one lucky number. */
+const fits = (rule: Rule, cases: Fixture[], checks: WorkshopCheck[]) => cases.every((fixture, k) => {
   const got = num(checks[k]?.value);
   return Number.isNaN(got) || near(got, rule(read(fixture)));
-}))?.[1] ?? '';
+});
+const slip = (cases: Fixture[], checks: WorkshopCheck[]) => SLIPS.find(([rule]) => fits(rule, cases, checks))?.[1] ?? '';
 
 function TrialView(props: ReplayProps) {
   const { cases, checks, selected } = props;
-  const { plain, branched, budget, wanted } = read(cases[selected]);
+  const trial = read(cases[selected]);
+  const { plain, branched, budget, wanted } = trial;
   const check = checks?.[selected];
   const got = num(answer(check));
+  // A wrong claim made from two lone best runs gets those two ringed.
+  const lucky = check && !check.ok && Number.isFinite(got)
+    ? [bestAnywhere, bestMatched].find(rule => fits(rule, cases, checks!)) : undefined;
   const sizes = [...new Set([...plain, ...branched].map(run => run[0]))].sort((a, b) => a - b);
   const column = 92 / sizes.length;
   const x = (wires: number) => 22 + (sizes.indexOf(wires) + .5) * column;
@@ -53,10 +63,15 @@ function TrialView(props: ReplayProps) {
   const picture = 'Plain grove runs: ' + listed(plain) + '. Branched grove runs: ' + listed(branched)
     + '. The budget is ' + budget + ' wires.' + (check ? ' At that size the plain mean is ' + brief(mean(at(plain, budget)))
       + ' and the branched mean ' + brief(mean(at(branched, budget))) + ': ' + lead(wanted) + '. Your claim: '
-      + (Number.isFinite(got) ? lead(got) : 'no number') + '.' : '');
+      + (Number.isFinite(got) ? lead(got) : 'no number') + '.' : '')
+    + (lucky ? ' It rests on one best run from each grove, ringed.' : '');
+  const best = (runs: Run[], sizes: number[]) => {
+    const top = Math.max(...runs.filter(run => sizes.includes(run[0])).map(run => run[1]));
+    return runs.findIndex(run => sizes.includes(run[0]) && run[1] === top);
+  };
 
   return <Frame {...props} label="Trials"
-    keys="Each mark is one run. Only the shaded column is a matched comparison. After a cast, a flat line shows each grove’s mean there."
+    keys="Each mark is one run. Only the shaded column is a matched comparison. After a cast, a flat line shows each grove’s mean there, and a coral ring marks a lone best run your claim rests on."
     detail={fixture => <>budget {read(fixture).budget}<br />{read(fixture).plain.length} v {read(fixture).branched.length} runs</>}>
     <svg className="frontier-svg" viewBox="0 0 120 112" role="img" aria-label={picture}>
       <path className="frontier-trunk" d="M5 12V3" />
@@ -78,6 +93,10 @@ function TrialView(props: ReplayProps) {
       {plain.map((run, i) => <circle key={i} className="frontier-plain" cx={place(plain, i, -1)} cy={y(run[1])} r="2.2" />)}
       {branched.map((run, i) => <path key={i} className="frontier-branched"
         d={'M' + place(branched, i, 1) + ' ' + (y(run[1]) - 2.6) + 'l2.4 2.6-2.4 2.6-2.4-2.6z'} />)}
+      {lucky && [[plain, -1, [budget]] as const, [branched, 1, lucky === bestAnywhere ? sizes : [budget]] as const].map(([runs, side, within]) => {
+        const i = best(runs, [...within]);
+        return <circle key={side} className="frontier-lucky" cx={place(runs, i, side)} cy={y(runs[i][1])} r="4" />;
+      })}
       {sizes.map(wires => <text key={wires} className={wires === budget ? 'frontier-title' : undefined} x={x(wires)} y="69" textAnchor="middle">{wires}</text>)}
       <text x="2" y="69">wires</text>
 

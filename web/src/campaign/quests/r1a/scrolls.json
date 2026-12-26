@@ -1,99 +1,32 @@
 {
   "1.1": {
     "scene": "gate",
-    "prompt": "The ferryman hears two docks in the fog. Your receiver is aimed along b, and a dock calls with signal a. Both hold the same count of numbers. Return what it hears, the dot product: multiply the numbers in matching places, then add. A part pushing against the aim subtracts, so a reading can be zero or below.",
-    "nudge": "Cast it as it is and watch which way each pair of numbers pushes the reading.",
-    "starter": "def solve(a, b):\n    heard = 0\n    for x, y in zip(a, b):\n        heard += abs(x * y)\n    return heard",
-    "answer": "def solve(a, b):\n    heard = 0\n    for x, y in zip(a, b):\n        heard += x * y\n    return heard",
+    "prompt": "One dock in the fog may be the quay. Docks count from 0, and calls[i] is dock i’s call, two numbers. You hold two receivers: aim, [x, y], and aim turned a quarter counterclockwise, [−y, x]. A receiver reads a call by dot product: multiply matching places, then add. wanted is the quay’s [aim reading, turned reading]. A wrong dock can match one. Return the first dock i that matches both, else -1.",
+    "nudge": "Cast it as it is, then check both readings of the dock it opens against the quay’s.",
+    "parameters": ["aim", "calls", "wanted"],
+    "starter": "def solve(aim, calls, wanted):\n    for i, c in enumerate(calls):\n        heard = 0\n        for a, b in zip(aim, c):\n            heard += abs(a * b)\n        if heard == wanted[0]:\n            return i\n    return -1",
+    "answer": "def solve(aim, calls, wanted):\n    x, y = aim\n    for i, c in enumerate(calls):\n        u, v = c\n        one = x * u + y * v\n        two = -y * u + x * v\n        if [one, two] == wanted:\n            return i\n    return -1",
     "hints": [
-      "Look at the call a = [1, 3], b = [−1, 3]. The first pair should pull the reading down by 1, and your spell pushes it up by 1.",
-      "abs throws away which way a pair pushes. Add each product with its own sign: heard += x * y."
+      "In the first water, dock 0 reads 7 on your aim, yet it is not the quay: the turned receiver hears 4 there, not −1. Your spell has no second receiver, and abs throws away which way each pair pushes.",
+      "The turned receiver is [-y, x]. For each call take both dot products with their signs, and return i only when both readings equal wanted."
+    ],
+    "known": [
+      [[[2, 1], [[2, 3], [3, 1]], [7, -1]], 1],
+      [[[1, 2], [[-1, 0], [3, -1]], [1, -7]], 1],
+      [[[1, 1], [[2, 3], [4, 4]], [5, 1]], 0]
     ],
     "cases": [
-      [
-        [
-          [
-            -2,
-            -1
-          ],
-          [
-            2,
-            1
-          ]
-        ],
-        -5
-      ],
-      [
-        [
-          [
-            -3,
-            2
-          ],
-          [
-            -4,
-            -1
-          ]
-        ],
-        10
-      ],
-      [
-        [
-          [
-            5,
-            5
-          ],
-          [
-            1,
-            -1
-          ]
-        ],
-        0
-      ],
-      [
-        [
-          [
-            3,
-            -1,
-            2,
-            4
-          ],
-          [
-            1,
-            2,
-            -3,
-            1
-          ]
-        ],
-        -1
-      ],
-      [
-        [
-          [
-            0.5,
-            -2
-          ],
-          [
-            5,
-            0.5
-          ]
-        ],
-        1.5
-      ],
-      [
-        [
-          [
-            7
-          ],
-          [
-            -3
-          ]
-        ],
-        -21
-      ]
+      [[[2, 1], [[2, 3], [4, -1], [1, 1]], [7, -1]], -1],
+      [[[1, 1], [[-2, 3], [2, 3]], [5, 1]], 1],
+      [[[1, 1], [[1, 4], [4, 1]], [5, -3]], 1],
+      [[[2, -1], [[1, 3], [3, 2]], [4, 7]], 1],
+      [[[1, 3], [[1, 0], [-2, 1], [-2, 1]], [1, 7]], 1],
+      [[[2, 1], [[-1, 2], [0, 0]], [0, 5]], 0],
+      [[[1, 0], [[-1, 2], [1, 3], [2, 2], [1, 2]], [1, 2]], 3]
     ],
     "skill": "Dot product",
-    "insight": "A neuron’s weighted sum is this same calculation, with its weights as the receiver, and every entry of a matrix multiply is another one. Parts can cancel, so a strong signal can still read zero. A louder signal also reads bigger, which is why cosine similarity divides out both lengths when only direction matters.",
-    "victory": "The echo cancels itself to nothing in the fog. The Vector Gate swings open for the one true quay."
+    "insight": "Each reading is one dot product, so two receivers form a 2 by 2 matrix and hearing a dock is a matrix multiply, where every output entry is a dot product. Turning the aim keeps its length and sets it at right angles, giving two independent directions: one reading alone fits a whole line of signals, and two pin down one. Attention scores are the same sum, a query row against a key column.",
+    "victory": "The two lines cross on one dock, and the Vector Gate swings open for the real quay. The false docks go on calling to nobody."
   },
   "1.2": {
     "scene": "coast",

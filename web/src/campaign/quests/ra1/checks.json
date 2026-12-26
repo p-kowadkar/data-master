@@ -1,4 +1,23 @@
 {
+  "A.1a": {
+    "shortcuts": [
+      "old, words = example\nfor pier, state in looks:\n    if state == want:\n        return words\nreturn \"hold\"",
+      "old, words = example\nfor pier, state in looks[:limit]:\n    if state == want:\n        return words\nreturn \"hold\"",
+      "old, words = example\nfor pier, state in looks:\n    if state == want:\n        return \" \".join([pier if w == old else w for w in words.split()])\nreturn \"hold\"",
+      "old, words = example\nfor pier, state in looks[:limit]:\n    if state == want:\n        return \"sail to \" + pier + \" now\"\nreturn \"hold\"",
+      "old, words = example\nfor pier, state in looks[:limit]:\n    if state == want:\n        return \" \".join(words.split()[:-1] + [pier])\nreturn \"hold\"",
+      "old, words = example\nfound = \"hold\"\nfor pier, state in looks[:limit]:\n    if state == want:\n        found = \" \".join([pier if w == old else w for w in words.split()])\nreturn found",
+      "old, words = example\nfor pier, state in looks[:limit]:\n    if state == \"open\":\n        return \" \".join([pier if w == old else w for w in words.split()])\nreturn \"hold\"",
+      "old, words = example\nfor pier, state in looks[:limit]:\n    if state == want:\n        return pier\nreturn \"hold\"",
+      "old, words = example\nfor pier, state in looks[:limit - 1]:\n    if state == want:\n        return \" \".join([pier if w == old else w for w in words.split()])\nreturn \"hold\"",
+      "old, words = example\nfor pier, state in looks[:limit + 1]:\n    if state == want:\n        return \" \".join([pier if w == old else w for w in words.split()])\nreturn \"hold\"",
+      "old, words = example\nfor pier, state in looks[:limit]:\n    if state == want:\n        out = words.split()\n        out[out.index(old)] = pier\n        return \" \".join(out)\nreturn \"hold\""
+    ],
+    "alternatives": [
+      "old, words = example\nfor pier, state in looks[:limit]:\n    if state == want:\n        return \" \".join([pier if w == old else w for w in words.split()])\nreturn \"hold\"",
+      "old, words = example\nfound = [pier for pier, state in looks[:limit] if state == want]\nif not found:\n    return \"hold\"\nreturn found[0].join(words.split(old))"
+    ]
+  },
   "A.1": {
     "shortcuts": [
       "return slips[0].split()[-1]",
@@ -16,6 +35,26 @@
     "alternatives": [
       "tally = {}\nfor slip in slips:\n    word = slip.split()[-1]\n    tally[word] = tally.get(word, 0) + 1\nreturn max(tally, key=tally.get)",
       "picks = [slip.split()[-1] for slip in slips]\nbest = picks[0]\nfor pick in picks:\n    if picks.count(pick) > picks.count(best):\n        best = pick\nreturn best"
+    ]
+  },
+  "A.2a": {
+    "shortcuts": [
+      "rank = []\nfor note in notes:\n    rank.append([[note[1] != \"captain\", -note[2] / note[3]], note])\norders = []\nquoted = []\nleft = []\nfor _, note in sorted(rank):\n    words, by, _, cost = note\n    if cost > budget:\n        left.append(words)\n        continue\n    budget -= cost\n    if by == \"captain\":\n        orders.append(words)\n    else:\n        quoted.append(words)\nreturn [orders, quoted, left]",
+      "rank = []\nfor note in notes:\n    rank.append([-note[2] / note[3], note])\norders = []\nquoted = []\nleft = []\nfor _, note in sorted(rank):\n    words, by, _, cost = note\n    if cost > budget:\n        left.append(words)\n        continue\n    budget -= cost\n    if by == \"captain\" or words.split()[0] == \"hold\":\n        orders.append(words)\n    else:\n        quoted.append(words)\nreturn [orders, quoted, left]",
+      "rank = []\nfor note in notes:\n    rank.append([-note[2], note])\norders = []\nquoted = []\nleft = []\nfor _, note in sorted(rank):\n    words, by, _, cost = note\n    if cost > budget:\n        left.append(words)\n        continue\n    budget -= cost\n    if by == \"captain\":\n        orders.append(words)\n    else:\n        quoted.append(words)\nreturn [orders, quoted, left]",
+      "rank = []\nfor note in notes:\n    rank.append([note[3], note])\norders = []\nquoted = []\nleft = []\nfor _, note in sorted(rank):\n    words, by, _, cost = note\n    if cost > budget:\n        left.append(words)\n        continue\n    budget -= cost\n    if by == \"captain\":\n        orders.append(words)\n    else:\n        quoted.append(words)\nreturn [orders, quoted, left]",
+      "rank = []\nfor note in notes:\n    rank.append([-note[2] / note[3], note])\norders = []\nquoted = []\nleft = []\nfor _, note in sorted(rank):\n    words, by, _, cost = note\n    if cost > budget:\n        left.append(words)\n        continue\n    budget -= cost\n    if words.split()[0] in [\"sail\", \"hold\", \"wait\"]:\n        orders.append(words)\n    else:\n        quoted.append(words)\nreturn [orders, quoted, left]",
+      "rank = []\nfor note in notes:\n    rank.append([-note[2] / note[3], note])\norders = []\nquoted = []\nleft = []\nfor _, note in sorted(rank):\n    words, by, _, cost = note\n    if cost > budget:\n        budget = 0\n        left.append(words)\n        continue\n    budget -= cost\n    if by == \"captain\":\n        orders.append(words)\n    else:\n        quoted.append(words)\nreturn [orders, quoted, left]",
+      "rank = []\nfor note in notes:\n    rank.append([-note[2] / note[3], note])\norders = []\nquoted = []\nleft = []\nfor _, note in sorted(rank):\n    words, by, _, cost = note\n    if cost > budget:\n        left.append(words)\n        continue\n    budget -= cost\n    if by == \"captain\":\n        orders.append(words)\n    else:\n        quoted.append(words)\nreturn [orders, quoted, []]",
+      "rank = []\nfor note in notes:\n    rank.append([0, note])\norders = []\nquoted = []\nleft = []\nfor _, note in rank:\n    words, by, _, cost = note\n    if cost > budget:\n        left.append(words)\n        continue\n    budget -= cost\n    if by == \"captain\":\n        orders.append(words)\n    else:\n        quoted.append(words)\nreturn [orders, quoted, left]",
+      "rank = []\nfor note in notes:\n    rank.append([-note[2] / note[3], note])\norders = []\nquoted = []\nleft = []\nfor _, note in sorted(rank):\n    words, by, _, cost = note\n    if cost >= budget:\n        left.append(words)\n        continue\n    budget -= cost\n    if by == \"captain\":\n        orders.append(words)\n    else:\n        quoted.append(words)\nreturn [orders, quoted, left]",
+      "rank = []\nfor note in notes:\n    rank.append([note[2] / note[3], note])\norders = []\nquoted = []\nleft = []\nfor _, note in sorted(rank):\n    words, by, _, cost = note\n    if cost > budget:\n        left.append(words)\n        continue\n    budget -= cost\n    if by == \"captain\":\n        orders.append(words)\n    else:\n        quoted.append(words)\nreturn [orders, quoted, left]",
+      "rank = []\nfor note in notes:\n    rank.append([-note[2] / note[3], note])\norders = []\nquoted = []\nleft = []\nfor _, note in sorted(rank):\n    words, by, _, cost = note\n    if cost > budget:\n        continue\n    budget -= cost\n    if by == \"captain\":\n        orders.append(words)\n    else:\n        quoted.append(words)\nfor note in notes:\n    if note[0] not in orders + quoted:\n        left.append(note[0])\nreturn [orders, quoted, left]",
+      "rank = []\nfor note in notes:\n    rank.append([-note[2] / note[3], note])\norders = []\nquoted = []\nleft = []\nfor _, note in sorted(rank):\n    words, by, _, cost = note\n    if cost > budget:\n        left.append(words)\n        continue\n    budget -= cost\n    if by == \"captain\":\n        orders.append(words)\n    else:\n        quoted.append(words)\nreturn [quoted, orders, left]"
+    ],
+    "alternatives": [
+      "rank = []\nfor i, note in enumerate(notes):\n    rank.append([note[3] / note[2], i])\norders = []\nquoted = []\nleft = []\nfor score, i in sorted(rank):\n    words, by, value, cost = notes[i]\n    pile = orders if by == \"captain\" else quoted\n    if cost <= budget:\n        budget -= cost\n    else:\n        pile = left\n    pile.append(words)\nreturn [orders, quoted, left]",
+      "pool = notes.copy()\norders = []\nquoted = []\nleft = []\nfor turn in range(len(notes)):\n    best = 0\n    for i in range(1, len(pool)):\n        if pool[i][2] / pool[i][3] > pool[best][2] / pool[best][3]:\n            best = i\n    words, by, value, cost = pool.pop(best)\n    if cost > budget:\n        left.append(words)\n        continue\n    budget -= cost\n    if by == \"captain\":\n        orders.append(words)\n    else:\n        quoted.append(words)\nreturn [orders, quoted, left]"
     ]
   },
   "A.2": {

@@ -1,4 +1,20 @@
 {
+  "12.1a": {
+    "shortcuts": [
+      "out = []\nfor log in logs:\n    used = 0\n    tries = 0\n    right = 0\n    for end, words, boast in log:\n        used += words\n        if used > budget:\n            break\n        tries += 1\n        if boast:\n            right += 1\n    out.append(tries / right if right else None)\nreturn out",
+      "out = []\nfor log in logs:\n    right = len([e for e, w, b in log if e == goal])\n    out.append(len(log) / right if right else None)\nreturn out",
+      "out = []\nfor log in logs:\n    used = 0\n    tries = 0\n    right = 0\n    for end, words, boast in log:\n        if used + words <= budget:\n            used += words\n            tries += 1\n            if end == goal:\n                right += 1\n    out.append(tries / right if right else None)\nreturn out",
+      "out = []\nfor log in logs:\n    used = 0\n    tries = 0\n    right = 0\n    for end, words, boast in log:\n        used += words\n        if used >= budget:\n            break\n        tries += 1\n        if end == goal:\n            right += 1\n    out.append(tries / right if right else None)\nreturn out",
+      "out = []\nfor log in logs:\n    used = 0\n    tries = 0\n    right = 0\n    for end, words, boast in log:\n        if used >= budget:\n            break\n        used += words\n        tries += 1\n        if end == goal:\n            right += 1\n    out.append(tries / right if right else None)\nreturn out",
+      "out = []\nfor log in logs:\n    used = 0\n    tries = 0\n    right = 0\n    for end, words, boast in log:\n        used += words\n        if used > budget:\n            break\n        tries += 1\n        if end == goal:\n            right += 1\n    out.append(right / tries if right else None)\nreturn out",
+      "out = []\nfor log in logs:\n    used = 0\n    tries = 0\n    right = 0\n    for end, words, boast in log:\n        used += words\n        if used > budget:\n            break\n        tries += 1\n        if end == goal:\n            right += 1\n    out.append(tries / right if right else 0)\nreturn out",
+      "out = []\nfor log in logs:\n    used = 0\n    tries = 0\n    right = 0\n    for end, words, boast in log:\n        used += words\n        if used > budget:\n            break\n        tries += 1\n        if boast and end == goal:\n            right += 1\n    out.append(tries / right if right else None)\nreturn out"
+    ],
+    "alternatives": [
+      "out = []\nfor log in logs:\n    used = 0\n    ends = []\n    for end, words, boast in log:\n        used += words\n        if used <= budget:\n            ends.append(end)\n    right = ends.count(goal)\n    out.append(len(ends) / right if right else None)\nreturn out",
+      "out = []\nfor log in logs:\n    spent = [0]\n    for end, words, boast in log:\n        spent.append(spent[-1] + words)\n    ran = [log[i] for i in range(len(log)) if spent[i + 1] <= budget]\n    right = len([a for a in ran if a[0] == goal])\n    out.append(len(ran) / right if right else None)\nreturn out"
+    ]
+  },
   "12.1": {
     "shortcuts": [
       "return routes",
@@ -22,6 +38,27 @@
       "means = [sum(g) / len(g) for g in routes]\nreturn [[r - m for r in g] for g, m in zip(routes, means)]"
     ]
   },
+  "12.2a": {
+    "shortcuts": [
+      "return [fixed for kind in maps]",
+      "worth = {}\nfor kind, tool, pay in logs:\n    key = (\"any\", tool)\n    if key not in worth:\n        worth[key] = []\n    worth[key].append(sum(pay) - cost * len(pay))\npicks = []\nfor kind in maps:\n    pick = fixed\n    best = None\n    for key, got in worth.items():\n        if key[0] == \"any\":\n            score = sum(got) / len(got)\n            if best is None or score > best:\n                pick = key[1]\n                best = score\n    picks.append(pick)\nreturn picks",
+      "worth = {}\nfor kind, tool, pay in logs:\n    key = (kind, tool)\n    if key not in worth:\n        worth[key] = []\n    worth[key].append(sum(pay) - cost * len(pay))\npicks = []\nfor kind in maps:\n    pick = fixed\n    best = None\n    for key, got in worth.items():\n        if key[0] == kind:\n            score = sum(got)\n            if best is None or score > best:\n                pick = key[1]\n                best = score\n    picks.append(pick)\nreturn picks",
+      "worth = {}\nfor kind, tool, pay in logs:\n    key = (kind, tool)\n    if key not in worth:\n        worth[key] = []\n    worth[key].append(sum(pay))\npicks = []\nfor kind in maps:\n    pick = fixed\n    best = None\n    for key, got in worth.items():\n        if key[0] == kind:\n            score = sum(got) / len(got)\n            if best is None or score > best:\n                pick = key[1]\n                best = score\n    picks.append(pick)\nreturn picks",
+      "worth = {}\nfor kind, tool, pay in logs:\n    key = (kind, tool)\n    if key not in worth:\n        worth[key] = []\n    worth[key].append(sum(pay) - cost)\npicks = []\nfor kind in maps:\n    pick = fixed\n    best = None\n    for key, got in worth.items():\n        if key[0] == kind:\n            score = sum(got) / len(got)\n            if best is None or score > best:\n                pick = key[1]\n                best = score\n    picks.append(pick)\nreturn picks",
+      "worth = {}\nfor kind, tool, pay in logs:\n    key = (kind, tool)\n    if key not in worth:\n        worth[key] = []\n    worth[key].append(pay[0] - cost * len(pay))\npicks = []\nfor kind in maps:\n    pick = fixed\n    best = None\n    for key, got in worth.items():\n        if key[0] == kind:\n            score = sum(got) / len(got)\n            if best is None or score > best:\n                pick = key[1]\n                best = score\n    picks.append(pick)\nreturn picks",
+      "worth = {}\nfor kind, tool, pay in logs:\n    key = (kind, tool)\n    if key not in worth:\n        worth[key] = []\n    worth[key].append(len(pay))\npicks = []\nfor kind in maps:\n    pick = fixed\n    best = None\n    for key, got in worth.items():\n        if key[0] == kind:\n            score = 0 - sum(got) / len(got)\n            if best is None or score > best:\n                pick = key[1]\n                best = score\n    picks.append(pick)\nreturn picks",
+      "worth = {}\nfor kind, tool, pay in logs:\n    key = (kind, tool)\n    if key not in worth:\n        worth[key] = []\n    worth[key].append(sum(pay) - cost * len(pay))\npicks = []\nfor kind in maps:\n    pick = fixed\n    best = None\n    for key, got in worth.items():\n        if key[0] == kind:\n            score = max(got)\n            if best is None or score > best:\n                pick = key[1]\n                best = score\n    picks.append(pick)\nreturn picks",
+      "worth = {}\nfor kind, tool, pay in logs:\n    key = (kind, tool)\n    if key not in worth:\n        worth[key] = []\n    worth[key].append(pay[-1])\npicks = []\nfor kind in maps:\n    pick = fixed\n    best = None\n    for key, got in worth.items():\n        if key[0] == kind:\n            score = sum(got)\n            if best is None or score > best:\n                pick = key[1]\n                best = score\n    picks.append(pick)\nreturn picks",
+      "worth = {}\nfor kind, tool, pay in logs:\n    key = (kind, tool)\n    if key not in worth:\n        worth[key] = []\n    worth[key].append([pay[-1], len(pay)])\npicks = []\nfor kind in maps:\n    pick = fixed\n    best = None\n    for key, got in worth.items():\n        if key[0] == kind:\n            score = sum(g[0] for g in got) / sum(g[1] for g in got)\n            if best is None or score > best:\n                pick = key[1]\n                best = score\n    picks.append(pick)\nreturn picks",
+      "worth = {}\nfor kind, tool, pay in logs:\n    key = (kind, tool)\n    if key not in worth:\n        worth[key] = []\n    worth[key].append([sum(pay) - cost * len(pay), len(pay)])\npicks = []\nfor kind in maps:\n    pick = fixed\n    best = None\n    for key, got in worth.items():\n        if key[0] == kind:\n            score = sum(g[0] for g in got) / sum(g[1] for g in got)\n            if best is None or score > best:\n                pick = key[1]\n                best = score\n    picks.append(pick)\nreturn picks",
+      "worth = {}\nfor kind, tool, pay in logs:\n    key = (kind, tool)\n    if key not in worth:\n        worth[key] = []\n    worth[key].append(pay[-1] / len(pay))\npicks = []\nfor kind in maps:\n    pick = fixed\n    best = None\n    for key, got in worth.items():\n        if key[0] == kind:\n            score = sum(got) / len(got)\n            if best is None or score > best:\n                pick = key[1]\n                best = score\n    picks.append(pick)\nreturn picks",
+      "worth = {}\nfor kind, tool, pay in logs:\n    key = (kind, tool)\n    if key not in worth:\n        worth[key] = []\n    worth[key].append(sum(pay) - cost * len(pay) * sum(pay))\npicks = []\nfor kind in maps:\n    pick = fixed\n    best = None\n    for key, got in worth.items():\n        if key[0] == kind:\n            score = sum(got) / len(got)\n            if best is None or score > best:\n                pick = key[1]\n                best = score\n    picks.append(pick)\nreturn picks"
+    ],
+    "alternatives": [
+      "worth = {}\nfor kind, tool, pay in logs:\n    key = (kind, tool)\n    if key not in worth:\n        worth[key] = []\n    worth[key].append(sum(pay) - cost * len(pay))\npicks = []\nfor kind in maps:\n    pick = fixed\n    best = None\n    for key, got in worth.items():\n        if key[0] == kind:\n            score = sum(got) / len(got)\n            if best is None or score > best:\n                pick = key[1]\n                best = score\n    picks.append(pick)\nreturn picks",
+      "picks = []\nfor want in maps:\n    pick = fixed\n    best = -100\n    for kind, tool, pay in logs:\n        if kind == want:\n            got = [sum(p) - cost * len(p) for k, t, p in logs if k == kind and t == tool]\n            if sum(got) / len(got) > best:\n                best = sum(got) / len(got)\n                pick = tool\n    picks.append(pick)\nreturn picks"
+    ]
+  },
   "12.2": {
     "shortcuts": [
       "return lit[-1] - lit[0]",
@@ -43,6 +80,8 @@
   },
   "12.3": {
     "shortcuts": [
+      "old = [s for w, s in plain if w == budget]\nnew = [s for w, s in branched]\nreturn sum(new) / len(new) - sum(old) / len(old)",
+      "old = [s for w, s in plain if w == budget]\nnew = [s for w, s in branched]\nreturn max(new) - max(old)",
       "old = [s for w, s in plain]\nnew = [s for w, s in branched]\nreturn sum(new) / len(new) - sum(old) / len(old)",
       "old = [s for w, s in plain]\nnew = [s for w, s in branched if w == budget]\nreturn sum(new) / len(new) - sum(old) / len(old)",
       "old = [s for w, s in plain if w == budget]\nnew = [s for w, s in branched if w == budget]\nreturn max(new) - max(old)",

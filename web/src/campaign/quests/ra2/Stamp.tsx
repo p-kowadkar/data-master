@@ -3,7 +3,8 @@ import { answer, list, show, unusable } from '../../kit';
 import type { Fixture, Replay, ReplayProps, Tone } from '../../kit';
 
 type Args = Record<string, unknown>;
-type Form = Record<string, string>;
+type Rule = string | string[];
+type Form = Record<string, Rule>;
 
 function read([[args, form, required], wanted]: Fixture) {
   return { args: args as Args, form: form as Form, required: required as string[], wanted: wanted as string[] };
@@ -13,6 +14,7 @@ const has = (record: object, name: string) => Object.prototype.hasOwnProperty.ca
 const fieldsOf = (args: Args, form: Form) =>
   [...Object.keys(form), ...Object.keys(args).filter(name => !has(form, name))];
 const short = (text: string) => text.length > 8 ? text.slice(0, 7) + '…' : text;
+const wants = (rule: Rule) => Array.isArray(rule) ? 'one of ' + rule.join(', ') : rule;
 /** Only a name can be quoted back safely: a range or a generator in the list arrives as None. */
 const named = (item: unknown) => typeof item === 'string' ? show(item, 14) : 'something else';
 
@@ -31,20 +33,24 @@ function Manifest(props: ReplayProps) {
       : report && check && !check.ok && report.length === wanted.length && wanted.every(name => report.includes(name))
         ? 'right names, not sorted' : '';
   const bottom = 19 + fields.length * 14;
-  const middle = bottom + 17;
+  // The values each choice field allows are written under the manifest, where there is room for them.
+  const choices = fields.flatMap(name => has(form, name) && Array.isArray(form[name]) ? [name + ': ' + (form[name] as string[]).join(' or ')] : []);
+  const foot = bottom + choices.length * 8;
+  const middle = foot + 17;
   const stamp = !check ? 'awaiting stamp' : !report ? 'NO REPORT' : report.length ? 'REFUSED' : 'STAMPED';
   const tone: Tone = !check ? 'dim' : check.ok ? 'good' : 'bad';
   const rows = fields.map(name => {
     const flagged = report?.includes(name);
     return {
       name, flagged, right: flagged === wanted.includes(name),
-      kind: has(form, name) ? form[name] : 'no field',
+      kind: !has(form, name) ? 'no field' : Array.isArray(form[name]) ? 'a choice' : String(form[name]),
+      wants: has(form, name) ? wants(form[name]) : '',
       sent: has(args, name) ? show(args[name], 9) : 'nothing',
       needed: required.includes(name),
     };
   });
   const label = 'A booking checked field by field. ' + rows.map(row => row.name + ': the form '
-    + (row.kind === 'no field' ? 'has no such field' : 'wants ' + row.kind + (row.needed ? ', required' : ''))
+    + (row.kind === 'no field' ? 'has no such field' : 'wants ' + row.wants + (row.needed ? ', required' : ''))
     + ', sent ' + row.sent
     + (report ? ', you ' + (row.flagged ? 'flag' : 'pass') + ' it, which is ' + (row.right ? 'right' : 'wrong') : '')).join('. ')
     + '. ' + (!check ? 'Not checked yet.' : !report ? 'Your spell returned no list.'
@@ -73,6 +79,7 @@ function Manifest(props: ReplayProps) {
             </g>
           </g>;
         })}
+        {choices.map((text, i) => <text className="paper-choice" key={text} x="7" y={bottom + 7 + i * 8}>{text}</text>)}
         <g className={'paper-stamp tone-' + tone + (check ? '' : ' waiting')} transform={'rotate(-5 65 ' + middle + ')'}>
           <rect x="24" y={middle - 9} width="82" height="18" rx="4" />
           <text x="65" y={middle + 3.2}>{stamp}</text>
@@ -102,7 +109,7 @@ export const stamp: Replay = {
     const { args, form, wanted } = read(cases[index]);
     const why = (name: string) => !has(args, name) ? name + ' (required, not sent)'
       : !has(form, name) ? name + ' (not on the form)'
-        : name + ' (sent ' + show(args[name], 9) + ', wants ' + form[name] + ')';
+        : name + ' (sent ' + show(args[name], 9) + ', wants ' + wants(form[name]) + ')';
     const truth = !wanted.length ? 'Every field here is fine, so the list should be empty and the booking gets its stamp.'
       : 'The bad ' + (wanted.length === 1 ? 'field is ' : 'fields are ') + wanted.map(why).join(', ') + '.';
     if (check.ok) return truth + ' Your report says the same.';

@@ -1,7 +1,7 @@
 // Helpers for the four Efficiency Expanse replays.
 import type { ReactNode } from 'react';
 import { CaseCards, say } from '../../replay';
-import { answer, show, unusable } from '../../kit';
+import { answer, show, unusable, verdict as needs } from '../../kit';
 import type { Fixture, ReplayProps, WorkshopCheck } from '../../kit';
 
 /** A number short enough for a small drawing, or ? for anything that is not one. Small ones keep three digits. */
@@ -22,8 +22,7 @@ export const seen = (value: unknown, limit?: number) => show(value, limit).repla
 export const unreadable = (check: WorkshopCheck, kind: string) => unusable(check, Array.isArray, kind)
   || (hasSet(check) ? 'Your spell built a set, with { }. A set keeps no order and drops repeats, so use a list, with [ ].' : '');
 /** A card's verdict when there is no answer to mark, or ''. */
-export function blank(result?: WorkshopCheck) {
-  if (!result) return 'Not cast';
+export function blank(result: WorkshopCheck) {
   if (result.ok) return '';
   if (result.error || result.value === undefined || result.value === null) return 'No answer';
   return hasSet(result) ? 'Used a set' : '';
@@ -37,15 +36,16 @@ export function nearly(got: number[], wanted: number[]) {
   return i < 0 ? '' : ' Close, but not close enough: ' + exact(got[i]) + ' where ' + exact(wanted[i]) + ' is needed.';
 }
 
-/** A drawing with its case cards beside it, like the kit's Frame but with a verdict of its own. */
+/** A drawing with its case cards beside it, like the kit's Frame but with a verdict of its own once the spell is cast. */
 export function Scene({ children, label, detail, verdict, keys, ...props }: ReplayProps & {
   children: ReactNode; label: string; keys: ReactNode; detail: (fixture: Fixture) => ReactNode;
-  verdict: (fixture: Fixture, check?: WorkshopCheck) => string;
+  verdict: (fixture: Fixture, check: WorkshopCheck) => string;
 }) {
   return <div className="replay">
     <figure>{children}</figure>
     <div className="replay-side">
-      <CaseCards {...props} label={label} detail={fixture => <small>{detail(fixture)}</small>} verdict={verdict} />
+      <CaseCards {...props} label={label} detail={fixture => <small>{detail(fixture)}</small>}
+        verdict={(fixture, check) => check ? verdict(fixture, check) : needs(fixture[1])} />
       {props.select && <p className="replay-key">{keys}</p>}
     </div>
   </div>;

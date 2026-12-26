@@ -1,5 +1,33 @@
 {
+  "A.5a": {
+    "scene": "coast",
+    "prompt": "First, settle single claims, each [pier, minutes, review]. A scout says that pier is open with that crossing time, and a reviewer \"agrees\" or \"objects\". The review proves nothing. log is the harbor’s own record, as [pier, day, minutes], with None for closed. day is the sailing day. Return True or False for each claim. True means the log shows that pier, on the sailing day, with those minutes.",
+    "nudge": "Cast it as it is and see what sails when the scout and the reviewer are both wrong.",
+    "parameters": ["claims", "day", "log"],
+    "starter": "def solve(claims, day, log):\n    out = []\n    for pier, t, review in claims:\n        ok = review == \"agrees\"\n        for p, d, m in log:\n            if p == pier:\n                if m == t:\n                    ok = True\n        out.append(ok)\n    return out",
+    "answer": "def solve(claims, day, log):\n    out = []\n    for pier, t, review in claims:\n        ok = False\n        for p, d, m in log:\n            if d != day:\n                continue\n            if p == pier:\n                if m == t:\n                    ok = True\n        out.append(ok)\n    return out",
+    "hints": ["Your spell takes the reviewer’s word, and it takes a log line from any day. Look at where ok starts and at what the log line has to match.", "Start each claim with ok = False, whatever the review says. Set it True only when p == pier, d == day and m == t all hold on one line."],
+    "known": [
+      [[[["East", 6, "agrees"]], 8, [["East", 8, 6]]], [true]],
+      [[[["East", 2, "agrees"]], 8, [["East", 7, 2], ["East", 8, null]]], [false]],
+      [[[["West", 5, "objects"], ["North", 3, "agrees"]], 8, [["West", 8, 5]]], [true, false]]
+    ],
+    "cases": [
+      [[[["East", 2, "objects"]], 8, [["East", 7, 2]]], [false]],
+      [[[["North", 4, "agrees"]], 8, [["North", 8, 9]]], [false]],
+      [[[["South", 6, "agrees"]], 8, [["South", 8, null]]], [false]],
+      [[[["North", 6, "agrees"]], 8, [["East", 8, 6]]], [false]],
+      [[[["East", 6, "objects"], ["East", 2, "agrees"], ["West", 5, "agrees"]], 9, [["East", 9, 6], ["East", 8, 2], ["West", 9, 4]]], [true, false, false]],
+      [[[["West", 5, "agrees"]], 8, []], [false]],
+      [[[], 8, [["East", 8, 6]]], []],
+      [[[["East", 7, "objects"]], 8, [["East", 7, 7], ["East", 8, 7]]], [true]]
+    ],
+    "skill": "Reject the unsupported",
+    "insight": "Two agents can agree and still send passengers to a closed pier, and an objection does not make a claim false. Whatever the debate says, the office checks the evidence itself: the assigned pier, the sailing day and open status. Keep that check in your own code, so it stays when you change frameworks.",
+    "victory": "Nothing sails on a nod. The yards may argue as long as they like, and the log has the last word. Now their boards need merging."
+  },
   "A.5": {
+    "first": "A.5a",
     "scene": "coast",
     "prompt": "Two shipyards built your crew, and their boards disagree. Each yard gets the same reports in its own order, some twice. A report is [pier, day, minutes], and None minutes means closed. Return a dictionary giving every reported pier the minutes from its highest day. Reports for one pier and day always agree.",
     "nudge": "Cast it as it is, then compare the two yards’ boards for the pier that closed.",
@@ -59,21 +87,20 @@
   },
   "A.7": {
     "scene": "archive",
-    "prompt": "A model hands the Harbor Master a booking, args. form gives each field’s type, and required names the fields it must have. Return each bad field name once, sorted: required but missing, not on the form, or the wrong type. True is not an integer. An empty list means the booking gets stamped.",
-    "nudge": "Cast it as it is and watch what happens to the line the model added on its own.",
+    "prompt": "A model hands the Harbor Master a booking, args. Return its bad field names, sorted, each once. A field is bad in three ways: in required but not sent, sent but not on the form, or sent but breaking its rule. form gives each field’s rule: \"string\", \"boolean\", \"integer\" (such as 3), \"number\" (such as 3 or 2.5), or a list of allowed words. True and False are boolean only, never integer or number.",
+    "nudge": "Cast it as it is. Watch the boat the form never offered, then the tide of 3.",
     "parameters": ["args", "form", "required"],
-    "starter": "def solve(args, form, required):\n    kinds = {\"integer\": int,\n             \"string\": str}\n    bad = [n for n in required\n           if n not in args]\n    for name in form:\n        if name not in args:\n            continue\n        sent = args[name]\n        want = kinds[form[name]]\n        if type(sent) != want:\n            bad.append(name)\n    return sorted(bad)",
-    "answer": "def solve(args, form, required):\n    kinds = {\"integer\": int,\n             \"string\": str}\n    bad = [n for n in required\n           if n not in args]\n    for name in args:\n        if name not in form:\n            bad.append(name)\n            continue\n        sent = args[name]\n        want = kinds[form[name]]\n        if type(sent) != want:\n            bad.append(name)\n    return sorted(bad)",
-    "hints": [
-      "Your spell only inspects fields the form already knows. Look at what happens to a field the model made up.",
-      "Make the loop over form go over args instead. A name that is not in form goes straight into bad, and the rest get the type check."
-    ],
+    "starter": "def solve(args, form, required):\n    kinds = {\"integer\": int,\n             \"number\": float,\n             \"string\": str,\n             \"boolean\": bool}\n    bad = [n for n in required\n           if n not in args]\n    for name in args:\n        if name not in form:\n            bad.append(name)\n            continue\n        rule = form[name]\n        sent = args[name]\n        if type(rule) != list:\n            want = kinds[rule]\n            if type(sent) != want:\n                bad.append(name)\n    return sorted(bad)",
+    "answer": "def solve(args, form, required):\n    kinds = {\n        \"integer\": [int],\n        \"number\": [int, float],\n        \"string\": [str],\n        \"boolean\": [bool]}\n    bad = [n for n in required\n           if n not in args]\n    for name in args:\n        if name not in form:\n            bad.append(name)\n            continue\n        rule = form[name]\n        sent = args[name]\n        if type(rule) == list:\n            if sent not in rule:\n                bad.append(name)\n        else:\n            want = kinds[rule]\n            kind = type(sent)\n            if kind not in want:\n                bad.append(name)\n    return sorted(bad)",
+    "hints": ["Two rules are read wrongly. A tide of 3 is turned away though the form wants a number, and a list of allowed values is never looked at.", "Let kinds give a list of types for each rule, with [int, float] for number. If rule is a list, flag sent not in rule. Otherwise flag type(sent) not in kinds[rule]."],
     "known": [
       [[{"pier": "East", "seats": 3}, {"pier": "string", "seats": "integer"}, ["pier", "seats"]], []],
       [[{"pier": "East", "seats": "three"}, {"pier": "string", "seats": "integer"}, ["pier", "seats"]], ["seats"]],
-      [[{"pier": "East", "seats": 2, "free": true}, {"pier": "string", "seats": "integer"}, ["pier", "seats"]], ["free"]]
+      [[{"pier": "East", "seats": 2, "boat": "raft"}, {"pier": "string", "seats": "integer", "boat": ["ferry", "skiff"]}, ["pier", "seats"]], ["boat"]],
+      [[{"tide": 3}, {"tide": "number"}, ["tide"]], []]
     ],
     "cases": [
+      [[{"pier": "East", "seats": 2, "free": true}, {"pier": "string", "seats": "integer"}, ["pier", "seats"]], ["free"]],
       [[{"seats": 2}, {"pier": "string", "seats": "integer"}, ["pier", "seats"]], ["pier"]],
       [[{"pier": "West", "seats": 1}, {"pier": "string", "seats": "integer", "note": "string"}, ["pier", "seats"]], []],
       [[{"pier": "West", "seats": 2, "note": "bags"}, {"pier": "string", "seats": "integer", "note": "string"}, ["pier", "seats"]], []],
@@ -82,10 +109,19 @@
       [[{"pier": "West", "seat": 2}, {"pier": "string", "seats": "integer"}, ["pier", "seats"]], ["seat", "seats"]],
       [[{"vip": true, "seats": "2"}, {"pier": "string", "seats": "integer"}, ["pier", "seats"]], ["pier", "seats", "vip"]],
       [[{"berth": 2.5, "cargo": "rope", "crew": 4, "ship": true}, {"berth": "integer", "cargo": "string", "crew": "integer", "ship": "string"}, ["berth", "cargo"]], ["berth", "ship"]],
-      [[{}, {"pier": "string", "seats": "integer"}, ["pier"]], ["pier"]]
+      [[{}, {"pier": "string", "seats": "integer"}, ["pier"]], ["pier"]],
+      [[{"tide": 2.5, "boat": "skiff"}, {"tide": "number", "boat": ["ferry", "skiff"]}, ["boat"]], []],
+      [[{"tide": true}, {"tide": "number"}, []], ["tide"]],
+      [[{"tide": "high"}, {"tide": "number"}, ["tide"]], ["tide"]],
+      [[{"boat": "Ferry", "tide": 4}, {"boat": ["ferry", "skiff"], "tide": "number"}, ["boat"]], ["boat"]],
+      [[{"cargo": false, "fare": 1}, {"cargo": "boolean", "fare": "boolean"}, ["cargo"]], ["fare"]],
+      [[{"boat": "ferry"}, {"boat": ["ferry", "skiff"], "crew": "integer"}, ["boat", "crew"]], ["crew"]],
+      [[{"pier": "ferry", "tide": null}, {"pier": ["East", "West"], "tide": "number"}, ["pier"]], ["pier", "tide"]],
+      [[{"boat": "skif", "pier": "West"}, {"boat": ["ferry", "skiff"], "pier": ["East", "West"]}, ["boat"]], ["boat"]],
+      [[{"boat": 4}, {"boat": ["ferry", "skiff"]}, ["boat"]], ["boat"]]
     ],
     "skill": "Checking tool calls",
-    "insight": "A model only proposes a tool call, so your code treats the arguments as input from an untrusted client and checks them before anything runs. Looking only at the fields you expected lets invented ones ride along. Real JSON Schemas also cover enums, nesting and more, and even a strict mode cannot tell you that a well-typed value is the right one.",
-    "victory": "The Harbor Master’s Stamp comes down on a manifest with nothing scribbled in the margins. Whatever the model invents next will stop at the desk."
+    "insight": "A model only proposes a tool call, so your code treats the arguments as input from an untrusted client and checks them before anything runs. A schema can ask for a type or for one of a few allowed values. A whole number is still a number, and True is neither. Real JSON Schemas also cover nesting and more, and even a strict mode cannot tell you that a well-typed value is the right one.",
+    "victory": "The Harbor Master’s Stamp comes down on a manifest with no invented boats and nothing scribbled in the margins. Whatever the model makes up next will stop at the desk."
   }
 }

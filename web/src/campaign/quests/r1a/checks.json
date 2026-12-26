@@ -1,20 +1,23 @@
 {
   "1.1": {
     "shortcuts": [
-      "return abs(sum(x * y for x, y in zip(a, b)))",
-      "return max(0, sum(x * y for x, y in zip(a, b)))",
-      "heard = 0\nfor x, y in zip(a, b):\n    if x * y > 0:\n        heard += x * y\nreturn heard",
-      "return sum(a) * sum(b)",
-      "return a[0] * b[0] + a[1] * b[1]",
-      "return sum(a)",
-      "heard = sum(x * y for x, y in zip(a, b))\nsize = sqrt(sum(x * x for x in a)) * sqrt(sum(y * y for y in b))\nreturn heard / size",
-      "return int(sum(x * y for x, y in zip(a, b)))",
-      "return round(sum(x * y for x, y in zip(a, b)))",
-      "heard = 0\nfor x, y in zip(a, b):\n    if x < 0 or y < 0:\n        heard -= abs(x * y)\n    else:\n        heard += x * y\nreturn heard"
+      "x, y = aim\nfor i, (u, v) in enumerate(calls):\n    if x * u + y * v == wanted[0]:\n        return i\nreturn -1",
+      "x, y = aim\nfor i, (u, v) in enumerate(calls):\n    if x * v - y * u == wanted[1]:\n        return i\nreturn -1",
+      "x, y = aim\nfor i, (u, v) in enumerate(calls):\n    if x * u + y * v == wanted[0] or x * v - y * u == wanted[1]:\n        return i\nreturn -1",
+      "x, y = aim\nfor i, (u, v) in enumerate(calls):\n    if [x * u + y * v, y * u - x * v] == wanted:\n        return i\nreturn -1",
+      "x, y = aim\nfor i, (u, v) in enumerate(calls):\n    if [x * u + y * v, y * u + x * v] == wanted:\n        return i\nreturn -1",
+      "x, y = aim\nfor i, (u, v) in enumerate(calls):\n    one = abs(x * u) + abs(y * v)\n    two = abs(y * u) + abs(x * v)\n    if [one, two] == [abs(wanted[0]), abs(wanted[1])]:\n        return i\nreturn -1",
+      "x, y = aim\nfor i, (u, v) in enumerate(calls):\n    if sorted([x * u + y * v, x * v - y * u]) == sorted(wanted):\n        return i\nreturn -1",
+      "x, y = aim\nfor i, (u, v) in enumerate(calls):\n    if x * u + y * v + x * v - y * u == sum(wanted):\n        return i\nreturn -1",
+      "x, y = aim\nfound = -1\nfor i, (u, v) in enumerate(calls):\n    if [x * u + y * v, x * v - y * u] == wanted:\n        found = i\nreturn found",
+      "return 1",
+      "return len(calls) - 1",
+      "x, y = aim\nfor i, (u, v) in enumerate(calls):\n    if x * v - y * u == wanted[1] and x * u + y * v >= 0:\n        return i\nreturn -1",
+      "x, y = aim\nfor i, (u, v) in enumerate(calls):\n    if x * u + y * v == wanted[0] and abs(x * v - y * u - wanted[1]) <= 1:\n        return i\nreturn -1"
     ],
     "alternatives": [
-      "return sum(x * y for x, y in zip(a, b))",
-      "heard = 0\nfor i in range(len(a)):\n    heard += a[i] * b[i]\nreturn heard"
+      "rows = [aim, [-aim[1], aim[0]]]\nfor i, call in enumerate(calls):\n    if [sum(r * c for r, c in zip(row, call)) for row in rows] == wanted:\n        return i\nreturn -1",
+      "x, y = aim\none, two = wanted\nsize = x * x + y * y\nquay = [(one * x - two * y) / size, (one * y + two * x) / size]\nif quay in calls:\n    return calls.index(quay)\nreturn -1"
     ]
   },
   "1.2": {

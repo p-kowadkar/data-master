@@ -1,21 +1,30 @@
 {
   "2.5": {
     "scene": "archive",
-    "prompt": "The oracle’s almanac holds pages from the future. Each row is [farm, day, known]: known means its features existed at forecast time. Return, in order, the indexes fit to train on. Bar every row from a farm in test_farms, every row dated cutoff or later, and every row that is not known.",
-    "nudge": "Cast it as it is and watch which rows slip past the forecast day into training.",
-    "hints": ["Look at the rows dated cutoff or later, and at the old rows from a held-out farm. Either fact alone should bar a row, but your test line only bars it when both are true.", "In the line that sets test, change and to or."],
-    "skill": "Leak-free splits",
-    "insight": "Leakage is a common reason a model shines in testing and fails in use: it trained on rows from after the forecast moment, or on rows from the very farm, patient or user it is graded on. Split by time and by group to match how the model will be used. Which fences you need depends on what it has to generalize to.",
-    "victory": "Tomorrow’s Almanac loses its pages from the future. What is left can only say what was known then, and for the first time the oracle admits it is not sure.",
-    "starter": "def solve(rows, cutoff, test_farms):\n    train = []\n    for i in range(len(rows)):\n        row = rows[i]\n        farm, day, known = row\n        held = farm in test_farms\n        late = day >= cutoff\n        test = held and late\n        if known and not test:\n            train.append(i)\n    return train",
-    "answer": "def solve(rows, cutoff, test_farms):\n    train = []\n    for i in range(len(rows)):\n        row = rows[i]\n        farm, day, known = row\n        held = farm in test_farms\n        late = day >= cutoff\n        test = held or late\n        if known and not test:\n            train.append(i)\n    return train",
+    "prompt": "Clean the oracle’s almanac. Each row is [farm, day, seen]: a forecast for farm went out on day, from features written down on day seen. Drop any row where seen is later than day. train takes rows with day before cutoff and a farm not in test_farms. test takes rows with day at cutoff or later and a farm in test_farms. Drop all the rest. Return [train, test], two lists of row indexes in order.",
+    "nudge": "Cast it as it is and watch where every row lands, before the cutoff and after it.",
+    "parameters": ["rows", "cutoff", "test_farms"],
+    "starter": "def solve(rows, cutoff,\n          test_farms):\n    train = []\n    test = []\n    for i in range(len(rows)):\n        farm, day, seen = rows[i]\n        held = farm in test_farms\n        late = day >= cutoff\n        if held and late:\n            test.append(i)\n        else:\n            train.append(i)\n    return [train, test]",
+    "answer": "def solve(rows, cutoff,\n          test_farms):\n    train = []\n    test = []\n    for i in range(len(rows)):\n        farm, day, seen = rows[i]\n        if seen > day:\n            continue\n        held = farm in test_farms\n        late = day >= cutoff\n        if held and late:\n            test.append(i)\n        if not held and not late:\n            train.append(i)\n    return [train, test]",
+    "hints": [
+      "Your else sends every other row to training: a held-out farm’s old pages, and other farms’ pages from the cutoff on. And seen is never read.",
+      "Skip a row when seen > day. Then add it to test only if held and late, and to train only if not held and not late."
+    ],
+    "known": [
+      [[[["ash", 5, 5], ["ash", 7, 5], ["oak", 2, 2], ["oak", 7, 5]], 6, ["oak"]], [[0], [3]]],
+      [[[["elm", 1, 1], ["elm", 2, 3], ["fir", 3, 3], ["ivy", 5, 5]], 4, ["ivy"]], [[0, 2], [3]]],
+      [[[["a", 1, 1], ["b", 6, 6]], 5, ["b"]], [[0], [1]]]
+    ],
     "cases": [
-      [[[["ash", 5, true], ["ash", 6, true], ["oak", 2, true]], 6, []], [0, 2]],
-      [[[["ivy", 9, true], ["elm", 1, true], ["fir", 3, true], ["elm", 8, true]], 8, ["elm"]], [2]],
-      [[[["a", 1, false], ["b", 1, true], ["c", 1, true], ["d", 1, true], ["c", 2, false], ["a", 4, true]], 5, ["b", "d"]], [2, 5]],
-      [[[["oak", 7, true], ["ash", 1, true]], 7, ["ash"]], []],
-      [[[["yew", 2, true], ["ash", 3, true], ["yew", 3, true], ["oak", 3, false]], 10, []], [0, 1, 2]]
-    ]
+      [[[["yew", 4, 4], ["yew", 3, 3], ["oak", 4, 4], ["oak", 3, 3]], 4, ["oak"]], [[1], [2]]],
+      [[[["a", 9, 12], ["a", 9, 8], ["b", 2, 2]], 5, ["a"]], [[2], [1]]],
+      [[[["ash", 1, 1], ["oak", 9, 9], ["ash", 3, 2]], 8, []], [[0, 2], []]],
+      [[[["ivy", 1, 1], ["ivy", 2, 2]], 5, ["ivy"]], [[], []]],
+      [[[["a", 1, 1], ["b", 8, 8], ["c", 8, 9], ["d", 2, 1], ["b", 1, 1], ["d", 9, 9], ["c", 2, 2]], 6, ["b", "d"]], [[0, 6], [1, 5]]]
+    ],
+    "skill": "Leak-free splits",
+    "insight": "Leakage is a common reason a model shines in testing and fails in use: it learned from after the forecast moment, from the very farm, patient or user it is graded on, or from a feature that did not exist yet. Split by time and by group to match how the model will be used, drop what fits neither side, and score the test rows once, at the end.",
+    "victory": "Tomorrow’s Almanac loses its pages from the future. What is left can only say what was known then, and for the first time the oracle admits it is not sure."
   },
   "2.6": {
     "scene": "village",

@@ -1,81 +1,102 @@
-import { list, num } from '../../kit';
-import type { Fixture, Replay, ReplayProps } from '../../kit';
+import { Bars, Matrix, num } from '../../kit';
+import type { Cell, Fixture, Replay, ReplayProps, WorkshopCheck } from '../../kit';
 import { Scene, blank, close, count, drawn, fmt, fmtAll, nearly, seen, unreadable } from './shared';
 
+type Lesson = [number[], number];
 function read([args, wanted]: Fixture) {
-  const [teacher, truth, blend] = args as [number[], number, number];
-  const top = Math.max(...teacher);
-  // The Tome's pick, or -1 when two words tie for it.
-  const pick = teacher.filter(p => p === top).length === 1 ? teacher.indexOf(top) : -1;
-  return { teacher, truth, blend, pick, wanted: wanted as number[] };
+  const [lessons, blend, passes] = args as [Lesson[], number, number];
+  return { lessons, blend, passes, chances: wanted as number[] };
 }
-const mixed = (teacher: number[], truth: number, blend: number) => teacher.map((p, i) => blend * p + (i === truth ? 1 - blend : 0));
-const fits = (got: number[], wanted: number[]) => got.length === wanted.length && got.every((value, i) => close(value, wanted[i]));
+/** The pupil's final chances, or what one common slip would make of them. */
+function train({ lessons, blend, passes }: ReturnType<typeof read>, slip = '') {
+  const scores = lessons[0][0].map(() => 0);
+  const soft = () => {
+    const top = Math.max(...scores);
+    const e = scores.map(score => Math.exp(score - top));
+    const sum = e.reduce((total, value) => total + value, 0);
+    return e.map(value => value / sum);
+  };
+  const rounds = slip === 'once' ? [lessons] : slip === 'each' ? lessons.map(lesson => Array.from({ length: passes }, () => lesson))
+    : Array.from({ length: passes }, () => lessons);
+  for (const round of rounds) {
+    let q = soft();
+    for (const [teacher, label] of round) {
+      if (slip !== 'round') q = soft();
+      const sure = (slip === 'sure' || slip === 'both') && Math.max(...teacher) > .5;
+      const truth = sure ? teacher.indexOf(Math.max(...teacher)) : label;
+      teacher.forEach((p, i) => {
+        const goal = slip === 'labels' ? +(i === truth) : blend * p + (i === truth ? 1 - blend : 0);
+        scores[i] += goal - (slip === 'own' || slip === 'both' ? 0 : q[i]);
+      });
+    }
+  }
+  return soft();
+}
+const SLIPS: [string, string][] = [
+  ['own', 'Yours only ever adds the goal. Take away q, the pupil’s own chance, so a score can come down.'],
+  ['sure', 'Yours learns the Tome’s word whenever the Tome is sure. The label is the truth, however sure the Tome is.'],
+  ['both', 'Where the Tome is sure and wrong, yours learns the Tome’s word. The label is the truth, however sure the Tome is.'],
+  ['once', 'Yours stops after one pass over the lessons. Run all of the passes.'],
+  ['each', 'Yours repeats each lesson before it moves on. Go through the whole list, then start again from the first lesson.'],
+  ['labels', 'Yours ignores the Tome. The goal mixes blend × teacher with the label.'],
+  ['round', 'Yours works out q once for a whole pass. Work it out again before each lesson.'],
+];
+/** The chances the spell sent, as far as it sent them. */
+const sentList = (check?: WorkshopCheck) => {
+  const value = drawn(check);
+  return Array.isArray(value) ? value.map(num) : undefined;
+};
+const sameList = (got: number[], want: number[]) => got.length === want.length && want.every((value, i) => close(got[i], value));
 
-/** Each word's target as two bars: what it should be, split by where it comes from, and what the spell made. */
+/** The Tome's lessons, and what the pupil came to believe. */
 function Lantern(props: ReplayProps) {
   const { cases, checks, selected } = props;
-  const { teacher, truth, blend, pick, wanted } = read(cases[selected]);
-  const check = checks?.[selected];
-  const got = list(drawn(check)).map(num);
-  const wide = (value: number) => Math.max(0, Math.min(1, value)) * 49;
-  const label = 'Targets for the pupil, with blend ' + fmt(blend) + '. ' + teacher.map((p, i) =>
-    'Word ' + i + (i === truth ? ', the labelled truth' : '') + (i === pick ? ', the Tome’s top pick' : '') + ': the Tome gives ' + fmt(p)
-    + ', the target should be ' + fmt(wanted[i])
-    + (check ? ', yours is ' + (Number.isFinite(got[i]) ? fmt(got[i]) : 'no number') : '') + '.').join(' ')
-    + (check ? '' : ' Nothing is cast yet.');
-  const height = teacher.length * 20 + 12;
+  const { lessons, blend, passes, chances } = read(cases[selected]);
+  const sent = sentList(checks?.[selected]);
+  const cells: Cell[][] = lessons.map(([teacher, truth]) => teacher.map((p, i): Cell =>
+    ({ text: fmt(p), tone: i === truth ? 'warm' : 'cool', shade: p, mark: i === truth })));
+  const lessonsSaid = lessons.map(([teacher, truth], n) => 'Lesson ' + n + ': the Tome gives ' + fmtAll(teacher) + ', the truth is word ' + truth + '.').join(' ');
+
   return <Scene {...props} label="Lessons"
-    keys="Top bar: the target, blue from the Tome and gold from the label. Lower bar: your target."
-    detail={fixture => { const lesson = read(fixture); return <>{fmtAll(lesson.teacher)}<br />truth {lesson.truth} · blend {fmt(lesson.blend)}</>; }}
-    verdict={(fixture, result) => blank(result) || (result?.ok ? 'Taught right'
-      : list(result?.value).length !== read(fixture).wanted.length ? 'Wrong shape' : 'Wrong target')}>
-    <svg className="r8a-svg" viewBox={'0 0 120 ' + (height + 1)} role="img" aria-label={label}>
-      <rect className="r8a-bg" x=".5" y=".5" width="119" height={height} rx="4" />
-      <text className="r8a-warm" x="5" y="9">blend {fmt(blend)}</text>
-      <text className="r8a-soft" x="116" y="9" textAnchor="end">{check ? 'need / yours' : 'need'}</text>
-      {teacher.map((p, i) => {
-        const y = 13 + i * 20;
-        const fromTome = wide(blend * p);
-        const value = got[i] ?? NaN;
-        const tone = close(value, wanted[i]) ? ' good' : ' bad';
-        return <g key={i}>
-          <text x="5" y={y + 7}>word {i}</text>
-          <text className={i === truth ? 'r8a-warm' : 'r8a-blue'} x="5" y={y + 15}>
-            {i === truth ? i === pick ? 'true, pick' : 'true' : i === pick ? 'Tome’s pick' : ''}
-          </text>
-          <path className="r8a-track" d={'M43 ' + (y + 1) + 'h49v6h-49zM43 ' + (y + 10) + 'h49v6h-49z'} />
-          <rect className="r8a-tome" x="43" y={y + 1} width={fromTome} height="6" />
-          {i === truth && <rect className="r8a-label" x={43 + fromTome} y={y + 1} width={Math.max(0, wide(wanted[i]) - fromTome)} height="6" />}
-          {Number.isFinite(value) && <rect className={'r8a-bar' + tone} x="43" y={y + 10} width={wide(value)} height="6" />}
-          {/* A target above 1 runs off the end of its track. */}
-          {value > 1 && <path className="r8a-bar bad" d={'M92.5 ' + (y + 10) + 'l3 3-3 3z'} />}
-          <text className="r8a-value" x="96" y={y + 7}>{fmt(wanted[i])}</text>
-          {check && <text className={'r8a-value' + tone} x="96" y={y + 16}>{fmt(value)}</text>}
-        </g>;
-      })}
-    </svg>
+    keys="The outlined word is the labelled truth. After a cast, each bar is your pupil’s chance and the mark is where it should be."
+    detail={fixture => { const item = read(fixture); return <>{count(item.lessons.length, 'lesson')}, {count(item.passes, 'pass', 'passes')}<br />
+      blend {fmt(item.blend)}</>; }}
+    verdict={(fixture, result) => {
+      const none = blank(result);
+      if (none) return none;
+      const got = sentList(result);
+      return result.ok ? 'Taught right' : got?.length === read(fixture).chances.length ? 'Wrong chances' : 'Wrong shape';
+    }}>
+    <div className="r8a-lessons"><Matrix corner="word" rows={lessons.map((_, n) => 'lesson ' + n)}
+      label={lessonsSaid + ' Blend ' + fmt(blend) + '.'} cols={chances.map((_, i) => String(i))} cells={cells} /></div>
+    <Bars max={1} label={'The pupil’s chances after ' + count(passes, 'pass', 'passes') + '. '
+      + (sent ? 'Needed ' + fmtAll(chances) + '. Yours ' + (fmtAll(sent) || 'none') + '.' : 'Not cast yet.')}
+      rows={chances.map((need, i) => {
+        const got = sent?.[i] ?? NaN;
+        return {
+          name: 'word ' + i, value: got, goal: sent ? need : undefined, tone: close(got, need) ? 'good' as const : 'bad' as const,
+          text: Number.isFinite(got) ? fmt(got) : '·',
+        };
+      })} />
   </Scene>;
 }
 
 export const lantern: Replay = {
-  score: 'lessons taught right.',
+  score: 'pupils trained right.',
+  showcase: 1,
   explain(index, cases, checks) {
     const check = checks[index];
-    const problem = unreadable(check, 'a list of targets, one per word');
+    const kind = 'a list with one chance for each word';
+    const problem = unreadable(check, kind);
     if (problem) return problem;
-    const { teacher, truth, blend, pick, wanted } = read(cases[index]);
-    const got = list(check.value).map(num);
-    const sure = pick >= 0 && pick !== truth;
-    const facts = 'The labelled truth is word ' + truth + (sure ? ', though the Tome puts ' + fmt(teacher[pick]) + ' on word ' + pick : '')
-      + '. With blend ' + fmt(blend) + ' the targets are ' + fmtAll(wanted) + '.';
-    if (check.ok) return facts + ' Yours match.';
-    if (got.length !== wanted.length) return facts + ' Yours holds ' + count(got.length, 'entry', 'entries') + '. Return one target for each of the '
-      + count(wanted.length, 'word') + '.';
-    if (got.some(Number.isNaN)) return facts + ' Yours is ' + seen(check.value, 40) + ', and every entry has to be a number.';
-    if (sure && fits(got, mixed(teacher, pick, blend))) return facts + ' Yours are ' + fmtAll(got)
-      + ', which gives the label’s share to word ' + pick + ', the Tome’s pick.';
-    return facts + (nearly(got, wanted) || ' Yours are ' + fmtAll(got) + '.');
+    const study = read(cases[index]);
+    const { chances } = study;
+    const facts = 'The pupil should end at ' + fmtAll(chances) + '.';
+    if (check.ok) return facts + ' Yours does.';
+    const sent = sentList(check)!;
+    if (sent.length !== chances.length || sent.some(Number.isNaN)) return facts + ' Yours sent ' + seen(check.value, 40) + '. Return ' + kind + '.';
+    const slip = SLIPS.find(([name]) => sameList(sent, train(study, name)));
+    return facts + ' ' + (slip ? slip[1] : 'Yours ends at ' + fmtAll(sent) + '.' + nearly(sent, chances));
   },
   View: Lantern,
 };

@@ -1,89 +1,90 @@
 {
   "7.1": {
     "scene": "coast",
-    "prompt": "The Dice Keeper draws a warning. probs runs likeliest first. Keep the shortest run from the front whose total reaches top_p. Stretch the kept ones, in order, to fill 0 to 1. roll (at least 0, below 1) lands in one of them. Return that token’s position, counting from 0.",
-    "nudge": "Cast it as it is and watch where the sixteen even rolls land.",
-    "parameters": ["probs", "top_p", "roll"],
-    "starter": "def solve(probs, top_p, roll):\n    kept = []\n    for p in probs:\n        kept.append(p)\n        if sum(kept) >= top_p:\n            break\n    mark = roll\n    total = 0\n    for i, p in enumerate(kept):\n        total += p\n        if mark < total:\n            return i",
-    "answer": "def solve(probs, top_p, roll):\n    kept = []\n    for p in probs:\n        kept.append(p)\n        if sum(kept) >= top_p:\n            break\n    mark = roll * sum(kept)\n    total = 0\n    for i, p in enumerate(kept):\n        total += p\n        if mark < total:\n            return i",
+    "prompt": "The Dice Keeper picks warnings by roll. probs holds their chances, in no order, with no ties. From the likeliest down, keep warnings until their total is at least top_p. Divide each kept chance by that total and lay them end to end in that order, from 0 to 1. Each roll, from 0 to below 1, picks the warning it lands on. On the line between two, take the later. Return each pick’s position in probs.",
+    "nudge": "Cast it as it is, then set your picks beside the ones needed.",
+    "parameters": ["probs", "top_p", "rolls"],
+    "starter": "def solve(probs, top_p, rolls):\n    pairs = [[p, i] for i, p\n             in enumerate(probs)]\n    kept = []\n    mass = 0\n    for p, i in pairs:\n        if mass + p > top_p:\n            break\n        kept.append([p, i])\n        mass += p\n    picks = []\n    for roll in rolls:\n        for p, i in kept:\n            roll -= p\n            if roll < 0:\n                picks.append(i)\n                break\n    return picks",
+    "answer": "def solve(probs, top_p, rolls):\n    pairs = [[p, i] for i, p\n             in enumerate(probs)]\n    pairs.sort(reverse=True)\n    kept = []\n    mass = 0\n    for p, i in pairs:\n        kept.append([p, i])\n        mass += p\n        if mass >= top_p:\n            break\n    picks = []\n    for roll in rolls:\n        roll *= mass\n        for p, i in kept:\n            roll -= p\n            if roll < 0:\n                picks.append(i)\n                break\n    return picks",
     "hints": [
-      "Look at the high rolls. With tokens cut, the kept ones add up to less than 1, but the die still rolls all the way to 1.",
-      "Shrink the roll to fit what was kept: change mark = roll to mark = roll * sum(kept)."
+      "Three slips, all about who is on the die. In what order do the warnings get their turn? Does the one that carries the total to top_p stay? And once some are cut, where does a roll near 1 land?",
+      "Sort pairs with reverse=True. Append each pair first, then break if mass >= top_p. For each roll, start from roll * mass, so the rolls spread over the kept chances only."
     ],
     "known": [
-      [[[0.5, 0.3, 0.2], 0.75, 0.2], 0],
-      [[[0.5, 0.3, 0.15, 0.05], 0.7, 0.9], 1],
-      [[[0.4, 0.35, 0.15, 0.1], 0.7, 0.48], 0]
+      [[[0.2, 0.5, 0.3], 0.75, [0.1, 0.55, 0.7, 0.95]], [1, 1, 2, 2]],
+      [[[0.125, 0.25, 0.625], 1.0, [0, 0.5, 0.625, 0.875]], [2, 2, 1, 0]],
+      [[[0.14, 0.7, 0.16], 0.5, [0.1, 0.5, 0.9]], [1, 1, 1]]
     ],
     "cases": [
-      [[[0.6, 0.25, 0.15], 0.5, 0.97], 0],
-      [[[0.5, 0.25, 0.125, 0.125], 1.0, 0.9], 3],
-      [[[0.4, 0.35, 0.25], 0.5, 0.75], 1],
-      [[[0.5, 0.25, 0.25], 0.75, 0.9], 1],
-      [[[0.45, 0.3, 0.15, 0.1], 0.8, 0.55], 1],
-      [[[0.7, 0.2, 0.1], 0.8, 0.6], 0],
-      [[[0.4, 0.2, 0.2, 0.2], 0.55, 0.75], 1]
+      [[[0.05, 0.1, 0.6, 0.25], 0.8, [0.9, 0.3, 0.71, 0.5, 0.7]], [3, 2, 3, 2, 2]],
+      [[[0.1, 0.4, 0.2, 0.3], 0.85, [0.05, 0.4, 0.45, 0.6, 0.77, 0.79, 0.95, 0.3]], [1, 1, 3, 3, 3, 2, 2, 1]],
+      [[[0.125, 0.5, 0.375], 0.875, [0.1, 0.55, 0.6, 0.99]], [1, 1, 2, 2]],
+      [[[0.6, 0.3, 0.1], 1.0, [0.2, 0.75]], [0, 1]],
+      [[[0.2, 0.15, 0.4, 0.25], 1.0, [0.7, 0.2, 0.99, 0.5, 0.64]], [0, 2, 1, 3, 3]],
+      [[[0.45, 0.35, 0.15, 0.05], 0.7, [0.5, 0.57, 0.9, 0.1]], [0, 1, 1, 0]],
+      [[[0.12, 0.08, 0.8], 0.6, [0.3, 0.97]], [2, 2]]
     ],
     "skill": "Top-p sampling",
-    "insight": "Top-p keeps the fewest likeliest tokens that reach the target, so the count changes with how peaked the odds are, and the survivors must be rescaled before the draw. A real decoder works over the whole vocabulary, usually applies temperature first, and draws with a random generator instead of taking the roll as an input.",
+    "insight": "Top-p keeps the fewest likeliest tokens that reach the target, then rescales them before the draw, so the same setting keeps one token or many as the odds change. When only the top token is left, the draw is greedy. A real decoder usually applies temperature first and makes its own rolls with a random generator; give that a seed and the same rolls come again.",
     "victory": "The Dice Keeper rolls again, and every face left on his die is a warning worth sending. Not one throw falls off the edge."
   },
   "7.2": {
     "scene": "gate",
-    "prompt": "The Brass Lock takes one word for each step of scores. grammar[state] maps each word allowed there to the next state. Start at \"start\" and write the highest-scoring allowed word each step. Scores can be negative. Stop when a state allows nothing or the steps run out. Return the words.",
-    "nudge": "Cast it as it is and watch what happens when the model’s favourite word is one the lock refuses.",
-    "parameters": ["grammar", "scores"],
-    "starter": "def solve(grammar, scores):\n    state = \"start\"\n    order = []\n    for step in scores:\n        legal = grammar[state]\n        pick = max(step,\n                   key=step.get)\n        if pick not in legal:\n            break\n        order.append(pick)\n        state = legal[pick]\n    return order",
-    "answer": "def solve(grammar, scores):\n    state = \"start\"\n    order = []\n    for step in scores:\n        legal = grammar[state]\n        if not legal:\n            break\n        pick = max(legal,\n                   key=step.get)\n        order.append(pick)\n        state = legal[pick]\n    return order",
+    "prompt": "The Brass Lock writes a word per step. scores[i] rates step i’s words, with no ties. grammar[state] maps allowed words to next states. From \"start\", write each step’s best allowed word, until none is allowed or steps end. A finished order ends at \"done\"; its second word is a gate. open_gates lists the open ones. Return [words, verdict]: \"unfinished\", else \"closed\" if the gate is shut, else \"send\".",
+    "nudge": "Cast it as it is. Watch for a word the lock refuses, and for an order that only sounds fine.",
+    "parameters": ["grammar", "scores", "open_gates"],
+    "starter": "def solve(grammar, scores,\n          open_gates):\n    state = \"start\"\n    order = []\n    for step in scores:\n        legal = grammar[state]\n        pick = max(step,\n                   key=step.get)\n        if pick not in legal:\n            break\n        order.append(pick)\n        state = legal[pick]\n    if grammar[state]:\n        return [order,\n                \"unfinished\"]\n    return [order, \"send\"]",
+    "answer": "def solve(grammar, scores,\n          open_gates):\n    state = \"start\"\n    order = []\n    for step in scores:\n        legal = grammar[state]\n        if not legal:\n            break\n        pick = max(legal,\n                   key=step.get)\n        order.append(pick)\n        state = legal[pick]\n    if state != \"done\":\n        return [order,\n                \"unfinished\"]\n    if order[1] not in open_gates:\n        return [order, \"closed\"]\n    return [order, \"send\"]",
     "hints": [
-      "Where your order stops short, the model’s top word was not allowed there. Other words still were.",
-      "Move the check above the pick and make it if not legal: break. Then choose with max(legal, key=step.get)."
+      "Three slips. The lock jams when the model’s top word is not allowed. Then ask what really counts as finished, and whether anyone looked at the gate.",
+      "Break only when legal is empty, and pick with max(legal, key=step.get). After the loop, test state != \"done\" first, then order[1] not in open_gates."
     ],
     "known": [
-      [[{"start": {"open": "gate", "shut": "gate"}, "gate": {"north": "time", "east": "time"}, "time": {"dawn": "done", "dusk": "done"}, "done": {}}, [{"open": 4, "shut": 1, "hmm": 0}, {"north": 1, "east": 3, "hmm": -1}, {"dawn": 2, "dusk": 5, "hmm": 1}]], ["open", "east", "dusk"]],
-      [[{"start": {"open": "gate", "shut": "gate"}, "gate": {"north": "time", "east": "time"}, "time": {"dawn": "done", "dusk": "done"}, "done": {}}, [{"open": 2, "shut": 3, "hmm": 6}, {"north": 4, "east": 1, "hmm": 2}, {"dawn": 5, "dusk": 0, "hmm": 1}]], ["shut", "north", "dawn"]],
-      [[{"start": {"open": "gate", "shut": "gate"}, "gate": {"north": "time", "east": "time"}, "time": {"dawn": "done", "dusk": "done"}, "done": {}}, [{"open": 3, "shut": 0, "hmm": 1}, {"north": -1, "east": -4, "open": 7}, {"dawn": 1, "dusk": 4, "shut": 2}]], ["open", "north", "dusk"]]
+      [[{"start": {"open": "gate", "shut": "gate"}, "gate": {"north": "done", "east": "done"}, "done": {}}, [{"open": 2, "shut": 3, "hmm": 6}, {"north": 4, "east": 1, "hmm": 2}], ["north"]], [["shut", "north"], "send"]],
+      [[{"start": {"open": "gate", "shut": "seal"}, "gate": {"north": "done", "east": "done"}, "seal": {}, "done": {}}, [{"open": 1, "shut": 5, "hmm": 0}, {"north": 2, "east": 1, "hmm": 9}], ["north"]], [["shut"], "unfinished"]],
+      [[{"start": {"open": "gate", "shut": "gate"}, "gate": {"north": "done", "east": "done"}, "done": {}}, [{"open": 5, "shut": 2, "hmm": 1}, {"north": 7, "east": 9, "hmm": 0}], ["north"]], [["open", "east"], "closed"]]
     ],
     "cases": [
-      [[{"start": {"open": "gate", "shut": "seal"}, "gate": {"north": "done", "east": "done"}, "seal": {}, "done": {}}, [{"open": 1, "shut": 5, "hmm": 9}, {"north": 2, "east": 1, "hmm": 0}]], ["shut"]],
-      [[{"start": {"open": "gate", "shut": "gate"}, "gate": {"north": "time", "east": "time"}, "time": {"dawn": "done", "dusk": "done"}, "done": {}}, [{"open": -2, "shut": -5, "hmm": -1}, {"north": -3, "east": -8, "dawn": 4}, {"dawn": -6, "dusk": -4, "open": 0}]], ["open", "north", "dusk"]],
-      [[{"start": {"open": "gate", "shut": "gate"}, "gate": {"north": "time", "east": "time"}, "time": {"dawn": "done", "dusk": "done"}, "done": {}}, [{"open": 1, "shut": 2, "dusk": 8}]], ["shut"]],
-      [[{"start": {"open": "gate", "shut": "gate"}, "gate": {"north": "time", "east": "time"}, "time": {"dawn": "done", "dusk": "done"}, "done": {}}, [{"open": 2, "shut": 1, "hmm": 0}, {"north": 0, "east": 1, "hmm": -3}, {"dawn": 2, "dusk": 1, "hmm": 0}, {"open": 9, "hmm": 5}]], ["open", "east", "dawn"]],
-      [[{"start": {"ring": "who"}, "who": {"mill": "done", "quay": "done", "inn": "done"}, "done": {}}, [{"ring": 0, "hmm": 3}, {"mill": 1, "quay": 6, "inn": 2, "ring": 9}]], ["ring", "quay"]],
-      [[{"start": {"sail": "port", "march": "road"}, "port": {"north": "done", "south": "done"}, "road": {"mill": "done", "inn": "done"}, "done": {}}, [{"sail": 1, "march": 4, "fly": 9, "swim": 6}, {"mill": 2, "inn": 3, "north": 8, "south": 1}]], ["march", "inn"]]
+      [[{"start": {"open": "gate", "shut": "gate"}, "gate": {"north": "time", "east": "time"}, "time": {"dawn": "done", "dusk": "done"}, "done": {}}, [{"open": 2, "shut": 3, "hmm": 6}, {"north": 4, "east": 1, "hmm": 2}, {"dawn": 5, "dusk": 0, "hmm": 1}], ["north"]], [["shut", "north", "dawn"], "send"]],
+      [[{"start": {"open": "gate", "shut": "gate"}, "gate": {"north": "time", "east": "time"}, "time": {"dawn": "done", "dusk": "done"}, "done": {}}, [{"open": 1, "shut": 2, "dusk": 8}], ["north", "east"]], [["shut"], "unfinished"]],
+      [[{"start": {"open": "gate", "shut": "gate"}, "gate": {"north": "time", "east": "time"}, "time": {"dawn": "done", "dusk": "done"}, "done": {}}, [{"open": 2, "shut": 1, "hmm": 0}, {"north": 0, "east": 1, "hmm": -3}], ["north"]], [["open", "east"], "unfinished"]],
+      [[{"start": {"open": "gate", "shut": "gate"}, "gate": {"north": "time", "east": "time"}, "time": {"dawn": "done", "dusk": "done"}, "done": {}}, [{"open": -2, "shut": -5, "hmm": -1}, {"north": -3, "east": -8, "dawn": 4}, {"dawn": -6, "dusk": -4, "open": 0}], ["east"]], [["open", "north", "dusk"], "closed"]],
+      [[{"start": {"open": "gate", "shut": "gate"}, "gate": {"north": "time", "east": "time"}, "time": {"dawn": "done", "dusk": "done"}, "done": {}}, [{"open": 2, "shut": 1, "hmm": 0}, {"north": 0, "east": 1, "hmm": -3}, {"dawn": 2, "dusk": 1, "hmm": 0}, {"open": 9, "hmm": 5}], ["east"]], [["open", "east", "dawn"], "send"]],
+      [[{"start": {"ring": "who"}, "who": {"mill": "done", "quay": "done", "inn": "done"}, "done": {}}, [{"ring": 0, "hmm": 3}, {"mill": 1, "quay": 6, "inn": 2, "ring": 9}], ["inn", "mill"]], [["ring", "quay"], "closed"]],
+      [[{"start": {"sail": "port", "march": "road"}, "port": {"north": "done", "south": "done"}, "road": {"mill": "done", "inn": "done"}, "done": {}}, [{"sail": 1, "march": 4, "fly": 9, "swim": 6}, {"mill": 2, "inn": 3, "north": 8, "south": 1}], ["inn"]], [["march", "inn"], "send"]]
     ],
     "skill": "Constrained decoding",
-    "insight": "Masking illegal tokens before the pick means the model cannot write one, so you never reject and retry over a bad token. It guarantees shape only: a well-formed order can still name a closed gate, and output cut off early can be incomplete. Real grammars have to work on subword tokens, which tools such as Outlines precompile into masks.",
-    "victory": "The Brass Lock turns with a clean click, word after word. The harbor guard still walks down to see that the gate is open before he sends anyone through it."
+    "insight": "Masking illegal tokens before the pick means the model cannot write one, so you never reject and retry over a bad token. It guarantees shape only: a well-formed order can still name a closed gate, and output cut off early can be incomplete, so check both afterwards. Real grammars have to work on subword tokens, which tools such as Outlines precompile into masks.",
+    "victory": "The Brass Lock turns with a clean click, word after word. When it names a shut gate, the harbor guard holds the order back instead of marching into a wall."
   },
   "7.3a": {
     "scene": "act-city",
-    "prompt": "The Devourer swallowed the old work. cache maps each caller to the words they sent before. Return how many positions of the new prefix can reuse this caller’s keys and values: match from the first word and stop at the first difference. Use only the caller’s own cache. No cache means 0.",
-    "nudge": "Cast it as it is and see which stale words your spell tries to reuse.",
-    "parameters": ["caller", "prefix", "cache"],
-    "starter": "def solve(caller, prefix, cache):\n    old = cache.get(caller, [])\n    count = 0\n    for a, b in zip(old, prefix):\n        if a == b:\n            count += 1\n    return count",
-    "answer": "def solve(caller, prefix, cache):\n    old = cache.get(caller, [])\n    count = 0\n    for a, b in zip(old, prefix):\n        if a == b:\n            count += 1\n        else:\n            break\n    return count",
+    "prompt": "The Devourer hoards old work. prefix is the words a caller sends now. A word’s value is the sum of weight[w] from the first word up to it. cache[caller] is [words, values] from their last call. A new caller is not in cache and reuses 0. Old values hold only while prefix matches the old words, from the first word on. Reuse those and work out the rest. Return [number reused, all values for prefix].",
+    "nudge": "Cast it as it is and set your values beside the ones a fresh pass would make.",
+    "parameters": ["caller", "prefix", "cache", "weight"],
+    "starter": "def solve(caller, prefix,\n          cache, weight):\n    old, saved = cache.get(\n        caller, [[], []])\n    n = 0\n    for a, b in zip(old, prefix):\n        if a == b:\n            n += 1\n    values = saved[:n]\n    total = 0\n    for word in prefix[n:]:\n        total += weight[word]\n        values.append(total)\n    return [n, values]",
+    "answer": "def solve(caller, prefix,\n          cache, weight):\n    old, saved = cache.get(\n        caller, [[], []])\n    n = 0\n    for a, b in zip(old, prefix):\n        if a != b:\n            break\n        n += 1\n    values = saved[:n]\n    total = values[-1] if n else 0\n    for word in prefix[n:]:\n        total += weight[word]\n        values.append(total)\n    return [n, values]",
     "hints": [
-      "Look past the first changed word. Your spell keeps counting matches there, but those keys and values were built on the old word.",
-      "Stop at the first difference: under count += 1, add an else: that runs break."
+      "Two slips. A changed word spoils every value after it, even where later words match. And new values carry on from the last one you kept.",
+      "Put if a != b: break before n += 1. Then start total at values[-1] if n else 0, not at 0."
     ],
     "known": [
-      [["Nia", ["you", "keep", "bells", "who", "rang"], {"Nia": ["you", "keep", "bells"]}], 3],
-      [["Nia", ["mon", "you", "keep", "bells"], {"Nia": ["sun", "you", "keep", "bells"]}], 0],
-      [["Pip", ["you", "keep", "bells"], {"Nia": ["you", "keep", "bells"], "Pip": ["you", "ring", "bells"]}], 1]
+      [["Nia", ["you", "keep", "bells", "who", "rang"], {"Nia": [["you", "keep", "bells"], [1, 0.5, 2.5]]}, {"you": 1, "keep": -0.5, "bells": 2, "who": 0.5, "rang": -1}], [3, [1, 0.5, 2.5, 3, 2]]],
+      [["Ash", ["you", "keep"], {"Nia": [["you", "keep"], [1, 0.5]]}, {"you": 1, "keep": -0.5}], [0, [1, 0.5]]],
+      [["Pip", ["you", "keep", "bells"], {"Nia": [["you", "keep", "bells"], [1, 0.5, 2.5]], "Pip": [["you", "ring", "bells"], [1, 2.5, 4.5]]}, {"you": 1, "keep": -0.5, "bells": 2, "ring": 1.5}], [1, [1, 0.5, 2.5]]]
     ],
     "cases": [
-      [["Ash", ["you", "keep"], {"Nia": ["you", "keep"]}], 0],
-      [["Nia", ["ring", "at"], {"Nia": ["ring", "at", "dawn", "only"]}], 2],
-      [["Bea", ["to", "the", "mill", "now"], {"Bea": ["to", "the", "mill", "at"], "Cy": ["to", "the", "mill", "now"]}], 3],
-      [["Cy", ["now", "ring", "the", "bell"], {"Cy": ["ring", "the", "bell", "now"]}], 0],
-      [["Ash", ["ask", "sage", "the", "sage"], {"Ash": ["ask", "the", "sage"]}], 1],
-      [["Nia", ["who", "rang", "the", "low", "bell"], {"Nia": ["who", "rang", "the", "low", "bell"]}], 5],
-      [["Dov", ["a", "red", "flag", "at", "the", "quay"], {"Dov": ["a", "red", "sail", "at", "the", "quay"]}], 2]
+      [["Nia", ["mon", "you", "keep", "bells"], {"Nia": [["sun", "you", "keep", "bells"], [2, 3, 2.5, 4.5]]}, {"sun": 2, "mon": -1, "you": 1, "keep": -0.5, "bells": 2}], [0, [-1, 0, -0.5, 1.5]]],
+      [["Nia", ["ring", "at"], {"Nia": [["ring", "at", "dawn", "only"], [1.5, 2.0, 4.0, 3.0]]}, {"ring": 1.5, "at": 0.5, "dawn": 2, "only": -1}], [2, [1.5, 2]]],
+      [["Bea", ["to", "the", "mill", "now"], {"Bea": [["to", "the", "mill", "at"], [0.5, 0.0, 2.0, 2.5]], "Cy": [["to", "the", "mill", "now"], [0.5, 0.0, 2.0, 3.5]]}, {"at": 0.5, "to": 0.5, "the": -0.5, "mill": 2, "now": 1.5}], [3, [0.5, 0, 2, 3.5]]],
+      [["Cy", ["now", "ring", "the", "bell"], {"Cy": [["ring", "the", "bell", "now"], [1.5, 1.0, 2.0, 3.5]]}, {"ring": 1.5, "the": -0.5, "now": 1.5, "bell": 1}], [0, [1.5, 3, 2.5, 3.5]]],
+      [["Ash", ["ask", "sage", "the", "sage"], {"Ash": [["ask", "the", "sage"], [-1, -1.5, 0.5]]}, {"the": -0.5, "ask": -1, "sage": 2}], [1, [-1, 1, 0.5, 2.5]]],
+      [["Nia", ["who", "rang", "the", "low", "bell"], {"Nia": [["who", "rang", "the", "low", "bell"], [0.5, -0.5, -1.0, -2.5, -1.5]]}, {"who": 0.5, "rang": -1, "the": -0.5, "bell": 1, "low": -1.5}], [5, [0.5, -0.5, -1, -2.5, -1.5]]],
+      [["Dov", ["a", "red", "flag", "at", "the", "quay"], {"Dov": [["a", "red", "sail", "at", "the", "quay"], [0.5, 2.5, 4.0, 4.5, 4.0, 5.0]]}, {"at": 0.5, "the": -0.5, "a": 0.5, "red": 2, "flag": -1, "sail": 1.5, "quay": 1}], [2, [0.5, 2.5, 1.5, 2, 1.5, 2.5]]]
     ],
-    "skill": "Prefix caching",
-    "insight": "Past the first layer, a token’s keys and values depend on the tokens before it, so one changed word spoils everything after it. That is why a timestamp at the top of a system prompt can wipe out a cache hit. Many servers match whole blocks of tokens and share a prefix across users, so who may share is a policy choice.",
-    "victory": "The Memory Devourer gags on the stale keys and spits out the good ones. The queue behind him starts to move, but his belly is still full."
+    "skill": "KV cache reuse",
+    "insight": "A model keeps the keys and values of earlier tokens, so each new token only has to make its own query and attend over what is stored. Past the first layer they depend on every token before them, so one changed word spoils all that follow: a timestamp at the top of a system prompt can wipe out a cache hit. Reuse must give the same answer as starting over. Many servers match whole blocks and share a prefix across users, so who may share is a policy choice.",
+    "victory": "The Memory Devourer gags on the stale values and spits out the good ones. Every value matches a fresh reading, but his belly is still full."
   },
   "7.3": {
     "first": "7.3a",
@@ -109,7 +110,8 @@
       [[[["Ash", 1], ["Bea", 1], ["Cy", 1], ["Dov", 1]], 1, 3, 8], ["Cy", "Dov"]],
       [[[["Ash", 2], ["Bea", 12], ["Cy", 2]], 4, 5, 4], ["Bea", "Cy"]],
       [[[["Ash", 8], ["Bea", 3], ["Cy", 7], ["Dov", 1]], 9, 6, 4], ["Cy", "Dov"]],
-      [[[["Ash", 4], ["Bea", 12], ["Cy", 4]], 4, 4, 4], ["Cy"]]
+      [[[["Ash", 4], ["Bea", 12], ["Cy", 4]], 4, 4, 4], ["Cy"]],
+      [[[["Ash", 3], ["Bea", 9], ["Cy", 3]], 5, 9, 2], ["Cy"]]
     ],
     "skill": "KV cache paging",
     "insight": "Each cached token stores a key and a value for every layer and key-value head, so this memory fills fast. vLLM’s PagedAttention hands it out in fixed blocks, so a sequence wastes at most part of its last block not a long reserved stretch, and requests with the same prefix can share blocks. Dropping the least recently used is one simple policy; a server can also pause a request and recompute it later.",
@@ -117,29 +119,31 @@
   },
   "7.4": {
     "scene": "capital",
-    "prompt": "The hall holds one tile at a time. Of earlier tiles you keep peak (their top score), total (sum of exp(score - peak)) and blend (sum of exp(score - peak) * value). Add the new tile and return [peak, total, blend] for everything so far. Scores can be near 1000 or far below zero.",
-    "nudge": "Cast it as it is and watch your needle when the new tile brings a higher score.",
-    "parameters": ["peak", "total", "blend", "scores", "values"],
-    "starter": "def solve(peak, total, blend,\n          scores, values):\n    top = max(peak, max(scores))\n    for s, v in zip(scores,\n                    values):\n        w = exp(s - top)\n        total += w\n        blend += w * v\n    return [top, total, blend]",
-    "answer": "def solve(peak, total, blend,\n          scores, values):\n    top = max(peak, max(scores))\n    total *= exp(peak - top)\n    blend *= exp(peak - top)\n    for s, v in zip(scores,\n                    values):\n        w = exp(s - top)\n        total += w\n        blend += w * v\n    return [top, total, blend]",
+    "prompt": "The hall holds one tile at a time, [scores, values]. kept is [peak, total, blend] for tiles already gone. peak is their top score. total adds up exp(score - peak). blend adds up exp(score - peak) * its value. Both are measured from that peak. After each new tile, all three must cover every score so far, old and new. Return blend / total after each. Scores can be near 1000; exp(1000) is too big.",
+    "nudge": "Cast it as it is. Each reading is blend / total: follow it tile by tile as the peak changes.",
+    "parameters": ["kept", "tiles"],
+    "starter": "def solve(kept, tiles):\n    peak, total, blend = kept\n    readings = []\n    for scores, values in tiles:\n        peak = max(scores)\n        for s, v in zip(\n                scores, values):\n            w = exp(s - peak)\n            total += w\n            blend += w * v\n        readings.append(\n            blend / total)\n    return readings",
+    "answer": "def solve(kept, tiles):\n    peak, total, blend = kept\n    readings = []\n    for scores, values in tiles:\n        top = max([peak] + scores)\n        total *= exp(peak - top)\n        blend *= exp(peak - top)\n        peak = top\n        for s, v in zip(\n                scores, values):\n            w = exp(s - peak)\n            total += w\n            blend += w * v\n        readings.append(\n            blend / total)\n    return readings",
     "hints": [
-      "Look at the tiles where the peak rises. The old total and blend were measured against the old peak, so they now weigh far too much.",
-      "Before the loop, shrink both old sums: total *= exp(peak - top), and the same for blend."
+      "Two slips. A tile with only low scores should not pull the peak down. And when the peak does rise, the old total and blend are still measured against the old one.",
+      "For each tile, set top = max([peak] + scores). Multiply total and blend by exp(peak - top), then move peak to top, all before you add the tile."
     ],
     "known": [
-      [[2, 2, 10, [1, 0], [4, 8]], [2, 2.503214724408055, 12.55420003057867]],
-      [[0, 2, 12, [3], [1]], [3, 1.099574136735728, 1.5974448204143674]],
-      [[5, 1.5, 3, [1005, 1000], [8, 2]], [1005, 1.0067379469990854, 8.013475893998171]]
+      [[[2, 1.5, 30], [[[3, 1], [40, 10]], [[2, 4], [20, 60]]]], [31.052128169393917, 46.68541699761051]],
+      [[[2, 1.25, 10], [[[2, 1], [30, 20]]]], [18.09005719615468]],
+      [[[900, 1, 8], [[[100, 150], [2, 4]], [[901, 899], [6, 3]]]], [8.0, 6.219365222598454]]
     ],
     "cases": [
-      [[1000, 1, 7, [999, 998], [1, 3]], [1000, 1.5032147244080551, 7.773885290881281]],
-      [[-1005, 1.25, -2.5, [-1003, -1004], [6, -6]], [-1003, 1.5370485452172082, 3.454385144879814]],
-      [[2, 1, 4, [2], [10]], [2, 2.0, 14.0]],
-      [[0, 3, 6, [-1, 2, 2], [9, 0, 5]], [2, 2.455792918077702, 6.260095314730451]],
-      [[-7, 1, 8, [-9], [2]], [-7, 1.1353352832366128, 8.270670566473225]]
+      [[[900, 1.5, 12], [[[1000, 998], [5, 7]], [[999, 1001], [1, 3]]]], [5.238405844044235, 3.427711411816095]],
+      [[[5, 2, 30], [[[2, 1], [20, 30]], [[4, 5], [40, 60]]]], [15.253212726492194, 30.92576840932979]],
+      [[[-1000, 2, 30], [[[-1500, -1000], [10, 20]], [[-2000, -1001], [30, 40]]]], [16.666666666666668, 19.21540802670417]],
+      [[[0, 1, 6], [[[1], [10]], [[0], [2]], [[3], [5]]]], [8.92423431452002, 7.456701308594974, 5.467323570550026]],
+      [[[1, 2.5, 20], [[[0, 2, 1], [6, 2, 9]]]], [5.563762987844758]],
+      [[[2, 3, 6], [[[6, 2], [4, 8]], [[4, 0], [6, 2]]]], [3.965869229679286, 4.189155488637825]],
+      [[[0, 1, 6], [[[1000, 999], [4, 8]]]], [5.075765685479981]]
     ],
     "skill": "Online softmax",
-    "insight": "FlashAttention uses this running max and sum to compute softmax tile by tile in fast on-chip memory, so the full N by N score matrix is never written to the GPU’s slower main memory. It is the same math and the work still grows with N squared; the gain is far less memory traffic. Real kernels run it for many queries and vector values at once.",
-    "victory": "The Tiled Hall lights one floor tile at a time, and the sum on its wall never loses a thing. A warning far too long for the room now passes through it."
+    "insight": "FlashAttention carries a running max and sum like this for every query, one tile of keys at a time in fast on-chip memory, so the full N by N score matrix is never written to the GPU’s slower main memory. It is the same math and the work still grows with N squared; the gain is far less memory traffic. Real kernels carry vectors, not single numbers.",
+    "victory": "The Tiled Hall lights one floor tile at a time, and the reading on its wall never loses a thing. A warning far too long for the room now passes through it."
   }
 }

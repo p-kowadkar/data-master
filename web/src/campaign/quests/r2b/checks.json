@@ -1,16 +1,23 @@
 {
   "2.5": {
     "shortcuts": [
-      "return [i for i, (f, d, k) in enumerate(rows) if d < cutoff and k]",
-      "return [i for i, (f, d, k) in enumerate(rows) if f not in test_farms and k]",
-      "return [i for i, (f, d, k) in enumerate(rows) if f not in test_farms and d <= cutoff and k]",
-      "return [i for i, (f, d, k) in enumerate(rows) if f not in test_farms and d < cutoff]",
-      "return [r for r in rows if r[0] not in test_farms and r[1] < cutoff and r[2]]",
-      "return [i for i, (f, d, k) in enumerate(rows) if f not in test_farms or d < cutoff and k]"
+      "train = []\ntest = []\nfor i, (farm, day, seen) in enumerate(rows):\n    if seen > day:\n        continue\n    if farm in test_farms and day >= cutoff:\n        test.append(i)\n    else:\n        train.append(i)\nreturn [train, test]",
+      "train = [i for i, (f, d, s) in enumerate(rows) if f not in test_farms and d < cutoff]\ntest = [i for i, (f, d, s) in enumerate(rows) if f in test_farms and d >= cutoff]\nreturn [train, test]",
+      "train = [i for i, (f, d, s) in enumerate(rows) if f not in test_farms and d < cutoff and s < cutoff]\ntest = [i for i, (f, d, s) in enumerate(rows) if f in test_farms and d >= cutoff and s >= cutoff]\nreturn [train, test]",
+      "train = [i for i, (f, d, s) in enumerate(rows) if f not in test_farms and d < cutoff and s <= d]\ntest = [i for i, (f, d, s) in enumerate(rows) if f in test_farms and s <= d]\nreturn [train, test]",
+      "train = [i for i, (f, d, s) in enumerate(rows) if f not in test_farms and d < cutoff and s <= d]\ntest = [i for i, (f, d, s) in enumerate(rows) if d >= cutoff and s <= d]\nreturn [train, test]",
+      "train = [i for i, (f, d, s) in enumerate(rows) if f not in test_farms and d <= cutoff and s <= d]\ntest = [i for i, (f, d, s) in enumerate(rows) if f in test_farms and d > cutoff and s <= d]\nreturn [train, test]",
+      "train = [i for i, (f, d, s) in enumerate(rows) if f not in test_farms and d < cutoff and s < d]\ntest = [i for i, (f, d, s) in enumerate(rows) if f in test_farms and d >= cutoff and s < d]\nreturn [train, test]",
+      "train = [i for i, (f, d, s) in enumerate(rows) if d < cutoff and s <= d]\ntest = [i for i, (f, d, s) in enumerate(rows) if f in test_farms and d >= cutoff and s <= d]\nreturn [train, test]",
+      "return [i for i, (f, d, s) in enumerate(rows) if f not in test_farms and d < cutoff and s <= d]",
+      "train = [i for i, (f, d, s) in enumerate(rows) if f not in test_farms and d < cutoff and s <= d + 1]\ntest = [i for i, (f, d, s) in enumerate(rows) if f in test_farms and d >= cutoff and s <= d + 1]\nreturn [train, test]",
+      "train = [i for i, (f, d, s) in enumerate(rows) if f not in test_farms and s < cutoff and s <= d]\ntest = [i for i, (f, d, s) in enumerate(rows) if f in test_farms and s >= cutoff and s <= d]\nreturn [train, test]",
+      "train = [i for i, (f, d, s) in enumerate(rows) if f not in test_farms and s < cutoff and s <= d]\ntest = [i for i, (f, d, s) in enumerate(rows) if f in test_farms and d >= cutoff and s <= d]\nreturn [train, test]",
+      "train = [i for i, (f, d, s) in enumerate(rows) if f not in test_farms and d < cutoff and s <= d]\ntest = [i for i, (f, d, s) in enumerate(rows) if f in test_farms and s >= cutoff and s <= d]\nreturn [train, test]"
     ],
     "alternatives": [
-      "return [i for i, (farm, day, available) in enumerate(rows) if farm not in test_farms and day < cutoff and available]",
-      "train = []\ni = 0\nfor farm, day, known in rows:\n    if farm not in test_farms:\n        if day < cutoff and known:\n            train.append(i)\n    i += 1\nreturn train"
+      "ok = [i for i, (f, d, s) in enumerate(rows) if s <= d]\ntrain = [i for i in ok if rows[i][0] not in test_farms and rows[i][1] < cutoff]\ntest = [i for i in ok if rows[i][0] in test_farms and rows[i][1] >= cutoff]\nreturn [train, test]",
+      "sides = [[], []]\ni = 0\nfor farm, day, seen in rows:\n    held = farm in test_farms\n    if seen <= day and held == (day >= cutoff):\n        sides[int(held)].append(i)\n    i += 1\nreturn sides"
     ]
   },
   "2.6": {

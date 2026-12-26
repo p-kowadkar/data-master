@@ -21,20 +21,14 @@
 .r9a-slips .r9a-owed, .r9a-station .r9a-owed { fill: #ffcb6b; }
 
 .r9a-shelf .r9a-slip-name { fill: #fff3c8; font-weight: 900; }
-.r9a-slip { fill: none; stroke: #fff3c8; stroke-width: 1.2; }
-.r9a-open rect { fill: #24406a; stroke: #6af1d6; stroke-width: .8; }
-.r9a-shut rect { fill: #10173a; stroke: #38446e; stroke-width: .8; }
-.r9a-shelf .r9a-open text { fill: #6af1d6; }
-.r9a-shelf .r9a-shut text { fill: #8b97bf; }
-.r9a-center { fill: #8b97bf; }
+.r9a-shelf .r9a-slip-name.right { fill: #6af1d6; }
+.r9a-shelf .r9a-slip-name.missed { fill: #ffa591; }
+.r9a-slip { fill: none; stroke: #fff3c8; stroke-width: .7; }
+.r9a-slip.right { stroke: #6af1d6; stroke-width: 1; }
+.r9a-slip.missed { stroke: #ffa591; stroke-width: 1; stroke-dasharray: 2.4 1.8; }
+.r9a-lane { fill: #10173a; stroke: #38446e; stroke-width: .7; }
+.r9a-center { fill: #8fb0ff; }
 .r9a-book { fill: #ffcb6b; stroke: #0b1026; stroke-width: .3; }
-.r9a-exact { fill: none; stroke: #fff3c8; stroke-width: .9; stroke-dasharray: 2 1.4; }
-.r9a-mine { fill: none; stroke: #6af1d6; stroke-width: 1.5; }
-.r9a-mine.missed { stroke: #ffa591; }
-.r9a-full { fill: #6af1d6; }
-.r9a-budget { fill: #c99a45; }
-.r9a-error { fill: #ff6a4d; }
-.r9a-pin { stroke: #fff; stroke-width: .7; }
 
 .r9a-line { fill: #10173a; }
 .r9a-line.alt { fill: #151e46; }

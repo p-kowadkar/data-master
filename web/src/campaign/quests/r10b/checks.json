@@ -1,4 +1,19 @@
 {
+  "10.4a": {
+    "shortcuts": [
+      "scores = [sum(p[k] for k in asked) for p in patches]\nreturn scores.index(max(scores))",
+      "found = []\nfor i, p in enumerate(patches):\n    if any(p[k] > 0 for k in asked):\n        found.append(i)\nif len(found) == 1:\n    return found[0]\nif found:\n    return \"ask\"\nreturn \"decline\"",
+      "for i, p in enumerate(patches):\n    if all(p[k] > 0 for k in asked):\n        return i\nreturn \"decline\"",
+      "found = []\nfor i, p in enumerate(patches):\n    if all(p[k] > 0 for k in asked):\n        found.append(i)\nif len(found) == 1:\n    return found[0]\nreturn \"ask\"",
+      "scores = [sum(p[k] for k in asked) for p in patches]\ntop = max(scores)\nif top == 0:\n    return \"decline\"\nif scores.count(top) > 1:\n    return \"ask\"\nreturn scores.index(top)",
+      "found = []\nfor i, p in enumerate(patches):\n    if p[asked[0]] > 0:\n        found.append(i)\nif len(found) == 1:\n    return found[0]\nif found:\n    return \"ask\"\nreturn \"decline\"",
+      "return \"decline\""
+    ],
+    "alternatives": [
+      "found = [i for i in range(len(patches)) if min(patches[i][k] for k in asked) > 0]\nif not found:\n    return \"decline\"\nreturn found[0] if len(found) == 1 else \"ask\"",
+      "said = \"decline\"\nfor i, p in enumerate(patches):\n    fits = True\n    for k in asked:\n        if p[k] <= 0:\n            fits = False\n    if fits:\n        said = i if said == \"decline\" else \"ask\"\nreturn said"
+    ]
+  },
   "10.4": {
     "shortcuts": [
       "blur = [sum(c) / len(patches) for c in zip(*patches)]\nreturn [[sum(w * x for w, x in zip(row, blur)) for row in weights]] + question",

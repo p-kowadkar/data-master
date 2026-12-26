@@ -19,6 +19,22 @@
       "return [[None if m else n for n, m in zip(signal, mask)], [n for n, m in zip(signal, mask) if m]]"
     ]
   },
+  "10.2a": {
+    "shortcuts": [
+      "for k, pane in enumerate(panes):\n    if bird in pane:\n        break\nn = len(panes)\nreturn [k // across, k % across, n * n]",
+      "sums = [sum(p) for p in panes]\nk = sums.index(max(sums))\nn = len(panes)\nreturn [k // across, k % across, n * n]",
+      "k = 0\nfor i, p in enumerate(panes):\n    if p.count(bird) >= panes[k].count(bird):\n        k = i\nn = len(panes)\nreturn [k // across, k % across, n * n]",
+      "seen = [p.count(7) for p in panes]\nk = seen.index(max(seen))\nn = len(panes)\nreturn [k // across, k % across, n * n]",
+      "seen = [p.count(bird) for p in panes]\nk = seen.index(max(seen))\nreturn [k // across, k % across, len(panes) * across]",
+      "seen = [p.count(bird) for p in panes]\nk = seen.index(max(seen))\nreturn [k % across, k // across, len(panes) * len(panes)]",
+      "seen = [p.count(bird) for p in panes]\nk = seen.index(max(seen))\nreturn [k // across, k % across, len(panes) * (len(panes) - 1)]",
+      "return [1, 1, 16]"
+    ],
+    "alternatives": [
+      "seen = [p.count(bird) for p in panes]\nk = seen.index(max(seen))\nn = len(panes)\nreturn [k // across, k % across, n * n]",
+      "best = 0\nmost = -1\nfor k in range(len(panes)):\n    mine = sum(1 for v in panes[k] if v == bird)\n    if mine > most:\n        best = k\n        most = mine\nrow = best // across\nreturn [row, best - row * across, len(panes) ** 2]"
+    ]
+  },
   "10.2": {
     "shortcuts": [
       "out = []\nfor x in range(0, len(image[0]), width):\n    for y in range(0, len(image), width):\n        tile = []\n        for row in image[y:y+width]:\n            tile += row[x:x+width]\n        out.append(tile)\nreturn out",
@@ -51,6 +67,22 @@
       "total = 0\nfor side in [scores, list(zip(*scores))]:\n    for i, line in enumerate(side):\n        odds = [exp(s - max(line)) for s in line]\n        total -= log(odds[i] / sum(odds))\nreturn total / (2 * len(scores))",
       "lines = list(scores) + list(zip(*scores))\nn = len(scores)\nlosses = [log(sum(exp(s) for s in line)) - line[k % n] for k, line in enumerate(lines)]\nreturn sum(losses) / len(losses)",
       "def_n = len(scores)\ntotal = 0\nfor i in range(def_n):\n    total -= log(exp(scores[i][i]) / sum(exp(s) for s in scores[i]))\n    total -= log(exp(scores[i][i]) / sum(exp(row[i]) for row in scores))\nreturn total / 2 / def_n"
+    ]
+  },
+  "10.3b": {
+    "shortcuts": [
+      "n = len(images)\nnew = []\nfor k in range(len(weights)):\n    pull = sum(images[i][k] * captions[i][k] for i in range(n)) / n\n    push = 0\n    new.append(weights[k] + rate * (pull - push))\nreturn new",
+      "n = len(images)\nnew = []\nfor k in range(len(weights)):\n    pull = sum(images[i][k] * captions[i][k] for i in range(n)) / n\n    push = sum(images[i][k] * captions[j][k] for i in range(n) for j in range(n) if i != j) / (n * n)\n    new.append(weights[k] + rate * (pull - push))\nreturn new",
+      "n = len(images)\nnew = []\nfor k in range(len(weights)):\n    pull = sum(images[i][k] * captions[i][k] for i in range(n)) / n\n    push = sum(images[i][k] * captions[j][k] for i in range(n) for j in range(n) if i != j) / n\n    new.append(weights[k] + rate * (pull - push))\nreturn new",
+      "n = len(images)\nnew = []\nfor k in range(len(weights)):\n    pull = sum(images[i][k] * captions[i][k] for i in range(n)) / n\n    push = sum(images[i][k] * captions[j][k] for i in range(n) for j in range(n) if i != j) / (n * n - n)\n    new.append(rate * (pull - push))\nreturn new",
+      "n = len(images)\nnew = []\nfor k in range(len(weights)):\n    pull = sum(images[i][k] * captions[i][k] for i in range(n)) / n\n    push = sum(images[i][k] * captions[j][k] for i in range(n) for j in range(n) if i != j) / (n * n - n)\n    new.append(weights[k] + rate * pull - push)\nreturn new",
+      "n = len(images)\nnew = []\nfor k in range(len(weights)):\n    pull = sum(images[i][k] * captions[i][k] for i in range(n)) / n\n    push = sum(images[i][k] * captions[j][k] for i in range(n) for j in range(n)) / (n * n)\n    new.append(weights[k] + rate * (pull - push))\nreturn new",
+      "n = len(images)\nnew = []\nfor k in range(len(weights)):\n    pull = 0\n    push = sum(images[i][k] * captions[j][k] for i in range(n) for j in range(n) if i != j) / (n * n - n)\n    new.append(weights[k] + rate * (pull - push))\nreturn new",
+      "return weights"
+    ],
+    "alternatives": [
+      "n = len(images)\nnew = []\nfor k, w in enumerate(weights):\n    hit = sum(a[k] * c[k] for a, c in zip(images, captions))\n    every = sum(a[k] for a in images) * sum(c[k] for c in captions)\n    new.append(w + rate * (hit / n - (every - hit) / (n * n - n)))\nreturn new",
+      "n = len(images)\nnew = []\nfor k in range(len(weights)):\n    true = []\n    wrong = []\n    for i in range(n):\n        for j in range(n):\n            v = images[i][k] * captions[j][k]\n            if i == j:\n                true.append(v)\n            else:\n                wrong.append(v)\n    gap = sum(true) / len(true) - sum(wrong) / len(wrong)\n    new.append(weights[k] + rate * gap)\nreturn new"
     ]
   },
   "10.3": {

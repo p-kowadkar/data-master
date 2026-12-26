@@ -25,7 +25,8 @@ export function show(value: unknown, limit = 24, item = 10): string {
     : typeof value === 'boolean' ? (value ? 'True' : 'False')
       // Python sends nan and inf across as words. They are numbers, so they go without quotes.
       : typeof value === 'string' ? (/^(nan|-?inf)$/.test(value) ? value : '“' + value + '”')
-        : Array.isArray(value) ? '[' + value.map(entry => show(entry, item, item)).join(', ') + ']' : JSON.stringify(value);
+        : Array.isArray(value) ? '[' + value.map(entry => show(entry, item, item)).join(', ') + ']'
+          : '{' + Object.entries(value).map(([key, entry]) => '“' + key + '”: ' + show(entry, item, item)).join(', ') + '}';
   return text.length > limit ? text.slice(0, limit - 1) + '…' : text;
 }
 export const tone = (check?: WorkshopCheck): Tone => !check ? 'cool' : check.ok ? 'good' : 'bad';

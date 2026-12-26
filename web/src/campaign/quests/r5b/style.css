@@ -7,8 +7,8 @@
 .r5b-lines g.tone-warm circle { r: 1.5px; }
 
 /* Three Printing Houses: a beam that rests level only on the mean over every example. */
-.r5b-scale, .r5b-dam, .r5b-tide, .r5b-crumbs { display: block; width: 100%; margin: 0 auto; }
-.r5b-scale text, .r5b-dam text, .r5b-tide text, .r5b-crumbs text { fill: #bbcce5; font: 700 5px 'Nunito Sans Variable', sans-serif; text-anchor: middle; }
+.r5b-scale, .r5b-dam, .r5b-tide { display: block; width: 100%; margin: 0 auto; }
+.r5b-scale text, .r5b-dam text, .r5b-tide text { fill: #bbcce5; font: 700 5px 'Nunito Sans Variable', sans-serif; text-anchor: middle; }
 .r5b-night { fill: #0d1433; stroke: #38446e; stroke-width: 1; }
 .r5b-beam { stroke: #dfe6ff; stroke-width: 2.2; stroke-linecap: round; }
 .r5b-ground { stroke: #7782ac; stroke-width: .8; }
@@ -30,28 +30,18 @@
 .r5b-dam .r5b-title { fill: #fff; font-weight: 900; font-size: 5.6px; }
 .r5b-dam .r5b-value { fill: #fff3c8; font-size: 4.6px; paint-order: stroke; stroke: #0d1433; stroke-width: 1.6px; }
 .r5b-dam .r5b-limit { fill: #ffcb6b; }
-.r5b-layers .kit-matrix th, .r5b-layers .kit-matrix td span { white-space: nowrap; }
-.r5b-layers .kit-matrix td { padding: 2px; }
+.r5b-layers .kit-matrix th, .r5b-layers .kit-matrix td span,
+.r5b-entries .kit-matrix th, .r5b-entries .kit-matrix td span { white-space: nowrap; overflow-wrap: normal; }
+.r5b-layers .kit-matrix td, .r5b-entries .kit-matrix td { padding: 2px; }
 .r5b-layers .kit-matrix td span { font-size: .72em; }
 
-/* The Ink Flood, second phase: the run step by step, and the page the press winds back to. */
+/* The Ink Flood, second phase: every attempt, and the step each one left saved. */
 .r5b-column { fill: #8fb0ff; }
 .r5b-column.over { fill: #b98cf0; }
 .r5b-blot { fill: #2a1650; stroke: #b98cf0; stroke-width: .8; stroke-dasharray: 2 1.2; }
-.r5b-flood { fill: #6b3fb0; opacity: .34; }
-.r5b-start { fill: none; stroke: #7782ac; stroke-width: .8; stroke-dasharray: 2 1.4; }
-.r5b-back { fill: var(--tone); stroke: #0b1026; stroke-width: .5; }
-.r5b-wanted { fill: none; stroke: #fff3c8; stroke-width: 1; }
+.r5b-unrun { opacity: .35; }
 .r5b-tide .r5b-value { fill: #fff; font-weight: 900; paint-order: stroke; stroke: #0d1433; stroke-width: 1.4px; }
+.r5b-tide .r5b-after { fill: #6af1d6; font-weight: 900; font-size: 6px; }
+.r5b-tide .r5b-after.back { fill: #dcc2ff; }
 .r5b-tide .r5b-name { text-anchor: start; }
 .r5b-tide .r5b-limit { fill: #ffcb6b; text-anchor: end; }
-.r5b-tide .r5b-read { fill: var(--tone); font-weight: 900; }
-
-/* The Blind Examiner: the same surprise cut into ever finer pieces. */
-.r5b-word { fill: #17214a; stroke: #6af1d6; stroke-width: .9; }
-.r5b-piece { fill: #4a5b9c; stroke: #0d1433; stroke-width: .5; }
-.r5b-piece.odd { fill: #33427a; }
-.r5b-crumbs text { fill: #fff; }
-.r5b-crumbs .r5b-small { fill: #bbcce5; text-anchor: start; font-size: 4.6px; }
-.r5b-crumbs .r5b-score { fill: var(--tone); text-anchor: start; font-weight: 900; font-size: 6px; }
-.r5b-crumbs .r5b-inside { font-size: 4.2px; }

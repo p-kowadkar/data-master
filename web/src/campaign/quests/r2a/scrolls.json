@@ -28,29 +28,30 @@
   },
   "2.2": {
     "scene": "bell-inn",
-    "prompt": "Three apprentices get labels, tracks to group, or rewards. The fourth has only a chime record, so she makes her own drill. Return [puzzle, answers]. puzzle is notes with \"?\" at every position listed in hidden. answers are the real notes from those positions, in hidden’s order. hidden may be empty.",
-    "nudge": "Cast it as it is and compare the answer key with the record above it.",
-    "parameters": ["notes", "hidden"],
-    "starter": "def solve(notes, hidden):\n    puzzle = notes\n    for i in hidden:\n        puzzle[i] = \"?\"\n    answers = []\n    for i in hidden:\n        answers.append(notes[i])\n    return [puzzle, answers]",
-    "answer": "def solve(notes, hidden):\n    puzzle = notes.copy()\n    for i in hidden:\n        puzzle[i] = \"?\"\n    answers = []\n    for i in hidden:\n        answers.append(notes[i])\n    return [puzzle, answers]",
+    "prompt": "The fourth apprentice makes her own drill. She hides the notes at the positions in hidden, and guesses[j] is her guess for the note at hidden[j]. Any guess but that note, even \"?\", is a miss. Return [puzzle, answers, loss]. puzzle is notes with \"?\" at each hidden position. answers are the notes she hid, in hidden’s order. loss is misses divided by the number hidden, or 0 if none are.",
+    "nudge": "Cast it as it is and compare the answer key, and her loss, with the record above them.",
+    "parameters": ["notes", "hidden", "guesses"],
+    "starter": "def solve(notes, hidden,\n          guesses):\n    puzzle = notes\n    for i in hidden:\n        puzzle[i] = \"?\"\n    answers = []\n    for i in hidden:\n        answers.append(notes[i])\n    wrong = 0\n    for j in range(len(guesses)):\n        guess = guesses[j]\n        if guess != notes[j]:\n            wrong += 1\n    total = max(1, len(hidden))\n    loss = wrong / total\n    return [puzzle, answers, loss]",
+    "answer": "def solve(notes, hidden,\n          guesses):\n    puzzle = notes.copy()\n    for i in hidden:\n        puzzle[i] = \"?\"\n    answers = []\n    for i in hidden:\n        answers.append(notes[i])\n    wrong = 0\n    for j in range(len(guesses)):\n        guess = guesses[j]\n        if guess != answers[j]:\n            wrong += 1\n    total = max(1, len(hidden))\n    loss = wrong / total\n    return [puzzle, answers, loss]",
     "hints": [
-      "The puzzle looks right, but the answer key is all question marks. Think about what puzzle = notes really makes.",
-      "puzzle = notes is a second name for the same list, so hiding a note erases it. Write puzzle = notes.copy()."
+      "The answer key comes out as question marks, and her guesses are checked against the wrong notes. Look at what puzzle = notes really makes, then at which note each guess was for.",
+      "Write puzzle = notes.copy(). Then compare guesses[j] with answers[j], the note that guess was made for."
     ],
     "known": [
-      [[["E", "G", "C", "F"], [1, 3]], [["E", "?", "C", "?"], ["G", "F"]]],
-      [[["A", "B", "D"], []], [["A", "B", "D"], []]],
-      [[["D", "C", "A", "E", "B"], [4, 0]], [["?", "C", "A", "E", "?"], ["B", "D"]]]
+      [[["E", "G", "C", "F"], [1, 3], ["G", "A"]], [["E", "?", "C", "?"], ["G", "F"], 0.5]],
+      [[["A", "B", "D"], [], []], [["A", "B", "D"], [], 0]],
+      [[["D", "C", "A", "E", "B"], [4, 0], ["?", "?"]], [["?", "C", "A", "E", "?"], ["B", "D"], 1.0]]
     ],
     "cases": [
-      [[["C"], [0]], [["?"], ["C"]]],
-      [[["G", "A", "G", "A"], [2]], [["G", "A", "?", "A"], ["G"]]],
-      [[["F", "E", "D", "C", "B"], [3, 1, 2]], [["F", "?", "?", "?", "B"], ["C", "E", "D"]]],
-      [[["C", "C", "D"], [1]], [["C", "?", "D"], ["C"]]],
-      [[["A", "E", "C", "G", "D", "F"], [5, 2]], [["A", "E", "?", "G", "D", "?"], ["F", "C"]]]
+      [[["C"], [0], ["C"]], [["?"], ["C"], 0.0]],
+      [[["G", "A", "G", "A"], [2], ["G"]], [["G", "A", "?", "A"], ["G"], 0.0]],
+      [[["F", "E", "D", "C", "B"], [3, 1, 2], ["C", "E", "A"]], [["F", "?", "?", "?", "B"], ["C", "E", "D"], 0.3333333333333333]],
+      [[["C", "C", "D"], [1], ["D"]], [["C", "?", "D"], ["C"], 1.0]],
+      [[["A", "E", "C", "G", "D", "F"], [5, 2], ["C", "F"]], [["A", "E", "?", "G", "D", "?"], ["F", "C"], 1.0]],
+      [[["B", "A", "B", "C"], [2, 3], ["B", "B"]], [["B", "A", "?", "?"], ["B", "C"], 0.5]]
     ],
     "skill": "Self-supervised targets",
-    "insight": "Self-supervised learning cuts its targets out of raw data, which lets language models train on huge amounts of text without human labels. The targets must survive the hiding: in tensor code, a missing clone() can turn the answer key into mask tokens, and the model is then rewarded for predicting the mask.",
+    "insight": "Self-supervised learning cuts its targets out of raw data and then trains on them with an ordinary supervised loss, here the share of wrong guesses. So language models can train on huge amounts of text without human labels. The targets must survive the hiding: in tensor code, a missing clone() can turn the answer key into mask tokens, and the model is then rewarded for predicting the mask.",
     "victory": "The last of the Four Apprentices needs no teacher now. She hides a note, guesses it, and checks herself against a key she made from the record."
   },
   "2.3": {
@@ -80,7 +81,35 @@
     "insight": "Bias and variance call for different cures: averaging many trees grown on resamples mainly lowers variance and does little for bias, which is the core of bagging and random forests. Life is messier than this farm: you rarely know the true depth, and noisy readings add an error no model removes.",
     "victory": "The Shape of Snow comes clear: leaning and shivering are two different troubles. Nia measures each on its own and prunes the tree that chased every flake."
   },
+  "2.4a": {
+    "scene": "bell-road",
+    "prompt": "The witch trims weights two ways, each with one Adam step: take rate × gradient / size off a weight. sizes[i] is how big weight i’s gradients have been running, the same for both ways. l2: add a pull toward zero, lam × w, to the gradient, then take Adam’s step. decay (AdamW): first take rate × lam × w off w, then take Adam’s step on the gradient alone. Return [l2, decay], the new weights each way.",
+    "nudge": "Cast it as it is and compare how far each way moves a weight with a big number in sizes.",
+    "parameters": ["weights", "grads", "sizes", "rate", "lam"],
+    "starter": "def solve(weights, grads, sizes,\n          rate, lam):\n    l2 = []\n    decay = []\n    rows = zip(\n        weights, grads, sizes)\n    for w, g, s in rows:\n        both = g + lam * w\n        new = w - rate * both\n        l2.append(new)\n        decay.append(new)\n    return [l2, decay]",
+    "answer": "def solve(weights, grads, sizes,\n          rate, lam):\n    l2 = []\n    decay = []\n    rows = zip(\n        weights, grads, sizes)\n    for w, g, s in rows:\n        both = g + lam * w\n        step = rate * both / s\n        l2.append(w - step)\n        kept = w - rate * lam * w\n        step = rate * g / s\n        decay.append(kept - step)\n    return [l2, decay]",
+    "hints": [
+      "In the first hedge both gradients are zero, yet the two ways disagree on weight 1, whose entry in sizes is 4: Adam divides the l2 pull by 4 but never touches the decay. Your spell never reads sizes.",
+      "l2 divides the gradient and the pull together: w - rate * (g + lam * w) / s. decay divides only the gradient: w - rate * lam * w - rate * g / s."
+    ],
+    "known": [
+      [[[8, 8], [0, 0], [1, 4], 0.5, 0.5], [[6.0, 7.5], [6.0, 6.0]]],
+      [[[4, -4], [2, -2], [1, 1], 0.5, 0.5], [[2.0, -2.0], [2.0, -2.0]]],
+      [[[2, 10], [4, 4], [2, 8], 0.5, 0.2], [[0.8999999999999999, 9.625], [0.8, 8.75]]]
+    ],
+    "cases": [
+      [[[3], [1], [1], 0.1, 0], [[2.9], [2.9]]],
+      [[[-6, 6, 0], [1, -1, 3], [2, 4, 10], 1, 0.5], [[-5.0, 5.5, -0.3], [-3.5, 3.25, -0.3]]],
+      [[[2], [0], [0.5], 0.5, 0.5], [[1.0], [1.5]]],
+      [[[10, 10, 10], [0, 0, 0], [1, 5, 10], 0.1, 1], [[9.0, 9.8, 9.9], [9.0, 9.0, 9.0]]],
+      [[[100, -1], [-20, 8], [10, 4], 0.5, 0.1], [[100.5, -1.9875], [96.0, -1.95]]]
+    ],
+    "skill": "L2 penalty versus weight decay",
+    "insight": "Under plain SGD an L2 penalty and weight decay are the same update. Under Adam the penalty passes through the divisor, so a weight with a large sqrt(v) is regularized less, while AdamW shrinks every weight by the same share, which is why it became standard for training transformers. Real Adam also averages past gradients, and an L2 penalty gets into those averages too.",
+    "victory": "The witch lowers her shears: now every weight pays the same share, however loud its history. Still the oracle keeps training, round after round."
+  },
   "2.4": {
+    "first": "2.4a",
     "scene": "bell-road",
     "prompt": "The oracle trains round by round, and losses holds each round’s validation loss, counting from round 0. Save a copy of the weights when a round strictly beats every earlier one. Stop once patience rounds in a row fail to. Later rounds never run. Return the number of the round whose copy you hold.",
     "nudge": "Cast it as it is and see which round’s weights end up in the witch’s jar.",

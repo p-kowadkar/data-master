@@ -1,28 +1,37 @@
 {
   "7.5": {
     "scene": "coast",
-    "prompt": "Letters queue at dawn, and letter i needs lengths[i] tokens. The table has slots places. At every decode step, first fill each free place from the front of the queue. Then every seated letter gets one token, and finished letters leave. Until all are done, return the letter numbers seated at each step, smallest first.",
-    "nudge": "Cast it as it is and watch for places that stay empty while letters are still waiting.",
+    "prompt": "Letter i arrives at step arrive[i], counting from 0. Once seated, it gets one token a step, and stays until it has need[i]. Each step, first seat more letters, in order. Stop if the next has not arrived, all slots are taken, or the full needs of all seated, not what is left, would pass room, the cache limit. Return who sits at each step, [] for nobody, until all have left. No need is above room.",
+    "nudge": "Cast it as it is and read the timetable step by step. Is anyone seated who should still be waiting?",
     "parameters": [
-      "lengths",
-      "slots"
+      "arrive",
+      "need",
+      "slots",
+      "room"
     ],
-    "starter": "def solve(lengths, slots):\n    left = lengths.copy()\n    todo = list(range(len(left)))\n    batch = []\n    steps = []\n    while todo or batch:\n        if not batch:\n            batch = todo[:slots]\n            todo = todo[slots:]\n        steps.append(batch[:])\n        for i in batch:\n            left[i] -= 1\n        batch = [i for i in batch\n                 if left[i] > 0]\n    return steps",
-    "answer": "def solve(lengths, slots):\n    left = lengths.copy()\n    todo = list(range(len(left)))\n    batch = []\n    steps = []\n    while todo or batch:\n        free = slots - len(batch)\n        batch += todo[:free]\n        todo = todo[free:]\n        steps.append(batch[:])\n        for i in batch:\n            left[i] -= 1\n        batch = [i for i in batch\n                 if left[i] > 0]\n    return steps",
+    "starter": "def solve(arrive, need,\n          slots, room):\n    left = need.copy()\n    todo = list(range(len(left)))\n    batch = []\n    steps = []\n    while todo or batch:\n        if not batch:\n            batch = todo[:slots]\n            todo = todo[slots:]\n        steps.append(batch[:])\n        for i in batch:\n            left[i] -= 1\n        batch = [i for i in batch\n                 if left[i] > 0]\n    return steps",
+    "answer": "def solve(arrive, need,\n          slots, room):\n    left = need.copy()\n    todo = list(range(len(left)))\n    batch = []\n    steps = []\n    while todo or batch:\n        now = len(steps)\n        free = slots - len(batch)\n        for i in todo[:free]:\n            used = need[i]\n            for k in batch:\n                used += need[k]\n            if used > room:\n                break\n            if arrive[i] > now:\n                break\n            todo.pop(0)\n            batch.append(i)\n        steps.append(batch[:])\n        for i in batch:\n            left[i] -= 1\n        batch = [i for i in batch\n                 if left[i] > 0]\n    return steps",
     "hints": [
-      "A short letter finishes and its place stays empty. Look at the only moment your spell lets anyone sit down.",
-      "Drop if not batch. On every step, set free = slots - len(batch), add todo[:free] to batch, and cut those from todo."
+      "Three slips. A place stays empty until the whole batch ends, letters sit before they arrive, and nobody counts the cache.",
+      "Drop the if, so letters can join at every step. Look at i in todo[:slots - len(batch)]. Break if arrive[i] > len(steps), or if need[i] plus the needs of the batch is over room. Else move i from todo to batch."
     ],
     "known": [
       [
         [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
           [
             5,
             1,
             1,
             1
           ],
-          2
+          2,
+          10
         ],
         [
           [
@@ -48,53 +57,63 @@
       [
         [
           [
-            2,
-            2,
-            2,
-            2
+            0,
+            3
           ],
-          2
+          [
+            2,
+            1
+          ],
+          2,
+          9
         ],
         [
           [
-            0,
+            0
+          ],
+          [
+            0
+          ],
+          [],
+          [
             1
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            2,
-            3
-          ],
-          [
-            2,
-            3
           ]
         ]
       ],
       [
         [
           [
-            1,
+            0,
+            0,
+            2
+          ],
+          [
+            3,
             4,
-            2
+            1
           ],
-          2
+          3,
+          6
         ],
         [
           [
-            0,
+            0
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
             1
           ],
           [
-            1,
-            2
-          ],
-          [
-            1,
-            2
+            1
           ],
           [
             1
@@ -106,46 +125,65 @@
       [
         [
           [],
-          3
+          [],
+          3,
+          5
         ],
         []
       ],
       [
         [
           [
+            0,
+            0
+          ],
+          [
             3,
             1
           ],
+          2,
+          10
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            2
+          ],
+          1,
           4
         ],
         [
           [
-            0,
-            1
-          ],
-          [
             0
           ],
-          [
-            0
-          ]
-        ]
-      ],
-      [
-        [
-          [
-            1,
-            1,
-            1
-          ],
-          1
-        ],
-        [
           [
             0
           ],
           [
             1
+          ],
+          [
+            2
           ],
           [
             2
@@ -155,52 +193,23 @@
       [
         [
           [
-            2,
-            6,
-            1,
-            3,
-            1
-          ],
-          3
-        ],
-        [
-          [
+            0,
             0,
             1,
-            2
-          ],
-          [
-            0,
             1,
-            3
-          ],
-          [
             1,
-            3,
             4
           ],
-          [
-            1,
-            3
-          ],
-          [
-            1
-          ],
-          [
-            1
-          ]
-        ]
-      ],
-      [
-        [
           [
             4,
+            2,
+            3,
             1,
             2,
-            1,
-            1
+            2
           ],
-          2
+          3,
+          8
         ],
         [
           [
@@ -209,25 +218,122 @@
           ],
           [
             0,
-            2
+            1
           ],
           [
             0,
-            2
-          ],
-          [
-            0,
+            2,
             3
           ],
           [
-            4
+            0,
+            2
+          ],
+          [
+            2,
+            4,
+            5
+          ],
+          [
+            4,
+            5
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            2,
+            2,
+            2,
+            7
+          ],
+          [
+            1,
+            3,
+            2,
+            1
+          ],
+          2,
+          5
+        ],
+        [
+          [],
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [],
+          [],
+          [
+            3
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            4,
+            6,
+            1
+          ],
+          3,
+          6
+        ],
+        [
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            2
           ]
         ]
       ]
     ],
     "skill": "Continuous batching",
-    "insight": "Continuous batching refills a free place at the next step instead of waiting for the longest reply, and servers such as vLLM and SGLang use it. Real schedulers also have to watch cache memory and fit in prompt processing, and some set a request aside when memory runs short.",
-    "victory": "Short notices slip out between the long letters, and not one waits for a whole batch to end. The Queue at Dawn is gone before the sun clears the harbor."
+    "insight": "Continuous batching refills a free place at the next step instead of waiting for the longest reply, and new requests join as they arrive. Cache memory limits how many fit as surely as places do. Taking them in order means a long letter cannot be passed over for ever. Servers such as vLLM hand cache out in pages as replies grow, so they reserve less than this table does.",
+    "victory": "Short notices slip out between the long letters as soon as they arrive, and the cache never overflows. The Queue at Dawn is gone before the sun clears the harbor."
   },
   "7.6": {
     "scene": "bell-inn",
@@ -399,178 +505,331 @@
   },
   "7.7": {
     "scene": "village",
-    "prompt": "The herald’s words arrive as pieces, and the stop string may be split across them or buried inside one. Read at most cap pieces. Return the joined text up to, not including, the first stop. If no whole stop appears within the cap, return all the text read, spaces and any half stop included.",
-    "nudge": "Cast it as it is and watch the message where END arrives in two halves.",
+    "prompt": "steps[i] scores the pieces the herald can say at step i. Add bias.get(piece, 0) to each score. Take penalty off any piece he has said before, only once even if he said it twice. He then says the top piece, never a tie. He stops when his text holds the whole stop, or steps run out. A stop may be split across pieces or buried in one. Return his text before the first stop, or all of it if none came.",
+    "nudge": "Cast it as it is and read, step by step, what the herald picks and where he stops.",
     "parameters": [
-      "pieces",
-      "stop",
-      "cap"
+      "steps",
+      "bias",
+      "penalty",
+      "stop"
     ],
-    "starter": "def solve(pieces, stop, cap):\n    text = \"\"\n    for piece in pieces[:cap]:\n        if piece == stop:\n            break\n        text += piece\n    return text",
-    "answer": "def solve(pieces, stop, cap):\n    text = \"\"\n    for piece in pieces[:cap]:\n        text += piece\n        if stop in text:\n            break\n    return text.split(stop)[0]",
+    "starter": "def solve(steps, bias, penalty,\n          stop):\n    text = \"\"\n    for scores in steps:\n        adj = {p: z - penalty\n               for p, z\n               in scores.items()}\n        piece = max(adj,\n                    key=adj.get)\n        if stop in piece:\n            at = piece.index(stop)\n            text += piece[:at]\n            break\n        text += piece\n    return text",
+    "answer": "def solve(steps, bias, penalty,\n          stop):\n    text = \"\"\n    said = []\n    for scores in steps:\n        adj = {\n            p: z + bias.get(p, 0)\n            - penalty*(p in said)\n            for p, z\n            in scores.items()}\n        piece = max(adj,\n                    key=adj.get)\n        said.append(piece)\n        text += piece\n        if stop in text:\n            at = text.index(stop)\n            return text[:at]\n    return text",
     "hints": [
-      "The herald talks on when END arrives as “E” and then “ND”. Look at what your spell compares with stop.",
-      "Add the piece to text first, break once stop in text, and return text.split(stop)[0]."
+      "Three slips. A penalty taken off every piece changes no winner. The bias is never read. And a stop cut into two pieces is never seen.",
+      "Keep a list, said. Score each piece z + bias.get(p, 0) - penalty * (p in said). Add the winner to text first, then look for stop in text, not in piece, and return text[:text.index(stop)]."
     ],
     "known": [
       [
         [
           [
-            "To ",
-            "Mill ",
-            "Lane.",
-            "E",
-            "ND",
-            " To ",
-            "Mill "
+            {
+              "To ": 5,
+              "At ": 1
+            },
+            {
+              "Mill ": 4,
+              "Gate ": 2
+            },
+            {
+              "Lane.": 3,
+              "Road.": 1
+            },
+            {
+              "E": 4,
+              "So": 2
+            },
+            {
+              "ND": 5,
+              "ough": 1
+            },
+            {
+              " To ": 3,
+              "!": 1
+            }
           ],
-          "END",
-          20
+          {},
+          0,
+          "END"
         ],
         "To Mill Lane."
       ],
       [
         [
           [
-            "To ",
-            "Mill ",
-            "Lane.",
-            "END",
-            " To ",
-            "Mill "
+            {
+              "la ": 9,
+              "tra ": 2
+            },
+            {
+              "la ": 9,
+              "sea ": 1
+            },
+            {
+              "la ": 9,
+              "sea ": 6
+            },
+            {
+              "END": 1,
+              "la ": 2
+            }
           ],
-          "END",
-          20
+          {},
+          2,
+          "END"
         ],
-        "To Mill Lane."
+        "la la la "
       ],
       [
         [
           [
-            "Ferry ",
-            "at ",
-            "six.",
-            "END To",
-            " all"
+            {
+              "Er ": 9,
+              "Gate ": 5,
+              "Go ": 2
+            },
+            {
+              "Gate ": 5,
+              "north.": 4
+            },
+            {
+              "END": 3,
+              "Gate ": 2
+            }
           ],
-          "END",
-          10
+          {
+            "Er ": -100
+          },
+          2,
+          "END"
         ],
-        "Ferry at six."
+        "Gate north."
       ]
     ],
     "cases": [
       [
         [
           [
-            "Gate ",
-            "4",
-            "E",
-            "N",
-            "D",
-            " Gate"
+            {
+              "Ho ": 5,
+              "Hey ": 1
+            },
+            {
+              "there ": 4,
+              "now ": 2
+            },
+            {
+              "Ho ": 5,
+              "friend.": 4
+            },
+            {
+              "END": 3,
+              "Ho ": 2
+            }
           ],
-          "END",
-          9
+          {},
+          2,
+          "END"
         ],
-        "Gate 4"
+        "Ho there friend."
       ],
       [
         [
           [
-            "Gate ",
-            "4",
-            "E",
-            "N",
-            "D"
+            {
+              "Run.": 5,
+              "Walk.": 2
+            },
+            {
+              " Run.": 6,
+              "END": 3
+            },
+            {
+              " Run.": 7,
+              "END": 1
+            }
           ],
-          "END",
-          4
+          {
+            "END": 4
+          },
+          0,
+          "END"
         ],
-        "Gate 4EN"
+        "Run."
       ],
       [
         [
           [
-            "END",
-            "Pier ",
-            "9"
+            {
+              "Dock ": 6,
+              "Quay ": 1
+            },
+            {
+              "Dock ": 7,
+              "Row.": 3
+            },
+            {
+              "Row.": 5,
+              "Dock ": 4
+            },
+            {
+              "END": 4,
+              "Dock ": 3
+            }
           ],
-          "END",
-          5
+          {},
+          2,
+          "END"
+        ],
+        "Dock Dock Row."
+      ],
+      [
+        [
+          [
+            {
+              "Ferry ": 3,
+              "Boat ": 1
+            },
+            {
+              "at ": 2,
+              "by ": 1
+            },
+            {
+              "six.": 5,
+              "ten.": 2
+            },
+            {
+              "END": 4,
+              " and": 1
+            },
+            {
+              " Go": 2,
+              "!": 1
+            }
+          ],
+          {},
+          0,
+          "END"
+        ],
+        "Ferry at six."
+      ],
+      [
+        [
+          [
+            {
+              "Ring ": 2,
+              "Hit ": 1
+            },
+            {
+              "the ": 2,
+              "a ": 1
+            },
+            {
+              "bell": 2,
+              "drum": 1
+            },
+            {
+              " at": 2,
+              " by": 1
+            }
+          ],
+          {},
+          1,
+          "END"
+        ],
+        "Ring the bell at"
+      ],
+      [
+        [
+          [
+            {
+              "Line one.": 3,
+              "Hm": 1
+            },
+            {
+              "\n": 5,
+              " More": 1
+            },
+            {
+              "\n": 4,
+              " Two": 2
+            },
+            {
+              "Extra": 3,
+              "!": 1
+            }
+          ],
+          {},
+          0,
+          "\n\n"
+        ],
+        "Line one."
+      ],
+      [
+        [
+          [
+            {
+              "Meet at noon.END more": 3,
+              "Meet": 1
+            },
+            {
+              " x": 2,
+              " y": 1
+            }
+          ],
+          {},
+          0,
+          "END"
+        ],
+        "Meet at noon."
+      ],
+      [
+        [
+          [
+            {
+              "END": 3,
+              "Hi": 1
+            },
+            {
+              "x": 2,
+              "y": 1
+            }
+          ],
+          {},
+          0,
+          "END"
         ],
         ""
       ],
       [
         [
           [
-            "Wait ",
-            "at ",
-            "the ",
-            "END",
-            "!"
+            {
+              "Northgate ": 5,
+              "Mill ": 2
+            },
+            {
+              "by ": 2,
+              "at ": 1
+            },
+            {
+              "gate ": 4,
+              "door ": 3
+            },
+            {
+              "END": 3,
+              "!": 1
+            }
           ],
-          "END",
-          2
+          {},
+          2,
+          "END"
         ],
-        "Wait at "
-      ],
-      [
-        [
-          [
-            "Row ",
-            "out."
-          ],
-          "END",
-          10
-        ],
-        "Row out."
-      ],
-      [
-        [
-          [
-            "Go",
-            "STOP",
-            "Stay",
-            "STOP"
-          ],
-          "STOP",
-          8
-        ],
-        "Go"
-      ],
-      [
-        [
-          [
-            "Bring ",
-            "oil.",
-            "\n",
-            "\n",
-            "Bring "
-          ],
-          "\n\n",
-          9
-        ],
-        "Bring oil."
-      ],
-      [
-        [
-          [
-            "East ",
-            "gate at ",
-            "E",
-            "ight.",
-            " END",
-            " East"
-          ],
-          "END",
-          9
-        ],
-        "East gate at Eight. "
+        "Northgate by gate "
       ]
     ],
-    "skill": "Stop sequences",
-    "insight": "A stop string can be split across tokens, so checking one token at a time can miss it. Match on the decoded text, test stop strings with your model’s own tokenizer, and read why each reply ended, since a length cap can cut an address in half. Streaming code also has to hold back a possible half stop.",
+    "skill": "Stop sequences and logit bias",
+    "insight": "Logit bias adds to a token’s score before the pick, and -100 all but bans it. A presence penalty takes the same amount off any token already used, which breaks loops; set it too high and it also drops a word the address needs twice. A stop string can be split across tokens, so match on the decoded text, and read why each reply ended, since a length cap can cut an address in half.",
     "victory": "The herald gives the address once, every letter intact, and falls quiet. The Echoing Order stops echoing."
   },
   "7.8": {

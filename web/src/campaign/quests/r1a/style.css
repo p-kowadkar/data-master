@@ -1,20 +1,24 @@
-.r1a-walk text, .r1a-lake text, .r1a-siren text { fill: #bbcce5; font: 700 6.5px 'Nunito Sans Variable', sans-serif; }
-.r1a-walk .r1a-value, .r1a-siren .r1a-value { fill: #fff3c8; font-weight: 900; font-size: 7.5px; }
-.r1a-walk .r1a-value.right, .r1a-siren .r1a-value.right { fill: #6af1d6; }
-.r1a-walk .r1a-value.missed, .r1a-siren .r1a-value.missed { fill: #ffa591; }
-.r1a-walk .r1a-part { fill: #fff3c8; font-size: 6px; paint-order: stroke; stroke: #0b1026; stroke-width: 2; }
-.r1a-zero { fill: none; stroke: #7782ac; stroke-width: .6; stroke-dasharray: 2 2; }
-.r1a-link { fill: none; stroke: #59658f; stroke-width: .5; stroke-dasharray: 1 1.5; }
-.r1a-rule { stroke: #38446e; stroke-width: .7; }
-.r1a-up { fill: #ffcb6b; }
-.r1a-down { fill: #8fb0ff; }
-.r1a-push { stroke-width: 2.4; }
-.r1a-up .r1a-push { stroke: #ffcb6b; }
-.r1a-down .r1a-push { stroke: #8fb0ff; }
-.r1a-still { fill: #7782ac; }
-.r1a-true { fill: #fff3c8; }
+.r1a-lake text, .r1a-siren text { fill: #bbcce5; font: 700 6.5px 'Nunito Sans Variable', sans-serif; }
+.r1a-siren .r1a-value { fill: #fff3c8; font-weight: 900; font-size: 7.5px; }
+.r1a-siren .r1a-value.right { fill: #6af1d6; }
+.r1a-siren .r1a-value.missed { fill: #ffa591; }
 .r1a-flag { fill: #ffa591; stroke: #0b1026; stroke-width: .6; }
 .r1a-flag.right { fill: #6af1d6; }
+.r1a-gate { display: block; width: 100%; border: 1px solid #38446e; border-radius: 6px; background: #0b1230; }
+.r1a-gate text { font: 900 7px 'Nunito Sans Variable', sans-serif; paint-order: stroke; stroke: #0b1026; stroke-width: 2; }
+.r1a-axis { fill: none; stroke: #38446e; stroke-width: .7; }
+.r1a-line { fill: none; stroke-width: 1.1; stroke-dasharray: 4 2.5; }
+.r1a-line.aim { stroke: #ffcb6b; }
+.r1a-line.turned { stroke: #8fb0ff; stroke-dasharray: 1.5 2; stroke-width: 1.4; }
+.r1a-receiver.aim { fill: #ffcb6b; }
+.r1a-receiver.turned { fill: #8fb0ff; }
+.r1a-stem { stroke-width: 1.8; }
+.r1a-receiver.aim .r1a-stem { stroke: #ffcb6b; }
+.r1a-receiver.turned .r1a-stem { stroke: #8fb0ff; }
+.r1a-dock circle { fill: #dfe6ff; }
+.r1a-gate .r1a-dock text { fill: #101735; stroke: none; }
+.r1a-ring { fill: none; stroke: #6af1d6; stroke-width: 1.8; }
+.r1a-ring.missed { stroke: #ffa591; stroke-dasharray: 3.5 2.2; }
 .r1a-lake { border: 1px solid #38446e; border-radius: 6px; background: #0b1230; }
 .r1a-lake text { text-anchor: middle; paint-order: stroke; stroke: #0b1026; stroke-width: 2; }
 .r1a-water { fill: #8fb0ff; }

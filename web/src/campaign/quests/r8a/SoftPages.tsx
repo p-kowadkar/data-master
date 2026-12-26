@@ -35,8 +35,8 @@ function Pages(props: ReplayProps) {
   return <Scene {...props} label="Pages"
     keys="Dashed: the chances at temp 1. Solid: your chances. The cream line on each column is where it should reach."
     detail={fixture => { const page = read(fixture); return <>{signed(page.scores)}<br />temp {fmt(page.temp)}</>; }}
-    verdict={(fixture, result) => blank(result) || (result?.ok ? 'Softened right'
-      : list(result?.value).length !== read(fixture).wanted.length ? 'Wrong shape' : 'Wrong chances')}>
+    verdict={(fixture, result) => blank(result) || (result.ok ? 'Softened right'
+      : list(result.value).length !== read(fixture).wanted.length ? 'Wrong shape' : 'Wrong chances')}>
     <svg className="r8a-svg" viewBox="0 0 120 112" role="img" aria-label={label}>
       <rect className="r8a-bg" x=".5" y=".5" width="119" height="111" rx="4" />
       <text className="r8a-warm" x="5" y="9">temp {fmt(temp)}</text>

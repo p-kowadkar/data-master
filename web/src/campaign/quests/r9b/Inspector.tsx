@@ -1,16 +1,26 @@
-import { Frame, Matrix, Tokens, answer, say, tone, unusable } from '../../kit';
+import { Frame, Matrix, Tokens, answer, say, show, tone, unusable } from '../../kit';
 import type { Replay, ReplayProps } from '../../kit';
 import type { Fixture } from '../../../workshop/exercises';
 
 type Run = [string, string, number];
+type Ticket = [string, string, number];
+
+/** A ticket as the traveler said it, without the words the timetable uses. */
+const spoken = ([to, day, seat]: Ticket) => to + ', ' + day + ', seat ' + say(seat);
 
 function read([inputs, expected]: Fixture) {
-  const [to, day, seat] = inputs[0] as [string, string, number];
+  const said = inputs[0] as Ticket;
   const runs = inputs[1] as Run[];
+  const names = inputs[2] as Record<string, string>;
+  const word = (text: string) => Object.prototype.hasOwnProperty.call(names, text) ? names[text] : text;
+  const to = word(said[0]);
+  const day = word(said[1]);
+  const seat = said[2];
   const match = runs.find(run => run[0] === to && run[1] === day);
   return {
-    to, day, seat, runs, match,
-    wanted: expected === true,
+    said, to, day, seat, runs, match,
+    translated: to !== said[0] || day !== said[1],
+    wanted: expected as Ticket | null,
     stops: [...new Set([...runs.map(run => run[0]), to])],
     days: [...new Set([...runs.map(run => run[1]), day])],
     listed: runs.some(run => run[0] === to),
@@ -29,34 +39,36 @@ function truth(ticket: ReturnType<typeof read>) {
     + (listed && dated ? ', though ' + to + ' and ' + day + ' both appear in the timetable.' : '.');
 }
 
+/** The ticket a spell issued, or undefined when it did not send back a list. */
+const issued = (value: unknown) => Array.isArray(value) ? value : undefined;
+
 function Platform(props: ReplayProps) {
   const { cases, checks, selected } = props;
   const ticket = read(cases[selected]);
-  const { to, day, seat, match, real } = ticket;
+  const { said, to, day, seat, match, real, translated } = ticket;
   const check = checks?.[selected];
   const got = answer(check);
-  const boarded = got === true;
-  const stamp = boarded ? 'BOARD' : got === false ? 'REFUSED' : '?';
+  const boarded = issued(got) !== undefined;
+  const stamp = boarded ? 'BOARD' : got === null ? 'REFUSED' : '?';
   const ruling = !check ? 'Waiting for your spell.' : got === undefined ? 'Your inspector gave no ruling.'
-    : boarded ? 'Your inspector let the passenger board.'
-    : got === false ? 'Your inspector turned the passenger away.'
-      : 'Your inspector gave ' + check.actual?.slice(0, 40) + ' instead of a ruling.';
+    : boarded ? 'Your inspector issued the ticket ' + show(got, 60) + '.'
+    : got === null ? 'Your inspector turned the passenger away.'
+      : 'Your inspector gave ' + check.actual?.slice(0, 40) + ' instead of a ticket or None.';
   const seats = match ? Array.from({ length: Math.min(match[2], 10) }, (_, i) => i + 1) : [];
   // Seat 0 waits before the first carriage seat, and a seat past the end stands clear of the back.
   const past = match !== undefined && seat > match[2];
   const place = seat < 1 ? 3 : Math.max(17 + Math.min(seat - 1, 10) * 10, past ? seats.length * 10 + 22 : 0);
 
-  return <Frame {...props} label="Tickets" detail={([args]) => {
-    const [stop, date, number] = args[0] as [string, string, number];
-    return <>{stop}, {date}<br />seat {say(number)}</>;
-  }} keys="The table shows the seats on each train. The framed square is what the ticket asks for.">
-    <svg className="ticket-platform" viewBox="0 0 130 56" role="img"
-      aria-label={'Ticket to ' + to + ' on ' + day + ', seat ' + say(seat) + '. ' + truth(ticket) + ' ' + ruling}>
-      <text className="ticket-title" x="2" y="7">{to} · {day}</text>
-      <text className="ticket-title" x="2" y="15">seat {say(seat)}</text>
+  return <Frame {...props} label="Tickets" detail={([args]) => <>{spoken(args[0] as Ticket)}</>}
+    keys="The table shows the seats on each train, in the timetable’s words. The framed square is what the ticket asks for.">
+    <svg className="ticket-platform" viewBox="0 -8 130 64" role="img"
+      aria-label={'The traveler said ' + spoken(said) + '. ' + truth(ticket) + ' ' + ruling}>
+      <text className="ticket-title" x="2" y="-1">“{said[0]} · {said[1]}”</text>
+      <text className="ticket-title" x="2" y="7">seat {say(seat)}</text>
+      {translated && <text className="ticket-meaning" x="2" y="14.5">= {to} · {day}</text>}
       <g className={'ticket-stamp tone-' + (check ? tone(check) : 'dim')}>
-        <rect x="85" y="2" width="43" height="14" rx="2" />
-        <text x="106.5" y="11.8">{stamp}</text>
+        <rect x="85" y="-5" width="43" height="14" rx="2" />
+        <text x="106.5" y="4.8">{stamp}</text>
       </g>
       <path className="ticket-rail" d="M1 45H129" />
       <path className="ticket-sleepers" d="M2 47H129" />
@@ -73,12 +85,12 @@ function Platform(props: ReplayProps) {
         <rect x={place} y="29" width="8" height="9" rx="1.5" />
         <text x={place + 4} y="35.6">{say(seat).slice(0, 3)}</text>
       </g>}
-      {boarded && <g className={'ticket-passenger tone-' + (real ? 'good' : 'bad')}>
+      {boarded && <g className={'ticket-passenger tone-' + (check?.ok ? 'good' : 'bad')}>
         <circle cx={match ? place + 4 : 65} cy="19.5" r="2.6" />
         <path d={'M' + (match ? place + 4 : 65) + ' 22.5l4 6h-8z'} />
       </g>}
-      <text className="ticket-caption" x="65" y="54.5">{!check ? 'the platform' : boarded ? (real ? 'aboard' : 'stranded')
-        : got === false ? (real ? 'left behind with a good ticket' : 'turned away') : 'no ruling'}</text>
+      <text className="ticket-caption" x="65" y="54.5">{!check ? 'the platform' : boarded ? (check.ok ? 'aboard' : real ? 'wrong words on the ticket' : 'stranded')
+        : got === null ? (real ? 'left behind with a good ticket' : 'turned away') : 'no ruling'}</text>
     </svg>
     <Matrix label={'Timetable. ' + ticket.runs.map(run => run[0] + ' on ' + run[1] + ' has ' + run[2] + ' seats').join('; ') + '.'}
       rows={ticket.stops} cols={ticket.days}
@@ -109,10 +121,19 @@ export const inspector: Replay = {
   explain(index, cases, checks) {
     const ticket = read(cases[index]);
     const check = checks[index];
-    const problem = unusable(check, value => typeof value === 'boolean', 'True or False');
-    if (problem) return problem;
-    if (check.ok) return truth(ticket);
-    return truth(ticket) + (ticket.wanted ? ' Your spell turned a good ticket away.' : ' Your spell let the passenger board.');
+    const got = check.value;
+    if (got !== null) {
+      const problem = unusable(check, value => issued(value) !== undefined, 'a [station, day, seat] ticket or None');
+      if (problem) return problem;
+    }
+    const { said, to, day, wanted, translated } = ticket;
+    const meaning = translated ? 'The traveler’s words mean ' + to + ' on ' + day + '. ' : '';
+    if (check.ok) return meaning + truth(ticket);
+    if (got === null) return meaning + truth(ticket) + (wanted ? ' Your spell turned a good ticket away.' : '');
+    if (!wanted) return meaning + truth(ticket) + ' Your spell let the passenger board.';
+    const own = (got as unknown[]).some((part, i) => i < 2 && part === said[i] && part !== wanted[i]);
+    return meaning + truth(ticket) + (own ? ' Your ticket still uses the traveler’s words, so the porter cannot match it to a train.'
+      : ' Your spell issued ' + show(got, 60) + '.');
   },
   View: Platform,
 };

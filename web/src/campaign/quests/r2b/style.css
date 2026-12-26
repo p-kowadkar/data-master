@@ -15,6 +15,7 @@
 .r2b-held { fill: #3a2b55; stroke: #a58bd0; stroke-width: .6; stroke-dasharray: 2 1.5; }
 .r2b-page rect { fill: var(--tone); stroke: #0b1026; stroke-width: .7; }
 .r2b-almanac .r2b-page text { fill: var(--ink); font-size: 6.4px; font-weight: 900; }
+.r2b-almanac .r2b-page .r2b-small { font-size: 4.6px; }
 .r2b-page.tone-dim rect { fill: #0b1230; stroke: #59658f; stroke-dasharray: 2 1.5; }
 .r2b-almanac .r2b-page.tone-dim text { fill: #bbcce5; }
 .r2b-page.tone-bad.lost rect { fill: #0b1230; stroke: #ffa591; stroke-width: 1.4; }

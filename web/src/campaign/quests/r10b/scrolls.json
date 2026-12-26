@@ -1,5 +1,34 @@
 {
+  "10.4a": {
+    "scene": "archive",
+    "prompt": "Before the witness speaks, make it point. Each patch is [red, blue, crack], three amounts where 0 means none. Red shows a bird and blue shows sky. asked lists the columns a question is about, so [0, 2] asks for a cracked bird. A patch fits when every asked column is above 0. Return the number of the one patch that fits, counted from 0, \"ask\" if several fit, or \"decline\" if none does.",
+    "nudge": "Cast it as it is and see where it points when nothing in the painting fits.",
+    "parameters": ["patches", "asked"],
+    "starter": "def solve(patches, asked):\n    scores = []\n    for p in patches:\n        score = 0\n        for k in asked:\n            score += p[k]\n        scores.append(score)\n    top = max(scores)\n    return scores.index(top)",
+    "answer": "def solve(patches, asked):\n    found = []\n    for i in range(len(patches)):\n        p = patches[i]\n        if all(p[k] > 0\n               for k in asked):\n            found.append(i)\n    if len(found) == 1:\n        return found[0]\n    if found:\n        return \"ask\"\n    return \"decline\"",
+    "hints": ["Your witness always points somewhere, even at a bird that is not cracked. First collect every patch that truly fits, then count them.", "Keep a list of each i where all(p[k] > 0 for k in asked). One entry: return it. Several: return \"ask\". None: return \"decline\"."],
+    "known": [
+      [[[[1, 0, 0], [1, 0, 1], [0, 1, 0]], [0, 2]], 1],
+      [[[[1, 0, 0], [1, 0, 1], [0, 1, 0]], [0]], "ask"],
+      [[[[1, 0, 0], [0, 1, 0]], [2]], "decline"]
+    ],
+    "cases": [
+      [[[[1, 0, 0], [0, 1, 1]], [0, 2]], "decline"],
+      [[[[1, 0, 1], [1, 0, 1], [0, 1, 0]], [0, 2]], "ask"],
+      [[[[0, 1, 0], [1, 0, 0], [0, 1, 0]], [1]], "ask"],
+      [[[[0, 1, 0], [0, 1, 0], [1, 0, 1]], [0]], 2],
+      [[[[0, 1, 0], [0, 1, 0], [0, 1, 0], [1, 0, 0]], [0]], 3],
+      [[[[1, 0, 0], [0, 1, 0]], [0, 1]], "decline"],
+      [[[[0, 0, 0]], [0]], "decline"],
+      [[[[0, 0, 1], [1, 0, 1], [1, 0, 0]], [2]], "ask"],
+      [[[[0, 1, 0], [1, 0, 0], [0, 1, 1]], [1, 2]], 2]
+    ],
+    "skill": "Point, ask or decline",
+    "insight": "The language model meets a picture only as visual tokens made from its patches, so an answer about it should rest on patches that are really there. Name the patch, ask which is meant when two fit, and decline when none does. This puzzle reads clean labels. A real model reads soft features and replies in free text, so check what it claims against the picture.",
+    "victory": "The Painted Witness names one wing, asks about twins, and admits what was never painted. Now give it words to read."
+  },
   "10.4": {
+    "first": "10.4a",
     "scene": "archive",
     "prompt": "Two painted birds look alike, and only one wing is cracked. Turn the painting into tokens for the witness: every patch, even a blank or repeated one, becomes its own token, where token[j] is the sum of weights[j][k] × patch[k] over k. Return the patch tokens in patch order, followed by the question’s tokens.",
     "nudge": "Cast it as it is and count the tokens the witness reads against the patches in the painting.",

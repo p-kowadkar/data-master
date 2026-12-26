@@ -1,19 +1,30 @@
-import { Frame, answer, num, say, show, unusable } from '../../kit';
+import { Frame, answer, list, num, say, show, unusable } from '../../kit';
 import { printed } from '../../replay';
 import type { Fixture, Replay, ReplayProps, WorkshopCheck } from '../../kit';
 
 const has = (object: object, key: string) => Object.prototype.hasOwnProperty.call(object, key);
-const whole = (value: unknown) => typeof value === 'number' && Number.isInteger(value);
+/** A number short enough to sit under a word, however large a spell makes it. */
+const short = (x: number) => !Number.isFinite(x) ? '?' : Math.abs(x) >= 1e4 ? x.toExponential(0).replace(/-/g, '−') : say(x);
 const plural = (count: number, noun: string) => say(count) + ' ' + noun + (count === 1 ? '' : 's');
 
-// Phase one: how much of a caller's cache still holds.
+// Phase one: how much of a caller's cache still holds, and the values a fresh reading would make.
 
+type Stored = Record<string, [string[], number[]]>;
+type Weights = Record<string, number>;
 function readTape([args, wanted]: Fixture) {
-  const [caller, prefix, cache] = args as [string, string[], Record<string, string[]>];
-  const own = has(cache, caller) ? cache[caller] : undefined;
-  const others = Object.entries(cache).filter(([name]) => name !== caller);
-  return { caller, prefix, own, others, wanted: wanted as number };
+  const [caller, prefix, cache, weight] = args as [string, string[], Stored, Weights];
+  const [own, saved] = has(cache, caller) ? cache[caller] : [undefined, [] as number[]];
+  const others = Object.entries(cache).filter(([name]) => name !== caller).map(([name, [words]]) => [name, words] as const);
+  let total = 0;
+  const fresh = prefix.map(word => total += weight[word]);
+  return { caller, prefix, weight, own, saved, others, fresh, wanted: (wanted as [number, number[]])[0] };
 }
+/** The count and the values the spell sent. A set arrives as a list too, so the type name has to rule it out. */
+function sentReuse(check?: WorkshopCheck) {
+  const pair = check?.actual?.includes('A value of type') ? [] : list(answer(check));
+  return pair.length === 2 ? { got: num(pair[0]), made: Array.isArray(pair[1]) ? pair[1].map(num) : undefined } : { got: NaN };
+}
+const close = (a: number, b: number) => Math.abs(a - b) <= Math.max(1e-8, 1e-7 * Math.abs(b));
 function reuseStory({ caller, prefix, own, wanted }: ReturnType<typeof readTape>) {
   if (!own) return caller + ' has no cache yet, so nothing can be reused.';
   if (wanted < own.length && wanted < prefix.length) {
@@ -26,9 +37,9 @@ function reuseStory({ caller, prefix, own, wanted }: ReturnType<typeof readTape>
 function Tapes(props: ReplayProps) {
   const { cases, checks, selected } = props;
   const tape = readTape(cases[selected]);
-  const { caller, prefix, own, others, wanted } = tape;
+  const { caller, prefix, own, saved, others, fresh, wanted } = tape;
   const check = checks?.[selected];
-  const got = num(answer(check));
+  const { got, made } = sentReuse(check);
   const claim = Number.isInteger(got) && got >= 0 ? Math.min(got, prefix.length) : undefined;
   const longest = Math.max(prefix.length, own?.length ?? 0, ...others.map(([, words]) => words.length), 1);
   const slot = Math.min(22, 118 / longest);
@@ -39,36 +50,45 @@ function Tapes(props: ReplayProps) {
     <text x={x(i) + slot / 2} y={y + high / 2 + 2} textLength={text.length * 3.2 > slot - 3 ? slot - 3 : undefined}
       lengthAdjust="spacingAndGlyphs">{text}</text>
   </g>;
-  const label = (own ? 'Cached for ' + caller + ': ' + (own.join(' ') || 'nothing') + '. ' : caller + ' has no cache. ')
-    + 'New request: ' + prefix.join(' ') + '. ' + reuseStory(tape) + ' '
+  const under = (values: number[], y: number, tone = (_: number) => '') => values.map((value, i) =>
+    <text key={i} className={'r7a-value' + tone(i)} x={x(i) + slot / 2} y={y}>{short(value)}</text>);
+  const label = (own ? 'Cached for ' + caller + ': ' + (own.join(' ') || 'nothing') + ', with values ' + saved.map(say).join(', ') + '. ' : caller + ' has no cache. ')
+    + 'New request: ' + prefix.join(' ') + '. A fresh reading makes values ' + fresh.map(say).join(', ') + '. '
+    + reuseStory(tape) + ' '
     + others.map(([name, words]) => name + ' has a separate cache: ' + words.join(' ') + '.').join(' ')
-    + (!check ? ' Not cast yet.' : Number.isNaN(got) ? ' Your spell gave no count.' : ' Your spell reuses ' + say(got) + '.');
-  const height = 56 + others.length * 19;
+    + (!check ? ' Not cast yet.' : Number.isNaN(got) ? ' Your spell gave no count.' : ' Your spell reuses ' + say(got) + '.')
+    + (made ? ' Its values are ' + (made.map(short).join(', ') || 'none') + '.' : '');
+  const height = 85 + others.length * 19;
 
-  return <Frame {...props} label="Callers" keys="Teal words can be reused, blue ones need new work, coral ones you reused by mistake. The bracket is your count."
+  return <Frame {...props} label="Callers"
+    keys="Teal words can be reused, blue ones need new work, coral ones you reused by mistake. The numbers under a word are its value: needed, then yours."
     detail={([args]) => <>{String(args[0])} asks<br />{(args[1] as string[]).join(' ')}</>}>
     <svg className="r7a-tapes" viewBox={'0 0 130 ' + height} role="img" aria-label={label}>
       <text className="r7a-start" x="6" y="6">{own ? 'cached for ' + caller : caller + ': nothing cached'}</text>
       {own?.map((text, i) => box(text, i, 8.5, 'r7a-old'))}
+      {own && under(saved, 26)}
       {own && prefix.slice(0, own.length).map((text, i) => {
         const mid = x(i) + slot / 2;
         const same = own[i] === text;
         return same
-          ? <path key={i} className={'r7a-link' + (i < wanted ? '' : ' stale')} d={'M' + mid + ' 20.500V28'} />
-          : <path key={i} className="r7a-break" d={'M' + (mid - 2.2) + ' 22l4.400 4.400m0-4.400-4.400 4.400'} />;
+          ? <path key={i} className={'r7a-link' + (i < wanted ? '' : ' stale')} d={'M' + mid + ' 28V33'} />
+          : <path key={i} className="r7a-break" d={'M' + (mid - 2.2) + ' 28.500l4.400 4.400m0-4.400-4.400 4.400'} />;
       })}
-      {prefix.map((text, i) => box(text, i, 28,
+      {prefix.map((text, i) => box(text, i, 34,
         i < wanted ? 'r7a-keep' : claim !== undefined && i < claim ? 'r7a-stale' : 'r7a-redo'))}
-      {changed && <path className="r7a-bite" d={'M' + x(wanted) + ' 8l-2 4 4 4-4 4 4 4-4 4 4 4-4 4 2 4'} />}
+      {changed && <path className="r7a-bite" d={'M' + x(wanted) + ' 8l-2 5 4 5-4 5 4 5-4 5 4 5-4 5 2 5'} />}
       {claim !== undefined && <path className={check?.ok ? 'r7a-claim' : 'r7a-claim missed'}
-        d={claim ? 'M' + (x(0) + .6) + ' 41.500v3h' + Math.max(1, claim * slot - 1.2) + 'v-3' : 'M' + (x(0) + .6) + ' 41.500v5'} />}
-      <text className={'r7a-reply' + (check ? check.ok ? ' right' : ' missed' : '')} x="65" y="52.500">
-        {!check ? 'the new request is waiting' : Number.isNaN(got) ? 'no count came back'
+        d={claim ? 'M' + (x(0) + .6) + ' 47.500v3h' + Math.max(1, claim * slot - 1.2) + 'v-3' : 'M' + (x(0) + .6) + ' 47.500v5'} />}
+      {under(fresh, 57)}
+      {made && under(made.slice(0, longest), 66, i => i < fresh.length && close(made[i], fresh[i]) ? ' right' : ' missed')}
+      <text className={'r7a-reply' + (check ? check.ok ? ' right' : ' missed' : '')} x="65" y="78">
+        {!check ? 'the new request is waiting' : Number.isNaN(got) || !made ? 'no count and values came back'
           : !Number.isInteger(got) ? 'that is not a whole count' : got < 0 ? 'a count cannot be negative'
             : got > prefix.length ? 'more than the request holds'
-              : got === prefix.length ? 'you reuse all ' + got : 'you reuse ' + got + ', recompute the rest'}
+              : check.ok ? 'reused ' + got + ', same values as fresh'
+                : got === wanted ? 'right count, wrong values' : 'you reuse ' + got + ', not ' + wanted}
       </text>
-      {others.map(([name, words], row) => <g key={name} transform={'translate(0 ' + (59 + row * 19) + ')'}>
+      {others.map(([name, words], row) => <g key={name} transform={'translate(0 ' + (87 + row * 19) + ')'}>
         <text className="r7a-start r7a-soft" x="6" y="4">{name}’s cache, not {caller}’s</text>
         {words.map((text, i) => box(text, i, 6, 'r7a-other', 9))}
       </g>)}
@@ -77,21 +97,30 @@ function Tapes(props: ReplayProps) {
 }
 
 export const reuse: Replay = {
-  score: 'requests reuse the right amount.',
-  showcase: 1,
+  score: 'requests are answered from the right cache.',
+  showcase: 2,
   explain(index, cases, checks) {
     const check = checks[index];
-    const problem = unusable(check, whole, 'a whole number of positions');
+    const problem = unusable(check, value => Array.isArray(value) && value.length === 2, 'a pair: [number reused, values]');
     if (problem) return problem;
     const tape = readTape(cases[index]);
+    const { prefix, weight, saved, fresh, wanted } = tape;
     const told = reuseStory(tape);
-    if (check.ok) return told + ' Yours agrees.';
-    const got = num(check.value);
+    if (check.ok) return told + ' Yours agrees, and its values match a fresh reading.';
+    const { got, made } = sentReuse(check);
+    if (Number.isNaN(got) || !made) return told + ' Yours sent ' + printed(check) + '. Return a count, then a plain list of values.';
     if (got < 0) return told + ' Yours says ' + say(got) + ', and a count cannot be negative.';
-    if (got > tape.prefix.length) return told + ' Yours says ' + say(got) + ', more than the whole request holds.';
-    return told + (got > tape.wanted
-      ? ' Yours reuses ' + say(got) + ', so it trusts keys and values that do not belong to this request.'
-      : ' Yours reuses only ' + say(got) + ', so it redoes work it already had.');
+    if (got > prefix.length) return told + ' Yours says ' + say(got) + ', more than the whole request holds.';
+    if (got > wanted) return told + ' Yours reuses ' + say(got) + ', so it trusts values that do not belong to this request.';
+    if (got < wanted) return told + ' Yours reuses only ' + say(got) + ', so it redoes work it already had.';
+    if (made.length !== prefix.length) return told + ' The request has ' + plural(prefix.length, 'word') + ' and yours sends ' + plural(made.length, 'value') + '. Send one for each word.';
+    const at = fresh.findIndex((value, i) => !close(made[i], value));
+    if (at < 0) return told + ' Yours has the right values. Send them back as one plain list.';
+    let total = 0;
+    const restarted = prefix.slice(wanted).map(word => total += weight[word]);
+    return told + ' The value for ' + prefix[at] + ', word ' + (at + 1) + ', should be ' + say(fresh[at]) + ', and yours is ' + short(made[at]) + '.'
+      + (wanted && restarted.every((value, i) => close(made[wanted + i], value))
+        ? ' Your new values start again from 0, and the last one you kept is ' + say(saved[wanted - 1]) + '.' : '');
   },
   View: Tapes,
 };

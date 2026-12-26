@@ -1,541 +1,61 @@
 {
   "12.7": {
     "scene": "village",
-    "prompt": "The Market of Echoes is loud, Apprentice. Each report is [agent, witness, claim]: the witness saw it, the agent passes it on, and they can be the same scout. Count each witness once per claim, however many agents repeat them. Return the claim with the most witnesses, or \"unsure\" if the top count is tied.",
-    "nudge": "Cast it as it is, then compare how many voices each claim has with how many witnesses stand under them.",
-    "parameters": [
-      "reports"
-    ],
-    "starter": "def solve(reports):\n    seen = {}\n    for row in reports:\n        who, eye, claim = row\n        if claim not in seen:\n            seen[claim] = set()\n        seen[claim].add(who)\n    size = {c: len(seen[c])\n            for c in seen}\n    most = max(size.values())\n    top = [c for c in size\n           if size[c] == most]\n    if len(top) == 1:\n        return top[0]\n    return \"unsure\"",
-    "answer": "def solve(reports):\n    seen = {}\n    for row in reports:\n        who, eye, claim = row\n        if claim not in seen:\n            seen[claim] = set()\n        seen[claim].add(eye)\n    size = {c: len(seen[c])\n            for c in seen}\n    most = max(size.values())\n    top = [c for c in size\n           if size[c] == most]\n    if len(top) == 1:\n        return top[0]\n    return \"unsure\"",
+    "prompt": "The Market of Echoes ran again under new seeds. Each run in runs is a list of reports, [agent, witness, claim]: the witness saw it, and the agent only passes it on. A run’s verdict is the claim with the most different witnesses, or \"unsure\" if claims tie for the most. Return a dictionary from each verdict that came up, \"unsure\" included, to the number of runs that reached it.",
+    "nudge": "Cast it as it is, then compare your single verdict with who really saw what in each run.",
+    "parameters": ["runs"],
+    "starter": "def solve(runs):\n    seen = {}\n    for run in runs:\n        for who, eye, said in run:\n            if said not in seen:\n                seen[said] = set()\n            seen[said].add(who)\n    size = {c: len(seen[c])\n            for c in seen}\n    most = max(size.values())\n    top = [c for c in size\n           if size[c] == most]\n    word = \"unsure\"\n    if len(top) == 1:\n        word = top[0]\n    return {word: len(runs)}",
+    "answer": "def solve(runs):\n    tally = {}\n    for run in runs:\n        seen = {}\n        for who, eye, said in run:\n            if said not in seen:\n                seen[said] = set()\n            seen[said].add(eye)\n        size = {c: len(seen[c])\n                for c in seen}\n        most = max(size.values())\n        top = [c for c in size\n               if size[c] == most]\n        word = \"unsure\"\n        if len(top) == 1:\n            word = top[0]\n        n = tally.get(word, 0)\n        tally[word] = n + 1\n    return tally",
     "hints": [
-      "Your spell is swayed by the loudest claim. Look at what goes into each claim’s set: the people who saw it, or the people who talk?",
-      "A set only removes repeats of what you put in it. Fill it with witnesses: seen[claim].add(eye)."
+      "Your spell pours every run into one pot and counts who talks. Each run is its own experiment, and only a witness adds evidence.",
+      "Start tally = {} outside the loop and seen = {} inside it. Fill seen[said] with eye, settle that run’s word, then add 1 to tally[word]."
     ],
     "known": [
-      [
-        [
-          [
-            [
-              "ada",
-              "ada",
-              "flood"
-            ],
-            [
-              "bo",
-              "ada",
-              "flood"
-            ],
-            [
-              "cy",
-              "ada",
-              "flood"
-            ],
-            [
-              "di",
-              "ada",
-              "flood"
-            ],
-            [
-              "ed",
-              "ed",
-              "dry"
-            ],
-            [
-              "fay",
-              "fay",
-              "dry"
-            ]
-          ]
-        ],
-        "dry"
-      ],
-      [
-        [
-          [
-            [
-              "ada",
-              "ada",
-              "open"
-            ],
-            [
-              "bo",
-              "bo",
-              "open"
-            ],
-            [
-              "cy",
-              "cy",
-              "shut"
-            ],
-            [
-              "di",
-              "di",
-              "open"
-            ]
-          ]
-        ],
-        "open"
-      ],
-      [
-        [
-          [
-            [
-              "bo",
-              "ada",
-              "east"
-            ],
-            [
-              "cy",
-              "ada",
-              "east"
-            ],
-            [
-              "di",
-              "ada",
-              "east"
-            ],
-            [
-              "ed",
-              "ed",
-              "west"
-            ]
-          ]
-        ],
-        "unsure"
-      ]
+      [[[[["ada", "ada", "flood"], ["bo", "ada", "flood"], ["cy", "ada", "flood"], ["di", "ada", "flood"], ["ed", "ed", "dry"], ["fay", "fay", "dry"]], [["bo", "bo", "flood"], ["cy", "bo", "flood"], ["di", "bo", "flood"], ["ed", "ed", "dry"], ["fay", "fay", "dry"]]]], {"dry": 2}],
+      [[[[["ada", "ada", "red"], ["bo", "bo", "blue"]], [["ada", "ada", "red"], ["bo", "bo", "red"]]]], {"unsure": 1, "red": 1}],
+      [[[[["ada", "ada", "east"], ["bo", "bo", "east"], ["cy", "cy", "west"]], [["ada", "ada", "west"], ["bo", "bo", "west"], ["cy", "cy", "east"]], [["ada", "ada", "west"], ["bo", "bo", "west"], ["cy", "cy", "east"]]]], {"east": 1, "west": 2}]
     ],
     "cases": [
-      [
-        [
-          [
-            [
-              "bo",
-              "ada",
-              "flood"
-            ],
-            [
-              "cy",
-              "ada",
-              "flood"
-            ],
-            [
-              "di",
-              "ada",
-              "flood"
-            ]
-          ]
-        ],
-        "flood"
-      ],
-      [
-        [
-          [
-            [
-              "ada",
-              "ada",
-              "gold"
-            ],
-            [
-              "fay",
-              "ada",
-              "gold"
-            ],
-            [
-              "gil",
-              "ada",
-              "gold"
-            ],
-            [
-              "bo",
-              "bo",
-              "gold"
-            ],
-            [
-              "hal",
-              "bo",
-              "gold"
-            ],
-            [
-              "cy",
-              "cy",
-              "salt"
-            ],
-            [
-              "di",
-              "di",
-              "salt"
-            ],
-            [
-              "ed",
-              "ed",
-              "salt"
-            ]
-          ]
-        ],
-        "salt"
-      ],
-      [
-        [
-          [
-            [
-              "pim",
-              "ada",
-              "north"
-            ],
-            [
-              "pim",
-              "bo",
-              "north"
-            ],
-            [
-              "rue",
-              "cy",
-              "south"
-            ]
-          ]
-        ],
-        "north"
-      ],
-      [
-        [
-          [
-            [
-              "ada",
-              "ada",
-              "red"
-            ],
-            [
-              "bo",
-              "bo",
-              "red"
-            ],
-            [
-              "cy",
-              "cy",
-              "blue"
-            ],
-            [
-              "di",
-              "di",
-              "blue"
-            ],
-            [
-              "ed",
-              "ed",
-              "green"
-            ],
-            [
-              "fay",
-              "ada",
-              "red"
-            ]
-          ]
-        ],
-        "unsure"
-      ],
-      [
-        [
-          [
-            [
-              "ada",
-              "ada",
-              "sail"
-            ],
-            [
-              "bo",
-              "bo",
-              "sail"
-            ],
-            [
-              "cy",
-              "cy",
-              "wait"
-            ],
-            [
-              "di",
-              "cy",
-              "wait"
-            ],
-            [
-              "ed",
-              "ed",
-              "sail"
-            ]
-          ]
-        ],
-        "sail"
-      ],
-      [
-        [
-          [
-            [
-              "gil",
-              "ada",
-              "stay"
-            ],
-            [
-              "hal",
-              "ada",
-              "stay"
-            ],
-            [
-              "ivy",
-              "bo",
-              "go"
-            ],
-            [
-              "ivy",
-              "cy",
-              "go"
-            ],
-            [
-              "jo",
-              "di",
-              "go"
-            ]
-          ]
-        ],
-        "go"
-      ],
-      [
-        [
-          [
-            [
-              "ada",
-              "ada",
-              "pearls"
-            ],
-            [
-              "bo",
-              "bo",
-              "eels"
-            ],
-            [
-              "cy",
-              "cy",
-              "crabs"
-            ],
-            [
-              "di",
-              "cy",
-              "crabs"
-            ],
-            [
-              "ed",
-              "cy",
-              "crabs"
-            ],
-            [
-              "fay",
-              "fay",
-              "eels"
-            ]
-          ]
-        ],
-        "eels"
-      ]
+      [[[[["ada", "ada", "north"], ["bo", "bo", "north"], ["cy", "cy", "south"]], [["ada", "ada", "north"], ["bo", "bo", "north"], ["cy", "cy", "south"]], [["di", "di", "south"], ["ed", "ed", "south"], ["fay", "fay", "south"], ["gil", "gil", "south"]]]], {"north": 2, "south": 1}],
+      [[[[["ada", "ada", "open"], ["bo", "bo", "open"], ["cy", "cy", "shut"]], [["di", "di", "open"], ["ed", "ed", "open"], ["fay", "fay", "shut"]]]], {"open": 2}],
+      [[[[["ivy", "bo", "go"], ["ivy", "cy", "go"], ["ivy", "di", "go"], ["ada", "ada", "stay"], ["eve", "eve", "stay"]]]], {"go": 1}],
+      [[[[["pim", "ada", "sail"], ["rue", "ada", "sail"], ["sol", "ada", "sail"], ["tom", "tom", "wait"], ["una", "una", "wait"]], [["pim", "pim", "sail"], ["rue", "rue", "sail"], ["tom", "tom", "wait"]]]], {"wait": 1, "sail": 1}],
+      [[[[["ada", "ada", "eels"], ["bo", "bo", "crabs"], ["cy", "cy", "pearls"], ["di", "cy", "pearls"]], [["fay", "fay", "crabs"], ["gil", "gil", "crabs"], ["hal", "fay", "eels"]], [["ed", "ed", "eels"], ["jo", "ed", "eels"], ["kit", "kit", "pearls"]]]], {"unsure": 2, "crabs": 1}],
+      [[[[["bo", "ada", "flood"], ["cy", "ada", "flood"]], [["di", "ada", "flood"]]]], {"flood": 2}]
     ],
-    "skill": "Independent witnesses",
-    "insight": "Agents that repeat one source add voices, not evidence, so trace a claim to its origin before counting agreement. Separate agents can still err together: a 2025 study of over 350 models found their mistakes substantially correlated, including accurate models from different providers. This market labels every witness for you, which real systems rarely get for free.",
-    "victory": "The Market of Echoes hushes long enough to hear who was actually there. The loudest story turns out to be one witness wearing many coats."
+    "skill": "Independent evidence across runs",
+    "insight": "Agents that repeat one source add voices, not evidence, so trace a claim to its origin before counting agreement. One run is one sample: replay it and report how often each verdict comes up. Separate agents can still err together: a 2025 study of over 350 models found their mistakes substantially correlated, including accurate models from different providers. This market labels every witness for you, which real systems rarely get for free.",
+    "victory": "The Market of Echoes hushes long enough to hear who was actually there, run after run. The loudest story turns out to be one witness wearing many coats."
   },
   "12.8": {
     "scene": "act-frontier",
-    "prompt": "Tomorrow’s errata have landed. Each record is [revision, reproduced, claim], in any order, and no revision number repeats. A mission pinned at revision reads the claim of the newest reproduced record at or before it. Unreproduced records change nothing. A reproduced None is a retraction. With no record to read, return None.",
-    "nudge": "Cast it as it is and watch what an unchecked page does to a claim that was already checked.",
-    "starter": "def solve(records, revision):\n    best = [0, False, None]\n    for row in records:\n        if row[0] <= revision:\n            if row[0] > best[0]:\n                best = row\n    if best[1]:\n        return best[2]\n    return None",
-    "answer": "def solve(records, revision):\n    best = [0, False, None]\n    for row in records:\n        if not row[1]:\n            continue\n        if row[0] <= revision:\n            if row[0] > best[0]:\n                best = row\n    return best[2]",
+    "prompt": "An old mission reads the Library as of revision pin. records lists pages as [revision, claim, reruns], each revision once. A rerun matches if it is at most slack from the claim. Skip pages with no match or no reruns. Of the rest, take the highest revision not above pin. Return [revision, word], or None if no page is left. word is \"reproduced\" if all its reruns match, \"qualified\" if only some do.",
+    "nudge": "Cast it as it is and watch what your spell calls reproduced when the reruns disagree.",
+    "parameters": ["records", "pin", "slack"],
+    "starter": "def solve(records, pin, slack):\n    best = None\n    word = \"reproduced\"\n    pages = sorted(records)\n    for rev, claim, runs in pages:\n        if rev <= pin and runs:\n            best = [rev, word]\n    return best",
+    "answer": "def solve(records, pin, slack):\n    best = None\n    pages = sorted(records)\n    for rev, claim, runs in pages:\n        hits = 0\n        for got in runs:\n            gap = abs(got - claim)\n            if gap <= slack:\n                hits += 1\n        if rev <= pin and hits:\n            word = \"reproduced\"\n            if hits < len(runs):\n                word = \"qualified\"\n            best = [rev, word]\n    return best",
     "hints": [
-      "Your spell can come back with nothing although a checked page is in reach. It picks the newest page first and only then asks whether it was reproduced.",
-      "Throw unchecked records out before comparing revisions. At the top of the loop: if not row[1], then continue."
+      "Your spell takes any rerun as proof. Compare each rerun with the claimed score, and count how many land close enough.",
+      "For each page set hits = 0 and add 1 when abs(got - claim) <= slack. Keep a page only if hits is above 0, and call it reproduced only if hits == len(runs)."
+    ],
+    "known": [
+      [[[[1, 70, [70, 71]], [2, 90, [55, 58]]], 2, 2], [1, "reproduced"]],
+      [[[[3, 40, [41]], [1, 35, [35]]], 3, 1], [3, "reproduced"]],
+      [[[[1, 60, [60]], [4, 75, [74, 63]]], 5, 2], [4, "qualified"]]
     ],
     "cases": [
-      [
-        [
-          [
-            [
-              5,
-              true,
-              "cold"
-            ],
-            [
-              2,
-              true,
-              "warm"
-            ],
-            [
-              4,
-              false,
-              "snow"
-            ],
-            [
-              3,
-              true,
-              "mild"
-            ]
-          ],
-          4
-        ],
-        "mild"
-      ],
-      [
-        [
-          [
-            [
-              2,
-              true,
-              "slow"
-            ],
-            [
-              6,
-              true,
-              "swift"
-            ],
-            [
-              4,
-              true,
-              "brisk"
-            ]
-          ],
-          5
-        ],
-        "brisk"
-      ],
-      [
-        [
-          [
-            [
-              1,
-              true,
-              "safe"
-            ],
-            [
-              2,
-              true,
-              null
-            ],
-            [
-              3,
-              false,
-              "safer"
-            ]
-          ],
-          3
-        ],
-        null
-      ],
-      [
-        [
-          [
-            [
-              1,
-              false,
-              "gold"
-            ]
-          ],
-          5
-        ],
-        null
-      ],
-      [
-        [
-          [
-            [
-              2,
-              true,
-              "dry"
-            ],
-            [
-              7,
-              false,
-              "hype"
-            ]
-          ],
-          9
-        ],
-        "dry"
-      ],
-      [
-        [
-          [
-            [
-              3,
-              true,
-              "open"
-            ],
-            [
-              1,
-              true,
-              "shut"
-            ]
-          ],
-          3
-        ],
-        "open"
-      ],
-      [
-        [
-          [
-            [
-              4,
-              true,
-              "ford"
-            ]
-          ],
-          4
-        ],
-        "ford"
-      ],
-      [
-        [
-          [
-            [
-              1,
-              true,
-              "calm"
-            ],
-            [
-              3,
-              false,
-              null
-            ],
-            [
-              2,
-              false,
-              "storm"
-            ]
-          ],
-          3
-        ],
-        "calm"
-      ],
-      [
-        [
-          [
-            [
-              3,
-              true,
-              "bridge"
-            ],
-            [
-              1,
-              true,
-              "raft"
-            ],
-            [
-              2,
-              true,
-              null
-            ]
-          ],
-          3
-        ],
-        "bridge"
-      ]
+      [[[[2, 50, [50, 49]], [5, 70, [80, 60]]], 9, 2], [2, "reproduced"]],
+      [[[[1, 30, [30]], [2, 95, []]], 2, 3], [1, "reproduced"]],
+      [[[[2, 20, [20]], [6, 80, [83, 77]]], 6, 3], [6, "reproduced"]],
+      [[[[8, 66, [66]], [3, 44, [44, 90]], [5, 52, [52]]], 4, 1], [3, "qualified"]],
+      [[[[1, 90, [40]], [2, 91, []]], 2, 5], null],
+      [[[[1, 50, [50]], [2, 60, [75, 80]]], 2, 5], [1, "reproduced"]],
+      [[[[1, 10, [10, 10]], [2, 12, [12, 30, 31]]], 2, 1], [2, "qualified"]],
+      [[[[1, 40, [41]], [2, 80, [85, 80]]], 2, 4], [2, "qualified"]],
+      [[[[3, 20, [22]], [4, 60, [65, 55]]], 4, 4], [3, "reproduced"]]
     ],
-    "skill": "Reproduce before updating",
-    "insight": "Treat a new announcement as something to test, not a fact to build on, and keep each result tied to its version so old work can be replayed. Even the shelves move: Papers With Code, long a common place to find code and compare results, was retired by Meta in 2025, and a revival from Hugging Face opened at a new address in 2026. Real reproduction is rarely a yes or no flag, since it depends on what was rerun and how closely.",
-    "victory": "The errata go up beside the old pages, not one page has to be torn out, and the Library’s final lesson is yours. Back at the inn, someone is about to knock with one more correction."
+    "skill": "Reproduce or qualify",
+    "insight": "Treat a new announcement as something to test, not a fact to build on, and keep each result tied to its revision so old work can be replayed. Real reproduction is rarely a yes or no flag, since it depends on what was rerun and how closely. Even the shelves move: the original Papers With Code, long a place to find code and compare results, was retired in July 2025, and a Hugging Face team member relaunched it at a new address in May 2026.",
+    "victory": "The errata go up beside the old pages, each marked with what the reruns could back, and the Library’s final lesson is yours. Back at the inn, someone is about to knock with one more correction."
   }
 }

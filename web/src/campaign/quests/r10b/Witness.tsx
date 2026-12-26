@@ -23,7 +23,7 @@ const SHOWN = 12;
 const tally = (many: number) => many >= COPIED ? 'at least ' + COPIED + ' tokens' : count(many, 'token');
 
 /** The painting, one square for each patch: red is a bird, blue is sky, and a crack is a break. */
-function Painting({ patches }: { patches: number[][] }) {
+export function Painting({ patches, frame }: { patches: number[][]; frame?: (patch: number) => string }) {
   const cols = patches.length <= 3 ? patches.length : patches.length === 4 ? 2 : 3;
   const left = (130 - cols * 42 + 2) / 2;
   return <svg className="r10b-painting" viewBox={'0 0 130 ' + (Math.ceil(patches.length / cols) * 42)} role="img"
@@ -37,6 +37,7 @@ function Painting({ patches }: { patches: number[][] }) {
       {crack > 0 && <path className="r10b-crack" d="M16 13 22 18 18 22 25 29" />}
       <text x="20" y="8">patch {i}</text>
       <text className="r10b-strong" x="20" y="37">{written([red, blue, crack])}</text>
+      {frame?.(i) && <rect className={'r10b-pick ' + frame(i)} x="1.4" y="1.4" width="37.2" height="37.2" rx="2.5" />}
     </g>)}
   </svg>;
 }

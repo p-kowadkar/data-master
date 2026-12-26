@@ -1,88 +1,85 @@
-import { Frame, Note, answer, num, say, unusable } from '../../kit';
-import type { Fixture, Replay, ReplayProps } from '../../kit';
-import { apart, close, fmt, isNumber, sum } from './shared';
+import { Bars, Frame, Note, Tokens, list, num, say, show, unusable } from '../../kit';
+import type { Chip, Fixture, Replay, ReplayProps } from '../../kit';
+import { apart, close, fmt, sum } from './shared';
 
-const CUTS = [1, 2, 3, 4];
+type Paper = [string, number[]];
 function read([args, wanted]: Fixture) {
-  const [nlls, words] = args as [number[], number];
-  return { nlls, words, total: sum(nlls), wanted: Number(wanted) };
+  const [champ, rival, seen] = args as [Paper[], Paper[], string[]];
+  return { champ, rival, seen, wanted: wanted as number[] | null };
 }
-/** The same guesses from a finer tokenizer: each piece split into equal parts, with the same total surprise. */
-const cut = (nlls: number[], parts: number) => nlls.flatMap(x => Array<number>(parts).fill(x / parts));
-const scores = (painted: ReplayProps['painted'], selected: number) =>
-  painted ? CUTS.map((_, i) => num(painted[selected * CUTS.length + i]?.value)) : undefined;
+const words = (text: string) => text.split(' ').length;
+const surprise = (side: Paper[]) => sum(side.map(([, nlls]) => sum(nlls)));
+const pieces = (side: Paper[]) => sum(side.map(([, nlls]) => nlls.length));
+const count = (side: Paper[]) => sum(side.map(([text]) => words(text)));
+const titles = (side: Paper[]) => side.map(([text]) => text);
+const sameTexts = (one: Paper[], two: Paper[]) => JSON.stringify(titles(one).sort()) === JSON.stringify(titles(two).sort());
+/** Why a contest cannot count. Empty when it can. */
+function flaw(champ: Paper[], rival: Paper[], seen: string[]) {
+  if (!sameTexts(champ, rival)) return 'The two sides did not score the same texts.';
+  const read = titles(champ).find(text => seen.includes(text));
+  return read ? '“' + read + '” was in the training data, so a score on it partly reflects memory.' : '';
+}
+const pair = (value: unknown) => Array.isArray(value) && value.length === 2;
 
-/** A shared line of words, and the champion's pieces cut finer row by row, each with the score the spell gave. */
-function Crumbs(props: ReplayProps) {
-  const { cases, checks, painted, selected } = props;
-  const { nlls, words, total, wanted } = read(cases[selected]);
+/** The texts each side scored, the ones seen in training, and the two perplexities per word. */
+function Papers(props: ReplayProps) {
+  const { cases, checks, selected } = props;
+  const { champ, rival, seen, wanted } = read(cases[selected]);
   const check = checks?.[selected];
-  const sent = num(answer(check));
-  const rows = scores(painted, selected);
-  const label = 'A text of ' + words + (words === 1 ? ' word' : ' words') + ' read as ' + nlls.length + ' pieces with surprise ' + nlls.map(say).join(', ')
-    + ', ' + say(total) + ' in total. ' + (check ? 'The score per word is ' + say(wanted) + ', however finely the pieces are cut. ' : '')
-    + (rows ? 'Your scores for the same guesses with each piece cut into 1, 2, 3 and 4 parts are ' + rows.map(fmt).join(', ') + '.'
-      : check ? 'Your answer gives ' + (Number.isNaN(sent) ? 'no number' : fmt(sent)) + '.' : 'Cast to see your scores.');
-  return <Frame {...props} label="Claims"
-    keys="Top: the words of the shared text. Below: the same guesses, each piece cut into 1, 2, 3 and 4 parts, with your score for each."
-    detail={fixture => <>{read(fixture).nlls.length} pieces<br />{read(fixture).words} {read(fixture).words === 1 ? 'word' : 'words'}</>}>
-    <svg className="r5b-crumbs" viewBox="0 0 130 102" role="img" aria-label={label}>
-      <rect className="r5b-night" x=".5" y=".5" width="129" height="101" rx="4" />
-      <text className="r5b-small" x="5" y="7.500">the text: {words} {words === 1 ? 'word' : 'words'}</text>
-      {Array.from({ length: Math.min(30, words) }, (_, i) => {
-        const wide = 86 / Math.min(30, words);
-        return <g key={i}>
-          <rect className="r5b-word" x={5 + i * wide + .5} y="10" width={wide - 1} height="9" rx="1.500" />
-          {wide >= 14 && <text x={5 + (i + .5) * wide} y="16.200">word</text>}
-        </g>;
-      })}
-      {check && <text className="r5b-small" x="97" y="16">needs {fmt(wanted)}</text>}
-      {CUTS.map((parts, row) => {
-        const pieces = cut(nlls, parts);
-        const wide = 86 / pieces.length;
-        const y = 27 + row * 19;
-        const score = rows ? rows[row] : row === 0 ? sent : NaN;
-        return <g key={parts}>
-          <text className="r5b-small" x="5" y={y - 1.500}>{pieces.length} pieces</text>
-          {pieces.map((surprise, i) => <g key={i}>
-            <rect className={'r5b-piece' + (Math.floor(i / parts) % 2 ? ' odd' : '')} x={5 + i * wide} y={y} width={wide} height="10" />
-            {parts === 1 && wide >= 9 && <text className="r5b-inside" x={5 + (i + .5) * wide} y={y + 6.500}>{+surprise.toFixed(1)}</text>}
-          </g>)}
-          <text className={'r5b-score tone-' + (!check ? 'cool' : close(score, wanted) ? 'good' : 'bad')} x="97" y={y + 7}>
-            {!check ? '·' : fmt(score)}
-          </text>
-        </g>;
-      })}
-    </svg>
-    <Note>Total surprise {say(total)} on every row. Only the number of pieces changes.</Note>
+  const sent = list(check?.value);
+  const sheet = (side: Paper[], other: Paper[]) => side.map(([text, nlls]): Chip => ({
+    text, sub: nlls.length + (nlls.length === 1 ? ' piece, ' : ' pieces, ') + say(sum(nlls)),
+    tone: seen.includes(text) ? 'bad' : titles(other).includes(text) ? 'cool' : 'warm',
+  }));
+  const label = 'Champion scored ' + champ.map(([text, nlls]) => '“' + text + '” in ' + nlls.length + ' pieces, total ' + say(sum(nlls))).join('; ')
+    + '. Rival scored ' + rival.map(([text, nlls]) => '“' + text + '” in ' + nlls.length + ' pieces, total ' + say(sum(nlls))).join('; ')
+    + '. In training data: ' + (seen.length ? seen.join(', ') : 'nothing') + '.';
+  const bar = (name: string, i: number) => ({
+    name, value: num(sent[i]), goal: wanted?.[i],
+    tone: wanted && close(num(sent[i]), wanted[i]) ? 'good' as const : 'bad' as const,
+  });
+
+  return <Frame {...props} label="Contests"
+    keys="Under each text: its pieces and total surprise. Coral was in training. Gold was scored by one side only."
+    detail={([args]) => <>champion: {(args[0] as unknown[]).length}<br />rival: {(args[1] as unknown[]).length}<br />in training: {(args[2] as unknown[]).length}</>}>
+    <Tokens label={label} rows={[
+      { name: 'champion’s texts', items: sheet(champ, rival) },
+      { name: 'rival’s texts', items: sheet(rival, champ) },
+      { name: 'in training data', items: seen.map((text): Chip => ({ text, tone: 'dim' })) },
+    ]} />
+    <Bars label="Your two perplexities per word against the fair ones" rows={[bar('champion', 0), bar('rival', 1)]} />
+    {check && <Note>{wanted ? 'A fair contest: the pale marks are the scores per word.'
+      : 'This contest is void: the answer is None.'} Your spell sent {check.value === null ? 'None' : show(check.value, 40)}.</Note>}
   </Frame>;
 }
 
 export const crumbs: Replay = {
-  score: 'claims audited.',
-  samples: cases => cases.flatMap(([args]) => CUTS.map(parts => [cut(args[0] as number[], parts), args[1]])),
-  showcase: 1,
-  explain(index, cases, checks, painted) {
+  score: 'contests audited.',
+  showcase: 0,
+  explain(index, cases, checks) {
     const check = checks[index];
-    const problem = unusable(check, isNumber, 'one number, the perplexity per word');
+    const { champ, rival, seen, wanted } = read(cases[index]);
+    if (check.value === null) return wanted
+      ? 'Both scored the same texts and none was in training, so this contest counts. Your spell returned None.'
+      : flaw(champ, rival, seen) + ' Your spell threw the contest out.';
+    if (!wanted) return flaw(champ, rival, seen) + ' The contest cannot count: return None, not ' + show(check.value, 40) + '.';
+    const problem = unusable(check, pair, '[champion, rival], two perplexities per word, or None');
     if (problem) return problem;
-    const { nlls, words, total, wanted } = read(cases[index]);
-    const sent = num(check.value);
-    const [got, needed] = apart(sent, wanted);
-    const truth = 'A total surprise of ' + say(total) + ' over ' + words + (words === 1 ? ' word' : ' words') + ' is '
-      + say(total / words) + ' per word, and exp of that is ' + needed + '.';
-    const rows = scores(painted, index);
-    const known = !!rows && rows.every(Number.isFinite);
-    if (check.ok) {
-      // A spell can be right here by luck, when there is one piece per word, and still move under the knife.
-      return truth + (!known ? ' Yours matches.' : rows.every(score => close(score, wanted))
-        ? ' Yours stays there however finely the pieces are cut.'
-        : ' Yours matches here, but moves to ' + fmt(rows[3]) + ' when each piece is cut in four.');
-    }
-    const piece = close(sent, Math.exp(total / nlls.length)) ? ', the figure per piece' : '';
-    const moves = known && !close(rows[3], rows[0])
-      ? ', and it moves to ' + fmt(rows[3]) + ' when each piece is cut in four, with not one guess changed' : '';
-    return truth + ' Your spell sent ' + got + piece + moves + '.';
+    const sent = list(check.value).map(num);
+    const sides = [champ, rival];
+    if (check.ok) return 'Both sides scored the same texts, and none was in training. Per word, the champion scores ' + fmt(wanted[0]) + ' and the rival ' + fmt(wanted[1])
+      + ', however finely either one cuts.';
+    if (close(sent[0], wanted[1]) && close(sent[1], wanted[0])) return 'The two are the wrong way round: champion first.';
+    const i = close(sent[0], wanted[0]) ? 1 : 0;
+    const side = sides[i];
+    const [got, needed] = apart(sent[i], wanted[i]);
+    const truth = (i ? 'The rival' : 'The champion') + '’s total surprise ' + say(surprise(side)) + ' over ' + count(side)
+      + ' words gives ' + needed + '.';
+    const why = close(sent[i], Math.exp(surprise(side) / pieces(side))) ? ', the figure per piece, which falls when a tokenizer cuts finer'
+      : close(sent[i], sum(side.map(([text, nlls]) => Math.exp(sum(nlls) / words(text)))) / side.length)
+        ? ', an average of one perplexity per text. Add all the surprise and all the words first'
+        : close(sent[i], Math.exp(surprise(side) / sum(side.map(([text]) => text.length)))) ? ', which divides by letters, not words' : '';
+    return truth + ' Your spell sent ' + got + why + '.';
   },
-  View: Crumbs,
+  View: Papers,
 };

@@ -1,5 +1,431 @@
 {
+  "9.4a": {
+    "scene": "gate",
+    "parameters": [
+      "calls",
+      "levers",
+      "log"
+    ],
+    "prompt": "A reply got lost, so a request came again. Each call is [id, tool, target]. A retry keeps its request’s id, and log lists ids already carried out. levers maps each tool on offer to its own list of targets. Refuse a call if its tool is not on offer or its target is not on that tool’s list. Send no id twice. A refused id is not used up: a corrected call may use it. Return the ids to send, in order.",
+    "nudge": "Cast it as it is. Check which levers move, how often, and toward what.",
+    "starter": "def solve(calls, levers, log):\n    send = []\n    for call in calls:\n        rid, tool, target = call\n        if rid in log:\n            continue\n        if tool in levers:\n            send.append(rid)\n    return send",
+    "answer": "def solve(calls, levers, log):\n    send = []\n    for call in calls:\n        rid, tool, target = call\n        if rid in log + send:\n            continue\n        ok = levers.get(tool, [])\n        if target in ok:\n            send.append(rid)\n    return send",
+    "hints": [
+      "A retry went out a second time, and signal was sent to North, which is on another tool’s list. Look at what your spell checks before it sends.",
+      "Skip an id that is in log or already in send. Then send only when target is in levers.get(tool, []), which is empty for a tool you never offered."
+    ],
+    "known": [
+      [
+        [
+          [
+            [
+              1,
+              "signal",
+              "East"
+            ],
+            [
+              2,
+              "points",
+              "North"
+            ],
+            [
+              1,
+              "signal",
+              "East"
+            ]
+          ],
+          {
+            "signal": [
+              "East",
+              "West"
+            ],
+            "points": [
+              "North"
+            ]
+          },
+          []
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            [
+              3,
+              "signal",
+              "East"
+            ]
+          ],
+          {
+            "signal": [
+              "East",
+              "West"
+            ],
+            "points": [
+              "North"
+            ]
+          },
+          [
+            3
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            [
+              4,
+              "signal",
+              "North"
+            ],
+            [
+              5,
+              "bell",
+              "East"
+            ],
+            [
+              6,
+              "signal",
+              "Harbor"
+            ],
+            [
+              6,
+              "signal",
+              "West"
+            ]
+          ],
+          {
+            "signal": [
+              "East",
+              "West"
+            ],
+            "points": [
+              "North"
+            ]
+          },
+          []
+        ],
+        [
+          6
+        ]
+      ]
+    ],
+    "cases": [
+      [
+        [
+          [
+            [
+              7,
+              "points",
+              "East"
+            ],
+            [
+              7,
+              "points",
+              "North"
+            ]
+          ],
+          {
+            "signal": [
+              "East",
+              "West"
+            ],
+            "points": [
+              "North"
+            ]
+          },
+          []
+        ],
+        [
+          7
+        ]
+      ],
+      [
+        [
+          [
+            [
+              8,
+              "signal",
+              "North"
+            ],
+            [
+              9,
+              "points",
+              "North"
+            ]
+          ],
+          {
+            "signal": [
+              "East",
+              "West"
+            ],
+            "points": [
+              "North"
+            ]
+          },
+          []
+        ],
+        [
+          9
+        ]
+      ],
+      [
+        [
+          [
+            [
+              1,
+              "points",
+              "North"
+            ],
+            [
+              2,
+              "signal",
+              "West"
+            ]
+          ],
+          {
+            "signal": [
+              "East",
+              "West"
+            ],
+            "points": [
+              "North"
+            ]
+          },
+          []
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            [
+              10,
+              "signal",
+              "East"
+            ],
+            [
+              11,
+              "signal",
+              "East"
+            ],
+            [
+              10,
+              "signal",
+              "East"
+            ]
+          ],
+          {
+            "signal": [
+              "East",
+              "West"
+            ],
+            "points": [
+              "North"
+            ]
+          },
+          [
+            10
+          ]
+        ],
+        [
+          11
+        ]
+      ],
+      [
+        [
+          [
+            [
+              12,
+              "gate",
+              "South"
+            ],
+            [
+              12,
+              "gate",
+              "South"
+            ],
+            [
+              13,
+              "gate",
+              "South"
+            ],
+            [
+              12,
+              "gate",
+              "South"
+            ]
+          ],
+          {
+            "gate": [
+              "South"
+            ]
+          },
+          []
+        ],
+        [
+          12,
+          13
+        ]
+      ],
+      [
+        [
+          [
+            [
+              14,
+              "fireworks",
+              "East"
+            ]
+          ],
+          {
+            "signal": [
+              "East",
+              "West"
+            ],
+            "points": [
+              "North"
+            ]
+          },
+          [
+            2
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [],
+          {
+            "signal": [
+              "East",
+              "West"
+            ],
+            "points": [
+              "North"
+            ]
+          },
+          [
+            5
+          ]
+        ],
+        []
+      ],
+      [
+        [
+          [
+            [
+              15,
+              "signal",
+              "West"
+            ],
+            [
+              16,
+              "signal",
+              "East"
+            ],
+            [
+              15,
+              "signal",
+              "West"
+            ]
+          ],
+          {
+            "signal": [
+              "East",
+              "West"
+            ],
+            "points": [
+              "North"
+            ]
+          },
+          [
+            1,
+            2,
+            16
+          ]
+        ],
+        [
+          15
+        ]
+      ],
+      [
+        [
+          [
+            [
+              20,
+              "signal",
+              "East"
+            ],
+            [
+              20,
+              "signal",
+              "West"
+            ]
+          ],
+          {
+            "signal": [
+              "East",
+              "West"
+            ],
+            "points": [
+              "North"
+            ]
+          },
+          []
+        ],
+        [
+          20
+        ]
+      ],
+      [
+        [
+          [
+            [
+              31,
+              "points",
+              "North"
+            ],
+            [
+              24,
+              "signal",
+              "West"
+            ],
+            [
+              31,
+              "points",
+              "North"
+            ]
+          ],
+          {
+            "signal": [
+              "East",
+              "West"
+            ],
+            "points": [
+              "North"
+            ]
+          },
+          []
+        ],
+        [
+          31,
+          24
+        ]
+      ]
+    ],
+    "skill": "Act once, on a valid target",
+    "insight": "The model only writes the request. Your code is what throws the lever, so your code checks that the tool exists and that its arguments make sense. A reply that never came back does not show that nothing happened. A model gets a fresh call id each time it asks, so give the request an id of its own, keep it on every retry, and read your log before acting. An outside service may be stricter than this box, and want a new id once the call is corrected.",
+    "victory": "Every request moves its lever once. The retry finds its own id in the log, and the points that were already set stay where they are."
+  },
   "9.4": {
+    "first": "9.4a",
     "scene": "gate",
     "prompt": "Apprentice, the signal box can send several calls at once. Each call is [name, needs], and needs lists the calls whose results it uses. Put each call in the first round after everything it needs has come back, keeping the listed order inside a round. Return a list of rounds, each a list of names. Needs never loop.",
     "nudge": "Cast it as it is and watch for a call that leaves before the result it needs is back.",
@@ -312,17 +738,18 @@
   },
   "9.5": {
     "scene": "capital",
-    "prompt": "The scribe hands the inspector a neat ticket, [station, day, seat]. Neat is not the same as real. runs lists [station, day, seats], with seats numbered 1 to seats. Return True only if one and the same run goes to that station on that day and has that seat. Otherwise return False.",
-    "nudge": "Cast it as it is and watch where your inspector sends each passenger.",
     "parameters": [
       "ticket",
-      "runs"
+      "runs",
+      "names"
     ],
-    "starter": "def solve(ticket, runs):\n    to, day, seat = ticket\n    to_ok = False\n    day_ok = False\n    seat_ok = False\n    for stop, date, n in runs:\n        if stop == to:\n            to_ok = True\n        if date == day:\n            day_ok = True\n        if 1 <= seat <= n:\n            seat_ok = True\n    return (to_ok and day_ok\n            and seat_ok)",
-    "answer": "def solve(ticket, runs):\n    to, day, seat = ticket\n    for stop, date, n in runs:\n        fits = 1 <= seat <= n\n        if stop == to and fits:\n            if date == day:\n                return True\n    return False",
+    "prompt": "Travelers name one train in different words. ticket is [station, day, seat] in a traveler’s words. names maps those words, stations and days alike, to the timetable’s; a word not in names stays as it is. Each train in runs is [station, day, count], with seats 1 to count. If any one train matches station and day and has the seat, return [station, day, seat] in the timetable’s words, else None.",
+    "nudge": "Cast it as it is, then compare the two travelers who asked for Monday’s train in different words.",
+    "starter": "def solve(ticket, runs, names):\n    to, day, seat = ticket\n    to = names.get(to, to)\n    to_ok = False\n    day_ok = False\n    seat_ok = False\n    for stop, date, n in runs:\n        if stop == to:\n            to_ok = True\n        if date == day:\n            day_ok = True\n        if 1 <= seat <= n:\n            seat_ok = True\n    if (to_ok and day_ok\n            and seat_ok):\n        return [to, day, seat]\n    return None",
+    "answer": "def solve(ticket, runs, names):\n    to, day, seat = ticket\n    to = names.get(to, to)\n    day = names.get(day, day)\n    for stop, date, n in runs:\n        if stop != to:\n            continue\n        if date != day:\n            continue\n        if 1 <= seat <= n:\n            return [to, day, seat]\n    return None",
     "hints": [
-      "A passenger boarded for a journey no train makes. Your three flags can each be set by a different run.",
-      "Ask all three of the same run: if stop == to and date == day and 1 <= seat <= n, return True. After the loop, return False."
+      "Two things go wrong. One traveler’s day is never translated, and your three flags can each be set by a different run.",
+      "Translate day with names.get(day, day), as you do for to. Then ask all three of the same run and return the ticket there. After the loop, return None."
     ],
     "known": [
       [
@@ -343,9 +770,51 @@
               "Fri",
               8
             ]
-          ]
+          ],
+          {
+            "Salt Port": "Saltmere",
+            "Monday": "Mon",
+            "Friday": "Fri",
+            "the Cairn": "Highcairn"
+          }
         ],
-        true
+        [
+          "Saltmere",
+          "Mon",
+          3
+        ]
+      ],
+      [
+        [
+          [
+            "Salt Port",
+            "Monday",
+            3
+          ],
+          [
+            [
+              "Saltmere",
+              "Mon",
+              4
+            ],
+            [
+              "Highcairn",
+              "Fri",
+              8
+            ]
+          ],
+          {
+            "Salt Port": "Saltmere",
+            "Monday": "Mon",
+            "Friday": "Fri",
+            "the Cairn": "Highcairn"
+          }
+        ],
+        [
+          "Saltmere",
+          "Mon",
+          3
+        ]
       ],
       [
         [
@@ -365,31 +834,15 @@
               "Fri",
               8
             ]
-          ]
-        ],
-        false
-      ],
-      [
-        [
-          [
-            "Saltmere",
-            "Mon",
-            6
           ],
-          [
-            [
-              "Saltmere",
-              "Mon",
-              4
-            ],
-            [
-              "Highcairn",
-              "Fri",
-              8
-            ]
-          ]
+          {
+            "Salt Port": "Saltmere",
+            "Monday": "Mon",
+            "Friday": "Fri",
+            "the Cairn": "Highcairn"
+          }
         ],
-        false
+        null
       ]
     ],
     "cases": [
@@ -397,7 +850,7 @@
         [
           [
             "Highcairn",
-            "Fri",
+            "Friday",
             8
           ],
           [
@@ -411,14 +864,24 @@
               "Fri",
               8
             ]
-          ]
+          ],
+          {
+            "Salt Port": "Saltmere",
+            "Monday": "Mon",
+            "Friday": "Fri",
+            "the Cairn": "Highcairn"
+          }
         ],
-        true
+        [
+          "Highcairn",
+          "Fri",
+          8
+        ]
       ],
       [
         [
           [
-            "Highcairn",
+            "the Cairn",
             "Fri",
             9
           ],
@@ -433,9 +896,15 @@
               "Fri",
               8
             ]
-          ]
+          ],
+          {
+            "Salt Port": "Saltmere",
+            "Monday": "Mon",
+            "Friday": "Fri",
+            "the Cairn": "Highcairn"
+          }
         ],
-        false
+        null
       ],
       [
         [
@@ -455,15 +924,21 @@
               "Fri",
               8
             ]
-          ]
+          ],
+          {
+            "Salt Port": "Saltmere",
+            "Monday": "Mon",
+            "Friday": "Fri",
+            "the Cairn": "Highcairn"
+          }
         ],
-        false
+        null
       ],
       [
         [
           [
-            "Saltmere",
-            "Mon",
+            "Salt Port",
+            "Monday",
             0
           ],
           [
@@ -477,15 +952,21 @@
               "Fri",
               8
             ]
-          ]
+          ],
+          {
+            "Salt Port": "Saltmere",
+            "Monday": "Mon",
+            "Friday": "Fri",
+            "the Cairn": "Highcairn"
+          }
         ],
-        false
+        null
       ],
       [
         [
           [
-            "Reedholm",
-            "Wed",
+            "Reed town",
+            "midweek",
             5
           ],
           [
@@ -504,15 +985,21 @@
               "Sat",
               9
             ]
-          ]
+          ],
+          {
+            "Reed town": "Reedholm",
+            "Saturday": "Sat",
+            "Wednesday": "Wed",
+            "midweek": "Wed"
+          }
         ],
-        false
+        null
       ],
       [
         [
           [
-            "Reedholm",
-            "Wed",
+            "Reed town",
+            "Wednesday",
             2
           ],
           [
@@ -531,15 +1018,25 @@
               "Sat",
               9
             ]
-          ]
+          ],
+          {
+            "Reed town": "Reedholm",
+            "Saturday": "Sat",
+            "Wednesday": "Wed",
+            "midweek": "Wed"
+          }
         ],
-        true
+        [
+          "Reedholm",
+          "Wed",
+          2
+        ]
       ],
       [
         [
           [
             "Reedholm",
-            "Sat",
+            "Saturday",
             9
           ],
           [
@@ -558,15 +1055,25 @@
               "Sat",
               9
             ]
-          ]
+          ],
+          {
+            "Reed town": "Reedholm",
+            "Saturday": "Sat",
+            "Wednesday": "Wed",
+            "midweek": "Wed"
+          }
         ],
-        true
+        [
+          "Reedholm",
+          "Sat",
+          9
+        ]
       ],
       [
         [
           [
             "Saltmere",
-            "Sat",
+            "Saturday",
             4
           ],
           [
@@ -585,15 +1092,21 @@
               "Sat",
               9
             ]
-          ]
+          ],
+          {
+            "Reed town": "Reedholm",
+            "Saturday": "Sat",
+            "Wednesday": "Wed",
+            "midweek": "Wed"
+          }
         ],
-        false
+        null
       ],
       [
         [
           [
             "Saltmere",
-            "Wed",
+            "midweek",
             1
           ],
           [
@@ -612,24 +1125,75 @@
               "Sat",
               9
             ]
-          ]
+          ],
+          {
+            "Reed town": "Reedholm",
+            "Saturday": "Sat",
+            "Wednesday": "Wed",
+            "midweek": "Wed"
+          }
         ],
-        true
+        [
+          "Saltmere",
+          "Wed",
+          1
+        ]
+      ],
+      [
+        [
+          [
+            "Reed town",
+            "Sat",
+            3
+          ],
+          [
+            [
+              "Reedholm",
+              "Wed",
+              2
+            ],
+            [
+              "Saltmere",
+              "Wed",
+              5
+            ],
+            [
+              "Reedholm",
+              "Sat",
+              9
+            ]
+          ],
+          {
+            "Reed town": "Reedholm",
+            "Saturday": "Sat",
+            "Wednesday": "Wed",
+            "midweek": "Wed"
+          }
+        ],
+        [
+          "Reedholm",
+          "Sat",
+          3
+        ]
       ]
     ],
     "skill": "Valid is not true",
-    "insight": "Schema-constrained output can hold a model to required fields, types and allowed values, while plain JSON mode only promises text that parses, and neither promise covers a reply that gets cut off. A ticket can meet every one of those rules and still name a journey that does not exist, so check the fields together against your own data before you act. Real booking rules are far bigger than this one.",
-    "victory": "The Ticket Inspector clips only the tickets with a seat waiting behind them. Nobody is left on the platform for a train that was never coming."
+    "insight": "Schema-constrained output can hold a model to required fields, types and allowed values, while plain JSON mode only promises text that parses, and neither promise covers a reply that gets cut off. A ticket can meet every one of those rules and still name a journey that does not exist, so turn the words into your own and check the fields together against your own data before you act. A real model is often told the allowed names in its schema, and this small table stands in for that.",
+    "victory": "Both ways of asking come out as the same ticket, and the Ticket Inspector clips only the ones with a seat waiting behind them. Nobody is left on the platform for a train that was never coming."
   },
   "9.6": {
     "scene": "bell-inn",
-    "prompt": "Our guest keeps moving. events lists [guest, pier] in order, and a new pier replaces the old. A pier of None means forget: no pier that guest gave before it may be used, but one given later counts, even the same name. Return the pier for guest now, or None. Other guests’ events change nothing.",
-    "nudge": "Cast it as it is and see where your porter carries the trunk.",
-    "starter": "def solve(guest, events):\n    notes = []\n    for who, pier in events:\n        if who != guest:\n            continue\n        if pier:\n            notes.append(pier)\n        elif notes:\n            notes.pop()\n    if notes:\n        return notes[-1]\n    return None",
-    "answer": "def solve(guest, events):\n    notes = []\n    for who, pier in events:\n        if who != guest:\n            continue\n        if pier:\n            notes.append(pier)\n        else:\n            notes = []\n    if notes:\n        return notes[-1]\n    return None",
+    "parameters": [
+      "guest",
+      "remarks"
+    ],
+    "prompt": "Our guest keeps changing things. remarks lists [who, topic, value] in order; use only those where who is guest. A new value replaces that topic’s old one. A value of None means forget that topic; if it was never given, nothing changes. [who, None, None] means forget all they have said so far. Return a dictionary, by topic, of what the inn may still use about guest. A forgotten topic has no entry.",
+    "nudge": "Cast it as it is and see what is still written after a guest asks you to forget.",
+    "starter": "def solve(guest, remarks):\n    book = {}\n    for remark in remarks:\n        who, topic, value = remark\n        if who != guest:\n            continue\n        book[topic] = value\n    return book",
+    "answer": "def solve(guest, remarks):\n    book = {}\n    for remark in remarks:\n        who, topic, value = remark\n        if who != guest:\n            continue\n        if topic is None:\n            book = {}\n        elif value is None:\n            book.pop(topic, None)\n        else:\n            book[topic] = value\n    return book",
     "hints": [
-      "Nia moved, moved again, then asked to be forgotten, and an old pier came back. Count how many notes a forget removes.",
-      "notes.pop() throws away only the newest note. Replace those two forget lines with else: and notes = []."
+      "Your book writes down the request to forget as if it were news. Treat the two kinds of forgetting apart from an ordinary remark.",
+      "If topic is None, start an empty book. Else if value is None, remove the entry with book.pop(topic, None). Otherwise write it."
     ],
     "known": [
       [
@@ -638,35 +1202,25 @@
           [
             [
               "Nia",
+              "pier",
               "North"
             ],
             [
               "Nia",
+              "meal",
+              "fish"
+            ],
+            [
+              "Nia",
+              "pier",
               "East"
-            ],
-            [
-              "Nia",
-              null
             ]
           ]
         ],
-        null
-      ],
-      [
-        [
-          "Pip",
-          [
-            [
-              "Pip",
-              "West"
-            ],
-            [
-              "Nia",
-              null
-            ]
-          ]
-        ],
-        "West"
+        {
+          "pier": "East",
+          "meal": "fish"
+        }
       ],
       [
         [
@@ -674,19 +1228,60 @@
           [
             [
               "Nia",
+              "pier",
               "North"
             ],
             [
               "Nia",
-              null
+              "meal",
+              "fish"
             ],
             [
               "Nia",
-              "South"
+              "pier",
+              null
             ]
           ]
         ],
-        "South"
+        {
+          "meal": "fish"
+        }
+      ],
+      [
+        [
+          "Pip",
+          [
+            [
+              "Pip",
+              "bed",
+              "loft"
+            ],
+            [
+              "Pip",
+              null,
+              null
+            ],
+            [
+              "Pip",
+              "pier",
+              "West"
+            ],
+            [
+              "Nia",
+              null,
+              null
+            ],
+            [
+              "Pip",
+              "meal",
+              "soup"
+            ]
+          ]
+        ],
+        {
+          "pier": "West",
+          "meal": "soup"
+        }
       ]
     ],
     "cases": [
@@ -696,51 +1291,22 @@
           [
             [
               "Nia",
+              "pier",
               "North"
             ],
             [
-              "Pip",
-              "East"
+              "Nia",
+              "bed",
+              "loft"
             ],
             [
               "Nia",
-              "South"
-            ]
-          ]
-        ],
-        "South"
-      ],
-      [
-        [
-          "Pip",
-          [
-            [
-              "Pip",
-              "East"
-            ],
-            [
-              "Nia",
-              "West"
-            ],
-            [
-              "Pip",
-              "North"
-            ],
-            [
-              "Pip",
-              "South"
-            ],
-            [
-              "Pip",
-              "West"
-            ],
-            [
-              "Pip",
+              null,
               null
             ]
           ]
         ],
-        null
+        {}
       ],
       [
         [
@@ -748,31 +1314,54 @@
           [
             [
               "Nia",
-              "East"
+              "pier",
+              "North"
             ],
             [
               "Nia",
-              "West"
-            ],
-            [
-              "Nia",
+              null,
               null
             ],
             [
               "Nia",
-              "South"
-            ],
-            [
-              "Nia",
-              null
-            ],
-            [
-              "Pip",
-              "East"
+              "meal",
+              "bread"
             ]
           ]
         ],
-        null
+        {
+          "meal": "bread"
+        }
+      ],
+      [
+        [
+          "Pip",
+          [
+            [
+              "Pip",
+              "pier",
+              "East"
+            ],
+            [
+              "Nia",
+              "pier",
+              "West"
+            ],
+            [
+              "Pip",
+              "pier",
+              "North"
+            ],
+            [
+              "Nia",
+              "pier",
+              null
+            ]
+          ]
+        ],
+        {
+          "pier": "North"
+        }
       ],
       [
         [
@@ -780,27 +1369,30 @@
           [
             [
               "Nia",
-              "West"
+              "meal",
+              "fish"
             ],
             [
               "Nia",
-              "East"
-            ],
-            [
-              "Nia",
+              "meal",
               null
             ],
             [
               "Nia",
-              "West"
+              "meal",
+              "eel"
             ],
             [
-              "Pip",
-              null
+              "Nia",
+              "bed",
+              "attic"
             ]
           ]
         ],
-        "West"
+        {
+          "meal": "eel",
+          "bed": "attic"
+        }
       ],
       [
         [
@@ -808,43 +1400,89 @@
           [
             [
               "Nia",
+              "pier",
               "North"
             ],
             [
               "Nia",
+              null,
               null
             ]
           ]
         ],
-        null
+        {}
       ],
       [
         [
-          "Pip",
+          "Nia",
           [
             [
               "Nia",
-              "West"
-            ],
-            [
-              "Pip",
-              "South"
+              "bed",
+              "loft"
             ],
             [
               "Nia",
+              "pier",
               "East"
             ],
             [
               "Nia",
+              "bed",
               null
             ]
           ]
         ],
-        "South"
+        {
+          "pier": "East"
+        }
+      ],
+      [
+        [
+          "Nia",
+          [
+            [
+              "Nia",
+              "pier",
+              null
+            ]
+          ]
+        ],
+        {}
+      ],
+      [
+        [
+          "Nia",
+          [
+            [
+              "Nia",
+              "pier",
+              "West"
+            ],
+            [
+              "Nia",
+              null,
+              null
+            ],
+            [
+              "Nia",
+              "pier",
+              "West"
+            ],
+            [
+              "Pip",
+              null,
+              null
+            ]
+          ]
+        ],
+        {
+          "pier": "West"
+        }
       ]
     ],
-    "skill": "Honoring forget",
-    "insight": "A correction has to win, and forgetting has to cover every earlier version, not only the newest one. Real memory systems may also hold copies in search indexes, summaries and caches, and the deletion has to reach those too. This single list is the easy case.",
-    "victory": "Every forgotten pier is blotted from the inn’s books. The Guest Who Moved can sleep: no boat will be sent to an address they asked us to forget."
+    "skill": "Correcting and forgetting",
+    "insight": "Facts about a person can be kept as key-value pairs, so a correction replaces one key and leaves the rest alone. Forgetting has to remove the entry, not write a blank over it, and forgetting everything has to empty the book.",
+    "victory": "The inn’s book holds what each guest still wants kept, and nothing else. The Guest Who Moved can sleep: no boat will be sent to an address they asked us to forget."
   }
 }

@@ -1,5 +1,34 @@
 {
+  "A.1a": {
+    "scene": "village",
+    "prompt": "Write the scout’s orders. looks lists [pier, state] in the order the scout checks them. The scout makes at most limit looks and picks the first pier whose state is want. If none is found, return \"hold\". Otherwise reply like example, a worked reply given as [pier, words]: copy its words, but put the picked pier wherever the example’s pier stands. Spells here have split and join, but no replace.",
+    "nudge": "Cast it as it is. Which pier does the scout name, and how long does it go on looking?",
+    "parameters": ["want", "example", "looks", "limit"],
+    "starter": "def solve(want, example,\n          looks, limit):\n    old, words = example\n    for pier, state in looks:\n        if state == want:\n            return words\n    return \"hold\"",
+    "answer": "def solve(want, example,\n          looks, limit):\n    old, words = example\n    parts = words.split()\n    seen = looks[:limit]\n    for pier, state in seen:\n        if state == want:\n            out = []\n            for w in parts:\n                if w == old:\n                    w = pier\n                out.append(w)\n            return \" \".join(out)\n    return \"hold\"",
+    "hints": [
+      "The example shows how to say it, not where to go. Your spell also keeps looking long after the orders said to stop.",
+      "Search looks[:limit] only. Then rebuild the reply word by word from words.split(), putting pier where old stood, and join the words with \" \".join."
+    ],
+    "known": [
+      [["open", ["North", "sail to North now"], [["East", "open"], ["North", "shut"]], 3], "sail to East now"],
+      [["open", ["North", "sail to North now"], [["North", "open"]], 3], "sail to North now"],
+      [["lit", ["West", "row for West at dawn"], [["East", "dark"], ["South", "dark"], ["North", "lit"]], 2], "hold"]
+    ],
+    "cases": [
+      [["calm", ["East", "East it is"], [["South", "rough"], ["West", "calm"], ["North", "calm"]], 3], "West it is"],
+      [["open", ["South", "South now ring for South"], [["North", "open"]], 1], "North now ring for North"],
+      [["open", ["East", "make for East"], [["West", "shut"], ["North", "shut"], ["South", "open"]], 3], "make for South"],
+      [["open", ["East", "make for East"], [["West", "shut"], ["North", "shut"], ["South", "open"]], 2], "hold"],
+      [["shut", ["North", "guard North tonight"], [["East", "open"], ["West", "shut"]], 5], "guard West tonight"],
+      [["lit", ["North", "sail to North now"], [["East", "dark"]], 4], "hold"]
+    ],
+    "skill": "Instructions, one example, a stop",
+    "insight": "Instructions say what to do, a worked example shows the shape of the answer, and a stop rule says when to quit. Few-shot examples buy format control, but they cost tokens and a model is sensitive to which ones you pick, so test with a case the example does not share. Here you wrote the rules as code: a model only conditions on your words, and can still get them wrong.",
+    "victory": "The scout reads its sealed orders at a pier the example never showed, names that pier in the old words, and stops when told. Then several copies answer at once, and they do not agree."
+  },
   "A.1": {
+    "first": "A.1a",
     "scene": "village",
     "prompt": "Several scouts opened copies of the same sealed orders. Each slip is one scout’s reasoning, and its last word names the pier chosen. No full stop follows it. Return the pier that most slips end on. On a tie, take the tied pier whose slip comes first.",
     "nudge": "Cast it as it is and compare the pier you get back with the last word on each slip.",
@@ -47,6 +76,15 @@
       ]
     ],
     "cases": [
+      [
+        [
+          [
+            "Fog lifting so South",
+            "Deep water so North"
+          ]
+        ],
+        "South"
+      ],
       [
         [
           [
@@ -106,13 +144,41 @@
     "insight": "Self-consistency samples several answers to one question and takes a majority over the final answers, not over the reasoning, which rarely matches word for word. It multiplies the cost, and with many samples it settles on whatever single tries say most often, right or wrong. Real replies need more careful answer extraction than taking the last word.",
     "victory": "The Sealed Orders are read many times and answered once. The scout sails for the pier most readings reach, and no single stray slip steers the boat."
   },
+  "A.2a": {
+    "scene": "bell-road",
+    "prompt": "notes are [words, by, value, cost], with cost in tokens. Go through them from most value per token to least, and pack each one that still fits the budget. No two tie. A packed note by the captain is an order. Any other is quoted, however much it sounds like an order. Return [orders, quoted, left], three lists of words, each highest value per token first. left holds the notes that did not fit.",
+    "nudge": "Cast it as it is. Whose words land among the orders, and where do the notes that did not fit end up?",
+    "parameters": ["notes", "budget"],
+    "starter": "def solve(notes, budget):\n    rank = []\n    for note in notes:\n        score = -note[2]\n        rank.append([score, note])\n    orders = []\n    quoted = []\n    left = []\n    verbs = [\"sail\", \"hold\"]\n    for _, note in sorted(rank):\n        words, by, _, cost = note\n        if cost > budget:\n            continue\n        budget -= cost\n        verb = words.split()\n        if verb[0] in verbs:\n            orders.append(words)\n        else:\n            quoted.append(words)\n    return [orders, quoted, left]",
+    "answer": "def solve(notes, budget):\n    rank = []\n    for note in notes:\n        score = -note[2] / note[3]\n        rank.append([score, note])\n    orders = []\n    quoted = []\n    left = []\n    for _, note in sorted(rank):\n        words, by, _, cost = note\n        if cost > budget:\n            left.append(words)\n            continue\n        budget -= cost\n        if by == \"captain\":\n            orders.append(words)\n        else:\n            quoted.append(words)\n    return [orders, quoted, left]",
+    "hints": [
+      "Your spell takes a poster’s shout for an order, favors big costly notes, and never says what it left behind. Who wrote each note, and what does each token buy?",
+      "Rank by -value / cost. A packed note goes in orders only if by == \"captain\". When cost is more than the budget left, add the words to left."
+    ],
+    "known": [
+      [[[["old songs", "bard", 1, 5], ["hold the ferry", "captain", 9, 3], ["tide chart", "harbor", 8, 4], ["reef warning", "lookout", 7, 2], ["sail at noon", "poster", 1, 2]], 10], [["hold the ferry"], ["reef warning", "tide chart"], ["sail at noon", "old songs"]]],
+      [[[["hold the ferry", "captain", 9, 2], ["tide chart", "harbor", 8, 4]], 20], [["hold the ferry"], ["tide chart"], []]],
+      [[[["sail at once", "poster", 3, 2], ["wait for light", "captain", 8, 2], ["flood chart", "harbor", 9, 9], ["dawn report", "lookout", 5, 3]], 8], [["wait for light"], ["dawn report", "sail at once"], ["flood chart"]]]
+    ],
+    "cases": [
+      [[[["harbor ledger", "clerk", 10, 6], ["tide chart", "harbor", 7, 3], ["storm warning", "lookout", 6, 3]], 6], [[], ["tide chart", "storm warning"], ["harbor ledger"]]],
+      [[[["no boat leaves early", "captain", 8, 2], ["row home", "poster", 4, 2]], 9], [["no boat leaves early"], ["row home"], []]],
+      [[[["sea chart", "harbor", 12, 3], ["long report", "lookout", 9, 4], ["tide mark", "lookout", 2, 2]], 5], [[], ["sea chart", "tide mark"], ["long report"]]],
+      [[[["wait at the pier", "captain", 2, 4], ["hold fast", "poster", 6, 2]], 5], [[], ["hold fast"], ["wait at the pier"]]],
+      [[[["fog warning", "lookout", 8, 4]], 4], [[], ["fog warning"], []]],
+      [[[["stale rumor", "poster", 1, 9], ["storm chart", "harbor", 9, 5]], 2], [[], [], ["storm chart", "stale rumor"]]],
+      [[[["reef warning", "lookout", 9, 3], ["polish the brass", "captain", 2, 3], ["hold every boat", "poster", 5, 2], ["light the lamp", "captain", 8, 2]], 7], [["light the lamp"], ["reef warning", "hold every boat"], ["polish the brass"]]]
+    ],
+    "skill": "Packing a window under a budget",
+    "insight": "A context window is a budget. Greedy packing by value per token is a quick rule for a knapsack, not a perfect one, and leaving things out is the job. A real agent reserves room for its instructions first, so they are never what gets left out. Pulled-in text can carry orders of its own, which is how prompt injection works, so treat quoted words as something to read, not something to obey. Keeping a list of what stayed out lets you check the choice later.",
+    "victory": "The satchel closes with the captain’s orders in one pocket, the harbor’s notices in another, and a list of what stayed behind. Now each note needs the right place in line."
+  },
   "A.2": {
+    "first": "A.2a",
     "scene": "bell-road",
     "prompt": "Readers like ours often lose what sits in the middle of a long satchel. notes are listed most important first. Pack the most important at the front, the second at the back, the third second from the front, the fourth second from the back, and so on inward. Return the packed list.",
     "nudge": "Cast it as it is and see where the second note in the list lands on the curve.",
-    "parameters": [
-      "notes"
-    ],
+    "parameters": ["notes"],
     "starter": "def solve(notes):\n    front = []\n    end = []\n    for i, n in enumerate(notes):\n        if i % 2 == 0:\n            front.append(n)\n        else:\n            end.append(n)\n    return front + end",
     "answer": "def solve(notes):\n    front = []\n    end = []\n    for i, n in enumerate(notes):\n        if i % 2 == 0:\n            front.append(n)\n        else:\n            end.insert(0, n)\n    return front + end",
     "hints": [
@@ -120,126 +186,16 @@
       "Each later note must go in front of the ones already in end. Use end.insert(0, n) in place of append."
     ],
     "known": [
-      [
-        [
-          [
-            "warning",
-            "chart",
-            "tide",
-            "gull"
-          ]
-        ],
-        [
-          "warning",
-          "tide",
-          "gull",
-          "chart"
-        ]
-      ],
-      [
-        [
-          [
-            "chart",
-            "warning",
-            "log"
-          ]
-        ],
-        [
-          "chart",
-          "log",
-          "warning"
-        ]
-      ],
-      [
-        [
-          [
-            "warning",
-            "chart",
-            "tide",
-            "toll",
-            "gull"
-          ]
-        ],
-        [
-          "warning",
-          "tide",
-          "gull",
-          "toll",
-          "chart"
-        ]
-      ]
+      [[["warning", "chart", "tide", "gull"]], ["warning", "tide", "gull", "chart"]],
+      [[["chart", "warning", "log"]], ["chart", "log", "warning"]],
+      [[["warning", "chart", "tide", "toll", "gull"]], ["warning", "tide", "gull", "toll", "chart"]]
     ],
     "cases": [
-      [
-        [
-          [
-            "map",
-            "seal",
-            "oath",
-            "song",
-            "menu",
-            "rhyme"
-          ]
-        ],
-        [
-          "map",
-          "oath",
-          "menu",
-          "rhyme",
-          "song",
-          "seal"
-        ]
-      ],
-      [
-        [
-          [
-            "warning"
-          ]
-        ],
-        [
-          "warning"
-        ]
-      ],
-      [
-        [
-          [
-            "tide",
-            "chart"
-          ]
-        ],
-        [
-          "tide",
-          "chart"
-        ]
-      ],
-      [
-        [
-          []
-        ],
-        []
-      ],
-      [
-        [
-          [
-            "toll",
-            "ebb",
-            "reef",
-            "lamp",
-            "dock",
-            "crew",
-            "bell"
-          ]
-        ],
-        [
-          "toll",
-          "reef",
-          "dock",
-          "bell",
-          "crew",
-          "lamp",
-          "ebb"
-        ]
-      ]
+      [[["map", "seal", "oath", "song", "menu", "rhyme"]], ["map", "oath", "menu", "rhyme", "song", "seal"]],
+      [[["warning"]], ["warning"]],
+      [[["tide", "chart"]], ["tide", "chart"]],
+      [[[]], []],
+      [[["toll", "ebb", "reef", "lamp", "dock", "crew", "bell"]], ["toll", "reef", "dock", "bell", "crew", "lamp", "ebb"]]
     ],
     "skill": "Ordering the context",
     "insight": "In 2023, Liu and colleagues found that models often used a fact best near the start or end of a long context and worst in the middle, so being in the window is not the same as being used. That was measured on the models of the time, so test yours. Here the ranking is given; real systems have to estimate it, and also choose what to leave out.",

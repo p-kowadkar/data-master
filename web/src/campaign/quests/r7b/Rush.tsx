@@ -39,7 +39,6 @@ function Strips(props: ReplayProps) {
       <rect className="r7b-night" x=".5" y=".5" width="129" height={height - 1} rx="4" />
       <text className="r7b-head" x="4" y="8">goal {say(goal)} a minute</text>
       <text className="r7b-head r7b-end" x="126" y="8">limit {say(limit)}</text>
-      <path className="r7b-limit" d={'M' + x(limit) + ' 11V' + (height - 3)} />
       {trials.map(([size, rate, waits], i) => {
         const y = 12 + i * 29;
         const line = y + 20;
@@ -56,10 +55,10 @@ function Strips(props: ReplayProps) {
               {copies > 1 && <text className="r7b-copies" x={x(wait)} y={line - 5.6}>×{copies}</text>}
             </g>;
           })}
-          {check && <g>
-            <circle className={'r7b-ring' + (p90(waits) > limit ? ' r7b-late' : '')} cx={x(p90(waits))} cy={line} r="4" />
-            <path className="r7b-average" d="M0-2.6 2.6 0 0 2.6-2.6 0z" transform={'translate(' + x(mean(waits)) + ' ' + (line + 4) + ')'} />
-          </g>}
+          {check && <circle className={'r7b-ring' + (p90(waits) > limit ? ' r7b-late' : '')} cx={x(p90(waits))} cy={line} r="4" />}
+          {/* Drawn strip by strip, below the counts, so it never runs through a label, and over a dot that sits on it. */}
+          <path className="r7b-limit" d={'M' + x(limit) + ' ' + (line - 5) + 'v11.5'} />
+          {check && <path className="r7b-average" d="M0-2.6 2.6 0 0 2.6-2.6 0z" transform={'translate(' + x(mean(waits)) + ' ' + (line + 4) + ')'} />}
         </g>;
       })}
       {!trials.length && <text className="r7b-head r7b-mid" x="65" y="30">no trials were run</text>}

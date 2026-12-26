@@ -7,6 +7,10 @@
 .r10b-bird { fill: #e2685a; stroke: #0b1026; stroke-width: .7; }
 .r10b-crack { fill: none; stroke: #fff; stroke-width: 1.4; stroke-linejoin: round; }
 .r10b-painting .r10b-strong { fill: #fff3c8; font-weight: 900; }
+.r10b-pick { fill: none; stroke-width: 2.4; }
+.r10b-pick.right { stroke: #6af1d6; }
+.r10b-pick.wrong { stroke: #ffa591; stroke-dasharray: 4 2.5; }
+.r10b-pick.due { stroke: #ffcb6b; stroke-dasharray: 2 2; }
 .r10b-dabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
 .r10b-dabs i { width: 10px; height: 10px; border: 1px solid #7782ac; border-radius: 2px; background: #232a4d; }
 .r10b-dabs i.sky { background: #5a8be0; }

@@ -1,133 +1,119 @@
-import { Frame, Matrix, answer, num, say, unusable } from '../../kit';
-import type { Cell, Fixture, Replay, ReplayProps } from '../../kit';
+import { Frame, answer, num, say, unusable } from '../../kit';
+import type { Fixture, Replay, ReplayProps, WorkshopCheck } from '../../kit';
 
-const sum = (values: number[]) => values.reduce((total, x) => total + x, 0);
-const three = (value: unknown) => Array.isArray(value) && value.length === 3 && value.every(x => !Number.isNaN(num(x)));
+type Tile = [number[], number[]];
 const close = (a: number, b: number) => Math.abs(a - b) <= Math.max(1e-8, 1e-7 * Math.abs(b));
 /** A number short enough for a drawing, however large a spell makes it. */
 const fmt = (x: number) => !Number.isFinite(x) ? '?' : Math.abs(x) >= 1e6 ? x.toExponential(1).replace(/-/g, '−') : say(x);
-/** Written out in full when rounding would make a wrong number look right. */
-const apart = (sent: number, wanted: number) => fmt(sent) === fmt(wanted) && !close(sent, wanted)
-  ? String(+sent.toPrecision(10)).replace('-', '−') : fmt(sent);
-const percent = (share: number) => share > 0 && share < .001 ? '<0.1%' : say(Math.round(share * 1000) / 10) + '%';
+const plural = (count: number, noun: string) => count + ' ' + noun + (count === 1 ? '' : 's');
 
 function read([args, wanted]: Fixture) {
-  const [peak, total, blend, scores, values] = args as [number, number, number, number[], number[]];
-  const [top, newTotal, newBlend] = wanted as [number, number, number];
-  const high = Math.max(...scores);
-  const own = scores.map(score => Math.exp(score - high));
-  return {
-    peak, total, blend, scores, values, top, newTotal, newBlend,
-    before: blend / total,
-    tile: sum(own.map((w, i) => w * values[i])) / sum(own),
-    reading: newBlend / newTotal,
-    oldShare: Math.min(1, Math.exp(peak - top) * total / newTotal),
-  };
+  const [kept, tiles] = args as [[number, number, number], Tile[]];
+  const [peak0, total0, blend0] = kept;
+  let [peak, total] = kept;
+  const steps = tiles.map(([scores, values], j) => {
+    const before = peak;
+    const top = Math.max(...scores);
+    peak = Math.max(peak, top);
+    // How much of the reading still comes from everything before this tile.
+    const old = total * Math.exp(before - peak);
+    total = old + scores.reduce((sum, s) => sum + Math.exp(s - peak), 0);
+    return { scores, values, before, top, peak, old: old / total, need: (wanted as number[])[j] };
+  });
+  return { peak0, reads0: blend0 / total0, steps };
 }
-/** The reading a memory implies, or NaN when it implies none. */
-const readingOf = (value: unknown) => {
-  const [, total, blend] = three(value) ? value as number[] : [];
-  const reading = blend / total;
-  return Number.isFinite(reading) ? reading : NaN;
+/** The readings a spell would send if it never looked at what was kept. */
+function newOnly(steps: ReturnType<typeof read>['steps']) {
+  return steps.map((_, j) => {
+    const scores = steps.slice(0, j + 1).flatMap(step => step.scores);
+    const values = steps.slice(0, j + 1).flatMap(step => step.values);
+    const top = Math.max(...scores);
+    const weights = scores.map(s => Math.exp(s - top));
+    return weights.reduce((sum, w, i) => sum + w * values[i], 0) / weights.reduce((sum, w) => sum + w, 0);
+  });
+}
+/** The readings the spell sent. A set arrives as a list too, so the type name has to rule it out. */
+const sent = (check?: WorkshopCheck) => {
+  const value = check?.actual?.startsWith('A value') ? undefined : answer(check);
+  return Array.isArray(value) ? value.map(num) : undefined;
 };
 
 function Hall(props: ReplayProps) {
   const { cases, checks, selected } = props;
-  const tile = read(cases[selected]);
-  const { peak, total, blend, scores, values, top, newTotal, newBlend, before, reading, oldShare } = tile;
+  const { peak0, reads0, steps } = read(cases[selected]);
   const check = checks?.[selected];
-  const value = answer(check);
-  const sent = three(value) && !check?.actual?.startsWith('A value') ? value as number[] : undefined;
-  const mine = readingOf(sent);
-  const points = [before, tile.tile, reading];
-  const low = Math.min(...points);
-  const high = Math.max(...points);
-  const room = high - low > 1e-9 ? (high - low) * .15 : 1;
-  const from = low - room;
-  const to = high + room;
-  const x = (v: number) => 14 + 102 * Math.max(0, Math.min(1, (v - from) / (to - from)));
-  const off = mine < from || mine > to;
-  const size = (share: number) => 2 + 7 * Math.sqrt(share);
-  const inside = (at: number, half: number) => Math.max(half, Math.min(130 - half, at));
-  const wide = Math.min(24, 118 / scores.length);
-  const squeeze = (text: string) => text.length * 3.1 > wide - 4 ? wide - 4 : undefined;
-  const reply = !check ? 'your needle waits' : Number.isNaN(mine) ? 'no reading came back'
-    : 'yours ' + fmt(mine) + (off ? ', off the scale' : '');
-  const label = 'The hall remembers peak ' + say(peak) + ', total ' + say(total) + ', blend ' + say(blend) + ', reading '
-    + say(before) + '. A new tile holds ' + scores.map((score, i) => 'score ' + say(score) + ' with value ' + say(values[i])).join(', ')
-    + '. After it, the old scores carry ' + percent(oldShare) + ' of the weight and the new tile ' + percent(1 - oldShare)
-    + ', so the reading belongs at ' + say(reading) + '. '
-    + (!check ? 'Not cast yet.' : Number.isNaN(mine) ? 'Your spell gives no reading.' : 'Your memory reads ' + apart(mine, reading) + '.');
-  const facts: [string, number, number, number][] = [
-    ['peak', peak, top, sent?.[0] ?? NaN], ['total', total, newTotal, sent?.[1] ?? NaN],
-    ['blend', blend, newBlend, sent?.[2] ?? NaN], ['reading', before, reading, mine],
-  ];
-  const cells: Cell[][] = facts.map(([, was, need, got]) => [
-    { text: fmt(was), tone: 'dim', shade: .2 },
-    { text: fmt(need), tone: 'dim', shade: .2 },
-    Number.isFinite(got) ? { text: apart(got, need), tone: close(got, need) ? 'good' : 'bad', shade: .55 }
-      : { text: check ? '?' : '·', tone: 'dim', shade: .2 },
-  ]);
+  const got = sent(check);
+  const wide = Math.min(45, 90 / steps.length);
+  const x = (j: number) => 34 + j * wide;
+  const squeeze = (text: string, room: number) => text.length * 2.9 > room ? room : undefined;
+  const line = (text: string, middle: number, y: number, room: number, style?: string) =>
+    <text className={style} x={middle} y={y} textLength={squeeze(text, room)} lengthAdjust="spacingAndGlyphs">{text}</text>;
+  const reply = !check ? plural(steps.length, 'tile') + ' to read' : !got ? 'no list of readings came back'
+    : check.ok ? 'every tile read right' : got.length !== steps.length ? plural(got.length, 'reading') + ' for ' + plural(steps.length, 'tile')
+      : 'the hall reads it wrong';
+  const label = 'Kept from the tiles already gone: peak ' + fmt(peak0) + ', reading ' + fmt(reads0) + '. '
+    + steps.map((step, j) => 'Tile ' + (j + 1) + ': scores ' + step.scores.map(fmt).join(', ') + ', values ' + step.values.map(fmt).join(', ')
+      + '. Highest score so far ' + fmt(step.peak) + ', reading needed ' + fmt(step.need) + ', of which ' + Math.round(step.old * 100)
+      + '% comes from before this tile.' + (!check ? '' : !got || j >= got.length ? ' Yours sent none.' : ' Yours reads ' + fmt(got[j]) + '.')).join(' ')
+    + (check ? '' : ' Not cast yet.');
 
-  return <Frame {...props} label="Tiles"
-    keys="A reading is blend ÷ total. Each ball sits at one part’s own reading and grows with its weight. The gold wedge is where they balance."
-    detail={([args]) => <>peak {say(Number(args[0]))}<br />new {(args[3] as number[]).map(say).join(', ')}</>}>
-    <svg className="r7a-hall" viewBox="0 0 130 98" role="img" aria-label={label}>
-      <text className="r7a-start" x="6" y="7">the new tile</text>
-      {scores.map((score, i) => <g key={i} className="r7a-tile">
-        <rect x={6 + i * wide + .6} y="10" width={wide - 1.2} height="19" rx="2" />
-        <text x={6 + i * wide + wide / 2} y="17.500" textLength={squeeze('s ' + say(score))}
-          lengthAdjust="spacingAndGlyphs">s {say(score)}</text>
-        <text className="r7a-worth" x={6 + i * wide + wide / 2} y="26" textLength={squeeze('v ' + say(values[i]))}
-          lengthAdjust="spacingAndGlyphs">v {say(values[i])}</text>
-      </g>)}
-      <path className="r7a-beam" d="M8 63H122" />
-      <circle className={'r7a-ball old' + (oldShare < .001 ? ' faded' : '')} cx={x(before)} cy={63 - size(oldShare)} r={size(oldShare)} />
-      <circle className="r7a-ball fresh" cx={x(tile.tile)} cy={63 - size(1 - oldShare)} r={size(1 - oldShare)} />
-      <text className="r7a-old-name" x={inside(x(before), 22)} y="36.500">memory {percent(oldShare)}</text>
-      <text className="r7a-new-name" x={inside(x(tile.tile), 22)} y="44">tile {percent(1 - oldShare)}</text>
-      <path className="r7a-wedge" d={'M' + x(reading) + ' 64l5 7h-10z'} />
-      <text className="r7a-wedge-name" x={inside(x(reading), 24)} y="80">needs {say(reading)}</text>
-      {Number.isFinite(mine) && <path className={check?.ok ? 'r7a-needle' : 'r7a-needle missed'} d={'M' + x(mine) + ' 53V71'} />}
-      <text className={'r7a-reply' + (check ? check.ok ? ' right' : ' missed' : '')}
-        x={Number.isFinite(mine) ? inside(x(mine), reply.length * 1.9) : 65} y="91">{reply}</text>
+  return <Frame {...props} label="Halls"
+    keys="Each bar is one reading: grey is the share from every score before this tile, gold is the tile’s own. Below it, the reading needed and yours."
+    detail={([args]) => <>kept peak {fmt((args[0] as number[])[0])}<br />scores {(args[1] as Tile[]).map(([scores]) => scores.map(fmt).join(' ')).join(' | ')}</>}>
+    <svg className="r7a-hall" viewBox="0 0 130 84" role="img" aria-label={label}>
+      <text className="r7a-start" x="6" y="7">kept</text>
+      <g className="r7a-gone">
+        <rect x="6.6" y="10" width="25" height="19" rx="2" />
+        {line('peak ' + fmt(peak0), 19.1, 17.5, 22)}
+        {line('reads ' + fmt(reads0), 19.1, 26, 22)}
+      </g>
+      {['top so far', 'old, new', 'needed', 'yours'].map((name, row) =>
+        <text key={name} className="r7a-start" x="6" y={[38, 48, 58, 67][row]}>{name}</text>)}
+      {steps.map((step, j) => {
+        const mid = x(j) + wide / 2;
+        const right = !!got && close(got[j] ?? NaN, step.need);
+        const long = wide - 6;
+        return <g key={j}>
+          <text x={mid} y="7">tile {j + 1}</text>
+          <g className="r7a-tile">
+            <rect x={x(j) + .6} y="10" width={wide - 1.2} height="19" rx="2" />
+            {line('s ' + step.scores.map(fmt).join(' '), mid, 17.5, wide - 4)}
+            {line('v ' + step.values.map(fmt).join(' '), mid, 26, wide - 4, 'r7a-worth')}
+          </g>
+          {line(fmt(step.peak), mid, 38, wide - 4)}
+          <rect className="r7a-old-share" x={x(j) + 3} y="43" width={long * step.old} height="6" />
+          <rect className="r7a-new-share" x={x(j) + 3 + long * step.old} y="43" width={long * (1 - step.old)} height="6" />
+          {line(fmt(step.need), mid, 58, wide - 4)}
+          {line(!check ? '·' : !got || j >= got.length ? '?' : fmt(got[j]), mid, 67, wide - 4, !check ? '' : right ? 'r7a-hit' : 'r7a-miss')}
+        </g>;
+      })}
+      <text className={'r7a-reply' + (check ? check.ok ? ' right' : ' missed' : '')} x="65" y="79">{reply}</text>
     </svg>
-    <Matrix label={'The memory before, as needed and as you sent it. ' + facts.map(([name, was, need, got]) =>
-      name + ': before ' + fmt(was) + ', needed ' + fmt(need) + ', yours ' + (Number.isFinite(got) ? apart(got, need) : 'none')).join('. ') + '.'}
-      rows={facts.map(([name]) => name)} cols={['before', 'needed', 'yours']} cells={cells} />
   </Frame>;
 }
 
 export const hall: Replay = {
-  score: 'tiles are added right.',
-  showcase: 1,
+  score: 'halls are read right.',
   explain(index, cases, checks) {
     const check = checks[index];
-    // A set arrives as a list too, in an order of its own, so the type name has to rule it out.
-    const problem = unusable(check, value => three(value) && !check.actual?.startsWith('A value'),
-      'a list of three numbers: peak, total and blend');
+    const problem = unusable(check, () => !!sent(check), 'a list with one reading for each tile');
     if (problem) return problem;
-    const { peak, scores, top, newTotal, newBlend, reading } = read(cases[index]);
-    const told = (top > peak
-      ? 'The peak rises from ' + say(peak) + ' to ' + say(top) + ', so the old total and blend shrink by a factor of exp(old peak − new peak), here '
-        + say(Math.exp(peak - top)) + '.'
-      : 'No new score (' + scores.map(say).join(', ') + ') beats the peak of ' + say(peak) + ', so the old sums stay as they are.')
-      + ' The reading, blend ÷ total, should be ' + say(reading) + '.';
-    if (check.ok) return told + ' Yours matches.';
-    const [gotPeak, gotTotal, gotBlend] = check.value as number[];
-    const mine = readingOf(check.value);
-    if (Number.isNaN(mine)) return told + ' Your total is ' + fmt(gotTotal) + ', so there is no reading to take.';
-    if (close(mine, reading)) {
-      return told + ' Your reading matches, but the memory should hold peak ' + fmt(top) + ', total ' + fmt(newTotal)
-        + ' and blend ' + fmt(newBlend) + '. Yours holds ' + apart(gotPeak, top) + ', ' + apart(gotTotal, newTotal) + ' and '
-        + apart(gotBlend, newBlend) + '.';
+    const { peak0, steps } = read(cases[index]);
+    const got = sent(check)!;
+    if (check.ok) return 'Each reading covers every score so far, the old tiles and the new.';
+    if (got.length !== steps.length) {
+      return 'There ' + (steps.length === 1 ? 'is ' : 'are ') + plural(steps.length, 'tile') + ', and yours sends ' + plural(got.length, 'reading')
+        + '. Send one after each tile.';
     }
-    const wrong = ([['total', gotTotal, newTotal], ['blend', gotBlend, newBlend]] as [string, number, number][])
-      .filter(([, got, need]) => !close(got, need));
-    if (!wrong.length) return told + ' Yours reads ' + apart(mine, reading) + ', just outside the tolerance.';
-    return told + ' Yours reads ' + apart(mine, reading) + ', from '
-      + wrong.map(([name, got, need]) => name + ' ' + apart(got, need)).join(' and ') + ', where '
-      + wrong.map(([, , need]) => fmt(need)).join(' and ') + (wrong.length > 1 ? ' are' : ' is') + ' needed.';
+    const j = steps.findIndex((step, i) => !close(got[i], step.need));
+    if (j < 0) return 'The readings are right. Send them back as one plain list of numbers.';
+    const { before, top, need } = steps[j];
+    const told = 'After tile ' + (j + 1) + ' the reading should be ' + say(need) + ', and yours is ' + fmt(got[j]) + '. ';
+    const alone = newOnly(steps);
+    if (steps.every((_, i) => close(got[i], alone[i]))) return told + 'Yours covers the new tiles only. The kept ones, with their peak of ' + say(peak0) + ', still count.';
+    if (top < before) return told + 'This tile’s top score is ' + say(top) + ', and the highest so far is still ' + say(before) + '.';
+    if (top > before) return told + 'This tile raises the peak from ' + say(before) + ' to ' + say(top) + ', and the old total and blend were measured against ' + say(before) + '.';
+    return told + 'The peak stays at ' + say(before) + ' here, so the old total and blend stay as they are.';
   },
   View: Hall,
 };

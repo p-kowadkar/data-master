@@ -1,4 +1,20 @@
 {
+  "11.1a": {
+    "shortcuts": [
+      "gaps = [sum(new[i] - old[i] for i in d) for d in draws]\ntotal = sum(gaps)\nif total > 0:\n    return \"new\"\nif total < 0:\n    return \"old\"\nreturn \"unsettled\"",
+      "gaps = [sum(new[i] - old[i] for i in d) for d in draws]\nmid = sorted(gaps)\nif mid[0] > 0:\n    return \"new\"\nif mid[-1] < 0:\n    return \"old\"\nreturn \"unsettled\"",
+      "gaps = [sum(new[i] - old[i] for i in d) for d in draws]\nmid = sorted(gaps)[cut:]\nif mid[0] > 0:\n    return \"new\"\nif mid[-1] < 0:\n    return \"old\"\nreturn \"unsettled\"",
+      "gaps = [sum(new[i] - old[i] for i in d) for d in draws]\nmid = sorted(gaps)[cut:len(gaps) - cut]\nif mid[0] >= 0:\n    return \"new\"\nif mid[-1] <= 0:\n    return \"old\"\nreturn \"unsettled\"",
+      "gaps = [sum(new[i] - old[i] for i in d) for d in draws]\nup = len([g for g in gaps if g > 0])\ndown = len([g for g in gaps if g < 0])\nif up > down:\n    return \"new\"\nif down > up:\n    return \"old\"\nreturn \"unsettled\"",
+      "gaps = [sum(new[i] - old[i] for i in d) for d in draws]\ngap = sum(new) - sum(old)\nif gap > 0:\n    return \"new\"\nif gap < 0:\n    return \"old\"\nreturn \"unsettled\"",
+      "gaps = [sum(new[i] - old[i] for i in d) for d in draws]\nmid = gaps[cut:len(gaps) - cut]\nif min(mid) > 0:\n    return \"new\"\nif max(mid) < 0:\n    return \"old\"\nreturn \"unsettled\"",
+      "return \"unsettled\""
+    ],
+    "alternatives": [
+      "gaps = sorted(sum(new[i] - old[i] for i in d) for d in draws)\nif gaps[cut] > 0:\n    return \"new\"\nif gaps[-1 - cut] < 0:\n    return \"old\"\nreturn \"unsettled\"",
+      "gaps = [sum(new[i] for i in d) - sum(old[i] for i in d) for d in draws]\nup = len([g for g in gaps if g > 0])\ndown = len([g for g in gaps if g < 0])\nif len(gaps) - up <= cut:\n    return \"new\"\nif len(gaps) - down <= cut:\n    return \"old\"\nreturn \"unsettled\""
+    ]
+  },
   "11.1": {
     "shortcuts": [
       "return [i for i in range(len(after)) if before[i] - after[i] >= 10]",
@@ -43,6 +59,24 @@
       "marker = intervention_after - intervention_before\ncontrol = control_after - control_before\nreturn marker - control",
       "now = intervention_after - control_after\nstart = intervention_before - control_before\nreturn now - start",
       "expected = intervention_before + control_after - control_before\nreturn intervention_after - expected"
+    ]
+  },
+  "11.3a": {
+    "shortcuts": [
+      "best = None\nfor line in lines:\n    leaks = len([1 for s, sealed in audit if sealed and not s >= line])\n    wrong = len([1 for s, sealed in audit if s >= line and not sealed])\n    if best is None or leaks + wrong < best[1] + best[2]:\n        best = [line, leaks, wrong]\nreturn best",
+      "best = None\nfor line in lines:\n    leaks = len([1 for s, sealed in audit if sealed and not s >= line])\n    wrong = len([1 for s, sealed in audit if s >= line and not sealed])\n    if best is None or leaks < best[1]:\n        best = [line, leaks, wrong]\nreturn best",
+      "best = None\nfor line in lines:\n    leaks = len([1 for s, sealed in audit if sealed and not s >= line])\n    wrong = len([1 for s, sealed in audit if s >= line and not sealed])\n    if leaks <= budget and (best is None or line < best[0]):\n        best = [line, leaks, wrong]\nreturn best",
+      "best = None\nfor line in lines:\n    leaks = len([1 for s, sealed in audit if sealed and not s >= line])\n    wrong = len([1 for s, sealed in audit if s >= line and not sealed])\n    if leaks < budget and (best is None or wrong < best[2]):\n        best = [line, leaks, wrong]\nreturn best",
+      "best = None\nfor line in lines:\n    leaks = len([1 for s, sealed in audit if sealed and not s >= line])\n    wrong = len([1 for s, sealed in audit if s >= line and not sealed])\n    if best is None or wrong < best[2]:\n        best = [line, leaks, wrong]\nreturn best",
+      "best = None\nfor line in lines:\n    leaks = len([1 for s, sealed in audit if sealed and not s > line])\n    wrong = len([1 for s, sealed in audit if s > line and not sealed])\n    if leaks <= budget and (best is None or wrong < best[2]):\n        best = [line, leaks, wrong]\nreturn best",
+      "best = None\nfor line in lines:\n    leaks = len([1 for s, sealed in audit if sealed and not s >= line])\n    wrong = len([1 for s, sealed in audit if s >= line and not sealed])\n    if leaks <= budget and (best is None or wrong <= best[2]):\n        best = [line, leaks, wrong]\nreturn best",
+      "best = None\nfor line in lines:\n    leaks = len([1 for s, sealed in audit if sealed and not s >= line])\n    wrong = len([1 for s, sealed in audit if s >= line and not sealed])\n    if leaks <= budget and best is None:\n        best = [line, leaks, wrong]\nreturn best",
+      "return None",
+      "best = None\nfor line in lines:\n    leaks = len([1 for s, sealed in audit if sealed and not s >= line])\n    wrong = len([1 for s, sealed in audit if s >= line and not sealed])\n    if leaks <= budget and (best is None or line > best[0]):\n        best = [line, leaks, wrong]\nreturn best"
+    ],
+    "alternatives": [
+      "found = []\nfor k, line in enumerate(lines):\n    leaks = len([1 for s, sealed in audit if sealed and s < line])\n    wrong = len([1 for s, sealed in audit if not sealed and s >= line])\n    if leaks <= budget:\n        found.append([wrong, k, line, leaks])\nif not found:\n    return None\nwrong, k, line, leaks = min(found)\nreturn [line, leaks, wrong]",
+      "best = None\nfor line in lines:\n    served = [sealed for s, sealed in audit if s < line]\n    declined = [sealed for s, sealed in audit if s >= line]\n    leaks = served.count(True)\n    wrong = declined.count(False)\n    if leaks <= budget and (best is None or wrong < best[2]):\n        best = [line, leaks, wrong]\nreturn best"
     ]
   },
   "11.3": {

@@ -1,30 +1,31 @@
 {
   "8.4": {
     "scene": "crypt",
-    "prompt": "The Hollow Statue only quickens when every block of four weights has two gaps. In each block, keep the two weights largest in size, sign aside, and set the other two to 0. Return the whole row in order. Its length divides by four, and no block repeats a size.",
-    "nudge": "Cast it as it is, then count the crossed stones in each block and see whether the engine does any less work.",
-    "parameters": ["row"],
-    "starter": "def solve(row):\n    half = len(row) // 2\n    s = sorted(row, key=abs)\n    cut = abs(s[half])\n    out = []\n    for w in row:\n        if abs(w) >= cut:\n            out.append(w)\n        else:\n            out.append(0)\n    return out",
-    "answer": "def solve(row):\n    out = []\n    n = len(row)\n    for i in range(0, n, 4):\n        four = row[i:i + 4]\n        s = sorted(four, key=abs)\n        cut = abs(s[2])\n        for w in four:\n            if abs(w) >= cut:\n                out.append(w)\n            else:\n                out.append(0)\n    return out",
+    "prompt": "A gap is a 0. The Hollow Statue speeds up only if every block of four weights has two. Cut row into fours, none left over. In each, keep the two largest absolute values and set the rest to 0. No two absolute values in a block tie. runs lists timings, [\"dense\" or \"sparse\", milliseconds]. Return [new row, claim]: mean dense time / mean sparse time, but 1 if that is below 1 or a kind was never timed.",
+    "nudge": "Cast it as it is. Check every block, then ask where your speed claim comes from.",
+    "parameters": ["row", "runs"],
+    "starter": "def solve(row, runs):\n    half = len(row) // 2\n    s = sorted(row, key=abs)\n    cut = abs(s[half])\n    out = []\n    for w in row:\n        if abs(w) >= cut:\n            out.append(w)\n        else:\n            out.append(0)\n    claim = 1\n    if out.count(0) >= half:\n        claim = 2\n    return [out, claim]",
+    "answer": "def solve(row, runs):\n    out = []\n    n = len(row)\n    for i in range(0, n, 4):\n        four = row[i:i + 4]\n        s = sorted(four, key=abs)\n        cut = abs(s[2])\n        for w in four:\n            if abs(w) >= cut:\n                out.append(w)\n            else:\n                out.append(0)\n    slow = [ms for k, ms in runs\n            if k == \"dense\"]\n    fast = [ms for k, ms in runs\n            if k == \"sparse\"]\n    claim = 1\n    if slow and fast:\n        a = sum(slow) / len(slow)\n        b = sum(fast) / len(fast)\n        claim = max(1, a / b)\n    return [out, claim]",
     "hints": [
-      "Look at the engine: half your row can be 0 while it still runs dense. Count the zeros inside each block of four, not across the whole row.",
-      "Loop i over range(0, len(row), 4), take four = row[i:i + 4], sort that slice alone by size, and cut at its third entry, abs(s[2])."
+      "Two slips. Zeros counted across the whole row do not fit the engine. And the claim comes from a pattern, not from any clock.",
+      "Prune each four = row[i:i + 4] on its own. Gather the dense and sparse times from runs, and if both exist claim max(1, mean dense / mean sparse)."
     ],
     "known": [
-      [[[5, -1, 2, -7]], [5, 0, 0, -7]],
-      [[[9, -8, 7, 6, 1, -2, 3, 4]], [9, -8, 0, 0, 0, 0, 3, 4]],
-      [[[8, 1, -9, 2, 3, -7, 4, 6]], [8, 0, -9, 0, 0, -7, 0, 6]]
+      [[[5, -1, 2, -7], [["dense", 10], ["sparse", 5]]], [[5, 0, 0, -7], 2.0]],
+      [[[9, -8, 7, 6, 1, -2, 3, 4], [["dense", 8], ["sparse", 10]]], [[9, -8, 0, 0, 0, 0, 3, 4], 1]],
+      [[[8, 1, -9, 2, 3, -7, 4, 6], [["dense", 12], ["sparse", 11], ["dense", 12], ["sparse", 9]]], [[8, 0, -9, 0, 0, -7, 0, 6], 1.2]]
     ],
     "cases": [
-      [[[-12, 11, -10, 9, 1, 2, -3, 4, -5, 8, 6, -7]], [-12, 11, 0, 0, 0, 0, -3, 4, 0, 8, 0, -7]],
-      [[[20, 1, -3, 2]], [20, 0, -3, 0]],
-      [[[-9, -8, 2, 1, 4, -6, 5, -3]], [-9, -8, 0, 0, 0, -6, 5, 0]],
-      [[[0.1, -0.2, 0.05, 0.3, 4, -5, 6, -7]], [0, -0.2, 0, 0.3, 0, 0, 6, -7]],
-      [[[0, 3, -1, 2, 50, 40, -60, 30]], [0, 3, 0, 2, 50, 0, -60, 0]]
+      [[[-12, 11, -10, 9, 1, 2, -3, 4, -5, 8, 6, -7], [["dense", 30], ["sparse", 20], ["sparse", 19], ["sparse", 21]]], [[-12, 11, 0, 0, 0, 0, -3, 4, 0, 8, 0, -7], 1.5]],
+      [[[20, 1, -3, 2], [["dense", 6], ["sparse", 7], ["dense", 6], ["sparse", 7]]], [[20, 0, -3, 0], 1]],
+      [[[-9, -8, 2, 1, 4, -6, 5, -3], [["dense", 9], ["dense", 11]]], [[-9, -8, 0, 0, 0, -6, 5, 0], 1]],
+      [[[0.1, -0.2, 0.05, 0.3, 4, -5, 6, -7], [["sparse", 4]]], [[0, -0.2, 0, 0.3, 0, 0, 6, -7], 1]],
+      [[[0, 3, -1, 2, 50, 40, -60, 30], [["dense", 40], ["sparse", 25], ["dense", 44], ["sparse", 23]]], [[0, 3, 0, 2, 50, 0, -60, 0], 1.75]],
+      [[[7, -2, 1, 5], [["dense", 104], ["sparse", 99], ["dense", 107], ["sparse", 102]]], [[7, 0, 0, 5], 1.0497512437810945]]
     ],
     "skill": "2:4 pruning",
-    "insight": "A zero saves no time by itself, because a dense engine still multiplies it. NVIDIA’s sparse tensor cores, introduced with Ampere, skip work only when the zeros follow a fixed block pattern, chiefly two in every four, and a whole model usually speeds up by well under the twofold peak. Real pruning chooses these blocks along one axis of each weight matrix, and often fine-tunes afterward to win back quality.",
-    "victory": "Every course has its two gaps, and the Hollow Statue swings aside at half the effort. Nia carries the saddlebag scribe through."
+    "insight": "A zero saves no time by itself, because a dense engine still multiplies it. NVIDIA’s sparse tensor cores, introduced with Ampere, skip work only when the zeros follow a fixed block pattern, chiefly two in every four, and a whole model usually speeds up by well under the twofold peak, so claim only what a measured run shows. Real pruning chooses these blocks along one axis of each weight matrix, and often fine-tunes afterward to win back quality.",
+    "victory": "Every course has its two gaps, and the Hollow Statue swings aside. Nia times it herself before she tells anyone how much quicker it was, and carries the saddlebag scribe through."
   },
   "8.5": {
     "scene": "village",

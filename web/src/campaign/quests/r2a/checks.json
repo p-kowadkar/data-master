@@ -20,20 +20,19 @@
   },
   "2.2": {
     "shortcuts": [
-      "return [notes, [notes[i] for i in hidden]]",
-      "puzzle = notes.copy()\nfor i in hidden:\n    puzzle[i] = \"?\"\nreturn [puzzle, notes]",
-      "puzzle = [\"?\" if i in hidden else notes[i] for i in range(len(notes))]\nreturn [puzzle, [notes[i] for i in sorted(hidden)]]",
-      "puzzle = [notes[i] for i in range(len(notes)) if i not in hidden]\nreturn [puzzle, [notes[i] for i in hidden]]",
-      "puzzle = notes.copy()\nfor i in hidden:\n    puzzle[i] = \"?\"\nreturn puzzle",
-      "puzzle = notes.copy()\nfor i in hidden:\n    puzzle[i] = \"?\"\nreturn [puzzle, [puzzle[i] for i in hidden]]",
-      "puzzle = [\"?\" for n in notes]\nreturn [puzzle, [notes[i] for i in hidden]]",
-      "gone = [notes[i] for i in hidden]\npuzzle = [\"?\" if n in gone else n for n in notes]\nreturn [puzzle, gone]",
-      "puzzle = [\"?\" if i in hidden else n for i, n in enumerate(notes)]\nreturn [puzzle, hidden]"
+      "puzzle = notes.copy()\nfor i in hidden:\n    puzzle[i] = \"?\"\nanswers = [notes[i] for i in hidden]\nwrong = 0\nfor j in range(len(guesses)):\n    if guesses[j] != notes[j]:\n        wrong += 1\nreturn [puzzle, answers, wrong / max(1, len(hidden))]",
+      "puzzle = notes\nfor i in hidden:\n    puzzle[i] = \"?\"\nanswers = [notes[i] for i in hidden]\nwrong = sum(g != a for g, a in zip(guesses, answers))\nreturn [puzzle, answers, wrong / max(1, len(hidden))]",
+      "puzzle = [\"?\" if i in hidden else n for i, n in enumerate(notes)]\nanswers = [notes[i] for i in hidden]\nwrong = sum(g != puzzle[i] for g, i in zip(guesses, hidden))\nreturn [puzzle, answers, wrong / max(1, len(hidden))]",
+      "puzzle = [\"?\" if i in hidden else n for i, n in enumerate(notes)]\nanswers = [notes[i] for i in hidden]\nwrong = sum(g != a for g, a in zip(guesses, answers))\nreturn [puzzle, answers, wrong / len(notes)]",
+      "puzzle = [\"?\" if i in hidden else n for i, n in enumerate(notes)]\nanswers = [notes[i] for i in hidden]\nwrong = sum(g != a for g, a in zip(guesses, answers))\nreturn [puzzle, answers, wrong]",
+      "puzzle = [\"?\" if i in hidden else n for i, n in enumerate(notes)]\nanswers = [notes[i] for i in hidden]\nright = sum(g == a for g, a in zip(guesses, answers))\nreturn [puzzle, answers, right / max(1, len(hidden))]",
+      "puzzle = [\"?\" if i in hidden else n for i, n in enumerate(notes)]\nanswers = [notes[i] for i in sorted(hidden)]\nwrong = sum(g != a for g, a in zip(guesses, answers))\nreturn [puzzle, answers, wrong / max(1, len(hidden))]",
+      "puzzle = [\"?\" if i in hidden else n for i, n in enumerate(notes)]\nanswers = [notes[i] for i in hidden]\nreturn [puzzle, answers, 0]",
+      "puzzle = [\"?\" if i in hidden else n for i, n in enumerate(notes)]\nanswers = [notes[i] for i in hidden]\nwrong = sum(g not in answers for g in guesses)\nreturn [puzzle, answers, wrong / max(1, len(hidden))]"
     ],
     "alternatives": [
-      "answers = [notes[i] for i in hidden]\nfor i in hidden:\n    notes[i] = \"?\"\nreturn [notes, answers]",
-      "puzzle = [\"?\" if i in hidden else n for i, n in enumerate(notes)]\nanswers = [notes[i] for i in hidden]\nreturn [puzzle, answers]",
-      "puzzle = list(notes)\nanswers = []\nfor i in hidden:\n    answers.append(puzzle[i])\n    puzzle[i] = \"?\"\nreturn [puzzle, answers]"
+      "answers = [notes[i] for i in hidden]\nfor i in hidden:\n    notes[i] = \"?\"\nmissed = [1 for g, a in zip(guesses, answers) if g != a]\nloss = len(missed) / len(hidden) if hidden else 0\nreturn [notes, answers, loss]",
+      "puzzle = [\"?\" if i in hidden else n for i, n in enumerate(notes)]\nanswers = []\nwrong = 0\nfor i, guess in zip(hidden, guesses):\n    answers.append(notes[i])\n    wrong += guess != notes[i]\nif not hidden:\n    return [puzzle, answers, 0]\nreturn [puzzle, answers, wrong / len(hidden)]"
     ]
   },
   "2.3": {
@@ -50,6 +49,22 @@
     "alternatives": [
       "n = len(guesses)\nmean = sum(guesses) / n\nbias_sq = (mean - truth) ** 2\nmse = sum((g - truth) ** 2 for g in guesses) / n\nreturn [bias_sq, mse - bias_sq]",
       "mean = sum(guesses) / len(guesses)\nspread = [(g - mean) ** 2 for g in guesses]\nreturn [(truth - mean) ** 2, sum(spread) / len(spread)]"
+    ]
+  },
+  "2.4a": {
+    "shortcuts": [
+      "l2 = []\ndecay = []\nfor w, g, s in zip(weights, grads, sizes):\n    new = w - rate * (g + lam * w)\n    l2.append(new)\n    decay.append(new)\nreturn [l2, decay]",
+      "new = [w - rate * (g + lam * w) / s for w, g, s in zip(weights, grads, sizes)]\nreturn [new, new]",
+      "new = [(1 - rate * lam) * w - rate * g / s for w, g, s in zip(weights, grads, sizes)]\nreturn [new, new]",
+      "l2 = [w - rate * (g + lam * w) / s for w, g, s in zip(weights, grads, sizes)]\ndecay = [(1 - rate * lam) * w - rate * g / s for w, g, s in zip(weights, grads, sizes)]\nreturn [decay, l2]",
+      "l2 = [w - rate * (g + lam * w) / s for w, g, s in zip(weights, grads, sizes)]\ndecay = [(w - rate * g / s) * (1 - rate * lam) for w, g, s in zip(weights, grads, sizes)]\nreturn [l2, decay]",
+      "l2 = [w - rate * (g + lam * w) / s for w, g, s in zip(weights, grads, sizes)]\ndecay = [((1 - rate * lam) * w - rate * g) / s for w, g, s in zip(weights, grads, sizes)]\nreturn [l2, decay]",
+      "l2 = [w - rate * (g + lam * w) / s for w, g, s in zip(weights, grads, sizes)]\ndecay = [(1 - lam) * w - rate * g / s for w, g, s in zip(weights, grads, sizes)]\nreturn [l2, decay]",
+      "l2 = [w - rate * g / s - rate * lam * w for w, g, s in zip(weights, grads, sizes)]\ndecay = [(1 - rate * lam) * w - rate * g / s for w, g, s in zip(weights, grads, sizes)]\nreturn [l2, decay]"
+    ],
+    "alternatives": [
+      "l2 = [w - rate * (g + lam * w) / s for w, g, s in zip(weights, grads, sizes)]\ndecay = [w - rate * lam * w - rate * g / s for w, g, s in zip(weights, grads, sizes)]\nreturn [l2, decay]",
+      "l2 = weights.copy()\ndecay = weights.copy()\nfor i in range(len(weights)):\n    step = rate / sizes[i]\n    l2[i] -= step * grads[i] + step * lam * weights[i]\n    decay[i] -= step * grads[i] + rate * lam * weights[i]\nreturn [l2, decay]"
     ]
   },
   "2.4": {

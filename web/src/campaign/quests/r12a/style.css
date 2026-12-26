@@ -19,6 +19,7 @@
 .frontier-node { fill: var(--tone); }
 .frontier-owed { fill: none; stroke: #fff3c8; stroke-width: 1; stroke-dasharray: 2.5 2; }
 .frontier-ring { fill: none; stroke: #fff3c8; stroke-width: .9; }
+.frontier-lucky { fill: none; stroke: #ffa591; stroke-width: 1.1; }
 
 .frontier-budget { fill: #ffcb6b1f; stroke: #ffcb6b; stroke-width: .6; stroke-dasharray: 2 1.5; }
 .frontier-plain { fill: #8fb0ff; stroke: #0b1026; stroke-width: .5; }
@@ -29,3 +30,9 @@
 .frontier-mean.plain { stroke: #8fb0ff; }
 .frontier-mean.branched { stroke: #ffcb6b; }
 .frontier-claim { fill: var(--tone); stroke: #0b1026; stroke-width: .5; }
+
+/* One attempt on the Proof Merchant’s shelf. */
+.frontier-try rect { fill: #17214a; stroke: #59658f; stroke-width: .7; }
+.frontier-try.hit rect { fill: #ffcb6b; stroke: #0b1026; }
+.frontier-svg .frontier-try.hit text { fill: #0b1026; }
+.frontier-try.unpaid { opacity: .35; }

@@ -3,20 +3,22 @@
 .r12c-market .r12c-head, .r12c-errata .r12c-head { fill: var(--tone); font-size: 6.6px; font-weight: 900; }
 
 .r12c-stall { fill: #111a3acc; stroke: #38446e; stroke-width: .6; }
-.r12c-stall.picked { stroke: var(--tone); stroke-width: 1.8; }
+.r12c-market .r12c-run { fill: #fff3c8; font-weight: 900; text-anchor: start; }
+.r12c-market .r12c-truth { fill: #ffcb6b; font-weight: 900; text-anchor: end; }
 .r12c-market .r12c-claim { fill: #fff; font-size: 7px; font-weight: 900; }
 .r12c-thread { stroke: #7782ac; stroke-width: .7; }
 .r12c-echo { fill: #17214a; stroke: #8fb0ff; stroke-width: 1.2; }
 .r12c-own { fill: #8fb0ff; stroke: #8fb0ff; stroke-width: 1.2; }
 .r12c-eye { fill: #ffcb6b; stroke: #0b1026; stroke-width: .6; }
-.r12c-market .r12c-count { fill: #ffcb6b; font-weight: 900; }
+.r12c-market .r12c-count { fill: #ffcb6b; font-size: 5.2px; font-weight: 900; }
 
-.r12c-page { fill: #17214a; stroke: #6af1d6; stroke-width: 1; }
-.r12c-page.unproven { fill: #101730; stroke: #8b97bf; stroke-dasharray: 2.4 1.8; }
+.r12c-page { fill: #17214a; stroke: #59658f; stroke-width: 1; }
 .r12c-later { opacity: .45; }
-.r12c-errata .r12c-words { fill: #fff3c8; font-size: 6.4px; font-weight: 900; }
-.r12c-seal { fill: #6af1d6; }
-.r12c-tick { fill: none; stroke: #062a26; stroke-width: .9; }
+.r12c-errata .r12c-words { fill: #fff3c8; font-size: 8px; font-weight: 900; }
+.r12c-rule { stroke: #59658f; stroke-width: .6; }
+.r12c-errata .r12c-rerun { fill: #dfe6ff; }
+.r12c-errata .r12c-rerun.match { fill: #6af1d6; font-weight: 900; }
+.r12c-errata .r12c-rerun.miss { fill: #ffa591; font-weight: 900; }
 .r12c-pin { stroke: #ffcb6b; stroke-width: 1.1; stroke-dasharray: 3 2; }
 .r12c-errata .r12c-pin-name { fill: #ffcb6b; font-weight: 900; }
 .r12c-mine { fill: none; stroke: var(--tone); stroke-width: 1.6; }

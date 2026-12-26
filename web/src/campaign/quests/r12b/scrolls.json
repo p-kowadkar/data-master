@@ -34,7 +34,7 @@
     "nudge": "Cast it as it is and see who gets your flag in each heat.",
     "parameters": ["races", "room", "bar"],
     "starter": "def solve(races, room, bar):\n    winner = None\n    best = 1e9\n    far = races[-1][1]\n    for name, gb, ms, acc in far:\n        fits = gb <= room\n        if fits and acc >= bar:\n            if ms < best:\n                winner = name\n                best = ms\n    picks = []\n    for race in races:\n        picks.append(winner)\n    return picks",
-    "answer": "def solve(races, room, bar):\n    picks = []\n    for length, race in races:\n        pick = None\n        best = 1e9\n        for name, gb, ms, acc in race:\n            fits = gb <= room\n            if fits and acc >= bar:\n                if ms < best:\n                    pick = name\n                    best = ms\n        picks.append(pick)\n    return picks",
+    "answer": "def solve(races, room, bar):\n    picks = []\n    for length, race in races:\n        pick = None\n        best = 1e9\n        for r in race:\n            name, gb, ms, acc = r\n            fits = gb <= room\n            good = acc >= bar\n            if fits and good:\n                if ms < best:\n                    pick = name\n                    best = ms\n        picks.append(pick)\n    return picks",
     "hints": [
       "Your spell names the same runner in every heat. Which heat did it actually watch?",
       "Search inside the loop: write for length, race in races:, reset winner and best there, check that race, then append its winner."
@@ -62,7 +62,7 @@
     "nudge": "Cast it as it is and watch the weights whose old examples push opposite ways.",
     "parameters": ["grads", "old", "target", "lam"],
     "starter": "def solve(grads, old,\n          target, lam):\n    new = []\n    for i in range(len(old)):\n        total = 0\n        for g in grads:\n            total += g[i]\n        mean = total / len(grads)\n        fisher = mean ** 2\n        gap = target[i] - old[i]\n        gap /= 1 + lam * fisher\n        new.append(old[i] + gap)\n    return new",
-    "answer": "def solve(grads, old,\n          target, lam):\n    new = []\n    for i in range(len(old)):\n        total = 0\n        for g in grads:\n            total += g[i] ** 2\n        fisher = total / len(grads)\n        gap = target[i] - old[i]\n        gap /= 1 + lam * fisher\n        new.append(old[i] + gap)\n    return new",
+    "answer": "def solve(grads, old,\n          target, lam):\n    n = len(grads)\n    new = []\n    for i in range(len(old)):\n        total = 0\n        for g in grads:\n            total += g[i] ** 2\n        fisher = total / n\n        gap = target[i] - old[i]\n        gap /= 1 + lam * fisher\n        new.append(old[i] + gap)\n    return new",
     "hints": [
       "Look at a weight whose arrows point opposite ways and cancel out. Your spell calls it unimportant and lets it run all the way to the new target.",
       "Square each gradient before adding it: total += g[i] ** 2. Then fisher = total / len(grads), with no squaring afterwards."
@@ -88,23 +88,30 @@
     "first": "12.6a",
     "scene": "archive",
     "foe": {"name": "The Knowledge Thief", "art": "knowledge-thief", "fallen": "knowledge-thief-fallen"},
-    "prompt": "The Thief hides erased pages among the new ones. Build the apprentice’s memory from old_tasks and new_tasks, keyed by ID, where a new version replaces the old. No ID in forget may remain, even if the new batch brings it again. forget can also name unknown IDs. Return the memory.",
-    "nudge": "Cast it as it is and see whether anything on the erase list creeps back onto your shelf.",
-    "starter": "def solve(old_tasks, new_tasks,\n          forget):\n    memory = dict(old_tasks)\n    for k in forget:\n        memory.pop(k, None)\n    for k in new_tasks:\n        memory[k] = new_tasks[k]\n    return memory",
-    "answer": "def solve(old_tasks, new_tasks,\n          forget):\n    memory = dict(old_tasks)\n    for k in new_tasks:\n        memory[k] = new_tasks[k]\n    for k in forget:\n        memory.pop(k, None)\n    return memory",
+    "prompt": "The Thief slips erased pages back in. old_tasks maps IDs to versions. batches lists parcels in order, each [new, forget]: new maps IDs to versions, forget lists IDs. A later version replaces an earlier one, but an ID in drills keeps its first, from old_tasks or a parcel. An ID in any forget list must be left out of the result, even a drill, even if it comes back later. Return the final dictionary.",
+    "nudge": "Cast it as it is and watch the rescue drill, and anything the Thief sends a second time.",
+    "parameters": ["old_tasks", "batches", "drills"],
+    "starter": "def solve(old_tasks, batches,\n          drills):\n    memory = dict(old_tasks)\n    for new, forget in batches:\n        for key in new:\n            memory[key] = new[key]\n        for key in forget:\n            memory.pop(key, None)\n    return memory",
+    "answer": "def solve(old_tasks, batches,\n          drills):\n    memory = dict(old_tasks)\n    gone = set()\n    for new, forget in batches:\n        gone.update(forget)\n        for key in new:\n            if key in memory:\n                if key in drills:\n                    continue\n            memory[key] = new[key]\n        for key in gone:\n            memory.pop(key, None)\n    return memory",
     "hints": [
-      "An erased ID sits on your shelf again. Which batch still carried it, and had your spell already done its erasing by then?",
-      "Merge first and erase last: move the for k in forget loop below the loop over new_tasks."
+      "Two things go wrong. A later parcel can write over a rescue drill you already hold, and it can bring back an ID that an earlier parcel asked you to erase.",
+      "Skip a key that is both in drills and already in memory. Keep gone = set(), add each parcel’s list with gone.update(forget), and pop every key in gone after each merge."
+    ],
+    "known": [
+      [[{"flood": "law 1", "ford": "rope drill"}, [[{"dock": "law 2"}, ["flood"]], [{"flood": "law 1"}, []]], ["ford"]], {"ford": "rope drill", "dock": "law 2"}],
+      [[{"ford": "rope drill", "dock": "law 1"}, [[{"ford": "swim", "dock": "law 2"}, []]], ["ford"]], {"ford": "rope drill", "dock": "law 2"}],
+      [[{"dock": "law 1"}, [[{"dock": "law 2", "tide": "law 1"}, []], [{}, ["tide"]]], []], {"dock": "law 2"}]
     ],
     "cases": [
-      [[{"flood": "drill", "ford": "rope"}, {"flood": "law 2", "dock": "law 1"}, ["flood"]], {"ford": "rope", "dock": "law 1"}],
-      [[{"dock": "v1", "flood": "drill"}, {"dock": "v2"}, []], {"dock": "v2", "flood": "drill"}],
-      [[{"note": "Pia", "flood": "drill"}, {"tide": "v1"}, ["note", "ghost"]], {"flood": "drill", "tide": "v1"}],
-      [[{"flood": "drill"}, {"dock": "v3", "guest": "Ada"}, ["guest"]], {"flood": "drill", "dock": "v3"}],
-      [[{"a": "x", "b": "y"}, {"c": "z"}, ["a", "b", "c"]], {}]
+      [[{"flood": "drill", "guest": "Ada"}, [[{"flood": "swim", "dock": "v2"}, ["guest"]], [{"guest": "Ada", "dock": "v3"}, []]], ["flood"]], {"flood": "drill", "dock": "v3"}],
+      [[{"flood": "drill"}, [[{"tide": "v1"}, ["guest"]], [{"guest": "Ada"}, []]], ["flood"]], {"flood": "drill", "tide": "v1"}],
+      [[{"flood": "drill", "note": "Pia"}, [[{"flood": "new drill"}, ["flood"]]], ["flood"]], {"note": "Pia"}],
+      [[{}, [[{"boat": "bail first"}, []], [{"boat": "jump", "law": "v1"}, []], [{"law": "v2"}, []]], ["boat"]], {"boat": "bail first", "law": "v2"}],
+      [[{"a": "x", "b": "y"}, [[{}, ["a", "ghost"]], [{"a": "x2"}, []], [{"a": "x3", "c": "z"}, []]], []], {"b": "y", "c": "z"}],
+      [[{"name": "Rook", "fire": "drill"}, [[{"dock": "v1"}, []], [{"dock": "v2", "fire": "run"}, ["name"]]], ["fire"]], {"fire": "drill", "dock": "v2"}]
     ],
-    "skill": "Honoring deletions",
-    "insight": "New data, replay sets and caches can all bring an erased record back, so apply the deletion list after the last merge, or screen every source on the way in. Clearing a searchable memory like this one is the easier part: making a model unlearn what it already absorbed into its weights is still an open problem.",
-    "victory": "The erased page tries to slip in with the new laws, and the shelf will not take it. The Knowledge Thief drops his sack and flees, leaving the old drill and the new law safe together."
+    "skill": "Protected drills, honored deletions",
+    "insight": "Catastrophic forgetting is new learning writing over old, so something has to guard what must not change: a penalty on weights, replayed examples, isolated parameters, or here a memory kept outside the weights. Later parcels can bring an erased record back, so the erase list has to outlive each update. A memory outside the weights sidesteps forgetting and lets you drop an ID, but it does not update the model’s own skills.",
+    "victory": "The rescue drill stands exactly as it was taught, the new laws sit beside it, and the erased page stays out however many times the Thief sends it. He drops his sack and flees."
   }
 }

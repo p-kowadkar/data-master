@@ -1,101 +1,107 @@
-import { Chart, Frame, Note, Tokens, list, num, say, show, unusable } from '../../kit';
+import { Bars, Chart, Frame, Note, Tokens, list, num, say, show, unusable } from '../../kit';
 import type { Fixture, Replay, ReplayProps } from '../../kit';
-import { close } from './shared';
+import { close, isNumber } from './shared';
 
-type Words = (string | number)[];
-function read([args]: Fixture) {
-  const [mine, target] = args as [Words, Words];
-  const hits = target.filter((word, i) => mine[i] === word).length;
-  return { mine, target, hits, size: target.length };
+type Words = string[];
+type Wanted = [number, number, string];
+function read([args, wanted]: Fixture) {
+  const [scribes, targets] = args as [Words[][], Words[]];
+  return { scribes, targets, wanted: wanted as Wanted };
 }
-/** A scribe who gets the first k words right and every later one wrong. */
-const scribe = (target: Words, k: number) =>
-  target.map((word, i) => i < k ? word : typeof word === 'number' ? -999 : '?');
-const ladder = (fixture: Fixture) => {
-  const { target } = read(fixture);
-  return Array.from({ length: target.length + 1 }, (_, k) => [scribe(target, k), target]);
-};
-/** A score as a height: True and False are 1 and 0. */
-const mark = (value: unknown) => typeof value === 'boolean' ? Number(value) : num(value);
-/** What the spell gave each scribe on the selected riddle's ladder, as [exact, share] heights. */
-function rungs(cases: Fixture[], painted: ReplayProps['painted'], selected: number) {
-  if (!painted) return undefined;
-  const from = cases.slice(0, selected).reduce((total, fixture) => total + read(fixture).size + 1, 0);
-  return Array.from({ length: read(cases[selected]).size + 1 }, (_, k) => {
-    const pair = list(painted[from + k]?.value);
-    return pair.length === 2 ? [mark(pair[0]), mark(pair[1])] : [NaN, NaN];
-  });
+const written = (words: Words) => words.join(' ');
+/** How many words of one answer match the riddle, place by place. */
+const hits = (answer: Words, target: Words) => target.filter((word, i) => answer[i] === word).length;
+const total = (values: number[]) => values.reduce((sum, value) => sum + value, 0);
+/** The biggest step up from one scribe to the next, or 0 when a score never climbs. */
+const rise = (scores: number[]) => Math.max(0, ...scores.slice(1).map((score, i) => score - scores[i]));
+/** Python's round for a share: an exact half goes to the even number, so 0.5 becomes 0. */
+const round = (share: number) => share === .5 ? 0 : Math.round(share);
+/** Each scribe's scores, the right way and the tempting wrong ways. */
+function scores([args]: Fixture) {
+  const [scribes, targets] = args as [Words[][], Words[]];
+  const words = total(targets.map(target => target.length));
+  const by = (score: (answers: Words[]) => number) => scribes.map(score);
+  const partial = by(answers => total(targets.map((target, k) => hits(answers[k], target))) / words);
+  return {
+    partial,
+    snapped: partial.map(round),
+    exact: by(answers => targets.filter((target, k) => hits(answers[k], target) === target.length).length / targets.length),
+    rounded: by(answers => total(targets.map((target, k) => round(hits(answers[k], target) / target.length))) / targets.length),
+    averaged: by(answers => total(targets.map((target, k) => hits(answers[k], target) / target.length)) / targets.length),
+  };
 }
-const told = (values: number[]) => values.map(value => Number.isNaN(value) ? 'nothing' : say(value)).join(', ');
-const points = (values: number[]) => values.map((y, x) => [x, y] as [number, number]);
-const written = (words: Words) => words.map(word => typeof word === 'number' ? say(word) : word).join(' ');
-/** The answer as the spell sent it. NaN and infinity arrive as text, and are shown without quotes. */
-const sentBack = (value: unknown) => '[' + list(value).map(item =>
-  typeof item === 'string' && /^-?(nan|inf)$/.test(item) ? item : show(item, 10)).join(', ') + ']';
+const points = (values: number[]) => values.map((y, x) => [x + 1, y] as [number, number]);
+const triple = (value: unknown) => Array.isArray(value) && value.length === 3;
 
 function Broadside(props: ReplayProps) {
-  const { cases, checks, painted, selected } = props;
-  const { mine, target, hits, size } = read(cases[selected]);
-  const steps = rungs(cases, painted, selected);
-  const exact = steps?.map(step => step[0]) ?? [];
-  const share = steps?.map(step => step[1]) ?? [];
-  const wantExact = Array.from({ length: size + 1 }, (_, k) => Number(k === size));
-  const wantShare = Array.from({ length: size + 1 }, (_, k) => k / size);
+  const { cases, checks, selected } = props;
+  const { scribes, targets, wanted } = read(cases[selected]);
+  const { exact, partial } = scores(cases[selected]);
   const check = checks?.[selected];
-  const label = 'Two scores for scribes who get 0 to ' + size + ' of this riddle’s words right. '
-    + 'Exact should stay at 0 until every word is right, then be 1. The share should climb evenly from 0 to 1. '
-    + (steps ? 'Your exact line reads ' + told(exact) + '. Your share line reads ' + told(share) + '. '
-      : check ? 'Your spell drew no lines. ' : 'Cast to draw your two lines. ')
-    + 'This riddle’s scribe has ' + hits + ' of ' + size + ' right.';
-  return <Frame {...props} label="Riddles"
-    keys="Blue is your share. Gold, drawn on top, is your exact score. Both run from no words right to all of them. White dashes show where each should go."
-    detail={fixture => <>{read(fixture).hits} of {read(fixture).size}<br />{read(fixture).size === 1 ? 'word' : 'words'} right</>}>
+  const [sentExact, sentPartial, verdict] = list(check?.value);
+  const label = 'Scores for ' + scribes.length + ' scribes, smallest first. Exact reads ' + exact.map(say).join(', ')
+    + '. Partial reads ' + partial.map(say).join(', ') + '.';
+  const bar = (name: string, value: unknown, goal: number) => ({
+    name, goal, value: num(value), tone: close(num(value), goal) ? 'good' as const : 'bad' as const,
+  });
+
+  return <Frame {...props} label="Riddle sets"
+    keys="Gold is the exact score and blue the partial one, from the smallest scribe to the largest. A pale mark is where your bar should end."
+    detail={([args]) => <>{(args[0] as unknown[]).length} scribes<br />{(args[1] as unknown[]).length === 1 ? '1 riddle' : (args[1] as unknown[]).length + ' riddles'}</>}>
     <div className="r5b-riddle">
-      <Tokens label={'The riddle reads: ' + written(target) + '. The scribe wrote: ' + written(mine) + '.'} rows={[
-        { name: 'riddle', items: target.map(word => ({ text: typeof word === 'number' ? say(word) : word, tone: 'plain' })) },
-        { name: 'scribe', items: mine.map((word, i) => ({
-          text: typeof word === 'number' ? say(word) : word, tone: word === target[i] ? 'good' : 'bad',
-        })) },
-      ]} />
+      {targets.map((target, k) => <Tokens key={k}
+        label={'Riddle ' + (k + 1) + ' reads ' + written(target) + '. '
+          + scribes.map((answers, s) => 'Scribe ' + (s + 1) + ' wrote ' + written(answers[k]) + '.').join(' ')}
+        rows={[
+          { name: 'riddle', items: target.map(word => ({ text: word, tone: 'plain' })) },
+          ...scribes.map((answers, s) => ({
+            name: 'scribe ' + (s + 1),
+            items: answers[k].map((word, i) => ({ text: word, tone: word === target[i] ? 'good' as const : 'bad' as const })),
+          })),
+        ]} />)}
     </div>
     <div className="r5b-lines">
-      <Chart label={label} x={[0, size]} y={[0, 1]} xName="words right" yName="score"
-        series={[
-          { points: points(wantExact), tone: 'plain', dashed: true },
-          { points: points(wantShare), tone: 'plain', dashed: true },
-          { points: points(share), tone: 'cool', dots: true },
-          { points: points(exact), tone: 'warm', dots: true },
-        ]}
-        dots={[{ x: hits, y: hits / size, ring: true }]} />
+      <Chart label={label} x={[1, scribes.length]} y={[0, 1]} xName="scribe, small to large" yName="score"
+        series={[{ points: points(partial), tone: 'cool', dots: true }, { points: points(exact), tone: 'warm', dots: true }]} />
     </div>
-    <Note>The ring is this scribe, with {hits} of {size} right.
-      {check && !check.error && check.value !== undefined && <> Your spell gave it {Array.isArray(check.value) ? sentBack(check.value) : show(check.value, 30)}.</>}
-      {[...exact, ...share].some(value => value < 0 || value > 1) && <> Scores outside 0 to 1 are pinned to the edge.</>}
-    </Note>
+    <Bars max={1} label="Your two rises against the true ones"
+      rows={[bar('exact rise', sentExact, wanted[0]), bar('partial rise', sentPartial, wanted[1])]} />
+    {check && <Note>Your verdict: {show(verdict, 14)}. Needed: “{wanted[2]}”.</Note>}
   </Frame>;
 }
 
 export const broadside: Replay = {
-  score: 'riddles scored right.',
-  samples: cases => cases.flatMap(ladder),
-  showcase: 3,
-  explain(index, cases, checks, painted) {
+  score: 'riddle sets judged right.',
+  showcase: 0,
+  explain(index, cases, checks) {
     const check = checks[index];
-    const problem = unusable(check, value => Array.isArray(value) && value.length === 2, 'two things in a list, [exact, share]');
+    const problem = unusable(check, triple, '[exact_rise, partial_rise, verdict], three things in a list');
     if (problem) return problem;
-    const { hits, size } = read(cases[index]);
-    const [exact, share] = cases[index][1] as [boolean, number];
-    const truth = 'Words matching in place: ' + hits + ' of ' + size + ', so exact is ' + (exact ? 'True' : 'False')
-      + ' and the share is ' + say(share) + '.';
-    if (check.ok) return truth + (!exact && share > 0 ? ' The all-or-nothing score alone would have hidden that.' : '');
-    const [sentExact, sentShare] = list(check.value);
-    const rung = rungs(cases, painted, index)?.map(step => step[1]);
-    const note = typeof sentExact !== 'boolean' ? ', whose first item is not True or False'
-      : typeof sentShare === 'number' && say(sentShare) === say(share) && !close(sentShare, share)
-        ? ', whose share is close but rounded'
-        : size > 1 && rung && rung.includes(0) && rung.includes(1) && rung.every(value => value === 0 || value === 1)
-          ? ', and down the whole ladder of scribes your share only ever says 0 or 1, like a second pass mark' : '';
-    return truth + ' Your spell sent ' + sentBack(check.value) + note + '.';
+    const { wanted: [exactRise, partialRise, wanted] } = read(cases[index]);
+    const truth = 'The biggest exact step is ' + say(exactRise) + ' and the biggest partial step is ' + say(partialRise)
+      + ', so the verdict is “' + wanted + '”.';
+    if (check.ok) return truth + (!exactRise && !partialRise ? ' Neither score climbs, so there is no leap to explain.'
+      : wanted === 'metric' ? ' Partial credit climbs more gently, so the leap may come from the scoring rule.'
+      : ' Partial credit leaps just as far, so this evidence cannot blame the metric.');
+    const [sentExact, sentPartial, verdict] = list(check.value);
+    const { exact, partial, snapped, rounded, averaged } = scores(cases[index]);
+    const ends = (values: number[]) => values[values.length - 1] - values[0];
+    const off = (value: unknown, goal: number) => !isNumber(value) || !close(num(value), goal);
+    const below = (value: unknown, goal: number) => goal === 0 && num(value) < 0;
+    const zero = ' A score that never climbs has a rise of 0.';
+    const gap = ' Yours takes the last scribe minus the first. Take the biggest step between neighbors.';
+    let why = '';
+    if (off(sentExact, exactRise)) {
+      why = below(sentExact, exactRise) ? zero : close(num(sentExact), ends(exact)) ? gap : ' Your exact rise is ' + show(sentExact, 12) + '.';
+    } else if (off(sentPartial, partialRise)) {
+      const allOrNothing = [rise(snapped), ends(snapped), rise(rounded)].some(value => close(num(sentPartial), value));
+      why = below(sentPartial, partialRise) ? zero
+        : allOrNothing ? ' Your partial score is rounded to all or nothing.'
+          : close(num(sentPartial), rise(averaged)) ? ' Yours averages riddle by riddle. Pool them: all right words over all words.'
+            : close(num(sentPartial), ends(partial)) ? gap : ' Your partial rise is ' + show(sentPartial, 12) + '.';
+    } else if (verdict !== wanted) why = exactRise === partialRise ? ' A tie is not “metric”.'
+      : ' Say “metric” only when the exact rise is the bigger one.';
+    return truth + why;
   },
   View: Broadside,
 };

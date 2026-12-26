@@ -1,37 +1,41 @@
 {
   "5.5": {
     "shortcuts": [
-      "exact = answer == target\nreturn [exact, float(exact)]",
-      "hits = sum(w in target for w in answer)\nreturn [answer == target, hits / len(target)]",
-      "share = sum(a == b for a, b in zip(answer, target)) / len(target)\nreturn [share > 0.5, share]",
-      "share = sum(a == b for a, b in zip(answer, target)) / len(target)\nreturn [set(answer) == set(target), share]",
-      "hits = sum(a == b for a, b in zip(answer, target))\nreturn [answer == target, hits // len(target)]",
-      "hits = sum(a == b for a, b in zip(answer, target))\nreturn [answer == target, round(hits / len(target), 1)]",
-      "hits = sum(a == b for a, b in zip(answer, target))\nreturn [answer == target, hits / 10]",
-      "share = sum(a == b for a, b in zip(answer, target)) / len(target)\nreturn [answer[-1] == target[-1], share]",
-      "share = sum(a == b for a, b in zip(answer, target)) / len(target)\nreturn [answer[0] == target[0], share]"
+      "exact = []\npart = []\nfor answers in scribes:\n    exact.append(sum(a == t for a, t in zip(answers, targets)) / len(targets))\n    part.append(sum(x == y for a, t in zip(answers, targets) for x, y in zip(a, t)) / sum(len(t) for t in targets))\ne = exact[-1] - exact[0]\np = part[-1] - part[0]\nreturn [e, p, \"metric\" if e > p else \"open\"]",
+      "exact = []\npart = []\nfor answers in scribes:\n    exact.append(sum(a == t for a, t in zip(answers, targets)) / len(targets))\n    part.append(sum(round(sum(x == y for x, y in zip(a, t)) / len(t)) for a, t in zip(answers, targets)) / len(targets))\ne = max([0] + [b - a for a, b in zip(exact, exact[1:])])\np = max([0] + [b - a for a, b in zip(part, part[1:])])\nreturn [e, p, \"metric\" if e > p else \"open\"]",
+      "exact = []\npart = []\nfor answers in scribes:\n    exact.append(sum(a == t for a, t in zip(answers, targets)) / len(targets))\n    part.append(sum(sum(x == y for x, y in zip(a, t)) / len(t) for a, t in zip(answers, targets)) / len(targets))\ne = max([0] + [b - a for a, b in zip(exact, exact[1:])])\np = max([0] + [b - a for a, b in zip(part, part[1:])])\nreturn [e, p, \"metric\" if e > p else \"open\"]",
+      "exact = []\npart = []\nfor answers in scribes:\n    exact.append(sum(a == t for a, t in zip(answers, targets)) / len(targets))\n    part.append(sum(x == y for a, t in zip(answers, targets) for x, y in zip(a, t)) / sum(len(t) for t in targets))\ne = max([0] + [b - a for a, b in zip(exact, exact[1:])])\np = max([0] + [b - a for a, b in zip(part, part[1:])])\nreturn [e, p, \"metric\" if e >= p else \"open\"]",
+      "exact = []\npart = []\nfor answers in scribes:\n    exact.append(sum(a == t for a, t in zip(answers, targets)) / len(targets))\n    part.append(sum(x == y for a, t in zip(answers, targets) for x, y in zip(a, t)) / sum(len(t) for t in targets))\ne = max([0] + [b - a for a, b in zip(exact, exact[1:])])\np = max([0] + [b - a for a, b in zip(part, part[1:])])\nreturn [e, p, \"metric\"]",
+      "t = targets[0]\nexact = [int(a[0] == t) for a in scribes]\npart = [sum(x == y for x, y in zip(a[0], t)) / len(t) for a in scribes]\ne = max([0] + [b - a for a, b in zip(exact, exact[1:])])\np = max([0] + [b - a for a, b in zip(part, part[1:])])\nreturn [e, p, \"metric\" if e > p else \"open\"]",
+      "exact = []\npart = []\nfor answers in scribes:\n    exact.append(int(any(a == t for a, t in zip(answers, targets))))\n    part.append(sum(x == y for a, t in zip(answers, targets) for x, y in zip(a, t)) / sum(len(t) for t in targets))\ne = max([0] + [b - a for a, b in zip(exact, exact[1:])])\np = max([0] + [b - a for a, b in zip(part, part[1:])])\nreturn [e, p, \"metric\" if e > p else \"open\"]",
+      "return [1, 0.25, \"metric\"]",
+      "exact = []\npart = []\nfor answers in scribes:\n    exact.append(sum(a == t for a, t in zip(answers, targets)) / len(targets))\n    part.append(sum(x in t for a, t in zip(answers, targets) for x in a) / sum(len(t) for t in targets))\ne = max([0] + [b - a for a, b in zip(exact, exact[1:])])\np = max([0] + [b - a for a, b in zip(part, part[1:])])\nreturn [e, p, \"metric\" if e > p else \"open\"]",
+      "exact = []\npart = []\nfor answers in scribes:\n    exact.append(sum(a == t for a, t in zip(answers, targets)) / len(targets))\n    part.append(sum(x == y for a, t in zip(answers, targets) for x, y in zip(a, t)) / sum(len(t) for t in targets))\ne = max(abs(b - a) for a, b in zip(exact, exact[1:]))\np = max(abs(b - a) for a, b in zip(part, part[1:]))\nreturn [e, p, \"metric\" if e > p else \"open\"]",
+      "exact = []\npart = []\nfor answers in scribes:\n    exact.append(sum(a == t for a, t in zip(answers, targets)) / len(targets))\n    part.append(sum(x == y for a, t in zip(answers, targets) for x, y in zip(a, t)) / sum(len(t) for t in targets))\ne = max(b - a for a, b in zip(exact, exact[1:]))\np = max(b - a for a, b in zip(part, part[1:]))\nreturn [e, p, \"metric\" if e > p else \"open\"]"
     ],
     "alternatives": [
-      "share = sum(a == b for a, b in zip(answer, target)) / len(target)\nreturn [answer == target, share]",
-      "wrong = 0\nfor i in range(len(target)):\n    if answer[i] != target[i]:\n        wrong += 1\nhits = len(target) - wrong\nreturn [wrong == 0, hits / len(target)]",
-      "marks = [a == t for a, t in zip(answer, target)]\nreturn [all(marks), marks.count(True) / len(marks)]"
+      "words = sum(len(t) for t in targets)\nexact = [sum(a == t for a, t in zip(answers, targets)) / len(targets) for answers in scribes]\npart = [sum(x == y for a, t in zip(answers, targets) for x, y in zip(a, t)) / words for answers in scribes]\nrises = [max([0] + [s[i] - s[i - 1] for i in range(1, len(s))]) for s in [exact, part]]\nverdict = \"open\"\nif rises[0] > rises[1]:\n    verdict = \"metric\"\nreturn rises + [verdict]",
+      "e = p = last_e = last_p = 0\nfor k, answers in enumerate(scribes):\n    whole = hits = words = 0\n    for n in range(len(targets)):\n        right = 0\n        for i in range(len(targets[n])):\n            right += answers[n][i] == targets[n][i]\n        hits += right\n        words += len(targets[n])\n        whole += right == len(targets[n])\n    exact = whole / len(targets)\n    part = hits / words\n    if k:\n        e = max(e, exact - last_e)\n        p = max(p, part - last_p)\n    last_e = exact\n    last_p = part\nreturn [e, p, \"metric\" if e > p else \"open\"]"
     ]
   },
   "5.6": {
     "shortcuts": [
-      "return sum(mean_gradients) / len(mean_gradients)",
-      "total = sum(n * g for n, g in zip(counts, mean_gradients))\nreturn total / len(counts)",
-      "return sum(n * g for n, g in zip(counts, mean_gradients))",
-      "return mean_gradients[counts.index(max(counts))]",
-      "total = sum(n * g for n, g in zip(counts, mean_gradients))\nreturn total / max(counts)",
-      "busy = [g for n, g in zip(counts, mean_gradients) if n > 0]\nreturn sum(busy) / len(busy)",
-      "return mean_gradients[0]",
-      "ordered = sorted(mean_gradients)\nreturn ordered[len(ordered) // 2]"
+      "size = len(grads[0])\nreturn [sum(n * g[j] for n, g in zip(counts, grads)) / sum(counts) for j in range(size)]",
+      "size = len(grads[0])\nN = len(counts)\nif 2 * size * (N - 1) / N > limit:\n    return None\nreturn [sum(g[j] for g in grads) / N for j in range(size)]",
+      "size = len(grads[0])\nif 2 * size > limit:\n    return None\nreturn [sum(n * g[j] for n, g in zip(counts, grads)) / sum(counts) for j in range(size)]",
+      "size = len(grads[0])\nN = len([n for n in counts if n])\nif 2 * size * (N - 1) / N > limit:\n    return None\nreturn [sum(n * g[j] for n, g in zip(counts, grads)) / sum(counts) for j in range(size)]",
+      "size = len(grads[0])\nif 2 * size * (len(counts) - 1) > limit:\n    return None\nreturn [sum(n * g[j] for n, g in zip(counts, grads)) / sum(counts) for j in range(size)]",
+      "size = len(grads[0])\nN = len(counts)\nif size * (N - 1) / N > limit:\n    return None\nreturn [sum(n * g[j] for n, g in zip(counts, grads)) / sum(counts) for j in range(size)]",
+      "size = len(grads[0])\nN = len(counts)\nif 2 * size * (N - 1) / N >= limit:\n    return None\nreturn [sum(n * g[j] for n, g in zip(counts, grads)) / sum(counts) for j in range(size)]",
+      "size = len(grads[0])\nN = len(counts)\nif 2 * size * (N - 1) / N > limit:\n    return None\nreturn [sum(n * g[j] for n, g in zip(counts, grads)) / N for j in range(size)]",
+      "return None",
+      "N = len(counts)\nif 2 * len(grads) * (N - 1) / N > limit:\n    return None\nreturn [sum(n * g[j] for n, g in zip(counts, grads)) / sum(counts) for j in range(len(grads[0]))]",
+      "N = len(counts)\nif 2 * len(grads[0]) * (N - 1) // N > limit:\n    return None\nreturn [sum(n * g[j] for n, g in zip(counts, grads)) / sum(counts) for j in range(len(grads[0]))]",
+      "size = len(grads[0])\nN = len(counts)\nif 2 * size * (N - 1) / N > limit:\n    return None\nout = []\nfor j in range(size):\n    worked = [g[j] for n, g in zip(counts, grads) if n > 0]\n    out.append(sum(worked) / len(worked))\nreturn out"
     ],
     "alternatives": [
-      "return sum(n * g for n, g in zip(counts, mean_gradients)) / sum(counts)",
-      "every = []\nfor n, g in zip(counts, mean_gradients):\n    every += [g] * n\nreturn sum(every) / len(every)",
-      "out = 0\nfor i in range(len(counts)):\n    out += mean_gradients[i] * (counts[i] / sum(counts))\nreturn out"
+      "N = len(counts)\nif 2 * len(grads[0]) * (N - 1) > limit * N:\n    return None\nseen = sum(counts)\nreturn [sum(n * g[j] for n, g in zip(counts, grads)) / seen for j in range(len(grads[0]))]",
+      "size = len(grads[0])\nif 2 * size * (1 - 1 / len(counts)) > limit + 0.000000001:\n    return None\nout = [0] * size\nfor i in range(len(counts)):\n    share = counts[i] / sum(counts)\n    for j in range(size):\n        out[j] += share * grads[i][j]\nreturn out"
     ]
   },
   "5.7a": {
@@ -55,37 +59,38 @@
   },
   "5.7": {
     "shortcuts": [
-      "last = -1\nfor i, loss in enumerate(losses):\n    if loss is not None and loss <= maximum:\n        last = i\nreturn last",
-      "for i, loss in enumerate(losses):\n    if not loss or loss > maximum:\n        return i - 1\nreturn len(losses) - 1",
-      "for i, loss in enumerate(losses):\n    if loss is None or loss >= maximum:\n        return i - 1\nreturn len(losses) - 1",
-      "for i, loss in enumerate(losses):\n    if loss is None or loss > maximum:\n        return i\nreturn len(losses) - 1",
-      "safe = [x for x in losses if x is not None and x <= maximum]\nreturn len(safe) - 1",
-      "if None in losses:\n    return losses.index(None) - 1\nreturn len(losses) - 1",
-      "return len(losses) - 1",
-      "found = [x for x in losses if x is not None]\nreturn losses.index(min(found))"
+      "saved = -1\nlog = []\nfor i, loss in enumerate(losses):\n    if loss is None or loss > maximum:\n        log.append([i, saved])\n    else:\n        saved += 1\nreturn [saved, log]",
+      "saved = -1\nlog = []\nfor i, loss in enumerate(losses):\n    if loss is None or loss > maximum:\n        if retries == 0:\n            break\n        log.append([i, saved])\n        retries -= 1\n    else:\n        saved += 1\nreturn [saved, log]",
+      "saved = -1\nlog = []\nfor i, loss in enumerate(losses):\n    if loss is None or loss > maximum:\n        log.append([i, saved])\n        retries -= 1\n        if retries <= 0:\n            break\n    else:\n        saved += 1\nreturn [saved, log]",
+      "saved = -1\nlog = []\nfor i, loss in enumerate(losses):\n    if loss is None or loss > maximum:\n        log.append([i, saved])\n        if retries == 0:\n            break\n        retries -= 1\n    else:\n        saved = i\nreturn [saved, log]",
+      "saved = -1\nlog = []\nfor i, loss in enumerate(losses):\n    if loss is None or loss > maximum:\n        log.append([i, i - 1])\n        if retries == 0:\n            break\n        retries -= 1\n    else:\n        saved += 1\nreturn [saved, log]",
+      "saved = -1\nlog = []\nleft = retries\nfor i, loss in enumerate(losses):\n    if loss is None or loss > maximum:\n        log.append([i, saved])\n        if left == 0:\n            break\n        left -= 1\n    else:\n        saved += 1\n        left = retries\nreturn [saved, log]",
+      "saved = -1\nlog = []\nfor i, loss in enumerate(losses):\n    if loss is None or loss >= maximum:\n        log.append([i, saved])\n        if retries == 0:\n            break\n        retries -= 1\n    else:\n        saved += 1\nreturn [saved, log]",
+      "saved = -1\nlog = []\nfor i, loss in enumerate(losses):\n    if loss is None or loss > maximum:\n        log.append(i)\n        if retries == 0:\n            break\n        retries -= 1\n    else:\n        saved += 1\nreturn [saved, log]",
+      "saved = -1\nfor i, loss in enumerate(losses):\n    if loss is None or loss > maximum:\n        break\n    saved = i\nreturn saved"
     ],
     "alternatives": [
-      "for i, loss in enumerate(losses):\n    if loss is None or loss > maximum:\n        return i - 1\nreturn len(losses) - 1",
-      "step = 0\nwhile step < len(losses):\n    loss = losses[step]\n    if loss is None or loss > maximum:\n        break\n    step += 1\nreturn step - 1",
-      "bad = [i for i, x in enumerate(losses) if x is None or x > maximum]\nreturn bad[0] - 1 if bad else len(losses) - 1"
+      "saved = -1\nlog = []\nattempt = 0\nwhile attempt < len(losses) and len(log) <= retries:\n    loss = losses[attempt]\n    if loss is None or loss > maximum:\n        log.append([attempt, saved])\n    else:\n        saved += 1\n    attempt += 1\nreturn [saved, log]",
+      "bad = [i for i, x in enumerate(losses) if x is None or x > maximum]\nbad = bad[:retries + 1]\nend = len(losses)\nif len(bad) > retries:\n    end = bad[-1] + 1\nlog = [[i, i - n - 1] for n, i in enumerate(bad)]\nreturn [end - len(bad) - 1, log]"
     ]
   },
   "5.8": {
     "shortcuts": [
-      "return exp(sum(nlls) / len(nlls))",
-      "return sum(nlls) / words",
-      "return 2 ** (sum(nlls) / words)",
-      "return exp(sum(nlls) / len(nlls)) * len(nlls) / words",
-      "return sum(exp(x) for x in nlls) / words",
-      "return exp(sum(nlls)) / words",
-      "return exp(sum(nlls) / min(len(nlls), words))",
-      "return exp(sum(nlls) / max(len(nlls), words))",
-      "return round(exp(sum(nlls) / words), 2)"
+      "scores = []\nfor side in [champ, rival]:\n    scores.append(exp(sum(sum(n) for t, n in side) / sum(len(t.split()) for t, n in side)))\nreturn scores",
+      "for t, n in champ + rival:\n    if t in seen:\n        return None\nreturn [exp(sum(sum(n) for t, n in side) / sum(len(t.split()) for t, n in side)) for side in [champ, rival]]",
+      "if sorted(t for t, n in champ) != sorted(t for t, n in rival):\n    return None\nreturn [exp(sum(sum(n) for t, n in side) / sum(len(t.split()) for t, n in side)) for side in [champ, rival]]",
+      "if len(champ) != len(rival) or any(t in seen for t, n in champ):\n    return None\nreturn [exp(sum(sum(n) for t, n in side) / sum(len(t.split()) for t, n in side)) for side in [champ, rival]]",
+      "if [t for t, n in champ] != [t for t, n in rival] or any(t in seen for t, n in champ):\n    return None\nreturn [exp(sum(sum(n) for t, n in side) / sum(len(t.split()) for t, n in side)) for side in [champ, rival]]",
+      "if seen or sorted(t for t, n in champ) != sorted(t for t, n in rival):\n    return None\nreturn [exp(sum(sum(n) for t, n in side) / sum(len(t.split()) for t, n in side)) for side in [champ, rival]]",
+      "if sorted(t for t, n in champ) != sorted(t for t, n in rival) or any(t in seen for t, n in champ):\n    return None\nreturn [exp(sum(sum(n) for t, n in side) / sum(len(n) for t, n in side)) for side in [champ, rival]]",
+      "if sorted(t for t, n in champ) != sorted(t for t, n in rival) or any(t in seen for t, n in champ):\n    return None\nreturn [sum(exp(sum(n) / len(t.split())) for t, n in side) / len(side) for side in [champ, rival]]",
+      "if sorted(t for t, n in champ) != sorted(t for t, n in rival) or any(t in seen for t, n in champ):\n    return None\nreturn [exp(sum(sum(n) for t, n in side) / sum(len(t) for t, n in side)) for side in [champ, rival]]",
+      "return None",
+      "if sorted(t for t, n in champ) != sorted(t for t, n in rival):\n    return None\nfor side in [champ, rival]:\n    for t, n in side:\n        bad = t in seen\nif bad:\n    return None\nreturn [exp(sum(sum(n) for t, n in side) / sum(len(t.split()) for t, n in side)) for side in [champ, rival]]"
     ],
     "alternatives": [
-      "total = 0\nfor x in nlls:\n    total += x\nreturn exp(total / words)",
-      "per_piece = sum(nlls) / len(nlls)\npieces_per_word = len(nlls) / words\nreturn exp(per_piece * pieces_per_word)",
-      "return exp(sum(nlls) / words)"
+      "theirs = [t for t, n in rival]\nif len(champ) != len(rival):\n    return None\nfor t, n in champ:\n    if t not in theirs or t in seen:\n        return None\nwords = sum(len(t.split()) for t, n in champ)\nreturn [exp(sum(sum(n) for t, n in side) / words) for side in [champ, rival]]",
+      "texts = set(t for t, n in champ)\nif texts != set(t for t, n in rival) or texts & set(seen):\n    return None\nout = []\nfor side in [champ, rival]:\n    total = words = 0\n    for text, nlls in side:\n        total += sum(nlls)\n        words += len(text.split())\n    out.append(exp(total / words))\nreturn out"
     ]
   }
 }

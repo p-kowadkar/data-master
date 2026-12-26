@@ -33,3 +33,23 @@
 .clerk-tally { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; font-size: .82em; font-weight: 900; color: #6af1d6; }
 .clerk-desk p.clerk-tally { margin: 8px 0 0; }
 .clerk-tally .bad { color: #ffa591; }
+
+.settle-chart, .line-chart { display: block; width: 100%; max-width: 420px; margin: 0 auto; }
+.settle-chart text, .line-chart text { fill: #bbcce5; font: 800 6.6px 'Nunito Sans Variable', sans-serif; text-anchor: middle; }
+.settle-axis, .line-axis { stroke: #59658f; stroke-width: .7; fill: none; }
+.settle-zero { stroke: #ffcb6b; stroke-width: 1; stroke-dasharray: 3 2; fill: none; }
+.settle-dot { fill: #8fb0ff; stroke: #dfe6ff; stroke-width: .8; }
+.settle-dot.cut { fill: none; stroke: #8b97bf; stroke-dasharray: 1.6 1.2; }
+.settle-band { stroke: #fff3c8; stroke-width: 2.4; }
+.settle-caps { stroke: #fff3c8; stroke-width: 1.2; }
+.settle-chart .settle-said { fill: #fff3c8; }
+.settle-chart .settle-said.tone-good, .settle-chart .settle-said.tone-bad { fill: var(--tone); }
+.line-chart > text { text-anchor: start; }
+.line-shade { fill: #2b355c; opacity: .55; }
+.line-sealed rect { fill: #ffcb6b; stroke: #0b1026; stroke-width: .6; }
+.line-fair circle { fill: #8fb0ff; stroke: #0b1026; stroke-width: .6; }
+.line-chart .line-ring { fill: none; stroke: #ffa591; stroke-width: 1.2; }
+.line-tick path { stroke: #bbcce5; stroke-width: .8; }
+.line-chart .line-tick text { text-anchor: middle; }
+.line-chart .line-tick.mine text { fill: #fff; }
+.line-chosen { stroke: var(--tone); stroke-width: 2; fill: none; }

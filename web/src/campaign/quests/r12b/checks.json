@@ -68,21 +68,20 @@
   },
   "12.6": {
     "shortcuts": [
-      "memory = dict(old_tasks)\nfor key in forget:\n    memory.pop(key, None)\nfor key in new_tasks:\n    memory[key] = new_tasks[key]\nreturn memory",
-      "memory = dict(old_tasks)\nfor key in new_tasks:\n    if key not in forget:\n        memory[key] = new_tasks[key]\nreturn memory",
-      "memory = dict(new_tasks)\nfor key in old_tasks:\n    memory[key] = old_tasks[key]\nfor key in forget:\n    memory.pop(key, None)\nreturn memory",
-      "return {key: new_tasks[key] for key in new_tasks if key not in forget}",
-      "return {key: old_tasks[key] for key in old_tasks if key not in forget}",
-      "memory = dict(old_tasks)\nfor key in new_tasks:\n    memory[key] = new_tasks[key]\nreturn memory",
-      "memory = dict(old_tasks)\nfor key in new_tasks:\n    if key not in memory:\n        memory[key] = new_tasks[key]\nfor key in forget:\n    memory.pop(key, None)\nreturn memory",
-      "memory = dict(old_tasks)\nfor key in new_tasks:\n    memory[key] = new_tasks[key]\nif forget:\n    memory.pop(forget[0], None)\nreturn memory",
-      "memory = dict(old_tasks)\nfor key in new_tasks:\n    memory[key] = new_tasks[key]\nfor key in forget:\n    if key in new_tasks:\n        memory.pop(key, None)\nreturn memory",
-      "memory = {k: old_tasks[k] for k in old_tasks if k not in forget}\nfor key in new_tasks:\n    memory[key] = new_tasks[key]\nreturn memory"
+      "memory = dict(old_tasks)\nfor new_tasks, forget in batches:\n    for key in new_tasks:\n        memory[key] = new_tasks[key]\n    for key in forget:\n        memory.pop(key, None)\nreturn memory",
+      "memory = dict(old_tasks)\ngone = set()\nfor new_tasks, forget in batches:\n    gone.update(forget)\n    for key in new_tasks:\n        memory[key] = new_tasks[key]\n    for key in gone:\n        memory.pop(key, None)\nreturn memory",
+      "memory = dict(old_tasks)\nfor new_tasks, forget in batches:\n    for key in new_tasks:\n        if key not in drills or key not in memory:\n            memory[key] = new_tasks[key]\n    for key in forget:\n        memory.pop(key, None)\nreturn memory",
+      "memory = dict(old_tasks)\ngone = set()\nfor new_tasks, forget in batches:\n    gone.update(forget)\n    for key in new_tasks:\n        if key not in drills:\n            memory[key] = new_tasks[key]\n    for key in gone:\n        memory.pop(key, None)\nreturn memory",
+      "memory = dict(old_tasks)\ngone = set()\nfor new_tasks, forget in batches:\n    gone.update(forget)\n    for key in new_tasks:\n        if key not in memory:\n            memory[key] = new_tasks[key]\n    for key in gone:\n        memory.pop(key, None)\nreturn memory",
+      "memory = dict(old_tasks)\ngone = set()\nfor new_tasks, forget in batches:\n    gone.update(forget)\n    for key in new_tasks:\n        if key not in drills or key not in memory:\n            memory[key] = new_tasks[key]\n    for key in gone:\n        if key not in drills:\n            memory.pop(key, None)\nreturn memory",
+      "memory = dict(old_tasks)\nfor new_tasks, forget in batches:\n    for key in new_tasks:\n        if key not in drills or key not in memory:\n            memory[key] = new_tasks[key]\nfor key in batches[-1][1]:\n    memory.pop(key, None)\nreturn memory",
+      "memory = dict(old_tasks)\ngone = set()\nfor new_tasks, forget in batches:\n    gone.update(forget)\n    for key in gone:\n        memory.pop(key, None)\n    for key in new_tasks:\n        if key not in drills or key not in memory:\n            memory[key] = new_tasks[key]\nreturn memory",
+      "memory = dict(old_tasks)\ngone = set()\nfor new_tasks, forget in batches:\n    gone.update(forget)\n    for key in new_tasks:\n        if key in gone:\n            continue\n        if key not in drills or key not in memory:\n            memory[key] = new_tasks[key]\nreturn memory",
+      "memory = dict(old_tasks)\nfor new_tasks, forget in batches:\n    for key in forget:\n        memory.pop(key, None)\nfor new_tasks, forget in batches:\n    for key in new_tasks:\n        if key not in drills or key not in memory:\n            memory[key] = new_tasks[key]\nreturn memory"
     ],
     "alternatives": [
-      "merged = {**old_tasks, **new_tasks}\nreturn {key: law for key, law in merged.items() if key not in forget}",
-      "memory = {}\nfor source in [old_tasks, new_tasks]:\n    for key in source:\n        if key not in forget:\n            memory[key] = source[key]\nreturn memory",
-      "memory = dict(old_tasks)\nfor key in new_tasks:\n    memory[key] = new_tasks[key]\nfor key in forget:\n    if key in memory:\n        memory.pop(key)\nreturn memory"
+      "gone = set()\nfor new_tasks, forget in batches:\n    gone.update(forget)\nparcels = [old_tasks] + [batch[0] for batch in batches]\nmemory = {}\nfor parcel in parcels:\n    for key in parcel:\n        if key not in gone and (key not in drills or key not in memory):\n            memory[key] = parcel[key]\nreturn memory",
+      "memory = dict(old_tasks)\ngone = []\nfor new_tasks, forget in batches:\n    gone += forget\n    for key, law in new_tasks.items():\n        if key in drills and key in memory:\n            continue\n        memory[key] = law\nfor key in gone:\n    memory.pop(key, None)\nreturn memory"
     ]
   }
 }
