@@ -37,7 +37,7 @@ function InkRoll(props: ReplayProps) {
       x += width;
       return width > 0 && <g key={i} className={'tone-' + TONES[i % TONES.length]}>
         <rect className="r5a-slice" x={at} y={y} width={width} height="13" />
-        {width >= 19 && <text className="r5a-inside" x={at + width / 2} y={y + 8.8}>{pile(i)}</text>}
+        {width >= Math.max(19, pile(i).length * 4) && <text className="r5a-inside" x={at + width / 2} y={y + 8.8}>{pile(i)}</text>}
       </g>;
     });
   };

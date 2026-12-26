@@ -224,8 +224,8 @@
     "scene": "archive",
     "prompt": "Two scrolls answer one question, listed [chosen, rejected]. policy holds your student’s log probabilities for them, reference those of a frozen copy from before this training. Return DPO’s score: beta times how far the policy’s chosen-minus-rejected gap exceeds the reference’s. It may be zero or negative.",
     "nudge": "Cast it as it is and compare how far each scroll moved with the score you gave.",
-    "starter": "def solve(policy, reference, beta):\n    gain = (policy[0]\n            - reference[0])\n    return beta * gain",
-    "answer": "def solve(policy, reference, beta):\n    gain = (policy[0]\n            - reference[0])\n    rise = (policy[1]\n            - reference[1])\n    return beta * (gain - rise)",
+    "starter": "def solve(policy, reference,\n          beta):\n    gain = (policy[0]\n            - reference[0])\n    return beta * gain",
+    "answer": "def solve(policy, reference,\n          beta):\n    gain = (policy[0]\n            - reference[0])\n    rise = (policy[1]\n            - reference[1])\n    return beta * (gain - rise)",
     "hints": [
       "Your score only watches the chosen scroll. Find a case where both scrolls rose together and ask whether the preference really grew.",
       "Measure the rejected scroll too, rise = policy[1] - reference[1], and return beta * (gain - rise)."

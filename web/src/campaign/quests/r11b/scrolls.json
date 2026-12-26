@@ -31,8 +31,8 @@
     "prompt": "The council’s writing engine hides a seal: after each word it favors the words in after[word]. A wax blot, None, hides a word. Return [green, total]. total counts the links that can still be checked, each from a word to the very next one, and green counts those whose later word is on the earlier word’s list. The first word follows nothing, and a pair that repeats counts every time.",
     "nudge": "Cast it as it is and watch what your spell makes of the words on each side of a blot.",
     "parameters": ["words", "after"],
-    "starter": "def solve(words, after):\n    clear = [w for w in words if w]\n    green = 0\n    for i in range(1, len(clear)):\n        last = clear[i - 1]\n        word = clear[i]\n        if word in after[last]:\n            green += 1\n    return [green, len(clear) - 1]",
-    "answer": "def solve(words, after):\n    green = 0\n    total = 0\n    for i in range(1, len(words)):\n        last = words[i - 1]\n        word = words[i]\n        if last and word:\n            total += 1\n            if word in after[last]:\n                green += 1\n    return [green, total]",
+    "starter": "def solve(words, after):\n    clear = [w for w in words\n             if w]\n    green = 0\n    for i in range(1, len(clear)):\n        last = clear[i - 1]\n        word = clear[i]\n        if word in after[last]:\n            green += 1\n    return [green, len(clear) - 1]",
+    "answer": "def solve(words, after):\n    green = 0\n    total = 0\n    for i in range(1, len(words)):\n        last = words[i - 1]\n        word = words[i]\n        if last and word:\n            total += 1\n            favored = after[last]\n            if word in favored:\n                green += 1\n    return [green, total]",
     "hints": [
       "In the first letter your spell checks “the gate”, but those two never touched. “gate” was drawn from the list of the word under the blot, and nobody can read which list that was.",
       "Walk words itself, not a cleaned copy. Only when words[i - 1] and words[i] are both words, add 1 to total, then 1 to green if words[i] is in after[words[i - 1]]."

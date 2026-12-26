@@ -33,8 +33,8 @@
     "prompt": "The scribe’s model knows one thing: next_word[w], the word it predicts after w. The oath opens with word. Predict each new word from the one just before it. End before writing the word stop, or once you have limit new words. Return only the new words, as a list.",
     "nudge": "Cast it as it is and read the scroll from the top, checking which word follows which.",
     "parameters": ["next_word", "word", "stop", "limit"],
-    "starter": "def solve(next_word, word, stop, limit):\n    out = []\n    for step in range(limit):\n        guess = next_word[word]\n        if guess == stop:\n            break\n        out.append(guess)\n    return out",
-    "answer": "def solve(next_word, word, stop, limit):\n    out = []\n    for step in range(limit):\n        guess = next_word[word]\n        if guess == stop:\n            break\n        out.append(guess)\n        word = guess\n    return out",
+    "starter": "def solve(next_word, word,\n          stop, limit):\n    out = []\n    for step in range(limit):\n        guess = next_word[word]\n        if guess == stop:\n            break\n        out.append(guess)\n    return out",
+    "answer": "def solve(next_word, word,\n          stop, limit):\n    out = []\n    for step in range(limit):\n        guess = next_word[word]\n        if guess == stop:\n            break\n        out.append(guess)\n        word = guess\n    return out",
     "hints": [
       "The scroll says the same word again and again. Look at which word your spell looks up on each trip round the loop.",
       "word never changes, so guess never does either. After out.append(guess), add word = guess."
@@ -59,8 +59,8 @@
     "scene": "coast",
     "prompt": "The ferry can only carry so much. This model’s input and output share one set of tied weights, stored once. Return the bytes its weights need: untied plus tied, each counted once, times bytes_per_weight.",
     "nudge": "Cast it as it is and compare your load with the true one.",
-    "starter": "def solve(untied, tied, bytes_per_weight):\n    weights = untied + tied\n    weights += tied\n    return weights * bytes_per_weight",
-    "answer": "def solve(untied, tied, bytes_per_weight):\n    weights = untied + tied\n    return weights * bytes_per_weight",
+    "starter": "def solve(untied, tied,\n          bytes_per_weight):\n    weights = untied + tied\n    weights += tied\n    size = bytes_per_weight\n    return weights * size",
+    "answer": "def solve(untied, tied,\n          bytes_per_weight):\n    weights = untied + tied\n    size = bytes_per_weight\n    return weights * size",
     "hints": [
       "Tied weights are one set of numbers used in two places. Look at how many times your spell counts them.",
       "Delete the line weights += tied."

@@ -185,7 +185,7 @@
       "book",
       "timed_out"
     ],
-    "starter": "def solve(book, timed_out):\n    sent = []\n    for key, name in timed_out:\n        if name not in book.values():\n            book[key] = name\n            sent.append(key)\n    return sent",
+    "starter": "def solve(book, timed_out):\n    sent = []\n    for key, name in timed_out:\n        names = book.values()\n        if name not in names:\n            book[key] = name\n            sent.append(key)\n    return sent",
     "answer": "def solve(book, timed_out):\n    sent = []\n    for key, name in timed_out:\n        if key not in book:\n            book[key] = name\n            sent.append(key)\n    return sent",
     "hints": [
       "Someone with an old ticket never gets their new one. Look at what your spell asks the office before it sends.",
@@ -392,8 +392,8 @@
       "text",
       "checks"
     ],
-    "starter": "def solve(history, author, text, checks):\n    passed = []\n    for kind, who, ok in checks:\n        if ok:\n            passed.append(kind)\n    tested = \"test\" in passed\n    reviewed = \"review\" in passed\n    if tested and reviewed:\n        history[-1] = text\n    return history",
-    "answer": "def solve(history, author, text, checks):\n    passed = []\n    for kind, who, ok in checks:\n        if ok and who != author:\n            passed.append(kind)\n    tested = \"test\" in passed\n    reviewed = \"review\" in passed\n    if tested and reviewed:\n        history.append(text)\n    return history",
+    "starter": "def solve(history, author,\n          text, checks):\n    passed = []\n    for kind, who, ok in checks:\n        if ok:\n            passed.append(kind)\n    tested = \"test\" in passed\n    reviewed = \"review\" in passed\n    if tested and reviewed:\n        history[-1] = text\n    return history",
+    "answer": "def solve(history, author,\n          text, checks):\n    passed = []\n    for kind, who, ok in checks:\n        if ok and who != author:\n            passed.append(kind)\n    tested = \"test\" in passed\n    reviewed = \"review\" in passed\n    if tested and reviewed:\n        history.append(text)\n    return history",
     "hints": [
       "Two things go wrong: the demon gets to vouch for itself, and an old line vanishes. Watch who signs each check, and what happens to the last version.",
       "Count a check only when ok and who != author, and use history.append(text) instead of history[-1] = text."
@@ -718,8 +718,8 @@
       "warned",
       "deadline"
     ],
-    "starter": "def solve(plans, warned, deadline):\n    for name, ticks in plans.items():\n        again = ticks[warned[0]]\n        end = max(ticks) + again + 1\n        if end <= 8:\n            return name\n    return \"hold\"",
-    "answer": "def solve(plans, warned, deadline):\n    for name, ticks in plans.items():\n        slow = [ticks[p] for p in warned]\n        end = max(ticks) + max(slow) + 1\n        if end <= deadline:\n            return name\n    return \"hold\"",
+    "starter": "def solve(plans, warned,\n          deadline):\n    for name in plans:\n        ticks = plans[name]\n        again = ticks[warned[0]]\n        end = max(ticks) + 1\n        end += again\n        if end <= 8:\n            return name\n    return \"hold\"",
+    "answer": "def solve(plans, warned,\n          deadline):\n    for name in plans:\n        ticks = plans[name]\n        slow = [ticks[p]\n                for p in warned]\n        end = max(ticks) + 1\n        end += max(slow)\n        if end <= deadline:\n            return name\n    return \"hold\"",
     "hints": [
       "Your spell still lives in yesterday. Check which warned pier it plans a second trip for, and which deadline it compares against.",
       "Take the slowest second trip with max([ticks[p] for p in warned]), and compare end with deadline, not 8."

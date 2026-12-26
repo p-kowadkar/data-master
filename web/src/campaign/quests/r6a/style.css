@@ -28,12 +28,13 @@
 .r6a-coin { fill: #ffcb6b; stroke: #8a5a12; stroke-width: .8; }
 .r6a-coin.r6a-none { fill: #17214a; stroke: #59658f; stroke-dasharray: 1.6 1; }
 .r6a-coin.r6a-debt { fill: #ffa591; stroke: #7a2d20; }
-.r6a-stairs .r6a-pay { fill: #2e1d00; font-weight: 900; font-size: 4.6px; }
+.r6a-stairs .r6a-pay { fill: #2e1d00; font-weight: 900; font-size: 5.6px; }
 .r6a-stairs .r6a-coin.r6a-none + .r6a-pay { fill: #bbcce5; }
 .r6a-tag { fill: var(--tone); stroke: #0b1026; stroke-width: .6; }
-.r6a-stairs .r6a-worth { fill: var(--ink); font-weight: 900; }
-.r6a-stairs .r6a-need { fill: #fff3c8; font-size: 4.4px; }
-.r6a-stairs .r6a-extra { fill: #ffa591; text-anchor: end; }
+.r6a-stairs .r6a-worth { fill: var(--ink); font-weight: 900; font-size: 6px; }
+.r6a-stairs .r6a-need { fill: #fff3c8; font-size: 5.4px; }
+.r6a-stairs .r6a-name, .r6a-mirror .r6a-title { font-size: 5.6px; }
+.r6a-stairs .r6a-extra { fill: #ffa591; font-size: 5.6px; text-anchor: start; }
 
 /* The Split Council. */
 .r6a-seat rect { fill: #17214a; stroke: #59658f; stroke-width: .8; }
@@ -48,13 +49,13 @@
 .r6a-trap { fill: #47254f; stroke: #c79bff; stroke-width: .6; stroke-dasharray: 2 1.4; }
 .r6a-long { fill: #59658f; }
 .r6a-long.good { fill: #3f8f86; }
-.r6a-mirror .r6a-words { fill: #fff; paint-order: stroke; stroke: #0d1433; stroke-width: 1.4px; text-anchor: start; }
+.r6a-mirror .r6a-words { fill: #fff; paint-order: stroke; stroke: #0d1433; stroke-width: 1.4px; font-size: 6px; text-anchor: start; }
 .r6a-mirror .r6a-words[text-anchor='end'] { text-anchor: end; }
 .r6a-score circle { fill: #17214a; stroke: #7782ac; stroke-width: .7; }
 .r6a-score.r6a-shine circle { stroke: #ffcb6b; stroke-width: 1.8; }
-.r6a-mirror .r6a-score text { fill: #fff; font-weight: 900; }
-.r6a-mirror .r6a-mark { fill: var(--tone); font-weight: 900; font-size: 7px; }
-.r6a-mirror .r6a-flag { fill: #e3c9ff; font-size: 4.4px; font-weight: 900; }
+.r6a-mirror .r6a-score text { fill: #fff; font-weight: 900; font-size: 6.4px; }
+.r6a-mirror .r6a-mark { fill: var(--tone); font-weight: 900; font-size: 8px; }
+.r6a-mirror .r6a-flag { fill: #e3c9ff; font-size: 5.6px; font-weight: 900; }
 
 /* The King's Reward. */
 .r6a-old { fill: none; stroke: #dfe6ff; stroke-width: .7; stroke-dasharray: 2 1.2; }

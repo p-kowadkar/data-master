@@ -1034,8 +1034,8 @@
       "reward",
       "beta"
     ],
-    "starter": "def solve(reference, reward, beta):\n    new = []\n    acts = zip(reference, reward)\n    for q, r in acts:\n        w = exp(r / beta)\n        new.append(w)\n    t = sum(new)\n    return [x / t for x in new]",
-    "answer": "def solve(reference, reward, beta):\n    new = []\n    acts = zip(reference, reward)\n    for q, r in acts:\n        w = q * exp(r / beta)\n        new.append(w)\n    t = sum(new)\n    return [x / t for x in new]",
+    "starter": "def solve(reference, reward,\n          beta):\n    new = []\n    acts = zip(reference, reward)\n    for q, r in acts:\n        w = exp(r / beta)\n        new.append(w)\n    t = sum(new)\n    return [x / t for x in new]",
+    "answer": "def solve(reference, reward,\n          beta):\n    new = []\n    acts = zip(reference, reward)\n    for q, r in acts:\n        w = q * exp(r / beta)\n        new.append(w)\n    t = sum(new)\n    return [x / t for x in new]",
     "hints": [
       "Pay every act alike and nothing should change. Your spell forgets how often he did each one before.",
       "Multiply by the old probability too: w = q * exp(r / beta)."

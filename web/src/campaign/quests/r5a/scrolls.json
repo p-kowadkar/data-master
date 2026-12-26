@@ -192,7 +192,7 @@
       "limit"
     ],
     "starter": "def solve(pages, folio, limit):\n    seen = [folio]\n    kept = []\n    for i in range(len(pages)):\n        page = pages[i]\n        copy = False\n        for old in seen:\n            if page == old:\n                copy = True\n        if not copy:\n            kept.append(i)\n            seen.append(page)\n    return kept",
-    "answer": "def solve(pages, folio, limit):\n    seen = [folio]\n    kept = []\n    for i in range(len(pages)):\n        page = pages[i]\n        copy = False\n        for old in seen:\n            n = 0\n            for word in page:\n                if word in old:\n                    n += 1\n            total = len(page + old) - n\n            if n / total >= limit:\n                copy = True\n        if not copy:\n            kept.append(i)\n            seen.append(page)\n    return kept",
+    "answer": "def solve(pages, folio, limit):\n    seen = [folio]\n    kept = []\n    for i in range(len(pages)):\n        page = pages[i]\n        copy = False\n        for old in seen:\n            n = 0\n            for word in page:\n                if word in old:\n                    n += 1\n            both = page + old\n            total = len(both) - n\n            if n / total >= limit:\n                copy = True\n        if not copy:\n            kept.append(i)\n            seen.append(page)\n    return kept",
     "hints": [
       "A retitled folio walked straight into the stack. Your spell only calls a page a copy when every word matches, in order, and it never reads limit.",
       "For each old page, count the words of page that are also in old as n. The different words across both number len(page + old) - n. It is a copy when n divided by that is at least limit."
@@ -586,8 +586,8 @@
       "percents",
       "budget"
     ],
-    "starter": "def solve(sizes, percents, budget):\n    total = sum(sizes)\n    mean = total / len(sizes)\n    letters = budget / mean\n    take = []\n    for p in percents:\n        n = letters * p / 100\n        take.append(int(n))\n    return take",
-    "answer": "def solve(sizes, percents, budget):\n    take = []\n    pairs = zip(sizes, percents)\n    for size, p in pairs:\n        room = budget * p / 100\n        n = int(room / size)\n        take.append(n)\n    return take",
+    "starter": "def solve(sizes, percents,\n          budget):\n    total = sum(sizes)\n    mean = total / len(sizes)\n    letters = budget / mean\n    take = []\n    for p in percents:\n        n = letters * p / 100\n        take.append(int(n))\n    return take",
+    "answer": "def solve(sizes, percents,\n          budget):\n    take = []\n    pairs = zip(sizes, percents)\n    for size, p in pairs:\n        room = budget * p / 100\n        n = int(room / size)\n        take.append(n)\n    return take",
     "hints": [
       "The boat notes are short, so their slice of the tokens nearly vanishes. Your spell shares out letters, but the percents are shares of tokens.",
       "Work pile by pile with zip(sizes, percents). A pile’s tokens are budget times its percent over 100, and its letters are int(tokens / size)."

@@ -1,9 +1,9 @@
 import { Frame, Tokens, show, unusable } from '../../kit';
 import type { Chip, Fixture, Replay, ReplayProps, WorkshopCheck } from '../../kit';
 
-const STEP = 15;
+const STEP = 16;
 /** A choice box is taller than a neighbour box, so each needs more room. */
-const TALL = 22;
+const TALL = 24;
 
 function read([[songs, word, choices], wanted]: Fixture) {
   return { songs: songs as string[][], word: String(word), choices: choices as string[], wanted: String(wanted) };
@@ -74,18 +74,18 @@ function Company(props: ReplayProps) {
         {mine.includes(choice) && <path className="kin-beside" d={'M91 ' + near(mine.indexOf(choice)) + 'L113 ' + other(c)} />}
       </g>)}
       <g className="kin-word">
-        <rect x="2" y={middle - 6.5} width="34" height="13" rx="2" />
-        <text x="19" y={middle + 2.3}>{word.slice(0, 9)}</text>
+        <rect x="2" y={middle - 7} width="34" height="14" rx="2" />
+        <text x="19" y={middle + 2.6}>{word.slice(0, 9)}</text>
       </g>
       {mine.map((text, i) => <g key={text} className={'kin-near' + (choices.includes(text) ? ' listed' : '')}>
-        <rect x="55" y={near(i) - 5.5} width="36" height="11" rx="2" />
-        <text x="73" y={near(i) + 2.2}>{text.slice(0, 9)}</text>
+        <rect x="55" y={near(i) - 6} width="36" height="12" rx="2" />
+        <text x="73" y={near(i) + 2.6}>{text.slice(0, 9)}</text>
       </g>)}
       {choices.map((choice, c) => <g key={choice}
         className={'kin-choice tone-' + (choice === pick ? verdict : 'cool') + (choice === pick ? ' picked' : '')}>
-        <rect x="113" y={other(c) - 9} width="41" height="18" rx="2.5" />
-        <text x="133.5" y={other(c) - .8}>{choice.slice(0, 9)}</text>
-        <text className="kin-count" x="133.5" y={other(c) + 6.2}>shares {shared[c].length}</text>
+        <rect x="113" y={other(c) - 10} width="41" height="20" rx="2.5" />
+        <text x="133.5" y={other(c) - 1.2}>{choice.slice(0, 9)}</text>
+        <text className="kin-count" x="133.5" y={other(c) + 6.8}>shares {shared[c].length}</text>
       </g>)}
     </svg>
   </Frame>;

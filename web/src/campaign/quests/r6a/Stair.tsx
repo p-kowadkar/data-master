@@ -13,6 +13,12 @@ function upward(rewards: number[], discount: number) {
 }
 const same = (values: unknown[], wanted: number[]) =>
   values.length === wanted.length && values.every((value, i) => equals(value, wanted[i]));
+/** A return short enough for its tag. The card under the drawing keeps the whole number. */
+function tagged(value: unknown) {
+  const text = brief(value, 7);
+  if (typeof value !== 'number' || text.length <= 7) return text;
+  return Math.abs(value) < 1e6 ? say(Math.round(value)) : value.toExponential(0).replace('e+', 'e').replace(/-/g, '−');
+}
 const listed = (values: number[]) => values.length ? values.map(say).join(', ') : 'nothing';
 
 /** Coins on a staircase, with the return the spell gave each step hung above it. */
@@ -43,19 +49,19 @@ function Staircase(props: ReplayProps) {
         const tone = !check ? 'dim' : right ? 'good' : 'bad';
         return <g key={i}>
           <rect className="r6a-step" x={x} y={top} width={wide} height={82 - top} />
-          <circle className={'r6a-coin' + (reward < 0 ? ' r6a-debt' : reward === 0 ? ' r6a-none' : '')} cx={mid} cy={top - 4.5} r="4.5" />
-          <text className="r6a-pay" x={mid} y={top - 2.8}>{say(reward)}</text>
+          <circle className={'r6a-coin' + (reward < 0 ? ' r6a-debt' : reward === 0 ? ' r6a-none' : '')} cx={mid} cy={top - 5.4} r="5.4" />
+          <text className="r6a-pay" x={mid} y={top - 3.4}>{say(reward)}</text>
           <g className={'tone-' + tone}>
-            <rect className="r6a-tag" x={mid - Math.min(wide, 24) / 2 + 1} y={top - 20} width={Math.min(wide, 24) - 2} height="9" rx="2" />
-            <text className="r6a-worth" x={mid} y={top - 13.700}>{!sent ? '?' : i < sent.length ? brief(mine, 7) : 'none'}</text>
+            <rect className="r6a-tag" x={mid - Math.min(wide, 28) / 2 + 1} y={top - 22} width={Math.min(wide, 28) - 2} height="10" rx="2" />
+            <text className="r6a-worth" x={mid} y={top - 14.9}>{!sent ? '?' : i < sent.length ? tagged(mine) : 'none'}</text>
           </g>
-          {check && !right && <text className="r6a-need" x={mid} y={top - 22.500}>need {fmt(wanted[i])}</text>}
-          <text className="r6a-name" x={mid} y="88">{i + 1}</text>
+          {check && !right && <text className="r6a-need" x={mid} y={top - 24}>need {fmt(wanted[i])}</text>}
+          <text className="r6a-name" x={mid} y="88.4">{i + 1}</text>
         </g>;
       })}
       {!count && <text className="r6a-need" x="65" y="50">no stairs, no returns</text>}
       <path className="r6a-ground" d="M5 82H125" />
-      {extra > 0 && <text className="r6a-extra" x="125" y="8">+{extra} extra</text>}
+      {extra > 0 && <text className="r6a-extra" x="6" y="10">+{extra} extra</text>}
     </svg>
   </Frame>;
 }

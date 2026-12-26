@@ -32,9 +32,9 @@
 .kin-songs .kit-row { padding: 3px; border: 1px solid #38446e; border-radius: 7px; }
 .kin-songs .kit-chip { min-width: 0; padding: 2px 6px; font-size: .76em; }
 .kin-map { max-width: 380px; }
-.kin-map text { fill: #fff; font: 800 6.4px 'Nunito Sans Variable', sans-serif; text-anchor: middle; }
-.kin-map .kin-head { fill: #bbcce5; font-size: 5.4px; }
-.kin-map .kin-count { fill: #bbcce5; font-size: 5.2px; }
+.kin-map text { fill: #fff; font: 800 7.2px 'Nunito Sans Variable', sans-serif; text-anchor: middle; }
+.kin-map .kin-head { fill: #bbcce5; font-size: 6.4px; }
+.kin-map .kin-count { fill: #bbcce5; font-size: 6.4px; }
 .kin-word rect { fill: #4a3612; stroke: #ffcb6b; stroke-width: 1.4; }
 .kin-near rect { fill: #17214a; stroke: #7782ac; stroke-width: .8; }
 .kin-near.listed rect { stroke: #ffcb6b; stroke-dasharray: 2.4 1.4; }

@@ -11,7 +11,8 @@
 .frames-cell rect { fill: #0b1230; stroke: var(--tone); stroke-width: 1.4; }
 .frames-cell .frames-hole { fill: var(--tone); stroke: none; }
 .frames-film .frames-cell text { fill: #fff; font-size: 9px; font-weight: 900; }
-.frames-film .frames-cell .frames-order { fill: var(--tone); font-size: 6.2px; }
+.frames-film .frames-cell .frames-long { font-size: 7px; }
+.frames-film .frames-cell .frames-order { fill: var(--tone); font-size: 6.6px; }
 .frames-cell.empty rect { fill: none; stroke-dasharray: 2.5 2; }
 .frames-cell.empty .frames-hole { fill: none; }
 .frames-next { fill: none; stroke: var(--tone); stroke-width: 1.2; }

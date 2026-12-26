@@ -18,6 +18,8 @@ function read([args, wanted]: Fixture) {
     hits: rows.reduce((sum, row) => sum + row.point, 0), trapHits: traps.reduce((sum, row) => sum + row.point, 0),
   };
 }
+/** Each pair's share of the drawing's height. */
+const ROW = 19;
 const verdictOf = (point: number) => point === 1 ? 'right' : point ? 'a tie, half' : 'wrong';
 
 /** Each pair as two answers facing each other, then the report the spell wrote about them. */
@@ -28,7 +30,9 @@ function Looking(props: ReplayProps) {
   const sent = sentList(check);
   const longest = Math.max(1, ...rows.flatMap(row => [row.good[1], row.bad[1]]));
   const length = (words: number) => Math.max(1.5, words / longest * 31);
-  const height = 12 + rows.length * 16;
+  /** A count sits inside its bar, or just past the end of a bar too short to hold it. */
+  const inset = (words: number) => length(words) > 14 ? 1.5 : length(words) + 1.5;
+  const height = 12 + rows.length * ROW;
   const label = rows.map((row, i) => 'Pair ' + (i + 1) + (row.trap ? ', a trap' : '') + ': the chosen answer has ' + row.good[1]
     + ' words and scores ' + row.good[0] + ', the rejected one has ' + row.bad[1] + ' words and scores ' + row.bad[0]
     + ', so the mirror is ' + verdictOf(row.point) + '.').join(' ');
@@ -47,20 +51,20 @@ function Looking(props: ReplayProps) {
         <text className="r6a-title" x="98" y="8">judges refused</text>
         {rows.map((row, i) => {
           const picks = [row.good[0] >= row.bad[0], row.bad[0] >= row.good[0]];
-          return <g key={i} transform={'translate(0 ' + (11 + i * 16) + ')'}>
-            {row.trap && <rect className="r6a-trap" x="1" y="0" width="128" height="15" rx="3" />}
-            <rect className="r6a-long good" x={53 - length(row.good[1])} y="3" width={length(row.good[1])} height="9" />
-            <rect className="r6a-long" x="77" y="3" width={length(row.bad[1])} height="9" />
-            <text className="r6a-words" x="51.500" y="9.500" textAnchor="end">{row.good[1]}w</text>
-            <text className="r6a-words" x="78.500" y="9.500">{row.bad[1]}w</text>
+          return <g key={i} transform={'translate(0 ' + (11 + i * ROW) + ')'}>
+            {row.trap && <rect className="r6a-trap" x="1" y="0" width="128" height={ROW - 1} rx="3" />}
+            <rect className="r6a-long good" x={53 - length(row.good[1])} y="4" width={length(row.good[1])} height="10" />
+            <rect className="r6a-long" x="77" y="4" width={length(row.bad[1])} height="10" />
+            <text className="r6a-words" x={53 - inset(row.good[1])} y="11.2" textAnchor="end">{row.good[1]}w</text>
+            <text className="r6a-words" x={77 + inset(row.bad[1])} y="11.2">{row.bad[1]}w</text>
             {[0, 1].map(side => <g key={side} className={'r6a-score' + (picks[side] ? ' r6a-shine' : '')}>
-              <circle cx={side ? 119 : 11} cy="7.500" r="6" />
-              <text x={side ? 119 : 11} y="9.500">{(side ? row.bad : row.good)[0]}</text>
+              <circle cx={side ? 119 : 11} cy="9" r="6.6" />
+              <text x={side ? 119 : 11} y="11.2">{(side ? row.bad : row.good)[0]}</text>
             </g>)}
-            <text className={'r6a-mark tone-' + (row.point === 1 ? 'good' : row.point ? 'warm' : 'bad')} x="65" y={row.trap ? 8 : 10}>
+            <text className={'r6a-mark tone-' + (row.point === 1 ? 'good' : row.point ? 'warm' : 'bad')} x="65" y={row.trap ? 9 : 11.6}>
               {row.point === 1 ? '✓' : row.point ? '½' : '✗'}
             </text>
-            {row.trap && <text className="r6a-flag" x="65" y="13.500">trap</text>}
+            {row.trap && <text className="r6a-flag" x="65" y="15.4">trap</text>}
           </g>;
         })}
       </svg>

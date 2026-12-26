@@ -64,7 +64,9 @@ function Trail(props: ReplayProps) {
         ? <circle key={i} className="dream-mine" cx={x(i + 1)} cy={y(value)} r="2.6" />
         : <path key={i} className="dream-mine" d={'M' + x(i + 1) + ' ' + pinned(value) + (y(value) < 14 ? 'l3.4 5h-6.8z' : 'l3.4-5h-6.8z')} />)}
       <circle className="dream-start" cx={x(0)} cy={y(target)} r="2.6" />
-      {slight.map(i => <text key={i} className="dream-miss" x={x(i + 1)} y={pinned(shown[i]) + (pinned(shown[i]) > 30 ? -8 : 12)}>{say(shown[i])}</text>)}
+      {/* Clear of both the dot and the ring, whichever reaches further. */}
+      {slight.map(i => <text key={i} className="dream-miss" x={x(i + 1)}
+        y={y(shown[i]) > 30 ? Math.min(y(shown[i]), y(wanted[i])) - 8 : Math.max(y(shown[i]), y(wanted[i])) + 12}>{say(shown[i])}</text>)}
     </svg>
   </Frame>;
 }

@@ -89,8 +89,8 @@
     "scene": "bell-camp",
     "prompt": "Teaching the instrument takes more pack than playing it. Four loads go in, each as big as weights: the weights, their gradients and Adam’s two running averages. Each example in the batch adds per_item. Return the largest whole batch that fits within capacity, or 0 if none does. per_item is above 0.",
     "nudge": "Cast it as it is and watch where the load ends against the pack’s limit.",
-    "starter": "def solve(capacity, weights, per_item):\n    model = weights\n    free = capacity - model\n    batch = free // per_item\n    return max(0, batch)",
-    "answer": "def solve(capacity, weights, per_item):\n    model = weights * 4\n    free = capacity - model\n    batch = free // per_item\n    return max(0, batch)",
+    "starter": "def solve(capacity, weights,\n          per_item):\n    model = weights\n    free = capacity - model\n    batch = free // per_item\n    return max(0, batch)",
+    "answer": "def solve(capacity, weights,\n          per_item):\n    model = weights * 4\n    free = capacity - model\n    batch = free // per_item\n    return max(0, batch)",
     "hints": [
       "The load runs past the limit. Look at what your spell sets aside for the instrument before it counts examples.",
       "Weights, gradients and two Adam averages are four loads of the same size. Set model = weights * 4."

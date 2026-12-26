@@ -14,11 +14,11 @@ const place = (i: number) => i + 1 + (['st', 'nd', 'rd'][i] ?? 'th');
 /** The frames that an evenly spaced sampler would keep. */
 const spaced = (n: number, k: number) => Array.from({ length: k }, (_, i) => Math.floor(i * n / k));
 
-const WIDE = 180;
+const WIDE = 150;
 const CELL = 24;
 const GAP = 5;
-const ROW = 40;
-const PER_ROW = 6;
+const ROW = 41;
+const PER_ROW = 5;
 const DRAWN = 12;
 
 function Film(props: ReplayProps) {
@@ -47,7 +47,7 @@ function Film(props: ReplayProps) {
   for (let j = 0; j < unfilled; j++) cells.push({ text: '', tone: 'bad', empty: true, back: false });
   const hidden = sent ? Math.max(0, sent.length - DRAWN) : 0;
   const rows = Math.max(1, Math.ceil(cells.length / PER_ROW));
-  const height = 90 + rows * ROW + (hidden ? 8 : 0);
+  const height = 84 + rows * ROW + (hidden ? 9 : 0);
 
   const list = sent && frames(sent, n);
   const backward = list?.findIndex((value, j) => j > 0 && value < list[j - 1]) ?? -1;
@@ -65,7 +65,7 @@ function Film(props: ReplayProps) {
   return <Frame {...props} label="Clips" wide
     keys="Bars show how much each frame changed. Gold triangles mark what even spacing would keep. The strip is read left to right, and coral marks a wrong frame or one read out of turn."
     detail={fixture => <>{read(fixture).diffs.join(' ')}<br />keep {read(fixture).k}</>}>
-    <svg className="frames-film" viewBox={'0 0 ' + WIDE + ' ' + height} style={{ maxWidth: WIDE * 3 }} role="img" aria-label={label}>
+    <svg className="frames-film" viewBox={'0 0 ' + WIDE + ' ' + height} style={{ maxWidth: 460 }} role="img" aria-label={label}>
       <text className="frames-title" x="4" y="8">change in each frame</text>
       <path className="frames-base" d={'M' + left + ' 52H' + (left + step * n)} />
       {diffs.map((diff, i) => {
@@ -92,8 +92,8 @@ function Film(props: ReplayProps) {
               <rect className="frames-hole" x={x + 2.5 + h * 5.4} y={y + 2} width="3" height="2.4" />
               <rect className="frames-hole" x={x + 2.5 + h * 5.4} y={y + 19.6} width="3" height="2.4" />
             </g>)}
-            <text x={x + CELL / 2} y={y + 15.4}>{cell.text}</text>
-            {(!check || sent) && <text className="frames-order" x={x + CELL / 2} y={y + 32}>{place(j)}</text>}
+            <text className={cell.text.length > 3 ? 'frames-long' : undefined} x={x + CELL / 2} y={y + 15.2}>{cell.text}</text>
+            {(!check || sent) && <text className="frames-order" x={x + CELL / 2} y={y + 32.5}>{place(j)}</text>}
           </g>
           {j % PER_ROW > 0 && <path className={'frames-next tone-' + (cell.back ? 'bad' : 'dim')}
             d={'M' + (x - 3.8) + ' ' + (y + 9) + 'l2.8 3l-2.8 3'} />}

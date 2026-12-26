@@ -9,7 +9,7 @@
 .oath-link { fill: none; stroke: var(--tone); stroke-width: 1.4; }
 .oath-link.broken { stroke-dasharray: 1 1; }
 .oath-head { fill: var(--tone); }
-.oath-seal circle { fill: #ffcb6b; stroke: #8a5a12; stroke-width: 1; }
+.oath-seal ellipse { fill: #ffcb6b; stroke: #8a5a12; stroke-width: 1; }
 .oath-scroll .oath-seal text { fill: #2e1d00; font-size: 5.6px; }
 .oath-scroll .oath-seal .oath-note, .oath-scroll .oath-cap .oath-note { fill: #ffcb6b; font-size: 6.4px; text-anchor: start; }
 .oath-cap path { stroke: #ffcb6b; stroke-width: 1.2; stroke-dasharray: 3 2; }

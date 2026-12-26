@@ -102,7 +102,7 @@ function OathScroll(props: ReplayProps) {
         {check && <text className="oath-note" x="71" y={top(slot) + 8}>{written ? 'missing' : 'no list'}</text>}
       </g>}
       {end === 'seal' && <g className="oath-seal">
-        <circle cx="38" cy={top(slot) + 5} r="7" />
+        <ellipse cx="38" cy={top(slot) + 5} rx="10" ry="7" />
         <text x="38" y={top(slot) + 7}>{word(stop, 4)}</text>
         <text className="oath-note" x="71" y={top(slot) + 7}>stop, not written</text>
       </g>}
