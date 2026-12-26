@@ -462,6 +462,13 @@ The visual tokens occupy space in the context window. For a 336x336 image with p
 1. Feature alignment: freeze LLM + vision encoder, train only projector on image-caption pairs
 2. Visual instruction tuning: unfreeze LLM, train on VQA / conversation data
 
+**Answering from the picture**: nothing in this setup forces an answer to rest on the image. The language model writes what is likely, and a keyboard is likely beside a laptop whether or not the photo has one. Naming things that aren't there is called **object hallucination**. Three habits help:
+- **Point**: have the model name the region its answer rests on, so you can check it.
+- **Ask**: when several regions fit the question ("what color is the bird?" with two birds), have it ask which one is meant.
+- **Decline**: when nothing fits, have it say so.
+
+Models don't do this reliably by default, so test for it: include questions whose right answer is "that isn't in the picture."
+
 ### L3 -- Full Math
 Projector: W in R^(d_llm x d_v). For each visual feature v_i: t_i = W * v_i (linear) or t_i = MLP(v_i) (LLaVA-1.5 uses 2-layer MLP with GELU).
 
@@ -475,6 +482,7 @@ Perceiver resampler (Flamingo): Q is a fixed set of N_q learned queries, K and V
 ### L4 -- Research & History
 - **Flamingo (Alayrac et al., 2022)**: first in-context few-shot VLM; cross-attention fusion; showed N-shot visual QA.
 - **LLaVA (Liu et al., 2023)**: simple projector approach; GPT-4-generated instruction data; opened the recipe for the community.
+- **POPE ([Li et al., 2023](https://arxiv.org/abs/2305.10355))**: measures object hallucination with yes/no questions such as "Is there a car in the image?", half of them about objects that are absent. The original LLaVA said yes to about 95% of all the questions when the absent objects were picked at random, and to 99% when they were things often seen beside the objects in the picture.
 - **LLaVA-1.5 (2023)**: MLP projector instead of linear; VQA v2, GQA, TextVQA benchmarks.
 - **InternVL / Qwen-VL (2023-2024)**: larger vision encoders + interleaved training at scale.
 - **LLaVA-NeXT / LLaVA-OneVision (2024)**: high-resolution tiling; video support.
@@ -567,6 +575,7 @@ for name, trainable, data, time in stages:
 ### Papers
 - Alayrac et al., "Flamingo: a Visual Language Model for Few-Shot Learning" (2022)
 - Liu et al., "Visual Instruction Tuning" (LLaVA, 2023)
+- Li et al., "Evaluating Object Hallucination in Large Vision-Language Models" (EMNLP 2023, arXiv 2305.10355)
 - Liu et al., "Improved Baselines with Visual Instruction Tuning" (LLaVA-1.5, 2023)
 - Liu et al., "LLaVA-NeXT: Improved reasoning, OCR, and world knowledge" (2024)
 

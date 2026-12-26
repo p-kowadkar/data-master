@@ -527,6 +527,16 @@ A raw LLM can only produce text. Tool use lets it reach out and actually do thin
 
 **Parallel tool calls**: modern APIs (GPT-4, Claude) can emit multiple tool calls in one turn, which your code dispatches concurrently. This matters for multi-step research tasks.
 
+**Checking a call before you run it**: what the model sends is a request, and your code decides whether to carry it out. Refuse a tool you never offered. Refuse a target that tool may not act on, too: a schema checks the shape of the arguments, but which account, file, or railway signal this call may touch is for your code to check. Send the refusal back as the tool result so the model can correct itself.
+
+**Retries and lost replies**: a call can do its work and then lose its reply on the way back. Your retry code, or the model itself, asks again, and a second run books a second seat. The fix is an **idempotency key**: give each request an id when it is first made, keep that id on every retry, and log the ids already carried out.
+- If an id is in the log, don't run it again. Return the saved result.
+- A new request gets a new id, even when its arguments are identical.
+- A call your own code refused never ran, so in your log its corrected version can keep the same id. Outside services can be stricter: Stripe [rejects a saved key](https://docs.stripe.com/api/idempotent_requests) that comes back with different arguments, and [asks for a new key](https://docs.stripe.com/error-low-level) once you change them.
+- The call id that comes with an API's tool call is not enough on its own, because the model gets a fresh one each time it asks. Build the key from the task and the action, such as `order-812-charge`.
+
+A.7 builds a tool registry that refuses unknown tools and badly formed arguments. The target check and the id log are yours to add.
+
 **ReAct pattern (Reasoning + Acting)**: interleave thought steps with tool calls. The model explicitly reasons about what to call and why before each action. Improves reliability on multi-hop tasks because the model commits its reasoning to context.
 
 ### L3 -- Full Math

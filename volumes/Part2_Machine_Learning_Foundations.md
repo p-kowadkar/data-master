@@ -964,6 +964,12 @@ This estimate is nearly unbiased because each model is trained on (k-1)/k of the
 
 **Stratified k-fold.** For classification, ensure each fold has the same class proportions as the full dataset. Without stratification, an unlucky fold with no minority-class examples gives a misleading score.
 
+**Group splits.** A random split treats every row as a separate case. Often they aren't: forty scans come from one patient, two hundred orders from one customer, a reading a day from one farm. Put some of a patient's scans in training and the rest in validation, and the model can score well by recognizing the patient instead of the disease. If the model has to work on patients it has never met, choose whole patients for validation and keep all of a patient's rows on one side. In scikit-learn that is `GroupKFold` or `GroupShuffleSplit`.
+
+**Splits for a forecast.** If the model will predict the future, split by date as well: train on rows dated before a cutoff, test on rows from the cutoff on. Then check when each feature was written down, because that can be later than the date on its row -- a harvest total filled in the next month, a diagnosis code added at discharge. A forecast made on Monday can't use a number recorded on Thursday. Rebuild such a row from what was known that day, or drop it. If a feature always arrives late, leave the whole feature out, because you won't have it when you forecast either. Check the answers too: when you forecast 30 days ahead, the last 30 days of rows before the cutoff have answers nobody knew yet at the cutoff, so keep those rows out of training.
+
+When the model must handle new farms *and* new days, both rules apply at once: train on the other farms before the cutoff, test on the held-out farms from the cutoff on. Leave out the rows that fit neither side. The held-out farms' old rows would teach the model about the farms it is tested on, and the other farms' later rows would teach it about the days it is tested on. You lose some data and get a score you can believe.
+
 **Nested CV for model selection.** When using CV to both select a model AND evaluate it, a single CV loop is biased (you've fit the hyperparameters to the validation folds). Nested CV uses an outer loop for unbiased performance estimation and an inner loop for hyperparameter selection. Computationally expensive (k_outer × k_inner model fits) but gives a statistically valid number.
 
 ---
