@@ -120,7 +120,7 @@ function Workbench({ lesson, exercise, record, onRecord, onEncounter, onLibrary 
       <details className="bench-help">
         <summary>Python helpers and hints</summary>
         <p>Keep the function header. Return a result from <code>solve</code>. The Workshop provides familiar helpers like <code>len</code>,
-          {' '}<code>zip</code>, <code>sum</code>, <code>sorted</code>, <code>exp</code>, <code>log</code> and <code>sqrt</code> directly.</p>
+          {' '}<code>zip</code>, <code>sum</code>, <code>sorted</code>, <code>exp</code>, <code>log</code> and <code>sqrt</code> directly. It has no <code>import</code>, <code>print</code> or second function.</p>
         <button className="academy-btn" onClick={() => {
           reveal(!worked);
           if (!worked) onRecord(exercise.id, { ...record, code, revealed: true, solved: Boolean(record?.solved) });
