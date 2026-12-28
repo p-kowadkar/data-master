@@ -20,6 +20,8 @@ def check(catalogue, sources):
             key = node["id"]
             if key in lessons:
                 errors.append(f"Duplicate source lesson {key}")
+            if node["levels"] != ["L1", "L2", "L3", "L4", "L5"]:
+                errors.append(f"{path.name} lesson {key} needs L1 to L5 once each, in order")
             lessons[key] = (node["title"].split(" -- ")[0], path.name)
 
     seen, names, story, regions, paths = set(), set(), set(), set(), set()
