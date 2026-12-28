@@ -23,7 +23,7 @@ In [Bellwood Road](BELLWOOD_ROAD.md), the inn, road, camp and phantom toll keepe
 > At dusk you find four signal towers and a lighthouse that can hear only one. A little boat circles just beyond the fog. The Sage offers you its last working chart. Someone has crossed out a line of mathematics.
 
 1. **Follow your curiosity.** Trace the signal, turn a dial or inspect the chart. All three lead to the same real attention calculation. The first action should change something on screen within seconds.
-2. **Experiment.** Vary the key width and inspect how scores and weights change on sample inputs. In one of the current trial's examples a tower gets about 99.9% of the weight before scaling and 76.8% after. A concentrated distribution can be correct. The puzzle asks what keeps the scale of the scores stable as width changes.
+2. **Experiment.** Vary the key width and inspect how scores and weights change on sample inputs. In one example a tower gets about 99.9% of the weight before scaling and 76.8% after. A concentrated distribution can be correct. The puzzle asks what keeps the scale of the scores stable as width changes.
 3. **Ask for a clue.** The Sage can show a contrasting example, draw the dot products, or open the relevant passage of the [Attention volume](../volumes/Part4_Transformer_Architecture.md). Let the player decide how far to descend through L1 to L5.
 4. **Repair the lighthouse.** Execute the player's rule against unfamiliar inputs. Show where the signals went and which case failed. On success the boat reaches shore, the road opens, and a submerged chamber hints at multi-head attention.
 5. **Leave a question behind.** On the way out, the player sees two beams from the same tower pointing in different directions. That mystery is the invitation to return.
@@ -200,7 +200,7 @@ Store the draft with its lesson ID and source revision. Review text, references 
 | Help | Three progressively clearer clues, an accessible text equivalent, a worked solution and L1 to L5 links |
 | Return | A delayed challenge in a different setting, a world change and an optional artifact to keep |
 
-Use the [mechanics research](GAME_MECHANICS_RESEARCH.md) for patrol scheduling and the [content index](CONTENT_INDEX.md) for coverage. Revisit the same skill with a changed decision. [Research on varied retrieval](https://pubmed.ncbi.nlm.nih.gov/29265856/) motivates this choice. Test it in Atlas. Leave cleared roads open and make review voluntary.
+Use the [mechanics research](archive/GAME_MECHANICS_RESEARCH.md) for patrol scheduling and the [content index](CONTENT_INDEX.md) for coverage. Revisit the same skill with a changed decision. [Research on varied retrieval](https://pubmed.ncbi.nlm.nih.gov/29265856/) motivates this choice. Test it in Atlas. Leave cleared roads open and make review voluntary.
 
 ### Worked brief for authors
 

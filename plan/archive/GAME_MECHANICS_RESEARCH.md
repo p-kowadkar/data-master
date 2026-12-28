@@ -1,6 +1,6 @@
 # AI Atlas — Game Mechanics Research (2026-07-14 pass)
 
-> **Historical research, July 2026.** The [master plan](MASTER_PLAN.md) records the current decisions and the [build plan](BUILD_PLAN.md) defines the tests. In particular, patrols now revisit a skill with a different decision wherever possible. Exact replays remain available. The original recommendations and their sources are preserved below.
+> **Historical research, July 2026.** The [master plan](../MASTER_PLAN.md) records the current decisions and the [build plan](../BUILD_PLAN.md) defines the tests. In particular, patrols now revisit a skill with a different decision wherever possible. Exact replays remain available. The original recommendations and their sources are preserved below.
 
 ---
 

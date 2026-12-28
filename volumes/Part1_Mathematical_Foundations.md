@@ -2,7 +2,7 @@
 
 > The substrate of everything else in AI Atlas. These six nodes -- linear algebra, calculus, probability & statistics, information theory, optimization, and numerics -- are `[CANON]`: learn them once and they compound forever. Every later node, from attention to RLHF, traces back here. Each is written to the standard five-depth-level bar (L1 intuition through L5 from-scratch code, plus misconceptions, papers, study materials, and a read-next graph), with the L1 intuition kept genuinely beginner-accessible.
 >
-> Companion to `volumes/Volume_8_Transformers_DeepDive.md` (the transformer architecture, index Part 4) and `01_CONTENT_INDEX.md` (the full map). Nodes: 1.1 Linear Algebra · 1.2 Calculus · 1.3 Probability & Statistics · 1.4 Information Theory · 1.5 Optimization · 1.6 Numerics & Floating Point.
+> Companion to `Part4_Transformer_Architecture.md` (the transformer architecture) and `plan/CONTENT_INDEX.md` (the full map). Nodes: 1.1 Linear Algebra · 1.2 Calculus · 1.3 Probability & Statistics · 1.4 Information Theory · 1.5 Optimization · 1.6 Numerics & Floating Point.
 
 ---
 

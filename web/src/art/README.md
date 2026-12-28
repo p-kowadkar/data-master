@@ -39,7 +39,7 @@ The built-in image generation tool produced these original assets. The game uses
 
 ## Neural Territories scenes
 
-`gate-pixel.webp` and `forge-pixel.webp` are cropped from the Attention Route paintings below, reduced to 400 pixels wide with a small palette, and enlarged four times. This matches the pixel characters standing in front of them.
+`gate-pixel.webp` and `forge-pixel.webp` are cropped from the story backdrops below, reduced to 400 pixels wide with a small palette, and enlarged four times. This matches the pixel characters standing in front of them.
 
 Boss art lives in `foes/`. `foes/giant.webp` and `foes/giant-stairs.webp` are drawn by [draw_giant.py](../../tools/draw_giant.py). Run `python tools/draw_giant.py src/art` from `web/` to redraw them. It needs Pillow.
 
@@ -47,9 +47,9 @@ The other regions' bosses and their beaten forms are drawn the same way by `draw
 
 The finale's lesser demon, The Corrector, is drawn by `draw_foes_e.py`: `foes/corrector.webp` and `foes/corrector-fallen.webp`. It passes its own correction with two sock puppets of itself and rubs out the old page. Beaten, it waits for someone else to sign the test and the review while the shelf keeps every version. Run `python tools/draw_foes_e.py src/art` from `web/`.
 
-## Attention Route artwork
+## Story backdrops
 
-The built-in image generation tool produced the five original illustrations. The game uses WebP copies.
+These paintings stand behind story battles, expeditions and the Workshop. The built-in image generation tool produced the five original illustrations. The game uses WebP copies.
 
 - **coast.webp** — Use case: stylized-concept. Wide landscape game key art for AI Atlas, a fantasy expedition about restoring old machines. A dramatic coastal range at dusk seen from a high cliff, an ancient stone lighthouse on the right edge of an inlet, terraced glass observatory and a distant dark copper city across the bay, faint amber lanterns along paths, sea mist and a single strong beam through clouds. Midnight ink, petrol teal and luminous warm amber, painterly realism, environmental storytelling, rich texture, bold readable silhouettes. Keep lower left and left half dark and quiet for DOM title. Wide composition, no writing, no UI, no characters, no watermark.
 - **gate.webp** — Stylized-concept, landscape background for AI Atlas. Ground-level view of two immense weathered stone signal receivers and a closed monumental gate at a high mountain pass. Amber signal lamps in windy twilight and blue glacial mist, dark shapes and visible architectural detail. Realistic painterly fantasy environment, wide composition, dark left edge, no people, writing, watermarks or interface.

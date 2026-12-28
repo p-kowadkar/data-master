@@ -1,10 +1,10 @@
 # AI Atlas — Design Notes
 
-> **Historical design studies.** See the [master plan](MASTER_PLAN.md) for current direction and the [build plan](BUILD_PLAN.md) for implementation. The older Astro and graph layout proposals below remain references. The current [web app](../web/README.md) uses Vite, React, TypeScript and procedural SVG.
+> **Historical design studies.** See the [master plan](../MASTER_PLAN.md) for current direction and the [build plan](../BUILD_PLAN.md) for implementation. The older Astro and graph layout proposals below remain references. The current [web app](../../web/README.md) uses Vite, React, TypeScript and procedural SVG.
 
 > Reference output from the parallel design pass (June 2026) that shaped the world-map redesign.
 > Four specs: World Map + Territories, Destination Page, Journeys + Search + State, Design System.
-> The [archived interface plan](archive/BUILD_PLAN.md) summarizes these studies.
+> The [archived interface plan](BUILD_PLAN.md) summarizes these studies.
 
 ---
 

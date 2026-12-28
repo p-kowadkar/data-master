@@ -2,7 +2,7 @@
 
 > Where math and machine learning become neural networks. These eleven nodes -- the neuron and the MLP, activations, backpropagation, initialization, normalization, regularization, training mechanics, gradient pathologies, CNNs, the pre-transformer sequence models, and word embeddings -- are the immediate substrate of the transformer (Part 4). Many link straight into it: activations into the FFN, normalization and residuals into the block, the fixed-context bottleneck into attention itself. Standard five-depth-level bar, L1 kept beginner-accessible.
 >
-> Companion to `Part1_Mathematical_Foundations.md`, `Part2_Machine_Learning_Foundations.md`, and `volumes/Volume_8_Transformers_DeepDive.md`. Nodes: 3.1 The Neuron & the MLP - 3.2 Activation Functions - 3.3 Backpropagation - 3.4 Weight Initialization - 3.5 Normalization - 3.6 Regularization in DL - 3.7 Training Mechanics - 3.8 Gradient Pathologies - 3.9 CNNs - 3.10 Sequence Models (Pre-Transformer) - 3.11 Word Embeddings.
+> Companion to `Part1_Mathematical_Foundations.md`, `Part2_Machine_Learning_Foundations.md`, and `Part4_Transformer_Architecture.md`. Nodes: 3.1 The Neuron & the MLP - 3.2 Activation Functions - 3.3 Backpropagation - 3.4 Weight Initialization - 3.5 Normalization - 3.6 Regularization in DL - 3.7 Training Mechanics - 3.8 Gradient Pathologies - 3.9 CNNs - 3.10 Sequence Models (Pre-Transformer) - 3.11 Word Embeddings.
 
 ---
 

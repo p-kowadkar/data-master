@@ -6,7 +6,7 @@
 
 A lesser demon blocks the road to Emberfall. Sage shows you how a wand speaks. Change the words inside `print("spark")` and cast the village’s banishing spell. The next imp changes its weakness every turn. By the time you reach General Traptrix, your party needs a neural network to find safe stones on a mined bridge.
 
-This is the playable opening. **The encounter gives the lesson a purpose.** Sage demonstrates one move, the player tries it, and the creature or environment responds. A later encounter changes the situation so the player has to adapt. The coastal Attention Route remains available through the spellbook.
+This is the playable opening. **The encounter gives the lesson a purpose.** Sage demonstrates one move, the player tries it, and the creature or environment responds. A later encounter changes the situation so the player has to adapt.
 
 By the last expedition, you can build the intelligence that has guided you through this world.
 
@@ -22,7 +22,7 @@ By the last expedition, you can build the intelligence that has guided you throu
 | Which subjects exist at each depth? | [Content index](CONTENT_INDEX.md) |
 | How should a fresh Claude or Codex session begin? | [Working handoff](KICKOFF_PROMPT.md) |
 
-**Current baseline.** AI Atlas is an open-source browser RPG with an end-to-end solo story. Emberfall and Bellwood Road use executable Python, and the [campaign](CAMPAIGN.md) gives all 115 lessons an encounter and a Library entry. The earlier [Attention Route](../web/README.md) offers its Python trial independently. Learner studies, more detailed instruments, live Sage authoring and multiplayer are future stages.
+**Current baseline.** AI Atlas is an open-source browser RPG with an end-to-end solo story. Emberfall and Bellwood Road use executable Python, and the [campaign](CAMPAIGN.md) gives all 115 lessons an encounter and a Library entry. Learner studies, more detailed instruments, live Sage authoring and multiplayer are future stages.
 
 **First decision to test.** Can a new player cast a spell without coaching, adapt it when an enemy changes, and explain a later victory in their own words? Test that before expanding to all 115 concepts.
 

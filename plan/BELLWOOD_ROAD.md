@@ -22,8 +22,8 @@ Use one illustrated scene at a time. A door, a lantern and a muddy trail are act
 
 ```text
 Emberfall inn ── broken sign ── Bellwood camp ── the toll keeper ── Launchpad
-       │              │              │                  │
-       └─ old coast   └─ hollow tree └─ lantern shed     └─ rescued wagon
+                      │              │                  │
+                      └─ hollow tree └─ lantern shed     └─ rescued wagon
                            optional       practice          return case
 ```
 
@@ -127,7 +127,7 @@ The empty ledger is valid. On failure restore the wagon before the disputed char
 
 | Work | Existing code to extend | Exit test |
 | --- | --- | --- |
-| Travel and save | [Adventure](../web/src/rpg/Adventure.tsx), [quests](../web/src/rpg/quests.ts) | Import every old clear count from 0 through 5, preserve wisp and sound, offer the road to current finishers and keep the coast accessible. |
+| Travel and save | [Adventure](../web/src/rpg/Adventure.tsx), [quests](../web/src/rpg/quests.ts) | Import every old clear count from 0 through 5, preserve wisp and sound, and offer the road to current finishers. |
 | Fixtures and checks | [Spell runner](../web/src/rpg/spells.py), [worker](../web/src/rpg/spell.worker.ts) | Add separate output and return-value checks. Cover all fixtures above, wrong boundary, duplicate, empty list, syntax error, index error, missing key, no return and worker restart. |
 | Language support | [Magic](../web/src/rpg/magic.ts), [spell tests](../web/tools/test_spells.py) | The existing subset does not yet support these quests. Add only the required per-quest constructs, bounded collections, indexing, arithmetic, membership, one fixed-signature function and a reviewed set operation. Retain execution limits. No arbitrary imports, attribute access or unbounded calls. |
 | Art and feedback | [Scene](../web/src/rpg/Scene.tsx), [battle styles](../web/src/rpg/emberfall.css) | Inn, road and camp backgrounds, Nia and Pip portraits, distinct wagon tags, phantom collector, paid and unpaid lantern states. Reuse existing hero, Sage, wisp, speech and audio controls. Make every state legible without color or sound. |

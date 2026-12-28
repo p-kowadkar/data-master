@@ -2,7 +2,7 @@
 
 > The bridge from raw math to learning systems. These eight nodes -- the learning problem, the paradigms, the bias-variance tradeoff, regularization, validation, metrics, classical models, and representations -- are the concepts every later part assumes. `[CANON]`: they age slowly and pay off everywhere. Each is written to the standard five-depth-level bar (L1 intuition through L5 from-scratch code, plus misconceptions, papers, study materials, and a read-next graph), with the L1 kept genuinely beginner-accessible.
 >
-> Companion to `Part1_Mathematical_Foundations.md`, `Part3_Deep_Learning_Foundations.md`, and `volumes/Volume_8_Transformers_DeepDive.md`. Nodes: 2.1 The Learning Problem - 2.2 Learning Paradigms - 2.3 Bias-Variance Tradeoff - 2.4 Regularization - 2.5 Data Splits & Validation - 2.6 Evaluation Metrics - 2.7 Classical Models - 2.8 Representations & Embeddings.
+> Companion to `Part1_Mathematical_Foundations.md`, `Part3_Deep_Learning_Foundations.md`, and `Part4_Transformer_Architecture.md`. Nodes: 2.1 The Learning Problem - 2.2 Learning Paradigms - 2.3 Bias-Variance Tradeoff - 2.4 Regularization - 2.5 Data Splits & Validation - 2.6 Evaluation Metrics - 2.7 Classical Models - 2.8 Representations & Embeddings.
 
 ---
 

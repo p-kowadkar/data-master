@@ -2,7 +2,7 @@
 
 **Campaign design · 26 December 2026** · [Master plan](MASTER_PLAN.md) · [Bellwood Road chapter](BELLWOOD_ROAD.md) · [Build order](BUILD_PLAN.md) · [Written curriculum](CONTENT_INDEX.md)
 
-**Playable now** · Emberfall, Bellwood Road, the coastal route, and an end-to-end version of The Second Bell. Every numbered lesson has an encounter and a Library entry with its five depths. The launch house leads to the first region. The journal offers side quests and the ferry return. The campaign ends at Become the Sage.
+**Playable now** · Emberfall, Bellwood Road, and an end-to-end version of The Second Bell. Every numbered lesson has an encounter and a Library entry with its five depths. The launch house leads to the first region. The journal offers side quests and the ferry return. The campaign ends at Become the Sage.
 
 **Quest catalogue** · Four acts, fourteen regions and 115 full lesson encounters. The source ID links each encounter to its original volume. The story paths form the shorter route. Every encounter is a broken Python spell with a drawing of what the player’s own version does. The table says what the player repairs and what the checks demand, and the Library searches these descriptions. In the Library, every lesson includes its original notes, equations, research and examples.
 
@@ -99,7 +99,7 @@ The silver bell was made to save voices during a flood. A second bell beneath th
 
 ### 4 · Transformer Empire
 
-**Story path** · 4.1 → 4.2 → 4.3 → 4.4 → 4.7 → 4.8 → 4.9. Reuse the coastal experiments inside character scenes. A watchman asks you to aim a lamp before he will trust the rest of the convoy to you.
+**Story path** · 4.1 → 4.2 → 4.3 → 4.4 → 4.7 → 4.8 → 4.9. A watchman asks you to aim a lamp before he will trust the rest of the convoy to you.
 
 [Source volume](../volumes/Part4_Transformer_Architecture.md)
 
@@ -116,7 +116,7 @@ The silver bell was made to save voices during a flood. A second bell beneath th
 | 4.10 Parameters & Memory Accounting | The Weight of a Word | Load a checkpoint on a ferry with shared crates and limited space. | Count shared weights once. Budget parameter bytes separately from runtime storage. |
 | 4.11 Context Window | The Missing First Line | Reserve response space, drop the oldest lines and keep the first line that names the recipient. | Keep the only passage naming the recipient and fit the actual token budget. |
 
-**Exit and return** · The sealed letter reaches the capital. The address now reads “To whoever rings second.” The lighthouse return trial tests 4.4 again. Keep 4.5 as a discovery inside that lesson, accessible through the field guide as well.
+**Exit and return** · The sealed letter reaches the capital. The address now reads “To whoever rings second.” A patrol tests 4.4 again. Keep 4.5 as a discovery inside that lesson.
 
 ### 5 · Language Modeling Reach
 
