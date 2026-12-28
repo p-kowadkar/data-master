@@ -20,9 +20,7 @@ from spell_results import WEB, load_scrolls
 
 CAMPAIGN, JOURNEY, EMBERFALL = "aiatlas:campaign:v1", "aiatlas:journey:v2", "aiatlas:emberfall:v1"
 WORKSHOP, EXPEDITIONS = "aiatlas:workshop:v1", "aiatlas:expeditions:v1"
-CHAPTERS, GATES = "aiatlas:expedition", "aiatlas:gate-attempts"
-KEYS = [CAMPAIGN, JOURNEY, EMBERFALL, WORKSHOP, EXPEDITIONS, CHAPTERS, GATES]
-SESSION = ["aiatlas:viewed", "aiatlas:trial-assistance"]
+KEYS = [CAMPAIGN, JOURNEY, EMBERFALL, WORKSHOP, EXPEDITIONS]
 REGIONS = [*map(str, range(12)), "A", "12"]
 PROLOGUE = ["demon", "echo", "swarm", "floor", "ward"]
 # A lesson whose scroll takes the Workshop's own signature, so a verified spell carries into the story.
@@ -86,16 +84,13 @@ class Game:
         self.problems += [f"{what}: crashed with {e}" for e in dict.fromkeys(self.errors)][:2]
         self.errors.clear()
 
-    def seed(self, local=None, session=None, at=""):
+    def seed(self, saved=None, at=""):
         """Writes storage from a page that runs none of the game, then loads the game cold."""
         self.page.goto(URL + "wand.svg")
-        raw = [{k: v if isinstance(v, Text) else json.dumps(v) for k, v in (store or {}).items()}
-               for store in (local, session)]
-        self.page.evaluate("""([local, session]) => {
-          localStorage.clear(); sessionStorage.clear();
-          for (const [key, value] of Object.entries(local)) localStorage.setItem(key, value);
-          for (const [key, value] of Object.entries(session)) sessionStorage.setItem(key, value);
-        }""", raw)
+        self.page.evaluate("""saved => {
+          localStorage.clear();
+          for (const [key, value] of Object.entries(saved)) localStorage.setItem(key, value);
+        }""", {k: v if isinstance(v, Text) else json.dumps(v) for k, v in (saved or {}).items()})
         self.page.goto(URL + at)
 
     def stored(self, key):
@@ -171,13 +166,6 @@ class Game:
         self.hash("campaign")
         self.wait("main[data-lesson] .quest-hud")
 
-    def coast(self):
-        self.hash("")
-        self.wait("main.emberfall .quest-hud")
-        self.button("Spellbook").click()
-        self.button("Explore the Attention Route").click()
-        self.wait(".expedition-start:not([disabled])")
-
     def tour(self):
         """Opens every screen once. Any of them going down stops it."""
         self.wait("main.emberfall .quest-hud h1")
@@ -198,12 +186,6 @@ class Game:
             self.wait(shows)
         self.page.locator(".voyage-top button", has_text="Journal").click()
         self.wait(".replay-journal")
-        self.coast()
-        self.button("Field guide").click()
-        self.wait(".map-wrap")
-        self.button("Back to game").click()
-        self.page.locator(".expedition-start").click()
-        self.wait(".campaign-mission, .lighthouse-mission")
 
 
 def first_build_story(g, S):
@@ -476,15 +458,6 @@ def old_expedition_resumes(g, S):
     g.need("Retreated · 7" in g.page.locator(".voyage-replays").inner_text(), "the old replay is gone")
 
 
-def old_coast_progress(g, S):
-    # The first gate logged a bucket, not an outcome.
-    gate = {"ts": 1, "conceptId": "attention", "gateId": "scaling", "bucket": "cleared-after-descent"}
-    g.seed({CHAPTERS: ["linear-algebra", "embeddings"], GATES: [gate]})
-    g.coast()
-    g.need(g.page.get_by_text("Your next stop is The Relay Forge.").count(), "the coast opened at the wrong mission")
-    g.need(g.page.get_by_label("3 of 5 missions complete").count(), "the coast lost a cleared mission")
-
-
 def very_long_drafts(g, S):
     g.page.set_viewport_size({"width": 360, "height": 760})
     for draft, what in (("x = 1\n" * 30_000, "30000 lines"), ("a" * 200_000, "one 200000 letter line")):
@@ -515,7 +488,7 @@ def every(value):
 ODD = {
     "broken JSON": every(Text('{"cleared": [')),
     "null": every(None),
-    "bare values": {**every(7), CAMPAIGN: "junk", WORKSHOP: "junk", EXPEDITIONS: True, CHAPTERS: "attention"},
+    "bare values": {**every(7), CAMPAIGN: "junk", WORKSHOP: "junk", EXPEDITIONS: True},
     "lists": every([None, 1, "x", {}, []]),
     "empty objects": every({}),
     "wrong types inside": {
@@ -531,16 +504,12 @@ ODD = {
                       "replays": [None, 5, "x", {"version": 1, "region": "0", "seed": 1, "gear": "compass",
                                                  "commands": [{"kind": "cast", "choices": [99]}]}],
                       "restored": "all", "cache": "yes", "gear": "constructor"},
-        CHAPTERS: {"linear-algebra": True},
-        GATES: [None, 5, "x", {"conceptId": 5}, {"conceptId": "attention", "followUp": 1}],
     },
     "unknown ids": {
         CAMPAIGN: {"cleared": ["gone"], "relics": ["Z"], "current": "nowhere", "drafts": {"gone": "x"}},
         JOURNEY: {"prologue": PROLOGUE, "road": {"place": "moonbase", "cleared": ["warp"], "clues": ["sock"]}},
         WORKSHOP: {"99.99": {"code": "x"}, "toString": {"code": "x"}},
         EXPEDITIONS: {"active": {"version": 9}, "restored": ["99"], "gear": "jetpack"},
-        CHAPTERS: ["quantum"],
-        GATES: [{"conceptId": "quantum", "gateId": "x", "outcome": "pass"}],
     },
 }
 
@@ -552,33 +521,6 @@ def odd_saved_values(g, S):
             g.tour()
         except Stop as stop:
             g.need(False, f"{what}: {stop}")
-        g.flush(what)
-
-
-def odd_session_values(g, S):
-    """The Library and the coast keep what was read this visit in sessionStorage."""
-    for what, value in (("a number", 5), ("text", "junk"), ("wrong types inside", {"0.1": 5, "attention": 5}),
-                        ("broken JSON", Text("{"))):
-        session = {key: value for key in SESSION}
-        try:
-            g.seed(session=session, at="#library")
-            g.wait(".library-region button")
-            g.page.locator(".library-region button").first.click()
-            g.wait(".depth-viewer")
-        except Stop:
-            g.need(False, f"{what}: opening a Library lesson blanks the game")
-        g.flush(what)
-        try:
-            g.seed({CHAPTERS: ["linear-algebra", "embeddings"]}, session)
-            g.coast()
-            g.page.locator(".expedition-start").click()
-            g.wait(".lighthouse-mission")
-            g.button("Tune the receiver").click()
-            g.page.get_by_text("Get help").click()
-            g.button("Get a hint").click()
-            g.wait(".lighthouse-hints")
-        except Stop:
-            g.need(False, f"{what}: the lighthouse or its hint fails")
         g.flush(what)
 
 
@@ -691,8 +633,7 @@ CHECKS = [first_build_story, left_on_a_cleared_lesson, finished_before_the_final
           old_workshop_spell_carries, retired_workshop_spells_are_forgotten,
           old_headers_laid_out_otherwise_are_forgotten, half_written_old_drafts_are_not_passes,
           drafts_typed_on_a_rewritten_scroll_stay, rewritten_workshop_spells_carry,
-          old_expedition_resumes, old_coast_progress, very_long_drafts,
-          unknown_ids_are_dropped, odd_saved_values, odd_session_values, blocked_storage_runs,
+          old_expedition_resumes, very_long_drafts, unknown_ids_are_dropped, odd_saved_values, blocked_storage_runs,
           blocked_storage_keeps_the_visit, full_storage_keeps_the_visit,
           going_back_to_the_quest_keeps_the_keyboard, inside_the_ward_keeps_the_keyboard,
           case_buttons_keep_the_keyboard, recovering_the_lantern_keeps_the_keyboard]

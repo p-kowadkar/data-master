@@ -5,15 +5,14 @@ import { loadJourney } from './rpg/journey';
 import type { Lesson } from './campaign/content';
 import './campaign/campaign.css';
 
-const Coast = lazy(() => import('./Coast'));
 const Campaign = lazy(() => import('./campaign/Campaign'));
 const Library = lazy(() => import('./campaign/Library'));
 const Workshop = lazy(() => import('./workshop/Workshop'));
 const Expeditions = lazy(() => import('./expedition/Expeditions'));
-type Screen = 'home' | 'coast' | 'campaign' | 'library' | 'workshop' | 'expeditions';
+type Screen = 'home' | 'campaign' | 'library' | 'workshop' | 'expeditions';
 
 const titles: Record<Screen, string> = {
-  home: document.title, coast: 'Attention Route · AI Atlas', campaign: 'Story · AI Atlas',
+  home: document.title, campaign: 'Story · AI Atlas',
   library: 'The Library · AI Atlas', workshop: 'The Workshop · AI Atlas', expeditions: 'Expedition Atlas · AI Atlas',
 };
 
@@ -98,11 +97,10 @@ export default function App() {
   }
   const journey = loadJourney();
   return <>
-    <div hidden={screen !== 'home'}><Adventure active={screen === 'home'} onCoast={() => travel('coast')}
-      onLibrary={() => study('home')} onCampaign={() => enterCampaign()} onWorkshop={() => openWorkshop('home')}
+    <div hidden={screen !== 'home'}><Adventure active={screen === 'home'} onLibrary={() => study('home')}
+      onCampaign={() => enterCampaign()} onWorkshop={() => openWorkshop('home')}
       onExpeditions={() => openExpeditions('home')} /></div>
     <Suspense fallback={<p role="status">Travelling…</p>}>
-      {screen === 'coast' && <Coast onBack={() => travel('home')} />}
       {screen === 'campaign' && <Campaign requested={entry} workshopVerified={verified} wisp={journey.wisp}
         onBack={() => travel('home')} onLibrary={lesson => { setEntry(undefined); setVerified(false); study('campaign', lesson); }}
         onWorkshop={id => { setEntry(undefined); setVerified(false); openWorkshop('campaign', id); }}

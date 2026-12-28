@@ -27,8 +27,8 @@ const lessons: Record<Spell, ReactNode> = {
     Try my spell. I think I missed a step…</>,
 };
 
-function Book({ level, current, wisp, road, onClose, jump, onCoast, travel, onLibrary, onCampaign, onWorkshop, onExpeditions }: {
-  level: number; current: number; wisp: boolean; onClose: () => void; jump: (at: number) => void; onCoast: () => void;
+function Book({ level, current, wisp, road, onClose, jump, travel, onLibrary, onCampaign, onWorkshop, onExpeditions }: {
+  level: number; current: number; wisp: boolean; onClose: () => void; jump: (at: number) => void;
   road: RoadSave; travel: (place: RoadPlace) => void;
   onLibrary: () => void; onCampaign: () => void; onWorkshop: () => void; onExpeditions: () => void;
 }) {
@@ -86,7 +86,6 @@ function Book({ level, current, wisp, road, onClose, jump, onCoast, travel, onLi
         <button className="other-route" onClick={onExpeditions}>Open the Expedition Atlas <Icon name="arrow" /></button>
         {road.cleared.includes('toll') && <button className="other-route" onClick={onCampaign}>Continue The Second Bell <Icon name="arrow" /></button>}
       </div>
-      <button className="other-route" onClick={onCoast}>Explore the Attention Route <Icon name="arrow" /></button>
     </div>
   </dialog>;
 }
@@ -210,9 +209,8 @@ function Encounter({ quest, wisp, discover, play, onWin, onNext, cast, busy, set
   </>;
 }
 
-export default function Adventure({ active, onCoast, onLibrary, onCampaign, onWorkshop, onExpeditions }: {
-  active: boolean; onCoast: () => void; onLibrary: () => void; onCampaign: () => void; onWorkshop: () => void;
-  onExpeditions: () => void;
+export default function Adventure({ active, onLibrary, onCampaign, onWorkshop, onExpeditions }: {
+  active: boolean; onLibrary: () => void; onCampaign: () => void; onWorkshop: () => void; onExpeditions: () => void;
 }) {
   const cast = useMagic(active);
   const [busy, setBusy] = useState(false);
@@ -231,7 +229,6 @@ export default function Adventure({ active, onCoast, onLibrary, onCampaign, onWo
     // Whatever was pressed is gone, so the keyboard goes to the name of the place.
     requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
   }
-  const leave = () => { setBook(false); onCoast(); };
   const study = () => { setBook(false); onLibrary(); };
   const expedition = () => { setBook(false); onCampaign(); };
   function travel(place: RoadPlace) {
@@ -265,7 +262,7 @@ export default function Adventure({ active, onCoast, onLibrary, onCampaign, onWo
       onWin={() => setJourney(j => ({ ...j, cleared: Math.max(j.cleared, at + 1) }))}
       onNext={() => jump(at + 1)} />
       : <BellwoodRoad road={journey.road} wisp={journey.wisp} busy={busy} setBusy={setBusy}
-        travel={travel} cast={cast} play={play} onCoast={leave} onCampaign={expedition} drafts={drafts}
+        travel={travel} cast={cast} play={play} onCampaign={expedition} drafts={drafts}
         draft={(id, source) => setDrafts(previous => ({ ...previous, [id]: source }))}
         clear={id => setJourney(state => ({
           ...state, road: { ...state.road, cleared: [...new Set([...state.road.cleared, id])] },
@@ -274,7 +271,7 @@ export default function Adventure({ active, onCoast, onLibrary, onCampaign, onWo
           ...state, road: { ...state.road, clues: [...new Set([...state.road.clues, item])] },
         }))} />}
     {book && <Book level={journey.cleared} current={at} wisp={journey.wisp} road={journey.road}
-      onClose={() => setBook(false)} jump={jump} travel={travel} onCoast={leave}
+      onClose={() => setBook(false)} jump={jump} travel={travel}
       onLibrary={study} onCampaign={expedition} onWorkshop={() => { setBook(false); onWorkshop(); }}
       onExpeditions={() => { setBook(false); onExpeditions(); }} />}
   </main>;

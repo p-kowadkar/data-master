@@ -20,7 +20,6 @@ type RoadProps = {
   clue: (clue: Clue) => void;
   drafts: Partial<Record<RoadSpell, string>>;
   draft: (id: RoadSpell, code: string) => void;
-  onCoast: () => void;
   onCampaign: () => void;
 };
 
@@ -65,7 +64,7 @@ function Go({ children, onClick }: { children: ReactNode; onClick: () => void })
 }
 
 function RoadHub(props: RoadProps) {
-  const { road, travel, clue, wisp, onCoast, play } = props;
+  const { road, travel, clue, wisp, play } = props;
   const { place, cleared, clues } = road;
   const [line, setLine] = useState('');
   const news = useRef<HTMLParagraphElement>(null);
@@ -98,7 +97,6 @@ function RoadHub(props: RoadProps) {
           {cleared.includes('sign') ? 'Return to camp' : 'Follow the wagon'}
         </Go>
         {saved && <button className="text-btn" onClick={() => travel('bakery')}>Visit the baker</button>}
-        <button className="text-btn" onClick={onCoast}>Sail to the Attention Route</button>
       </div>
     </>;
   } else if (place === 'camp') {

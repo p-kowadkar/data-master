@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
-import DepthViewer from '../atlas/DepthViewer';
 import { glossary, lessons, readLesson, readVolume, regions } from './content';
 import type { Lesson, Region } from './content';
+import DepthViewer from './DepthViewer';
 
 const subjectTerms: Record<string, string> = {
   '0': 'python numpy torch pytorch programming',
@@ -102,8 +102,8 @@ export default function Library({ suggested, onBack, onPractice, onWorkshop }: {
         {error ? <p role="alert">The volume could not load. <button className="academy-btn" onClick={() => setAttempt(i => i + 1)}>Retry</button></p>
           : source?.lesson !== selected.id ? <p role="status">Opening the volume…</p>
           : view === 'source' ? <article className="academy-paper"><ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>{source.text}</ReactMarkdown></article>
-          : <DepthViewer key={selected.id} conceptId={selected.id} conceptName={selected.id + ' · ' + selected.topic}
-            levels={readLesson(source.text, selected).levels} initialLevel="L1" onClose={() => open()} backLabel="All lessons" />}
+          : <DepthViewer key={selected.id} name={selected.id + ' · ' + selected.topic}
+            levels={readLesson(source.text, selected).levels} onClose={() => open()} />}
       </>}
     </div>
   </main>;
