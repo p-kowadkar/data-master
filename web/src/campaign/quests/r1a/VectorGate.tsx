@@ -104,7 +104,7 @@ export const gate: Replay = {
     const wrongKind = problem(check, value => Number.isInteger(value), 'a position in calls, or -1');
     if (wrongKind) return wrongKind;
     const data = gateOf(cases[index]);
-    const [, calls, wanted] = data;
+    const [, , wanted] = data;
     const heard = readings(data);
     const want = Number(cases[index][1]);
     const got = num(check.value);

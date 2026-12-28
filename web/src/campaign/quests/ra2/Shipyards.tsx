@@ -1,5 +1,5 @@
 import { CaseCards } from '../../replay';
-import { answer, say, show, unusable } from '../../kit';
+import { answer, show, unusable } from '../../kit';
 import type { Fixture, Replay, ReplayProps, WorkshopCheck } from '../../kit';
 
 type Report = [string, number, number | null];

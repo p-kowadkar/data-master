@@ -57,7 +57,7 @@ function JuryBox(props: ReplayProps) {
   const high = Math.min(base * 2.2, Math.max(base * 1.12, ...seen.map(x => x * 1.04)));
   const at = (value: number) => +(LEFT + (RIGHT - LEFT) * Math.max(0, Math.min(1, (value - low) / (high - low)))).toFixed(2);
   const height = 8 + sugar.length * ROW;
-  const trail = (tree: number) => heard.map((step, seated) => step ? step[tree] : NaN)
+  const trail = (tree: number) => heard.map(step => step ? step[tree] : NaN)
     .filter((_, seated) => !!heard[seated]);
   const tell = (value: number) => Number.isNaN(value) ? 'no number' : say(value);
   const label = 'A jury box for ' + sugar.length + ' orchard trees and ' + jurors(splits.length) + ' at rate ' + say(rate) + '. '

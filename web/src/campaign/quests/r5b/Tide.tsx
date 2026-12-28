@@ -1,4 +1,4 @@
-import { Frame, Tokens, list, num, say, show, unusable } from '../../kit';
+import { Frame, Tokens, num, say, show, unusable } from '../../kit';
 import type { Chip, Fixture, Replay, ReplayProps } from '../../kit';
 import { fmt } from './shared';
 

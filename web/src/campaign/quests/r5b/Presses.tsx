@@ -109,7 +109,7 @@ function Scale(props: ReplayProps) {
     const value = num(sent[k]);
     return { text: fmt(value), tone: wanted && close(value, wanted[k]) ? 'good' : 'bad', shade: 1 };
   });
-  const rows = [...counts.map((n, i) => name(i)), ...check ? ['needs', 'yours'] : []];
+  const rows = [...counts.map((_, i) => name(i)), ...check ? ['needs', 'yours'] : []];
   const cells: Cell[][] = [
     ...counts.map((n, i): Cell[] => [
       { text: say(n), tone: 'dim' },

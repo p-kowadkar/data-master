@@ -1,4 +1,4 @@
-import { Frame, Tokens, list, num, show, tone, unusable } from '../../kit';
+import { Frame, Tokens, list, num, show, unusable } from '../../kit';
 import type { Replay, ReplayProps } from '../../kit';
 import type { Fixture } from '../../../workshop/exercises';
 

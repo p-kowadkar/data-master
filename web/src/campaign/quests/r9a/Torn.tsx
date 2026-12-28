@@ -36,7 +36,7 @@ const quote = (part: string[]) => '“' + clip(part.join(' '), 60) + '”';
 
 function Torn(props: ReplayProps) {
   const { cases, checks, selected } = props;
-  const { words, size, overlap, wanted } = read(cases[selected]);
+  const { words, size, overlap } = read(cases[selected]);
   const check = checks?.[selected];
   const parts = passages(check);
   const starts = parts ? locate(words, parts) : [];

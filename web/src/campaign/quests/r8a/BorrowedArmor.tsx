@@ -23,7 +23,7 @@ function sentPair(check?: WorkshopCheck) {
 /** Every adapter tried on every test, and what the base says once the armor is off. */
 function Gate(props: ReplayProps) {
   const { cases, checks, selected } = props;
-  const { base, adapters, tests, fit, bare } = read(cases[selected]);
+  const { base, adapters, tests, bare } = read(cases[selected]);
   const check = checks?.[selected];
   const sent = sentPair(check);
   const heard = adapters.map(adapter => tests.map(([x]) => reply(worn(base, adapter), x)));

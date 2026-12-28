@@ -1,4 +1,4 @@
-import { Bars, Frame, answer, list, num, say, unusable } from '../../kit';
+import { Bars, Frame, answer, num, say, unusable } from '../../kit';
 import type { Fixture, Replay, ReplayProps } from '../../kit';
 
 const read = (fixture: Fixture) => {

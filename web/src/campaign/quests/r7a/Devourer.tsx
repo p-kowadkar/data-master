@@ -141,7 +141,7 @@ const named = (names: string[]) => !names.length ? 'nobody' : names.length === 1
 
 function Belly(props: ReplayProps) {
   const { cases, checks, selected } = props;
-  const { held, need, limit, size, pages, wanted } = readBelly(cases[selected]);
+  const { held, need, limit, size, pages } = readBelly(cases[selected]);
   const check = checks?.[selected];
   const sent = sentList(check);
   // Only a list of these callers' names says who stays. Anything else moves nobody.

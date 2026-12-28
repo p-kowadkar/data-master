@@ -48,19 +48,15 @@
 .kit-matrix td span { position: relative; font-size: .76em; font-weight: 900; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 .kit-matrix td.marked { border: 2px solid #fff3c8; }
 
-.kit-chart, .kit-plane, .kit-flow { display: block; width: 100%; margin: 0 auto; }
-.kit-chart text, .kit-plane text, .kit-flow text { fill: #bbcce5; font: 700 5px 'Nunito Sans Variable', sans-serif; }
-.kit-plane text { font-size: 6.5px; fill: #fff3c8; }
+.kit-chart { display: block; width: 100%; margin: 0 auto; }
+.kit-chart text { fill: #bbcce5; font: 700 5px 'Nunito Sans Variable', sans-serif; }
 .kit-axis { fill: none; stroke: #7782ac; stroke-width: .6; }
 .kit-chart .kit-axis-name { fill: #8b97bf; }
 .kit-line { fill: none; stroke: var(--tone); stroke-width: 1.6; stroke-linecap: round; }
 .kit-line.dashed { stroke-dasharray: 3 2.5; }
 .kit-rule { stroke: var(--tone); stroke-width: .8; stroke-dasharray: 2 2; }
-.kit-chart circle, .kit-plane circle, .kit-plane g > path:not(.kit-line), .kit-flow g > path:not(.kit-line) { fill: var(--tone); }
-.kit-chart circle.ring, .kit-plane circle.ring { fill: none; stroke: #fff3c8; stroke-width: 1.2; }
-.kit-node rect { fill: #17214a; stroke: var(--tone); stroke-width: 1.4; }
-.kit-flow .kit-node text { fill: #fff; font-size: 6px; font-weight: 900; }
-.kit-flow .kit-node .kit-sub { fill: #bbcce5; font-size: 4.6px; font-weight: 700; }
+.kit-chart circle { fill: var(--tone); }
+.kit-chart circle.ring { fill: none; stroke: #fff3c8; stroke-width: 1.2; }
 
 /* Wrong is not told by colour alone: it is also dashed, striped or hollow. */
 .kit-chip.tone-bad, .kit-lane .kit-track i.tone-bad { outline: 1.5px dashed var(--ink); outline-offset: -3px; }

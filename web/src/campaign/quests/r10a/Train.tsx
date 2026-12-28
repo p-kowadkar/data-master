@@ -1,4 +1,4 @@
-import { Bars, Matrix, Note, list, num, say, tone, unusable } from '../../kit';
+import { Bars, Matrix, Note, list, num, say, unusable } from '../../kit';
 import type { Fixture, Replay, ReplayProps, WorkshopCheck } from '../../kit';
 import { Stage, clip, many } from './shared';
 
