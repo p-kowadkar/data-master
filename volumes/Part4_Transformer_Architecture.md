@@ -1,6 +1,6 @@
-# VOLUME 8: Transformers & LLM Internals -- The Deep Dive
+# PART 4: Transformers & LLM Internals -- The Deep Dive
 
-> This volume supersedes the survey-level treatment in Volume 7. Where Volume 7 answered *"what is an LLM,"* Volume 8 answers *"how does every part actually work, and why is it built that way."* Researcher-level, ground-up, no steps skipped.
+> This part answers one question: *"how does every piece of a transformer actually work, and why is it built that way?"* Researcher-level, ground-up, no steps skipped.
 >
 > **New format -- five depth levels per concept**, so a 5-minute reader and a researcher can share one page:
 >
@@ -16,7 +16,7 @@
 
 ## Table of Contents (build order)
 
-**Part A -- The Architecture: the transformer, ground up (this volume = index Part 4)**
+**Part A -- The Architecture: the transformer, ground up (this file)**
 
 1. Tokenization -- turning text into integers *(complete)*
 2. Embeddings -- integers into vectors *(complete)*
@@ -30,7 +30,7 @@
 10. Parameters & memory accounting *(complete)*
 11. Context window *(complete)*
 
-> **Volume 8 covers the transformer architecture end to end -- index Part 4, complete at v0.1 (11/11 nodes).** Training & alignment, inference & serving, and efficiency (index Parts 5-8) graduate to their own volumes -- Volume 9 (pretraining & alignment), Volume 10 (inference & serving), Volume 11 (efficiency & compression) -- each written at node granularity per `01_CONTENT_INDEX.md` rather than bundled as shallow chapters here.
+> **Part 4 covers the transformer architecture end to end, complete at 11/11 nodes.** Pretraining is in Part 5, post-training and alignment in Part 6, inference and serving in Part 7, and efficiency and compression in Part 8. The full list is in `plan/CONTENT_INDEX.md`.
 
 > **Why Chapter 4 first.** Attention is the keystone every other chapter links back to, and it's the hardest thing to explain well -- so it's the right place to set the depth bar. The earlier mechanical chapters (tokenization, embeddings, positional encoding) are quick to backfill *against* this standard once the standard exists.
 
@@ -181,7 +181,7 @@ The merges come out in frequency order and assemble exactly the subwords a human
 
 ---
 
-*Chapter 1 status: complete -- written to the Volume 8 depth standard. -- DataMaster*
+*Chapter 1 status: complete -- written to the Part 4 depth standard. -- DataMaster*
 
 ---
 
@@ -293,7 +293,7 @@ One matrix `E` does double duty: `embed` (scaled row-select) on the way in, `pro
 
 ---
 
-*Chapter 2 status: complete -- written to the Volume 8 depth standard. Edges into Chapters 1 and 3 are bidirectional. -- DataMaster*
+*Chapter 2 status: complete -- written to the Part 4 depth standard. Edges into Chapters 1 and 3 are bidirectional. -- DataMaster*
 
 ---
 
@@ -519,7 +519,7 @@ Run it and the property from L3(e) becomes concrete: `score(5,2)` and `score(6,3
 
 ---
 
-*Chapter 3 status: complete -- written to the Volume 8 depth standard (L1-L5 + misconceptions, papers, study materials, read-next). Edges into Chapter 4 are bidirectional. -- DataMaster*
+*Chapter 3 status: complete -- written to the Part 4 depth standard (L1-L5 + misconceptions, papers, study materials, read-next). Edges into Chapter 4 are bidirectional. -- DataMaster*
 
 ---
 
@@ -721,7 +721,7 @@ Run it and watch the shapes: input `(2, 5, 64)` goes in, the same `(2, 5, 64)` c
 
 ---
 
-*Chapter 4 status: complete -- this is the depth standard for Volume 8. -- DataMaster*
+*Chapter 4 status: complete -- this is the depth standard for Part 4. -- DataMaster*
 
 ---
 
@@ -875,7 +875,7 @@ Shape is unchanged -- `(2, 5, 64)` in, `(2, 5, 64)` out -- so, like attention, t
 
 ---
 
-*Chapter 6 status: complete -- written to the Volume 8 depth standard (L1-L5 + misconceptions, papers, study materials, read-next). Edges into Chapters 3-4 are bidirectional. -- DataMaster*
+*Chapter 6 status: complete -- written to the Part 4 depth standard (L1-L5 + misconceptions, papers, study materials, read-next). Edges into Chapters 3-4 are bidirectional. -- DataMaster*
 
 ---
 
@@ -1057,7 +1057,7 @@ Same shape in, same shape out -- which is the whole reason you can stack $L$ of 
 
 ---
 
-*Chapter 7 status: complete -- written to the Volume 8 depth standard. With Chapters 3, 4, 6, and 7, one full transformer block is now derived end to end -- the Wave 1 milestone. -- DataMaster*
+*Chapter 7 status: complete -- written to the Part 4 depth standard. With Chapters 3, 4, 6, and 7, one full transformer block is now derived end to end -- the Wave 1 milestone. -- DataMaster*
 
 ---
 
@@ -1190,7 +1190,7 @@ Encoder vs decoder is a one-line change to the mask. Cross-attention is the same
 
 ---
 
-*Chapter 8 status: complete -- written to the Volume 8 depth standard. -- DataMaster*
+*Chapter 8 status: complete -- written to the Part 4 depth standard. -- DataMaster*
 
 ---
 
@@ -1340,7 +1340,7 @@ That `generate` loop -- forward, take the last logits, pick, append, repeat -- i
 
 ---
 
-*Chapter 9 status: complete -- written to the Volume 8 depth standard. -- DataMaster*
+*Chapter 9 status: complete -- written to the Part 4 depth standard. -- DataMaster*
 
 ---
 
@@ -1448,7 +1448,7 @@ The parameter formula reproduces GPT-3's 175B from three numbers, and the memory
 
 ---
 
-*Chapter 10 status: complete -- written to the Volume 8 depth standard. -- DataMaster*
+*Chapter 10 status: complete -- written to the Part 4 depth standard. -- DataMaster*
 
 ---
 
@@ -1545,4 +1545,4 @@ Run it and the three walls become literal: the $n \times n$ term quadruples each
 
 ---
 
-*Chapter 11 status: complete -- written to the Volume 8 depth standard. With Chapter 11, index Part 4 (the transformer architecture) is complete -- 11/11 nodes, the v0.1 milestone. -- DataMaster*
+*Chapter 11 status: complete -- written to the Part 4 depth standard. With Chapter 11, index Part 4 (the transformer architecture) is complete -- 11/11 nodes, the v0.1 milestone. -- DataMaster*

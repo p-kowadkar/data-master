@@ -64,21 +64,12 @@ python _verify_code.py volumes/AppendixA_Agent_Layer.md
 
 ## Earlier experiments
 
-[Archived plans](plan/archive/) preserve earlier product directions. The FAISS retrieval prototype is separate from the game.
+[Archived plans](plan/archive/) preserve earlier product directions. Older code and content stay available as git tags:
 
-<details>
-<summary>Legacy retrieval commands</summary>
-
-The retrieval prototype reads `OPENAI_API_KEY` and uses a locally generated FAISS index. Its ingestion script collects Markdown files across editions. Running these commands rebuilds the local index.
-
-```bash
-pip install -r requirements.txt
-python 1_ingest.py
-python 2_embed.py
-python app.py
-```
-
-</details>
+| Tag | What it keeps |
+| --- | --- |
+| `before-cleanup` | The Attention Route map, the 2025 retrieval chatbot, Volumes 0 to 7 and their PDFs |
+| `manus-branch` | An early campaign experiment |
 
 ## License
 

@@ -1,9 +1,0 @@
-fastapi
-uvicorn
-torch
-langchain-community
-langchain-huggingface
-sentence-transformers
-faiss-cpu
-python-dotenv
-openai
