@@ -37,7 +37,7 @@ test ! -e "$USERDIR"
 open -g -j -n -W "$APP" --args "${FLAGS[@]}" "-UserDir=$USERDIR" -AtlasStreet=1 -AtlasProfile
 cp "$USERDIR/Saved/Logs/AIAtlas.log" "$OUT/profile.log"
 cp "$USERDIR/Saved"/Route/*/frames.csv "$OUT/market.csv"
-for IMAGE in 1-first/{sage,wick,market,well,word,moon,nia,wisp} 2-first/{flare,sluice} 3-first/roof; do
+for IMAGE in 1-first/{sage,wick,market,well,word,moon,nia,boot,wisp} 2-first/{flare,sluice} 3-first/roof; do
     test -s "$OUT/${IMAGE%/*}/M3-${IMAGE#*/}.png"
 done
 python3 -B native/Tools/verify_street.py "$OUT"

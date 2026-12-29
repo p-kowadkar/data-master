@@ -2,6 +2,7 @@
 #include "StreetKit.h"
 #include "AIAtlas.h"
 #include "AIAtlasCharacter.h"
+#include "Camera/CameraComponent.h"
 #include "StreetStory.h"
 
 namespace
@@ -54,7 +55,7 @@ void Resident(FStreetKit& K, FName Name, FVector At, float Yaw, const TCHAR* Clo
 	else
 	{
 		Ball(Hair,{-13,0,172},{32,32,25});
-		K.Part(Name,Cloth,{0,0,160},{53,56,7},TEXT("Cylinder"));
+		K.Part(Name,Cloth,{0,0,160},{59,60,7},TEXT("Cylinder"));
 		Ball(TEXT("gold"),{24,0,124},{12,12,13});
 	}
 }
@@ -81,10 +82,11 @@ void UEmberStreet::BuildStreet()
 	Resident(K,"Sage",{-735,282,0},-120,TEXT("teal"));
 	Resident(K,"Arin",{-355,610,0},0,TEXT("roof"),.84f);
 	Resident(K,"Nia",{-335,395,0},-120,TEXT("canal"),.92f);
-	K.Group("Boot",{21,30,67},"Nia");
+	K.Group("Boot",{25,32,92},"Nia");
+	K.Part("Boot",TEXT("peach"),{-6,-2,-13},{21,18,17},TEXT("Sphere"));
 	K.Part("Boot",TEXT("umber"),{0,0,0},{22,20,34},TEXT("Cylinder"));
 	K.Part("Boot",TEXT("stone"),{7,0,-14},{34,22,16},TEXT("Sphere"));
-	K.Part("Boot",TEXT("brass"),{0,0,14},{24,22,6},TEXT("Cylinder"));
+	K.Part("Boot",TEXT("brass"),{0,0,15.5},{24,22,6},TEXT("Cylinder"));
 
 	K.Group("Post",{-584,246,0},"Square");
 	K.Part("Post",TEXT("umber"),{0,0,112},{12,12,224},TEXT("Cylinder"));
@@ -165,6 +167,18 @@ void UEmberStreet::Animate(float Dt)
 	}
 	// Both pairs keep moving after the bell. Wrap beneath the lip at the drain.
 	if (S & Missing) Group("Tracks")->SetWorldLocation(FVector(-260,-50-FMath::Fmod(Time*36,46.f),1.5));
+	// Keep the near lamp out of the shoulder camera without changing collision or the saved wick.
+	auto* Post = Group("Post");
+	const FVector Eye = Hero->GetFollowCamera()->GetComponentLocation();
+	const FVector Player = Hero->GetActorLocation();
+	const FVector Axis = Post->GetComponentLocation()+FVector(0,-29,0);
+	const bool Occluded = !Hero->FirstPerson() && FMath::PointDistToSegment(Axis,
+		FVector(Eye.X,Eye.Y,0),FVector(Player.X,Player.Y,0)) < 92;
+	if (bLampHidden != Occluded)
+	{
+		bLampHidden = Occluded;
+		Post->SetHiddenInGame(Occluded,true);
+	}
 	Show("Magic",Demo>0);
 	if (Demo>0) Group("Magic")->SetWorldLocation(FMath::Lerp(FVector(-774,282,173),FVector(-584,188,168),
 		1.-FMath::Min(1.,double(Demo))));

@@ -209,9 +209,13 @@ void UAtlasRoute::StreetRun(int32 Mode)
 		{
 			Canal(false);
 			Walk(-421,314,0);
-			Face(42,-10);
+			Face(33,-13);
 			Tap(EKeys::X);
 			Snapshot(TEXT("nia"));
+			Tap(EKeys::V);
+			Face(39,-27);
+			Snapshot(TEXT("boot"));
+			Tap(EKeys::V);
 			Queue(TEXT("boot dialogue"),[this,Town]
 			{
 				Require(Town->Caption().Contains(TEXT("boot")),TEXT("Nia holds evidence"));

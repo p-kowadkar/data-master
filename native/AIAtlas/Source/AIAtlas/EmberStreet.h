@@ -57,7 +57,7 @@ private:
 	FString Speech;
 	float SpeechLeft = 0, Demo = 0, Time = 0, Flare = 0, Silence = 0;
 	float NextClink = .35f;
-	bool InRange = false, Hinted = false, CantSave = false;
+	bool bLampHidden = false, InRange = false, Hinted = false, CantSave = false;
 #if !UE_BUILD_SHIPPING
 	friend class UAtlasRoute;
 	int32 BellsHeard = 0;
