@@ -234,3 +234,24 @@ Hitch on lap 0, frame 251 at settle took 669.0756 ms (game 0.5298 ms, GPU 4.7934
 [Raw per-frame data](Evidence/M1-Mac-frames.csv). The startup gap fell before movement. The log does not identify its cause. System swap stayed at 3,565.25 MiB and memory pressure stayed at level 1 throughout the five-second samples. Peak sampled app RSS was 1,737.5 MiB. These are host and process readings, not a GPU memory budget. No warm interval exceeded 100 ms.
 
 **Review gate.** The Mac implementation and automated route checks are ready for review. Mantling and ladder use still move a placeholder mannequin without dedicated climbing animation. Verify feel, obstruction, focus and audio in a manual session. Observe a new player before describing the route, then record one spontaneous action verbatim and any help given. No unprompted observation was available in this session. Windows M0 verification and the separate M1 package, timing and recording are pending. Stay at M1 until review.
+
+## M2 | 29 December 2026 | Mac primary
+
+Windows should start with the [combined pinned M0 and M1 handoff](WINDOWS_M0_M1_HANDOFF.md). All new automated runs are offscreen. UE, Xcode and the web and planning trees remain unchanged.
+
+### Runtime decision
+
+Use a bounded C++ evaluator for the prologue. It parses a labelled Python subset and produces data only. Full Python and a separately isolated cross-platform runtime remain open. The installed 5.8.4 WebBrowser/Private/WebBrowserSingleton.cpp sets CEF no_sandbox to true. The default embed does not establish the plan's separate isolation requirements. No web bridge or interpreter is shipped for player edits.
+
+An offline diagnostic used the web lockfile's Pyodide 314.0.4 in a disposable Node worker with a hard-coded trusted program. Cold 753.35 ms including worker creation, requests for 3, 2, 4 took 0.88, 0.27 and 0.33 ms. The five web asset files totalled 13,522,819 bytes. Highest sampled whole-process RSS 218,357,944 bytes, not a hard memory bound. Node is only a probe host. To repeat, copy web/package.json and package-lock.json to native/.local/m2-pyodide, run npm ci --offline --ignore-scripts there, then node native/Tools/probe_pyodide.mjs from the repository root. This needs the local dependency cache.
+
+BellScript uses fixed arrays, a 300-character ASCII source cap, 24 statements, 128 steps, 12 trips, 12 practice events and 160 printed characters including newlines. The grammar permits one `for i in range(count):` or a literal limit 0–12, four-space indentation, one level of integer if/else comparisons, count, i, print of simple quoted strings or integers and cast("chime"). There are no imports, assignments, attributes, arbitrary calls or callbacks. The program validates the whole body even for zero trips. Failed traces are empty. The test fixture retains the web swarm count order 3, 2, 4. Web print semantics remain unchanged.
+
+```sh
+S=native/AIAtlas/Source/AIAtlas
+mkdir -p native/.local
+clang++ -std=c++20 -Wall -Wextra -Werror -O2 -I"$S" "$S/BellScript.cpp" native/Tools/check_bells.cpp -o native/.local/check-bells
+python3 native/Tools/check_bells.py native/.local/check-bells
+```
+
+The editor module compiled. The standalone harness passed 66 trusted Python comparisons and rejected 19 invalid inputs. It also tested source and output boundaries, step exhaustion and tampered events. First call 2.375 microseconds, 10,000 repeats averaged 0.150 microseconds on this host. A result occupies 200 bytes. These exclude game scheduling, rendering and audio.
