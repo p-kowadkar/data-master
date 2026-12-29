@@ -1,0 +1,230 @@
+/* The lesson loop: the walk with Sage, the hands-on try, the small enemies and the boss's questions. */
+
+/* The rest of the game shares short names like boxes and tiles, so none of this may leave Emberfall. */
+:where(.adventure) {
+  /* Which part of the quest this is, under its name */
+  .quest-hud .stages {
+    position: absolute; top: calc(clamp(16px, 3.2vh, 40px) + 68px); left: clamp(18px, 3.2vw, 60px);
+    gap: 5px; flex-wrap: wrap; align-items: center;
+  }
+  &.emberfall .stages button {
+    font: 800 13px/1 'Nunito Sans Variable', sans-serif; padding: 6px 10px; border-radius: 20px;
+    border: 1px solid #66739c; background: #0c1433e0; color: #c9d3ee;
+  }
+  &.emberfall .stages .done { border-color: #6fc9bd; color: #a9efe4; }
+  &.emberfall .stages [aria-current] { background: var(--sun); border-color: #ffefb7; color: #351d2a; opacity: 1; }
+  &.emberfall .stages .skip { border-color: transparent; background: none; text-decoration: underline; text-underline-offset: 3px; color: var(--ice); }
+
+  /* The road */
+  .walk::before {
+    background-size: 100% 100%, 122% auto; background-position: 0 0, calc(var(--part) * 100%) 68%;
+    transition: background-position 1s ease-in-out;
+  }
+  .walk .player { left: calc(12% + var(--part) * 9%); transition: left 1s ease-in-out; }
+  .walk .hero-sprite { animation: stride .5s 2 ease-in-out; }
+  .guide { left: calc(29% + var(--part) * 9%); width: calc(var(--size) * .82); bottom: 9%; transition: left 1s ease-in-out; }
+  .guide::before { display: none; }
+  .guide .sage-sprite {
+    position: relative; top: auto; transform: none; animation: hover-imp 4s ease-in-out infinite;
+    mask-image: linear-gradient(#000 62%, transparent 97%);
+    filter: drop-shadow(0 0 12px #8fe9ff96) brightness(1.06);
+  }
+  /* With no slate to make room for, they stop in the middle of the road. */
+  .still .player { left: calc(36% + var(--part) * 5%); }
+  .still .guide { left: calc(54% + var(--part) * 5%); }
+  .mood-rain .embers i { background: #8fc8ff; box-shadow: none; width: 2px; height: 16px; animation: fall 1.1s linear infinite; }
+  .mood-snow .embers i { background: #fff; box-shadow: 0 0 6px #fff; border-radius: 50%; animation: fall 5s linear infinite; }
+  .mood-fire .embers i { background: #ff9340; box-shadow: 0 0 16px 6px #ff4d1f; width: 7px; height: 7px; animation-duration: 2.2s !important; }
+
+  /* Sage's slate */
+  .slate {
+    position: absolute; z-index: 1; right: 6%; bottom: 17%; width: min(44%, 540px); padding: 18px 22px;
+    border: 2px solid var(--ice); border-radius: 12px; background: #071029ed;
+    box-shadow: 0 0 26px #4fd8e85c, inset 0 0 24px #1d6f8a3d; display: grid; gap: 14px;
+  }
+  .slate pre, .strike-code, .mini-code { margin: 0; font: 600 18px/1.55 Consolas, 'Courier New', monospace; color: #baffef; }
+  .slate pre span, .mini-code span, pre.strike-code > span { display: block; min-height: 1.55em; white-space: pre-wrap; }
+  .slate pre span, .mini-code span { padding: 0 9px; border-left: 3px solid transparent; }
+  .slate .here, .mini-code .here { background: #2a5b6b78; border-left-color: var(--sun); }
+  .boxes { display: flex; gap: 14px; }
+  .name-box { display: grid; text-align: center; }
+  .name-box b {
+    min-width: 78px; white-space: nowrap; padding: 7px 12px; border: 2px solid #d9a259; border-top-style: dashed; border-radius: 0 0 7px 7px;
+    background: #53331fd9; color: #fff0c9; font: 700 18px/1.3 Consolas, monospace; animation: drop-in .3s both;
+  }
+  .name-box small { margin-top: 3px; font: 700 15px/1.3 Consolas, monospace; color: #f0c98d; }
+  .wand-says { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .wand-says small { color: #a8b7d7; font-size: 14px; }
+  .wand-says span { padding: 3px 11px 5px; border-radius: 7px; background: #fcf3d8; color: #101735; font: 400 23px/1 var(--pixel); }
+  .slate-ward { display: flex; align-items: center; gap: 24px; }
+  .slate-ward > span { display: grid; gap: 7px; justify-items: center; }
+  .slate-ward small { font-size: 14px; color: #c0ceee; }
+  .slate-ward strong { margin-left: auto; font: 400 32px/1 var(--pixel); color: var(--sun); }
+  .neuron { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #7d8cb6; background: #1a2245; display: inline-block; }
+  .neuron.on { background: #8ffcff; border-color: #fff; box-shadow: 0 0 14px 4px #42d9ee; }
+
+  .walk-count { font-size: 15px; font-weight: 800; color: #b9c5e6; }
+  .lecture { font-size: 1.12em; min-height: 3em; }
+  .walk-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+
+  /* Trying it by hand */
+  .tiles { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  &.emberfall .hand-tile {
+    min-height: 44px; padding: 7px 16px; border: 1px solid #6e80ad; border-radius: 7px; background: #131d43;
+    box-shadow: 0 3px 0 #060c24; color: #eef4ff; font: 700 17px/1.4 Consolas, 'Courier New', monospace;
+  }
+  &.emberfall .hand-tile[aria-pressed='true'] { border-color: var(--sun); background: #51401f; color: #ffeec2; }
+  .hand-tile.spell svg { width: 19px; color: var(--sun); }
+  .try-line { display: flex; gap: 14px; margin-top: 14px; }
+  .code-slot {
+    flex: 1; min-width: 0; display: flex; align-items: center; padding: 8px 14px; border: 1px solid #57678c; border-radius: 6px;
+    background: #080d22; color: #7fdace; font: 600 19px/1.4 Consolas, monospace;
+  }
+  .code-slot:focus-within { border-color: var(--ice); box-shadow: 0 0 0 2px #5ff5f829; }
+  .code-slot input {
+    min-width: 0; max-width: 100%; padding: 2px 5px; border: 0; border-bottom: 2px dashed var(--sun); outline: none;
+    background: #ffffff0d; color: #fff3cf; font: inherit;
+  }
+  .try-box { display: flex; align-items: center; gap: 24px; margin-top: 12px; }
+  .try-box .tiles { margin-top: 0; }
+  .imp-row { display: flex; justify-content: center; gap: 12px; margin: 10px 0; }
+  .imp-row > span { width: 62px; text-align: center; }
+  .imp-row .imp-sprite { display: block; transition: opacity .25s, filter .25s, scale .25s; }
+  .imp-row .zapped .imp-sprite { opacity: .28; scale: .82; filter: brightness(2.6) saturate(.3); }
+  .imp-row small { font: 700 15px/1.3 Consolas, monospace; color: #a8b7d7; }
+  .imp-row .zapped small { color: var(--ice); }
+  .try-loop { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+  .step-row { display: flex; justify-content: center; align-items: flex-end; gap: 8px; margin: 14px 0; }
+  .step-row span {
+    width: 62px; height: 40px; display: grid; place-items: center; border: 2px solid #5a6790; border-radius: 6px 6px 0 0;
+    background: #161f45; font: 400 25px/1 var(--pixel); color: #93a2ca;
+  }
+  .step-row span:nth-child(2) { height: 46px; } .step-row span:nth-child(3) { height: 52px; }
+  .step-row span:nth-child(4) { height: 58px; } .step-row span:nth-child(5) { height: 64px; }
+  .step-row .now { border-color: var(--sun); color: #fff3cf; background: #54401f; }
+  .step-row .hot { background: #6e2222; border-color: #ff8a5c; color: #ffd9c4; }
+  .step-row .cold { background: #173f59; border-color: #6fd0ee; color: #d3f5ff; }
+  .try-if { display: flex; align-items: center; justify-content: center; gap: 16px; }
+  .try-if strong { font: 700 20px/1 Consolas, monospace; }
+  .hand-stones .lamps { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 14px; }
+  .hand-stones .neuron { width: 15px; height: 15px; }
+  .neuron-dial { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+  .neuron-dial .tiles { margin-top: 0; gap: 7px; }
+  .neuron-dial b { color: var(--sun); }
+  .try-end { display: flex; justify-content: space-between; align-items: center; gap: 18px; min-height: 56px; margin-top: 16px; padding-top: 12px; border-top: 1px solid #4c577f; }
+  .goals { list-style: none; margin: 0; padding: 0; font-size: .92em; color: #c7d1ea; }
+  .goals li { display: flex; gap: 9px; }
+  .goals .done { color: #93f0d5; }
+
+  /* Small enemies and the boss's questions */
+  .encounter-skirmish .opponent { width: calc(var(--size) * 1.75); left: 71%; }
+  .pack { display: flex; align-items: flex-end; justify-content: center; }
+  .pack .imp-sprite { width: 29%; transition: width .4s, opacity .35s .3s, filter .35s .3s; animation: hover-imp 2.4s ease-in-out infinite; }
+  .pack .imp-sprite:nth-child(2) { filter: hue-rotate(65deg); animation-delay: -.8s; }
+  .pack .imp-sprite:nth-child(3) { filter: hue-rotate(255deg); animation-delay: -1.6s; }
+  .pack .front { width: 42%; }
+  .pack .imp-sprite.gone { opacity: 0; filter: brightness(5); }
+  .encounter-duel .stage-actors { --size: clamp(125px, min(14vw, 21vh), 260px); }
+  .encounter-duel .opponent { width: calc(var(--size) * 1.26); }
+  .sage-frame .boss-sprite { position: absolute; top: 50%; width: 100%; transform: translateY(-50%); }
+  .given { white-space: pre-wrap; }
+  .encounter-duel .foe-tag span { transition: transform .3s .35s; }
+  .struck.encounter-duel .boss-sprite { animation: flinch .4s .4s; }
+  .hurt .player .hero-sprite { animation: flinch .4s; }
+  .hearts { display: flex; gap: 5px; font: 400 32px/1 var(--pixel); text-shadow: 0 2px #100a23; }
+  .dialogue header:has(.hearts) :is(h2, .hint-btn) { white-space: nowrap; }
+  .hearts i { font-style: normal; color: #3d3654; }
+  .hearts .full { color: #ff5a70; }
+
+  .strike-ask { margin-bottom: 12px; }
+  .strike-code { padding: 11px 14px; border: 1px solid #57678c; border-radius: 7px; background: #080d22; white-space: pre-wrap; }
+  .strike-given { color: #c8cfee; font: 600 16px/1.4 Consolas, monospace; margin: 0 0 7px; padding-bottom: 6px; border-bottom: 1px solid #313d5f; }
+  .strike-code .gap { display: inline-block; min-width: 2.4em; padding: 0 7px; border: 2px dashed var(--sun); border-radius: 5px; text-align: center; line-height: 1.3; color: var(--sun); }
+  &.emberfall .code-line { display: flex; justify-content: flex-start; align-items: baseline; width: 100%; min-height: 38px; padding: 4px 9px; gap: 14px; border: 1px solid transparent; border-radius: 5px; text-align: left; }
+  &.emberfall .code-line:hover:where(:not([aria-disabled='true'])) { background: #1b2c57; border-color: #6e80ad; }
+  .code-line small { color: #7585b3; font: 600 15px/1 Consolas, monospace; }
+  .dialogue .code-line code { color: #baffef; font-size: 18px; white-space: pre-wrap; }
+  .strike-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; margin-top: 13px; }
+  .strike-options .hand-tile { flex-direction: column; gap: 0; min-height: 52px; white-space: pre-wrap; }
+  &.emberfall :is(.hand-tile, .code-line, .stone)[aria-disabled='true'] { opacity: 1; }
+  &.emberfall :is(.hand-tile, .code-line, .stone).right { background: #12503f; border-color: #6ff0c0; }
+  &.emberfall :is(.hand-tile, .code-line, .stone).wrong { background: #5e2030; border-color: #ff8d92; }
+  &.emberfall :is(.hand-tile, .code-line, .stone).rest { opacity: .5; }
+  .strike-stones { margin-top: 0; }
+  .strike-verdict { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 20px; margin-top: 14px; padding: 12px 16px; border-radius: 8px; border-left: 4px solid; }
+  .strike-verdict p { grid-column: 1; }
+  .strike-verdict .cast-btn { grid-column: 2; grid-row: 1 / span 2; }
+  .strike-verdict.good { background: #0f3c3680; border-color: #6ff0c0; }
+  .strike-verdict.bad { background: #4b1c2b80; border-color: #ff8d92; }
+  &.emberfall .strike-verdict:focus-visible { outline-offset: 1px; }
+
+  /* Crossing the bridge beats the traps. Traptrix is still standing. */
+  .encounter-ward.is-won .opponent { animation: none; }
+  .encounter-ward .cast-effect { display: none; }
+  .encounter-ward.is-won .you-marker { color: var(--sun); font-size: 32px; animation: victory-mark .5s both; }
+  .encounter-ward.is-won .foe-tag span { transform: none; }
+  /* The bridge needs a tall dialogue, so Traptrix’s name sits against his horns to stay clear of the buttons. */
+  .encounter-ward .foe-tag { bottom: calc(100% - 10px); }
+
+  @media (min-aspect-ratio: 2/1) {
+    .walk::before { background-size: 100% 100%, 122% auto; background-position: 0 0, calc(var(--part) * 100%) 58%; }
+  }
+  @media (max-width: 1000px) {
+    .walk::before { background-size: 100% 100%, max(125%, 120vh) auto; }
+    .slate { right: 3%; width: 47%; padding: 13px 15px; gap: 10px; }
+    .slate pre, .strike-code, .mini-code, .dialogue .code-line code { font-size: 16px; }
+  }
+  @media (max-width: 740px) {
+    .location span { white-space: nowrap; }
+    .quest-hud .stages { top: 64px; left: 14px; right: 14px; gap: 4px; }
+    .encounter-ward.is-won .you-marker { font-size: 26px; }
+    &.emberfall .stages button { font-size: 12px; padding: 6px 8px; }
+    .walk::before { background-size: 100% 100%, auto 100%; background-position: 0 0, calc(20% + var(--part) * 60%) 0; }
+    .walk .player { left: calc(15% + var(--part) * 4%); }
+    .guide { display: none; }
+    .still .player { left: 50%; }
+    .walk-nav { gap: 20px; }
+    &.emberfall .walk-nav .cast-btn, &.emberfall .try-if .cast-btn { width: auto; flex: 1; }
+    .try-if strong { white-space: nowrap; font-size: 17px; }
+    .try-if { gap: 11px; }
+    .hand-stones > div { min-width: 0; }
+    .hand-stones .lamps { gap: 3px; font-size: 11px; }
+    .hand-stones .neuron { width: 12px; height: 12px; }
+    .slate { right: 12px; bottom: 9%; width: 63%; padding: 9px 10px; gap: 8px; }
+    .slate pre, .mini-code { font-size: 14px; }
+    .slate pre span { padding: 0 5px; }
+    .name-box b { min-width: 54px; padding: 3px 8px; font-size: 15px; }
+    .name-box small { font-size: 13px; margin-top: 1px; }
+    .wand-says small { width: 100%; font-size: 12px; }
+    .wand-says span { font-size: 19px; padding: 2px 8px 4px; }
+    .slate-ward { gap: 12px; }
+    .slate-ward strong { font-size: 25px; }
+    .try-line, .try-loop { flex-direction: column; align-items: stretch; gap: 11px; }
+    .try-box { gap: 16px; }
+    .imp-row { gap: 4px; }
+    .imp-row > span { width: 48px; }
+    .step-row span { width: 50px; }
+    .neuron-dial { flex-wrap: wrap; gap: 6px 9px; }
+    .dial-name { width: 100%; }
+    &.emberfall .neuron-dial .hand-tile { padding: 4px 14px; }
+    .try-end { flex-direction: column; align-items: stretch; gap: 12px; }
+    .strike-options { gap: 7px; }
+    &.emberfall .strike-options .hand-tile { padding: 6px 5px; font-size: 15px; }
+    .strike-verdict { display: block; padding: 11px 13px; }
+    .strike-verdict .cast-btn { margin-top: 11px; }
+    .encounter-skirmish .opponent { width: calc(var(--size) * 1.55); left: 71%; }
+    .hearts { font-size: 26px; gap: 3px; margin-left: auto; }
+    .dialogue header:has(.hearts) { gap: 9px; }
+    .dialogue header:has(.hearts) .rule { display: none; }
+  }
+  @media (max-width: 375px) {
+    .dialogue header:has(.hearts) .hint-btn svg { display: none; }
+    &.emberfall .try-if .cast-btn { padding-inline: 6px; white-space: nowrap; }
+  }
+}
+
+@keyframes stride { 25% { translate: 0 -5px; rotate: -1.5deg; } 75% { translate: 0 -5px; rotate: 1.5deg; } }
+@keyframes fall { from { translate: 0 -320px; opacity: 0; } 20% { opacity: .9; } to { translate: -20px 160px; opacity: .5; } }
+@keyframes drop-in { from { translate: 0 -9px; } }
+@keyframes flinch { 25% { translate: -9px 0; filter: brightness(2.4); } 60% { translate: 7px 0; } }
+@keyframes victory-mark { from { scale: .4; opacity: 0; } 70% { scale: 1.15; } }

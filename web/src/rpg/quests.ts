@@ -52,11 +52,20 @@ export const quests: Quest[] = [
     next: 'Confront Traptrix',
   },
   {
-    id: 'ward', name: 'The trap general', foe: 'Traptrix', skill: 'Neural networks',
+    id: 'ward', name: 'The bridge of traps', foe: 'Traptrix', skill: 'Neural networks',
     starter: '', example: '',
     hint: 'If both gems look the same, the stone is safe. If only one is lit, it is a trap. Try two hidden neurons, then open Inside the ward to see what each one learned.',
     insight: '“Exactly one is lit” is a famous pattern called XOR. One neuron can’t learn it, because no single straight line splits safe stones from traps. Two hidden neurons each draw a line, and together they get it right. We tested on only four new pairs of gems, so we trust this ward on this bridge and nowhere else.',
-    victory: 'Traptrix’s armor cracks. The stolen bell rings across Emberfall, and every door in the village opens. The innkeeper has saved you a seat.',
+    victory: 'You step off the last stone. Traptrix turns around slowly. “So a machine crossed my bridge,” he says. “Now let’s see what you know.”',
+    next: 'Fight Traptrix',
+  },
+  {
+    id: 'duel', name: 'The trap general', foe: 'Traptrix', skill: 'Everything so far',
+    setup: 'count = 4   limit = 2', starter: 'for i in range(3):\n    if i > limit:\n        print("jump")\n    else:\n        print("walk")',
+    example: 'for i in range(count):\n    if i >= limit:\n        print("jump")\n    else:\n        print("walk")',
+    hint: '',
+    insight: 'You put four ideas into one spell. A loop took every step, a question chose what to do, two variables held the numbers, and `print` said it.',
+    victory: 'Traptrix’s armor cracks, and he falls into the dark. The stolen bell rings across Emberfall, and every door opens. The innkeeper has saved you a seat.',
     next: 'Return to Emberfall',
   },
 ];
@@ -76,6 +85,12 @@ export function explain(quest: Spell, readings: Reading[]) {
   if (quest === 'swarm') return spoken.split('\n').every(s => s === 'spark')
     ? 'You cast ' + spoken.split('\n').length + ' sparks at ' + values.count + ' imps. Make range follow count as the swarm changes.'
     : 'Cast just spark on each line. The loop handles how many times.';
+  if (quest === 'duel') {
+    const said = spoken.split('\n');
+    if (said.length !== values.count) return 'There are ' + values.count + ' steps, and your spell spoke ' + said.length + ' times.';
+    const slip = target.split('\n').findIndex((word, i) => word !== said[i]);
+    return 'Step ' + slip + ' has heat ' + slip + '. Steps burn at ' + values.limit + ' or more, and your spell said ' + said[slip] + '.';
+  }
   return 'At heat ' + values.heat + ' we need to ' + target + '. ' +
     (values.heat === 5 ? 'The trap starts at 5. Does > include 5 itself?' : 'Check which branch runs for this heat.');
 }

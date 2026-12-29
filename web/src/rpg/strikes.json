@@ -1,0 +1,682 @@
+[
+ {
+  "id": "toad",
+  "lesson": "demon",
+  "kind": "predict",
+  "ask": "What does the wand say?",
+  "code": "print(\"toad\")",
+  "options": [
+   "toad",
+   "\"toad\"",
+   "print"
+  ],
+  "why": [
+   "The quotes only mark where the words start and stop. The wand never says them.",
+   "`print` is the order to speak. It isn’t one of the words to say."
+  ],
+  "because": "The wand says exactly what is between the quotes."
+ },
+ {
+  "id": "frog",
+  "lesson": "demon",
+  "kind": "predict",
+  "ask": "What does the wand say?",
+  "code": "print(\"Frog\")\nprint(\"log\")",
+  "options": [
+   "Frog\nlog",
+   "frog\nlog",
+   "Froglog"
+  ],
+  "why": [
+   "The spell has a capital F. The wand keeps every letter as you wrote it.",
+   "Each `print` speaks on a line of its own."
+  ],
+  "because": "Two `print` lines give two lines of speech, and every letter stays as written."
+ },
+ {
+  "id": "look-out",
+  "lesson": "demon",
+  "kind": "spot",
+  "ask": "The wand should say look, then out, then run.",
+  "code": "print(\"look\")\nprint(out)\nprint(\"run\")",
+  "line": 1,
+  "fix": "print(\"out\")",
+  "because": "Words to say need quotes. Without them, Python doesn’t know what `out` is.",
+  "cases": [
+   [
+    {},
+    "look\nout\nrun"
+   ]
+  ]
+ },
+ {
+  "id": "stop-go",
+  "lesson": "demon",
+  "kind": "spot",
+  "ask": "The wand should say stop, then go, then stop.",
+  "code": "Print(\"stop\")\nprint(\"go\")\nprint(\"stop\")",
+  "line": 0,
+  "fix": "print(\"stop\")",
+  "because": "Capital letters matter. Python knows `print`, but it has never heard of `Print`.",
+  "cases": [
+   [
+    {},
+    "stop\ngo\nstop"
+   ]
+  ]
+ },
+ {
+  "id": "hide",
+  "lesson": "demon",
+  "kind": "fill",
+  "ask": "The wand should say hide.",
+  "code": "print(___)",
+  "options": [
+   "\"hide\"",
+   "hide",
+   "\"Hide\""
+  ],
+  "why": [
+   "Without quotes, Python doesn’t know this is a word to say.",
+   "That one has a capital H. The wand would say Hide, not hide."
+  ],
+  "because": "Quotes on both sides, and the letters just as you want them.",
+  "cases": [
+   [
+    {},
+    "hide"
+   ]
+  ]
+ },
+ {
+  "id": "boo",
+  "lesson": "demon",
+  "kind": "fill",
+  "ask": "The wand should say boo.",
+  "code": "___(\"boo\")",
+  "options": [
+   "print",
+   "say",
+   "Print"
+  ],
+  "why": [
+   "Python has no order called `say`.",
+   "The capital P spoils it. Python only knows `print`."
+  ],
+  "because": "`print`, with a small p, is the order that makes the wand speak.",
+  "cases": [
+   [
+    {},
+    "boo"
+   ]
+  ]
+ },
+ {
+  "id": "mist",
+  "lesson": "echo",
+  "kind": "predict",
+  "ask": "What does the wand say?",
+  "code": "rune = \"mist\"\nprint(rune)",
+  "options": [
+   "mist",
+   "rune",
+   "\"mist\""
+  ],
+  "why": [
+   "That would need quotes, like `print(\"rune\")`. Here Python opens the box.",
+   "The quotes mark the word when you store it. The wand never says them."
+  ],
+  "because": "No quotes around `rune`, so Python opens the box and says what is inside."
+ },
+ {
+  "id": "swap",
+  "lesson": "echo",
+  "kind": "predict",
+  "ask": "What does the wand say?",
+  "code": "rune = \"frost\"\nrune = \"ember\"\nprint(rune)",
+  "options": [
+   "ember",
+   "frost",
+   "frost\nember"
+  ],
+  "why": [
+   "Frost was in the box first. Then the second line put a new word in its place.",
+   "There is only one `print`, so the wand speaks only once."
+  ],
+  "because": "A box holds one thing. The second line threw frost out and put ember in."
+ },
+ {
+  "id": "ready",
+  "lesson": "echo",
+  "kind": "spot",
+  "ask": "The wand should say ready, and then the word in the box.",
+  "code": "rune = \"ember\"\nprint(\"ready\")\nprint(\"rune\")",
+  "line": 2,
+  "fix": "print(rune)",
+  "because": "The quotes turn `rune` into a plain word. Take them off, and Python opens the box.",
+  "cases": [
+   [
+    {},
+    "ready\nember"
+   ]
+  ]
+ },
+ {
+  "id": "ruby",
+  "lesson": "echo",
+  "kind": "spot",
+  "ask": "The wand should say ruby two times.",
+  "code": "gem = \"ruby\"\nprint(gem)\nprint(gen)",
+  "line": 2,
+  "fix": "print(gem)",
+  "because": "There is a box called `gem`, but nobody ever made one called `gen`.",
+  "cases": [
+   [
+    {},
+    "ruby\nruby"
+   ]
+  ]
+ },
+ {
+  "id": "open-box",
+  "lesson": "echo",
+  "kind": "fill",
+  "ask": "The wand should say the word in the box.",
+  "code": "rune = \"mist\"\nprint(___)",
+  "options": [
+   "rune",
+   "\"rune\"",
+   "mist"
+  ],
+  "why": [
+   "With quotes, the wand just says the word rune.",
+   "Without quotes, `mist` is the name of a box. Nobody made that box."
+  ],
+  "because": "The bare name `rune` opens the box.",
+  "cases": [
+   [
+    {},
+    "mist"
+   ]
+  ]
+ },
+ {
+  "id": "iron-door",
+  "lesson": "echo",
+  "kind": "fill",
+  "ask": "The wand should say iron.",
+  "code": "door = \"oak\"\n___ = \"iron\"\nprint(door)",
+  "options": [
+   "door",
+   "iron",
+   "\"door\""
+  ],
+  "why": [
+   "That makes a second box, called `iron`. The `door` box still holds oak.",
+   "With quotes, this is a word and not a box. You can’t put anything inside a word."
+  ],
+  "because": "Using the same name again puts a new word in the same box.",
+  "cases": [
+   [
+    {},
+    "iron"
+   ]
+  ]
+ },
+ {
+  "id": "hop",
+  "lesson": "swarm",
+  "kind": "predict",
+  "ask": "What does the wand say?",
+  "code": "for i in range(2):\n    print(\"hop\")",
+  "options": [
+   "hop\nhop",
+   "hop",
+   "hop\nhop\nhop"
+  ],
+  "why": [
+   "The loop runs that line again on every trip, and there are two trips.",
+   "`range(2)` gives two trips: one for 0 and one for 1."
+  ],
+  "because": "`range(2)` gives two trips, and each trip says hop once."
+ },
+ {
+  "id": "count",
+  "lesson": "swarm",
+  "kind": "predict",
+  "ask": "What does the wand say?",
+  "code": "for i in range(3):\n    print(i)",
+  "options": [
+   "0\n1\n2",
+   "1\n2\n3",
+   "0\n1\n2\n3"
+  ],
+  "why": [
+   "Python starts counting at 0, not at 1.",
+   "That is four trips. `range(3)` gives only three."
+  ],
+  "because": "`i` counts the trips, and Python starts counting at 0."
+ },
+ {
+  "id": "done",
+  "lesson": "swarm",
+  "kind": "spot",
+  "ask": "The wand should say zap three times, and then done once.",
+  "code": "for i in range(3):\n    print(\"zap\")\n    print(\"done\")",
+  "line": 2,
+  "fix": "print(\"done\")",
+  "because": "The spaces in front put this line inside the loop, so it repeats too. Take them off.",
+  "cases": [
+   [
+    {},
+    "zap\nzap\nzap\ndone"
+   ]
+  ]
+ },
+ {
+  "id": "colon",
+  "lesson": "swarm",
+  "kind": "spot",
+  "ask": "The wand should say zap two times, and then done.",
+  "code": "for i in range(2)\n    print(\"zap\")\nprint(\"done\")",
+  "line": 0,
+  "fix": "for i in range(2):",
+  "because": "A `for` line always ends with a colon. It tells Python that the repeated lines come next.",
+  "cases": [
+   [
+    {},
+    "zap\nzap\ndone"
+   ]
+  ]
+ },
+ {
+  "id": "tick",
+  "lesson": "swarm",
+  "kind": "fill",
+  "ask": "The wand should say tick four times.",
+  "code": "for i in range(___):\n    print(\"tick\")",
+  "options": [
+   "4",
+   "3",
+   "\"4\""
+  ],
+  "why": [
+   "The last trip has the number 3, but `range(3)` stops before it. You would hear only three ticks.",
+   "In quotes, 4 is a word. Python can’t count with a word."
+  ],
+  "because": "`range(4)` gives four trips: 0, 1, 2 and 3.",
+  "cases": [
+   [
+    {},
+    "tick\ntick\ntick\ntick"
+   ]
+  ]
+ },
+ {
+  "id": "numbers",
+  "lesson": "swarm",
+  "kind": "fill",
+  "ask": "The wand should count the trips: 0, then 1, and so on.",
+  "code": "for i in range(count):\n    print(___)",
+  "options": [
+   "i",
+   "count",
+   "\"i\""
+  ],
+  "why": [
+   "`count` is the number of trips. It stays the same all the way through.",
+   "With quotes, the wand says the letter i on every trip."
+  ],
+  "because": "`i` holds the number of the trip, so it changes each time.",
+  "cases": [
+   [
+    {
+     "count": 3
+    },
+    "0\n1\n2"
+   ],
+   [
+    {
+     "count": 2
+    },
+    "0\n1"
+   ]
+  ]
+ },
+ {
+  "id": "coins",
+  "lesson": "floor",
+  "kind": "predict",
+  "ask": "What does the wand say?",
+  "code": "coins = 2\nif coins >= 3:\n    print(\"enter\")\nelse:\n    print(\"wait\")",
+  "options": [
+   "wait",
+   "enter",
+   "enter\nwait"
+  ],
+  "why": [
+   "Is 2 the same as 3, or more? No. So Python skips the line under `if`.",
+   "Python picks one side. It never runs both."
+  ],
+  "because": "2 is not 3 or more. The answer is no, so Python runs the line under `else`."
+ },
+ {
+  "id": "ride",
+  "lesson": "floor",
+  "kind": "predict",
+  "ask": "What does the wand say?",
+  "code": "age = 10\nif age > 10:\n    print(\"ride\")\nelse:\n    print(\"grow\")",
+  "options": [
+   "grow",
+   "ride",
+   "10"
+  ],
+  "why": [
+   "10 is not more than 10. For that you would need `>=`.",
+   "Nothing in this spell prints `age`. It only asks about it."
+  ],
+  "because": "`>` means “more than”, and 10 is not more than 10."
+ },
+ {
+  "id": "hot",
+  "lesson": "floor",
+  "kind": "spot",
+  "ask": "The wand should say hot at 30 or more, and fine below that.",
+  "code": "if temp < 30:\n    print(\"hot\")\nelse:\n    print(\"fine\")",
+  "line": 0,
+  "fix": "if temp >= 30:",
+  "because": "`<` means “less than”, so the question is backwards. It should ask for 30 or more.",
+  "cases": [
+   [
+    {
+     "temp": 35
+    },
+    "hot"
+   ],
+   [
+    {
+     "temp": 30
+    },
+    "hot"
+   ],
+   [
+    {
+     "temp": 20
+    },
+    "fine"
+   ]
+  ]
+ },
+ {
+  "id": "halt",
+  "lesson": "floor",
+  "kind": "spot",
+  "ask": "The wand should say halt. Then it says pass if you hold a key, or no if you don’t.",
+  "code": "print(\"halt\")\nif keys >= 1:\n    print(\"pass\")\nelse:\nprint(\"no\")",
+  "line": 4,
+  "fix": "    print(\"no\")",
+  "because": "This line belongs to `else`, so it needs four spaces in front.",
+  "cases": [
+   [
+    {
+     "keys": 0
+    },
+    "halt\nno"
+   ],
+   [
+    {
+     "keys": 1
+    },
+    "halt\npass"
+   ]
+  ]
+ },
+ {
+  "id": "lamps",
+  "lesson": "floor",
+  "kind": "fill",
+  "ask": "The wand should say dark when there are fewer than 4 lamps.",
+  "code": "if lamps < ___:\n    print(\"dark\")\nelse:\n    print(\"bright\")",
+  "options": [
+   "4",
+   "3",
+   "5"
+  ],
+  "why": [
+   "3 is not less than 3. So three lamps would count as bright.",
+   "4 is less than 5. So four lamps would count as dark."
+  ],
+  "because": "3 is less than 4, so it is dark. 4 is not, so it is bright.",
+  "cases": [
+   [
+    {
+     "lamps": 3
+    },
+    "dark"
+   ],
+   [
+    {
+     "lamps": 4
+    },
+    "bright"
+   ],
+   [
+    {
+     "lamps": 7
+    },
+    "bright"
+   ],
+   [
+    {
+     "lamps": 0
+    },
+    "dark"
+   ]
+  ]
+ },
+ {
+  "id": "full",
+  "lesson": "floor",
+  "kind": "fill",
+  "ask": "The wand should say full when there are 10 guests or more.",
+  "code": "if ___:\n    print(\"full\")\nelse:\n    print(\"room\")",
+  "options": [
+   "guests >= 10",
+   "guests > 10",
+   "guests < 10"
+  ],
+  "why": [
+   "Exactly 10 guests is full too, and `>` leaves that number out.",
+   "That is true when there is still room. The answer would come out backwards."
+  ],
+  "because": "`>=` means “this much or more”, so exactly 10 counts as full.",
+  "cases": [
+   [
+    {
+     "guests": 10
+    },
+    "full"
+   ],
+   [
+    {
+     "guests": 12
+    },
+    "full"
+   ],
+   [
+    {
+     "guests": 4
+    },
+    "room"
+   ]
+  ]
+ },
+ {
+  "id": "two-lit",
+  "lesson": "ward",
+  "kind": "predict",
+  "ask": "What does the wand say?",
+  "code": "lit = 2\nif lit >= 1:\n    print(\"A on\")\nif lit <= 1:\n    print(\"B on\")",
+  "options": [
+   "A on",
+   "A on\nB on",
+   "B on"
+  ],
+  "why": [
+   "Neuron B only lights up for 1 lit gem or none. Here there are 2.",
+   "It is the other way round. 2 is 1 or more, but it is not 1 or less."
+  ],
+  "because": "2 is 1 or more, so neuron A lights up. But 2 is not 1 or less, so neuron B stays dark."
+ },
+ {
+  "id": "train",
+  "lesson": "ward",
+  "kind": "predict",
+  "ask": "What does the wand say?",
+  "code": "mistakes = 3\nfor i in range(2):\n    mistakes = mistakes - 1\nprint(mistakes)",
+  "options": [
+   "1",
+   "3",
+   "0"
+  ],
+  "why": [
+   "Every trip takes one away and puts the smaller number back in the box.",
+   "That would take three trips. `range(2)` gives only two."
+  ],
+  "because": "Two rounds of training take away one mistake each. 3, then 2, then 1."
+ },
+ {
+  "id": "bad-call-1",
+  "lesson": "ward",
+  "kind": "spot",
+  "ask": "Two gems the same means safe. Which stone did the ward get wrong?",
+  "stones": [
+   [
+    0,
+    0,
+    "Safe"
+   ],
+   [
+    0,
+    1,
+    "Trap"
+   ],
+   [
+    1,
+    0,
+    "Safe"
+   ],
+   [
+    1,
+    1,
+    "Safe"
+   ]
+  ],
+  "line": 2,
+  "because": "One gem is lit and one is dark. They don’t match, so it is a trap."
+ },
+ {
+  "id": "bad-call-2",
+  "lesson": "ward",
+  "kind": "spot",
+  "ask": "Two gems the same means safe. Which stone did the ward get wrong?",
+  "stones": [
+   [
+    1,
+    1,
+    "Safe"
+   ],
+   [
+    1,
+    0,
+    "Trap"
+   ],
+   [
+    0,
+    1,
+    "Trap"
+   ],
+   [
+    0,
+    0,
+    "Trap"
+   ]
+  ],
+  "line": 3,
+  "because": "Both gems are dark, so they match. This stone is safe."
+ },
+ {
+  "id": "neuron-a",
+  "lesson": "ward",
+  "kind": "fill",
+  "ask": "Neuron A should light up when at least one gem is lit.",
+  "code": "if lit >= ___:\n    print(\"on\")\nelse:\n    print(\"off\")",
+  "options": [
+   "1",
+   "2",
+   "0"
+  ],
+  "why": [
+   "Then it would need two lit gems. With one lit gem it would stay dark.",
+   "0 or more is always true. This neuron would never go dark."
+  ],
+  "because": "“At least one” means 1 or more.",
+  "cases": [
+   [
+    {
+     "lit": 0
+    },
+    "off"
+   ],
+   [
+    {
+     "lit": 1
+    },
+    "on"
+   ],
+   [
+    {
+     "lit": 2
+    },
+    "on"
+   ]
+  ]
+ },
+ {
+  "id": "both-on",
+  "lesson": "ward",
+  "kind": "fill",
+  "ask": "The ward should say trap only when both neurons are on.",
+  "code": "if on >= ___:\n    print(\"trap\")\nelse:\n    print(\"safe\")",
+  "options": [
+   "2",
+   "1",
+   "3"
+  ],
+  "why": [
+   "Then a single neuron would be enough to say trap.",
+   "There are only two neurons, so 3 can never happen. The ward would never say trap."
+  ],
+  "because": "Both neurons on makes 2, and nothing less will do.",
+  "cases": [
+   [
+    {
+     "on": 2
+    },
+    "trap"
+   ],
+   [
+    {
+     "on": 1
+    },
+    "safe"
+   ],
+   [
+    {
+     "on": 0
+    },
+    "safe"
+   ]
+  ]
+ }
+]

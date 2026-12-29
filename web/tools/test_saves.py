@@ -298,7 +298,7 @@ def emberfall_count_imports(g, S):
     g.need("Quest 4 · The burning stair" in where, f"three old clears opened at {where!r}")
     g.need(g.page.locator(".wisp").count() and g.button("Enable sounds").count(), "lost the wisp or the mute")
     g.button("Spellbook").click()
-    g.need("3 of 5 quests cleared" in g.page.locator(".spellbook").inner_text(), "the spellbook lost the clears")
+    g.need("3 of 6 quests cleared" in g.page.locator(".spellbook").inner_text(), "the spellbook lost the clears")
     new = g.stored(JOURNEY)
     g.need(new == {**new, "prologue": PROLOGUE[:3], "wisp": True, "sound": False}, f"imported as {new}")
     for count, place in ((5, "Emberfall Inn"), (99, "Emberfall Inn"), (0, "Quest 1"), (-2, "Quest 1"),
@@ -416,7 +416,7 @@ def drafts_typed_on_a_rewritten_scroll_stay(g, S):
         g.wait("#workshop-code")
         g.hash("workshop/11.4")
         g.page.wait_for_function("location.hash === '#workshop/11.4' && document.querySelector('.bench-description')"
-                                 ".innerText.includes('calibration')")
+                                 ".innerText.includes('average gap')")
         g.need(g.page.locator("#workshop-code").input_value() == draft, f"{what}: the draft is gone")
         record = g.stored(WORKSHOP)["11.4"]
         g.need(record["revealed"] and not record["solved"] and "verifiedCode" not in record,
@@ -526,6 +526,7 @@ def odd_saved_values(g, S):
 
 def blocked_storage_runs(g, S):
     g.page.goto(URL)
+    g.button("Skip to the fight").click()
     g.wait("main.emberfall textarea")
     # The first quest selects the word to replace on first focus, so type over it as a player does.
     g.page.locator("main.emberfall textarea").focus()
@@ -585,19 +586,46 @@ def on_the_road(place, clues=()):
                       "road": {"place": place, "cleared": ["sign"], "clues": [*clues]}}}
 
 
+def in_emberfall(cleared, stage):
+    return {JOURNEY: {"prologue": [*PROLOGUE, "duel"][:cleared], "wisp": True, "sound": False, "stage": stage,
+                      "road": {"place": "inn", "cleared": [], "clues": []}}}
+
+
+def emberfall_opens_on_the_part_it_was_left(g, S):
+    for cleared, stage, name, place in ((0, 0, "Learn", "Quest 1"), (1, 1, "Try", "Quest 2"),
+                                        (2, 2, "Skirmish", "Quest 3"), (3, 3, "Fight", "Quest 4"),
+                                        (5, 0, "Questions", "Boss"), (5, 1, "Last spell", "Boss")):
+        g.seed(in_emberfall(cleared, stage))
+        g.wait("main.emberfall .stages")
+        where = g.page.locator(".quest-hud .location > span").inner_text()
+        part = g.page.locator(".stages [aria-current]").all_inner_texts()
+        g.need(place in where and part == [name], f"{cleared} cleared, part {stage}: opened {where!r} at {part}")
+        kept = g.stored(JOURNEY)
+        g.need((len(kept["prologue"]), kept["stage"]) == (cleared, stage), f"{cleared}, {stage}: saved as {kept}")
+    # Five quests was the whole of Emberfall before the boss. With no part saved, that is a finished save.
+    old = in_emberfall(5, 0)
+    del old[JOURNEY]["stage"]
+    for what, saved in (("an old finished save", old), ("a new finished save", in_emberfall(6, 0))):
+        g.seed(saved)
+        g.wait("main.emberfall .quest-hud h1")
+        where = g.page.locator(".quest-hud .location").inner_text()
+        g.need("Emberfall Inn" in where, f"{what} opened at {where!r}")
+        g.need(len(g.stored(JOURNEY)["prologue"]) == 6, f"{what} was not kept as finished")
+
+
 def going_back_to_the_quest_keeps_the_keyboard(g, S):
-    g.seed({EMBERFALL: {"cleared": 1}})
+    g.seed(in_emberfall(1, 3))
     g.wait("main.emberfall textarea")
     g.press("Cast spell")
     quest = g.page.locator(".feedback").get_by_role("button", name="Quest")
     quest.wait_for(timeout=40000)
     quest.focus()
     g.page.keyboard.press("Enter")
-    g.keyboard_on("This imp changes its weakness!", "going back to the quest")
+    g.keyboard_on("It changes its weakness as you cast", "going back to the quest")
 
 
 def inside_the_ward_keeps_the_keyboard(g, S):
-    g.seed({EMBERFALL: {"cleared": 4}})
+    g.seed(in_emberfall(4, 3))
     g.wait(".train-control")
     g.press("Train ward")
     g.button("Inside the ward").wait_for(timeout=40000)
@@ -630,6 +658,7 @@ def recovering_the_lantern_keeps_the_keyboard(g, S):
 
 CHECKS = [first_build_story, left_on_a_cleared_lesson, finished_before_the_finale_had_phases, drafts_and_patrols,
           bosses_resume, finale_left_part_way, emberfall_count_imports,
+          emberfall_opens_on_the_part_it_was_left,
           old_workshop_spell_carries, retired_workshop_spells_are_forgotten,
           old_headers_laid_out_otherwise_are_forgotten, half_written_old_drafts_are_not_passes,
           drafts_typed_on_a_rewritten_scroll_stay, rewritten_workshop_spells_carry,

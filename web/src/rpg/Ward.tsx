@@ -75,7 +75,7 @@ export function Ward({ busy, train, onWin, onMiss, step, advance }: {
   if (row) return <>
     <p role="status" ref={line} tabIndex={-1}>{wrong ? 'Spikes! I pulled you back. Look for two gems that match.' :
       step === 0 ? <><strong>4/4 on new stones!</strong> The ward got them all right, and it had never seen them before. Now scan the bridge and step on a safe stone.</> :
-      step === 1 ? 'Good footing. Two more rows to reach the general!' : 'One last step! Strike his armor from the safe stone.'}</p>
+      step === 1 ? 'Good footing. Two more rows to reach the general!' : 'One last step, and you are across!'}</p>
     <div className="bridge">
       <span>Row {step + 1} / 3</span>
       {row.map((stone, i) => <button key={i} className="stone" onClick={() => cross(stone)}>
@@ -94,9 +94,8 @@ export function Ward({ busy, train, onWin, onMiss, step, advance }: {
       <><strong>{correct}/4 with {trained} hidden {trained === 1 ? 'neuron' : 'neurons'}.</strong> {trained === 0
         ? 'On its own, the ward just adds up the two gems, and that can’t tell safe from trap. A hidden neuron is a little helper that watches for one pattern, like “both gems are lit”. Add some.'
         : 'Your one helper learned that two lit gems are safe. It missed that two dark gems are safe too. Add another helper, then train again.'}</> :
-      <>Traptrix hid traps on the bridge! Look at the four stones below. Two gems the same means safe. One lit and one dark means a trap.<br />
-        Nobody will tell my ward that rule. It is a <strong>neural network</strong>: it guesses, sees its mistakes, and adjusts itself until it guesses better.
-        Train it on these stones, and we’ll test it on four new ones.</>}
+      <>Here is my real ward, and nobody has told it the rule. You choose how many <strong>hidden neurons</strong> it gets. Training sets them.<br />
+        Train it on these four stones. Then we’ll test it on four new ones, and cross.</>}
     </p>
     <div className="samples">
       {trials ? trials.map(({ gems, actual, trap }, i) =>

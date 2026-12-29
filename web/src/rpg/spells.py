@@ -33,10 +33,9 @@ def check_spell(source, quest):
                 not isinstance(node.func, ast.Name) or node.func.id not in ("print", "range")
             ):
                 return {"error": "Python knows print and range here. Use lowercase print to speak a spell."}
-            if isinstance(node, ast.BinOp) and not all(
-                isinstance(term, ast.Constant) for term in (node.left, node.right)
-            ):
-                return {"error": "You can join two short words here. Keep variables separate."}
+            # Stored back in a loop, a sum could double a word until the page runs out of memory.
+            if isinstance(node, ast.Assign) and any(isinstance(part, ast.BinOp) for part in ast.walk(node.value)):
+                return {"error": "Put the sum right where you use it. This scroll can’t store one with =."}
         if sum(isinstance(n, ast.For) for n in nodes) > 1:
             return {"error": "One loop will do the trick here."}
         code = compile(tree, "<spell>", "exec")
@@ -45,6 +44,8 @@ def check_spell(source, quest):
             "echo": [({"rune": word}, word) for word in ("frost", "ember", "mist")],
             "swarm": [({"count": n}, "\n".join(["spark"] * n)) for n in (3, 2, 4)],
             "floor": [({"heat": n}, "jump" if n >= 5 else "walk") for n in (7, 2, 5, 4, 8)],
+            "duel": [({"count": n, "limit": k}, "\n".join("jump" if i >= k else "walk" for i in range(n)))
+                     for n, k in ((4, 2), (3, 1), (5, 4), (2, 3))],
         }[quest]
         readings = []
         for values, target in tests:
@@ -61,7 +62,9 @@ def check_spell(source, quest):
     except SyntaxError as error:
         if "unterminated" in error.msg or "closed" in error.msg:
             return {"error": 'Match your quotes and parentheses. Try print("spark") as a pattern.'}
-        return {"error": f"Line {error.lineno} needs a fix. {error.msg}. Check quotes, parentheses and colons."}
+        # Python sometimes adds a guess after a full stop. The first sentence is the part that is always true.
+        why = error.msg.split(". ")[0].rstrip(".")
+        return {"error": f"Line {error.lineno} needs a fix: {why}. Check quotes, parentheses and colons."}
     except NameError as error:
         return {"error": f"Python thinks {error.name} is a name. Put quotes around spoken words, but leave variable names bare."}
     except (TypeError, ValueError, OverflowError) as error:

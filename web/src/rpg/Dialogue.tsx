@@ -21,7 +21,7 @@ export function SpellEditor({ quest, busy, cast, reading, draft, onDraft, inputs
   const resetLabel = undo === undefined ? 'Restore starter spell' : 'Undo reset';
   const rows = quest.starter.split('\n').length;
   const multiLine = rows > 1 || code.includes('\n');
-  const example = reading && Object.entries(reading.values)[0];
+  const given = reading && Object.entries(reading.values).map(([name, value]) => name + ' = ' + JSON.stringify(value)).join('   ');
   // A code scroll is as tall as its code, including the lines a narrow screen has to wrap.
   function fit() {
     const el = input.current;
@@ -64,7 +64,7 @@ export function SpellEditor({ quest, busy, cast, reading, draft, onDraft, inputs
     <div className="incantation">
       {inputs && <pre className="road-inputs">{inputs}</pre>}
       {quest.setup && <div className="given">
-        {example ? example[0] + ' = ' + JSON.stringify(example[1]) : quest.setup}<small>From Sage</small>
+        {given ?? quest.setup}<small>From Sage</small>
       </div>}
       <div className="spell-line">
         <span aria-hidden="true">❯</span>
@@ -91,12 +91,12 @@ export function SpellEditor({ quest, busy, cast, reading, draft, onDraft, inputs
 }
 
 export function Dialogue({ children, hint, speaker = 'Sage', heading }: {
-  children: ReactNode; hint?: ReactNode; speaker?: 'Sage' | 'Nia' | 'Pip';
+  children: ReactNode; hint?: ReactNode; speaker?: 'Sage' | 'Nia' | 'Pip' | 'Traptrix';
   /** Lets a screen move the keyboard to whoever is talking. */
   heading?: Ref<HTMLHeadingElement>;
 }) {
   return <section className="dialogue" aria-label={speaker + "’s dialogue"}>
-    <div className="sage-frame" aria-hidden="true"><div className={speaker === "Sage" ? "sprite sage-sprite" : "road-portrait " + speaker.toLowerCase()} /></div>
+    <div className="sage-frame" aria-hidden="true"><div className={speaker === 'Sage' ? 'sprite sage-sprite' : speaker === 'Traptrix' ? 'sprite boss-sprite' : 'road-portrait ' + speaker.toLowerCase()} /></div>
     <div className="dialogue-body">
       <header><h2 ref={heading} tabIndex={heading ? -1 : undefined}>{speaker}</h2><span className="rule" />{hint}</header>
       {children}

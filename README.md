@@ -1,6 +1,6 @@
 # AI Atlas
 
-**A browser RPG where your Python spells change the world.** Sage meets you in Emberfall just as a lesser demon attacks. Edit a single line and cast it. The first hint is a working example. The feedback depends on what your spell actually said.
+**A browser RPG where your Python spells change the world.** Sage walks you through an idea, you try it by hand, small enemies test you on it, and then you fix a broken spell and cast it. The feedback depends on what your spell actually said.
 
 ## Run it
 
@@ -16,7 +16,7 @@ Open the local URL printed by Vite. Play solo without an account, API key or bac
 
 ## Play Emberfall
 
-Follow a changing curse, fight a swarm with a loop, and escape a burning stair. In the vault, train a tiny neural network to see through General Traptrix’s illusion. Try flipping the gems inside your trained ward, then use it to cross the bridge. The spellbook keeps the skills you learned and lets you replay cleared quests. There’s also a secret in the night sky.
+Follow a changing curse, fight a swarm with a loop, and escape a burning stair. In the vault, train a tiny neural network to see through General Traptrix’s illusion. Try flipping the gems inside your trained ward, then use it to cross the bridge. Traptrix is waiting on the other side with questions on everything you learned. The spellbook keeps the skills you learned and lets you replay cleared quests. There’s also a secret in the night sky.
 
 ## Play Bellwood Road
 

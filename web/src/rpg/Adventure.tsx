@@ -9,23 +9,34 @@ import { canTravel, isRoadSpell, locations, roadQuests } from './bellwood';
 import type { RoadPlace, RoadSave } from './bellwood';
 import { Icon, Scene } from './Scene';
 import { Ward } from './Ward';
+import { Lecture } from './Walk';
+import { HandsOn } from './HandsOn';
+import { Skirmish } from './Skirmish';
 import { useMagic } from './magic';
 import type { Reading, RoadSpell, Spell } from './magic';
 import { chime } from './music';
 import '@fontsource/jersey-10/latin-400.css';
 import '@fontsource-variable/nunito-sans';
 import './emberfall.css';
+import './loop.css';
 
-const lessons: Record<Spell, ReactNode> = {
-  demon: <>A lesser demon! Only the words <strong>demon destructo</strong> can stop it.<br />
-    Your wand speaks Python. <code>print("spark")</code> makes it say “spark”. Change the words inside the quotes, then cast.</>,
-  echo: <>This imp keeps changing its weakness! Each time, I’ll put the right word in a box called <strong>rune</strong>.<br />
-    With quotes, <code>"rune"</code> is just the word “rune”. Without quotes, <code>rune</code> opens the box. Say what’s inside it.</>,
-  swarm: <>So many! Each imp needs one <strong>spark</strong>. A loop repeats the lines under it, so you only write the spell once.<br />
-    <code>range(2)</code> repeats it 2 times. <code>count</code> holds the number of imps. Make the loop repeat that many times.</>,
-  floor: <>Careful! A step burns when its heat is <strong>5 or more</strong>. Say <strong>jump</strong> if it burns, and <strong>walk</strong> if it doesn’t.<br />
-    <code>if</code> asks a question, and <code>else</code> covers every other case. Try my spell. I think it gets one step wrong…</>,
+/** The job in each fight. The walk before it has already taught the idea. */
+const jobs: Record<Spell, ReactNode> = {
+  demon: <>There it is, the demon at the door! Only the words <strong>demon destructo</strong> can stop it.<br />
+    My spell says the wrong thing. Fix it, then cast.</>,
+  echo: <>The big one! It changes its weakness as you cast. Each time, I’ll put the right word in the box called <strong>rune</strong>.<br />
+    Make one spell that says whatever is in the box.</>,
+  swarm: <>Here come the rest, and there’s a new number of them each time! Each imp needs one <strong>spark</strong>.<br />
+    <code>count</code> holds the number of imps. Make the spell work for any number.</>,
+  floor: <>Now the real stairs. A step burns when its heat is <strong>5 or more</strong>. Say <strong>jump</strong> if it burns, and <strong>walk</strong> if it doesn’t.<br />
+    Try my spell. I think it gets one step wrong…</>,
+  duel: <>“One last staircase,” says Traptrix. It has <code>count</code> steps. Step 0 has heat 0, step 1 has heat 1, and so on up.<br />
+    A step burns when its heat is <code>limit</code> or more. For each step, say <strong>jump</strong> if it burns and <strong>walk</strong> if it doesn’t.</>,
 };
+
+const stageNames = ['Learn', 'Try', 'Skirmish', 'Fight'];
+const bossStages = ['Questions', 'Last spell'];
+const partsOf = (quest: Quest) => quest.id === 'duel' ? bossStages : stageNames;
 
 function Book({ level, current, wisp, road, onClose, jump, travel, onLibrary, onCampaign, onWorkshop, onExpeditions }: {
   level: number; current: number; wisp: boolean; onClose: () => void; jump: (at: number) => void;
@@ -155,7 +166,7 @@ function Encounter({ quest, wisp, discover, play, onWin, onNext, cast, busy, set
     } else setBusy(false);
   }
 
-  const help = !won && <button className="hint-btn" disabled={busy} onClick={() => {
+  const help = !won && quest.hint && <button className="hint-btn" disabled={busy} onClick={() => {
     setMoon(false);
     setHint(hint === 0 ? 1 : hint === 1 && quest.example ? 2 : 0);
   }}><Icon name="hint" />{!hint ? 'Hint' : hint === 1 && quest.example ? 'Show spell' : 'Back'}</button>;
@@ -184,7 +195,7 @@ function Encounter({ quest, wisp, discover, play, onWin, onNext, cast, busy, set
                   // This link goes with the message, so the keyboard goes to the quest it brings back.
                   told.current?.focus({ preventScroll: true });
                 }}>Quest</button></p>
-              </div> : <p>{lessons[quest.id]}</p>}
+              </div> : <p>{jobs[quest.id]}</p>}
           </div>
           <SpellEditor quest={quest} busy={busy} cast={run} reading={reading} />
         </> : <>
@@ -209,6 +220,20 @@ function Encounter({ quest, wisp, discover, play, onWin, onNext, cast, busy, set
   </>;
 }
 
+/** Learn it, try it by hand, beat the small enemies with it, then write it. The boss skips straight to the questions. */
+function Lesson({ stage, setStage, onRelearn, ...fight }: Parameters<typeof Encounter>[0] & {
+  stage: number; setStage: (stage: number) => void; onRelearn: () => void;
+}) {
+  const { quest, wisp, play } = fight;
+  const boss = quest.id === 'duel';
+  const scene = boss ? stage + 2 : stage;
+  const next = () => setStage(stage + 1);
+  if (scene === 0) return <Lecture quest={quest} wisp={wisp} play={play} onDone={next} />;
+  if (scene === 1) return <HandsOn quest={quest} wisp={wisp} play={play} onDone={next} />;
+  if (scene === 2) return <Skirmish quest={quest} wisp={wisp} play={play} onDone={next} onRelearn={boss ? undefined : onRelearn} />;
+  return <Encounter {...fight} />;
+}
+
 export default function Adventure({ active, onLibrary, onCampaign, onWorkshop, onExpeditions }: {
   active: boolean; onLibrary: () => void; onCampaign: () => void; onWorkshop: () => void; onExpeditions: () => void;
 }) {
@@ -216,6 +241,9 @@ export default function Adventure({ active, onLibrary, onCampaign, onWorkshop, o
   const [busy, setBusy] = useState(false);
   const [journey, setJourney] = useState(loadJourney);
   const [at, setAt] = useState(journey.cleared);
+  const [stage, setStage] = useState(journey.stage);
+  // Any part already reached stays open, so a player can go back to the walk and return.
+  const [reached, setReached] = useState(journey.stage);
   const [drafts, setDrafts] = useState<Partial<Record<RoadSpell, string>>>({});
   const [book, setBook] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -225,9 +253,24 @@ export default function Adventure({ active, onLibrary, onCampaign, onWorkshop, o
   function jump(i: number) {
     setBook(false);
     setAt(i);
+    const start = i === journey.cleared ? journey.stage : 0;
+    setStage(start);
+    setReached(start);
+    arrive(i, start);
+  }
+  function arrive(i: number, part: number) {
     window.scrollTo(0, 0);
-    // Whatever was pressed is gone, so the keyboard goes to the name of the place.
-    requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
+    // Whatever was pressed is gone. Every part but the fight takes the keyboard for itself, so there and on
+    // the road it goes to the name of the place.
+    if (!quests[i] || part === partsOf(quests[i]).length - 1) {
+      requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
+    }
+  }
+  function go(to: number) {
+    setStage(to);
+    setReached(Math.max(reached, to));
+    if (at === journey.cleared) setJourney(state => ({ ...state, stage: to }));
+    arrive(at, to);
   }
   const study = () => { setBook(false); onLibrary(); };
   const expedition = () => { setBook(false); onCampaign(); };
@@ -241,12 +284,17 @@ export default function Adventure({ active, onLibrary, onCampaign, onWorkshop, o
   }
   const place = journey.road.place;
 
-  return <main className={'emberfall' + (vault ? ' vault' : '') + (!quest ? ' bellwood' : '')}>
+  return <main className={'emberfall adventure' + (vault ? ' vault' : '') + (!quest ? ' bellwood' : '')}>
     <header className="quest-hud">
       <div className="location">
         <h1 tabIndex={-1} ref={heading}><Icon name="pin" />{quest ? (vault ? 'The Sunken Vault' : 'Emberfall Village') : locations[place]}</h1>
-        <span>{quest ? 'Quest ' + (at + 1) + ' · ' + quest.name : isRoadSpell(place) ? roadQuests[place].objective : 'Bellwood Road'}</span>
+        <span>{quest ? (quest.id === 'duel' ? 'Boss' : 'Quest ' + (at + 1)) + ' · ' + quest.name : isRoadSpell(place) ? roadQuests[place].objective : 'Bellwood Road'}</span>
       </div>
+      {quest && <nav className="stages" aria-label="Parts of this quest">{partsOf(quest).map((name, i) =>
+        <button key={name} aria-current={i === stage ? 'step' : undefined} disabled={busy || i > reached}
+          className={i < reached ? 'done' : ''} onClick={() => { if (i !== stage) go(i); }}>{name}</button>)}
+        {quest.id !== 'duel' && reached < 3 && <button className="skip" disabled={busy} onClick={() => go(3)}>Skip to the fight</button>}
+      </nav>}
       <nav aria-label="Game controls">
         <button className="hud-btn" disabled={busy} onClick={() => setBook(true)}><Icon name="book" />Spellbook</button>
         <button className="hud-btn" aria-label={journey.sound ? 'Mute sounds' : 'Enable sounds'}
@@ -256,10 +304,10 @@ export default function Adventure({ active, onLibrary, onCampaign, onWorkshop, o
           }}><Icon name={journey.sound ? 'sound' : 'mute'} /></button>
       </nav>
     </header>
-    {quest ? <Encounter key={at} quest={quest} wisp={journey.wisp} cast={cast} busy={busy} setBusy={setBusy}
+    {quest ? <Lesson key={at + ':' + stage} stage={stage} setStage={go} onRelearn={() => go(0)} quest={quest} wisp={journey.wisp} cast={cast} busy={busy} setBusy={setBusy}
       discover={() => setJourney(j => ({ ...j, wisp: true }))}
       play={play}
-      onWin={() => setJourney(j => ({ ...j, cleared: Math.max(j.cleared, at + 1) }))}
+      onWin={() => setJourney(j => at < j.cleared ? j : { ...j, cleared: at + 1, stage: 0 })}
       onNext={() => jump(at + 1)} />
       : <BellwoodRoad road={journey.road} wisp={journey.wisp} busy={busy} setBusy={setBusy}
         travel={travel} cast={cast} play={play} onCampaign={expedition} drafts={drafts}

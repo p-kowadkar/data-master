@@ -64,7 +64,8 @@ class EmberfallTests(unittest.TestCase):
 
     def test_errors_and_limits(self):
         for code in ['print(spark)', 'print("x"', 'import os', 'while True: pass',
-                     'for i in range(100): print(i)', 'print("a" * 1000)']:
+                     'for i in range(100): print(i)', 'print("a" * 1000)',
+                     'a = "ab"\nfor i in range(9):\n    a = a + a\nprint(a)']:
             self.assertIn("error", check_spell(code, "demon"), code)
 
     def test_value_changes(self):
@@ -79,6 +80,18 @@ class EmberfallTests(unittest.TestCase):
         miss = check_spell(spell, "floor")["readings"][-1]
         self.assertEqual(miss["values"], {"heat": 5})
         self.assertTrue(self.passes(spell.replace(">", ">="), "floor"))
+
+    def test_last_spell_needs_both_names(self):
+        spell = 'for i in range(count):\n    if i >= limit:\n        print("jump")\n    else:\n        print("walk")'
+        self.assertTrue(self.passes(spell, "duel"))
+        self.assertTrue(self.passes(spell.replace(">= limit", "> limit - 1"), "duel"))
+        for old, new in ((">=", ">"), (">= limit", ">= 2"), ("count", "4"), ("count", "count + 1"), ("i >=", "limit >=")):
+            self.assertFalse(self.passes(spell.replace(old, new), "duel"), f"{old} to {new}")
+
+    def test_python_errors_read_as_one_sentence(self):
+        for code in ('print("print("spark")")', "print(1 2)", "for i in range(3) print(i)"):
+            error = check_spell(code, "demon")["error"]
+            self.assertRegex(error, r"^Line 1 needs a fix: [^.]+\. Check quotes, parentheses and colons\.$")
 
     def test_ward(self):
         self.assertTrue(set(LESSONS).isdisjoint(TRIALS))

@@ -2,9 +2,9 @@
 
 **28 December 2026** · [Product and campaign](MASTER_PLAN.md) · [Mission and Sage design](LIVING_WORLD_AND_SAGE.md) · [Session handoff](KICKOFF_PROMPT.md)
 
-**Emberfall is the playable opening.** The [RPG](../web/src/rpg/Adventure.tsx) begins in a battle with a lesser demon. Four Python encounters lead to a neural network boss, a three-row bridge and a homecoming. Play solo with an authored Sage, saved quests, a spellbook and a hidden companion. Multiplayer and the live Sage service remain future work.
+**Emberfall is the playable opening.** The [RPG](../web/src/rpg/Adventure.tsx) begins in a battle with a lesser demon. Four Python quests lead to a neural network, a three-row bridge, a boss who tests all five lessons, and a homecoming. Each quest is a walk with Sage, a try by hand, a skirmish and a fight. Play solo with an authored Sage, saved quests, a spellbook and a hidden companion. Multiplayer and the live Sage service remain future work.
 
-**Acceptance check.** Run `python -B tools/test_spells.py` from `web/`. In a fresh profile, try the starter spell unchanged, fix it, try a constant against the changing imp, vary the swarm loop and check heat 5. Train the ward with zero, one and two hidden neurons. Expect 2, 3 and 4 correct answers out of 4 for the fixed seed. Switch a gem inside the ward. Test one unsafe step, clear all three rows and reload after returning home.
+**Acceptance check.** Run `python -B tools/test_spells.py` and `python -B tools/test_strikes.py` from `web/`. `python -B tools/play_emberfall.py <folder>` plays the whole opening in a browser. By hand, in a fresh profile, walk with Sage, try the idea, lose all three hearts once, then try the starter spell unchanged, fix it, try a constant against the changing imp, vary the swarm loop and check heat 5. Train the ward with zero, one and two hidden neurons. Expect 2, 3 and 4 correct answers out of 4 for the fixed seed. Switch a gem inside the ward. Test one unsafe step, clear all three rows, beat Traptrix and reload after returning home.
 
 **The Attention Route is gone.** The first prototype, a five-stop map with its own lighthouse trial, was removed on 28 December 2026. The Second Bell teaches all five of its lessons as repairs, and its paintings are now story backdrops. The git tag `before-cleanup` keeps the last version that had it.
 
@@ -14,7 +14,7 @@ The browser build includes Emberfall, Bellwood Road and The Second Bell through 
 
 | Stage | Status | Evidence in the repository |
 | --- | --- | --- |
-| Emberfall | Playable solo | [Story and controls](../web/src/rpg/Adventure.tsx), [ward](../web/src/rpg/Ward.tsx), [Python exercises](../web/src/rpg/spells.py), [tests](../web/tools/test_spells.py) |
+| Emberfall | Playable solo | [Story and controls](../web/src/rpg/Adventure.tsx), [ward](../web/src/rpg/Ward.tsx), [Python exercises](../web/src/rpg/spells.py), [tests](../web/tools/test_spells.py), [skirmish questions](../web/src/rpg/strikes.json) |
 | Second Bell campaign | Playable solo | [Repairs](../web/src/campaign/quests/), [their tests](../web/tools/test_repairs.py), [quest catalogue](CAMPAIGN.md) and [coverage check](../web/tools/validate_campaign.py) |
 | Library | All 115 lessons and 575 depths available | [Search](../web/src/campaign/Library.tsx) and [lesson reader](../web/src/campaign/DepthViewer.tsx) |
 | Workshop | Playable solo | [115 Python challenges](../web/src/workshop/exercises.txt), [14 changed return patrols](../web/src/workshop/returns.txt), local drafts, private challenge links and portfolio exports |
@@ -32,7 +32,7 @@ Ship vertical slices that a player can finish. A release starts at a saved desti
 
 | Release | Player-facing result | Engineering work and exit evidence |
 | --- | --- | --- |
-| 0 · Emberfall | The five current encounters, ending, wisp and replays | Preserve the current saves. Keep real Python output and neural training as regression cases. |
+| 0 · Emberfall | The five quests, boss, ending, wisp and replays | Preserve the current saves. Keep real Python output and neural training as regression cases. |
 | 1 · Bellwood Road | Leave the inn, travel, learn lists and functions, rescue the convoy and revisit the bakery | Complete the [chapter brief](BELLWOOD_ROAD.md). Test old saves, a wrong fare, the expert route, the secret, a return case and both travel directions. |
 | 2 · The Launchpad | First lesson-backed RPG region, working array spell, saved experiment and two routes to a discovery | Apply F/G to Emberfall and Bellwood. Ship stable quest IDs, Journal, source links, replay snapshots and a pack validator. |
 | 3 · Finish Act I | Cross the isles, end winter and defeat the Giant with the visor | Introduce vectors, small datasets and model traces one at a time. A new profile and a migrated one reach the giant. Check held-out losses and a delayed transfer from Traptrix. |

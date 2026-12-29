@@ -84,10 +84,10 @@ The game becomes a walkable low-poly world. Scenes are already separate from que
 | --- | --- | --- |
 | 1 | This page | Done |
 | 2 | Simple English and the four-part quest, across the whole game | Done |
-| 3 | The full lesson loop in Emberfall, on the 2D stage | Playtest |
+| 3 | The full lesson loop in Emberfall, on the 2D stage | Built, waiting for the playtest |
 | 4 | Emberfall in 3D | Playtest |
 | 5 | Every other region: lesson loop, then its 3D set | |
 | 6 | One Sage trial from end to end (RAG), including exile | Playtest |
 | 7 | The other five trials, the reveal and the portfolio page | |
 
-Step 3 is 2D on purpose. If the loop isn't fun there, 3D won't save it.
+Step 3 is 2D on purpose. If the loop isn't fun there, 3D won't save it. Emberfall's 30 strikes are written by hand and checked by running them. Building strikes from the repairs comes with step 5.

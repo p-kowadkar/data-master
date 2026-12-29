@@ -10,7 +10,7 @@
 
 ## Prologue · Emberfall
 
-Keep the opening exactly where the action starts. Cast the first spell, catch the changing imp, adapt to the swarm, survive the burning stair, then train the ward and cross Traptrix’s bridge. An optional moon wisp can light secrets. The innkeeper’s welcome is a checkpoint. The next danger comes to the table while the player's boots are still wet.
+Keep the opening exactly where the action starts. Cast the first spell, catch the changing imp, adapt to the swarm, survive the burning stair, then train the ward and cross Traptrix’s bridge. Traptrix is waiting on the far side, and he tests all of it. An optional moon wisp can light secrets. The innkeeper’s welcome is a checkpoint. The next danger comes to the table while the player's boots are still wet.
 
 ## Act I · The bell that forgot
 

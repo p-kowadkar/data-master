@@ -1,0 +1,357 @@
+{
+ "demon": [
+  {
+   "say": "Hurry! A demon is at the inn door, and only your wand can stop it. Walk with me, and I’ll show you how it works."
+  },
+  {
+   "say": "Your wand speaks Python. That is a language for giving orders. You write a line, and the wand does what it says.",
+   "code": "print(\"spark\")"
+  },
+  {
+   "say": "`print` is the order to speak. The brackets hold what the wand should say.",
+   "code": "print(\"spark\")",
+   "at": 1
+  },
+  {
+   "say": "The quotes mark the exact words. So this wand says spark. It never says the quotes themselves.",
+   "code": "print(\"spark\")",
+   "at": 1,
+   "out": [
+    "spark"
+   ]
+  },
+  {
+   "say": "Change the words, and the wand says something else. Every letter counts, even capitals.",
+   "code": "print(\"Good evening\")",
+   "at": 1,
+   "out": [
+    "Good evening"
+   ]
+  },
+  {
+   "say": "Write two lines, and the wand speaks twice, from top to bottom.",
+   "code": "print(\"knock\")\nprint(\"Who is it?\")",
+   "at": 2,
+   "out": [
+    "knock",
+    "Who is it?"
+   ]
+  },
+  {
+   "say": "That is your first order. Here, take the wand and try it. Nothing bad can happen yet.",
+   "code": "print(\"knock\")\nprint(\"Who is it?\")",
+   "at": 2,
+   "out": [
+    "knock",
+    "Who is it?"
+   ]
+  }
+ ],
+ "echo": [
+  {
+   "say": "There it is, by the well! This imp keeps changing its weakness. First frost, then ember, then mist."
+  },
+  {
+   "say": "We can’t write a new spell for every change. So we use a box with a name on it.",
+   "code": "rune = \"frost\"",
+   "at": 1,
+   "boxes": {
+    "rune": "frost"
+   }
+  },
+  {
+   "say": "The box is called `rune`, and I put the word frost inside. The `=` sign means “put this in the box”.",
+   "code": "rune = \"frost\"",
+   "at": 1,
+   "boxes": {
+    "rune": "frost"
+   }
+  },
+  {
+   "say": "Now I ask for `rune` without quotes. Python opens the box and says what is inside.",
+   "code": "rune = \"frost\"\nprint(rune)",
+   "at": 2,
+   "boxes": {
+    "rune": "frost"
+   },
+   "out": [
+    "frost"
+   ]
+  },
+  {
+   "say": "With quotes, it is just the word rune. Python never looks in the box.",
+   "code": "rune = \"frost\"\nprint(\"rune\")",
+   "at": 2,
+   "boxes": {
+    "rune": "frost"
+   },
+   "out": [
+    "rune"
+   ]
+  },
+  {
+   "say": "Here is the good part. Put a new word in the box, and the same `print` line says something new.",
+   "code": "rune = \"ember\"\nprint(rune)",
+   "at": 1,
+   "boxes": {
+    "rune": "ember"
+   },
+   "out": [
+    "ember"
+   ]
+  },
+  {
+   "say": "A box with a name is called a variable. Come, fill one yourself.",
+   "code": "rune = \"ember\"\nprint(rune)",
+   "at": 2,
+   "boxes": {
+    "rune": "ember"
+   },
+   "out": [
+    "ember"
+   ]
+  }
+ ],
+ "swarm": [
+  {
+   "say": "That bell woke a whole swarm! Each imp needs one spark. I am too old to write the same line forty times."
+  },
+  {
+   "say": "A loop writes the line once and repeats it. Look, two lines, and the colon at the end of the first one matters.",
+   "code": "for i in range(3):\n    print(\"spark\")"
+  },
+  {
+   "say": "The first line says how often. `range(3)` means three times.",
+   "code": "for i in range(3):\n    print(\"spark\")",
+   "at": 1
+  },
+  {
+   "say": "The second line is what gets repeated. The four spaces in front tell Python it belongs to the loop.",
+   "code": "for i in range(3):\n    print(\"spark\")",
+   "at": 2
+  },
+  {
+   "say": "Watch it run. On the first trip, `i` is 0. That makes one spark.",
+   "code": "for i in range(3):\n    print(\"spark\")",
+   "at": 2,
+   "boxes": {
+    "i": 0
+   },
+   "out": [
+    "spark"
+   ]
+  },
+  {
+   "say": "Second trip. Now `i` is 1, and there is another spark.",
+   "code": "for i in range(3):\n    print(\"spark\")",
+   "at": 2,
+   "boxes": {
+    "i": 1
+   },
+   "out": [
+    "spark",
+    "spark"
+   ]
+  },
+  {
+   "say": "On the third trip `i` is 2, and then the loop stops. Python counts from 0, so three trips are 0, 1 and 2.",
+   "code": "for i in range(3):\n    print(\"spark\")",
+   "at": 2,
+   "boxes": {
+    "i": 2
+   },
+   "out": [
+    "spark",
+    "spark",
+    "spark"
+   ]
+  },
+  {
+   "say": "The number can come from a box too. Then the loop runs as often as `count` says.",
+   "code": "count = 2\nfor i in range(count):\n    print(\"spark\")",
+   "at": 2,
+   "boxes": {
+    "count": 2,
+    "i": 1
+   },
+   "out": [
+    "spark",
+    "spark"
+   ]
+  },
+  {
+   "say": "Before you trust a loop, be one. Come and do the trips by hand.",
+   "code": "count = 2\nfor i in range(count):\n    print(\"spark\")",
+   "at": 2,
+   "boxes": {
+    "count": 2,
+    "i": 1
+   },
+   "out": [
+    "spark",
+    "spark"
+   ]
+  }
+ ],
+ "floor": [
+  {
+   "say": "Stop! These stairs are a trap. Some steps will burn your boots, and some are safe. Our spell has to choose."
+  },
+  {
+   "say": "A spell can choose with `if`. Say a room at the inn costs 3 coins. You enter if you can pay. If not, you wait.",
+   "code": "if coins >= 3:\n    print(\"enter\")\nelse:\n    print(\"wait\")"
+  },
+  {
+   "say": "`if` asks a question that is either true or false. This one asks: do you have 3 coins or more?",
+   "code": "if coins >= 3:\n    print(\"enter\")\nelse:\n    print(\"wait\")",
+   "at": 1,
+   "boxes": {
+    "coins": 5
+   }
+  },
+  {
+   "say": "You have 5, so it is true. Python runs the line under `if`, and skips the other one.",
+   "code": "if coins >= 3:\n    print(\"enter\")\nelse:\n    print(\"wait\")",
+   "at": 2,
+   "boxes": {
+    "coins": 5
+   },
+   "out": [
+    "enter"
+   ]
+  },
+  {
+   "say": "Now you have 1 coin. It is false, so Python runs the line under `else`.",
+   "code": "if coins >= 3:\n    print(\"enter\")\nelse:\n    print(\"wait\")",
+   "at": 4,
+   "boxes": {
+    "coins": 1
+   },
+   "out": [
+    "wait"
+   ]
+  },
+  {
+   "say": "What about exactly 3? The sign `>=` means “this much or more”. So 3 is enough.",
+   "code": "if coins >= 3:\n    print(\"enter\")\nelse:\n    print(\"wait\")",
+   "at": 2,
+   "boxes": {
+    "coins": 3
+   },
+   "out": [
+    "enter"
+   ]
+  },
+  {
+   "say": "A plain `>` means “more than”. Now 3 is not enough, and you sleep in the rain. And `<` means “less than”.",
+   "code": "if coins > 3:\n    print(\"enter\")\nelse:\n    print(\"wait\")",
+   "at": 4,
+   "boxes": {
+    "coins": 3
+   },
+   "out": [
+    "wait"
+   ]
+  },
+  {
+   "say": "One small sign decides it. So always check the number right at the edge. Now, you be the `if`.",
+   "code": "if coins > 3:\n    print(\"enter\")\nelse:\n    print(\"wait\")",
+   "at": 1,
+   "boxes": {
+    "coins": 3
+   },
+   "out": [
+    "wait"
+   ]
+  }
+ ],
+ "ward": [
+  {
+   "say": "Traptrix hid traps on this bridge. My scouts tested four stones. Two gems the same is safe, and one lit gem is a trap.",
+   "ward": {
+    "gems": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "say": "I could write that rule with `if`. But he changes his rules, so I want a ward that learns them from examples.",
+   "ward": {
+    "gems": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "say": "Such a ward is called a neural network. It is made of small helpers called neurons.",
+   "ward": {
+    "gems": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "say": "A neuron watches the gems and lights up for one simple thing. Neuron A lights up for at least one lit gem.",
+   "ward": {
+    "gems": [
+     0,
+     1
+    ],
+    "neurons": 1
+   }
+  },
+  {
+   "say": "Neuron B lights up for at most one lit gem. Here both are on, so the ward says trap.",
+   "ward": {
+    "gems": [
+     1,
+     0
+    ],
+    "neurons": 2
+   }
+  },
+  {
+   "say": "Now both gems are lit. Neuron A is on, but B goes dark. Only one is on, so the ward says safe.",
+   "ward": {
+    "gems": [
+     1,
+     1
+    ],
+    "neurons": 2
+   }
+  },
+  {
+   "say": "Nobody sets the neurons by hand. The ward guesses, sees its mistake, and shifts them a little.",
+   "ward": {
+    "gems": [
+     1,
+     1
+    ],
+    "neurons": 2
+   }
+  },
+  {
+   "say": "It does that hundreds of times, until the mistakes are gone. That is called training.",
+   "ward": {
+    "gems": [
+     1,
+     1
+    ],
+    "neurons": 2
+   }
+  },
+  {
+   "say": "But first, set two neurons yourself. Then you’ll know what the training is looking for.",
+   "ward": {
+    "gems": [
+     1,
+     1
+    ],
+    "neurons": 2
+   }
+  }
+ ]
+}

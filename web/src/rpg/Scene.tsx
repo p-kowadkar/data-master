@@ -29,6 +29,8 @@ export function Scene({ quest, won, wisp, effect, onMoon, step = 0, reading }: {
   const output = reading?.spoken;
   const words = output && output.split('\n');
   const speech = words && words.length > 1 && words.every(w => w === 'spark') ? words.length + ' sparks' : output;
+  // Past the traps, but Traptrix still stands, so it is no victory yet.
+  const crossed = won && id === 'ward';
   return <div className={'battlefield encounter-' + (id ?? 'home') + (won ? ' is-won' : '')}>
     {onMoon && <button className="secret-moon" onClick={onMoon} aria-label="Inspect the moon">✦</button>}
     <div aria-hidden="true" className="embers">
@@ -39,7 +41,7 @@ export function Scene({ quest, won, wisp, effect, onMoon, step = 0, reading }: {
     </div>
     <div className={'stage-actors crossing-' + step} aria-hidden="true">
       <div className="actor player">
-        {speech && !won ? <span className="spoken" key={speech}>{speech}</span> : <span className="you-marker">You</span>}
+        {speech && !won ? <span className="spoken" key={speech}>{speech}</span> : <span className="you-marker">You{crossed && ' crossed!'}</span>}
         <div className="sprite hero-sprite" />
         {wisp && <i className="wisp" />}
       </div>
@@ -48,10 +50,10 @@ export function Scene({ quest, won, wisp, effect, onMoon, step = 0, reading }: {
         {id === 'floor' ? <div className={'fire-ward' + (heat < 5 ? ' cooled' : '')}>Heat {heat}</div>
           : id === 'swarm' ? <div className="swarm">{Array.from({ length: count }, (_, i) =>
             <div key={i} className="sprite imp-sprite" />)}</div>
-          : <div className={'sprite ' + (id === 'ward' ? 'boss-sprite' : 'imp-sprite rune-' + rune)} />}
+          : <div className={'sprite ' + (id === 'ward' || id === 'duel' ? 'boss-sprite' : 'imp-sprite rune-' + rune)} />}
       </div>}
       {effect && <div key={effect} className={won ? 'cast-effect hit' : 'cast-effect miss'}><i /></div>}
-      {won && <span className="reward">Victory!</span>}
+      {won && !crossed && <span className="reward">Victory!</span>}
     </div>
   </div>;
 }

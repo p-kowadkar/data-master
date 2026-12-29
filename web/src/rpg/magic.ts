@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-export type Spell = 'demon' | 'echo' | 'swarm' | 'floor';
+export type Spell = 'demon' | 'echo' | 'swarm' | 'floor' | 'duel';
 export type RoadSpell = 'sign' | 'tree' | 'lamps' | 'fare' | 'toll' | 'bakery';
 export type RoadValue = string | number | boolean | null;
 export type RoadReading = {
