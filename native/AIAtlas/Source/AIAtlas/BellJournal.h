@@ -10,12 +10,13 @@ class UBellPage : public USaveGame
 {
 	GENERATED_BODY()
 public:
-	UPROPERTY() int32 Schema = 1;
+	UPROPERTY() int32 Schema = 2;
 	UPROPERTY() int32 Sequence = 0;
 	UPROPERTY() FString Draft;
 	UPROPERTY() FString Preset;
 	UPROPERTY() int32 Revision = 0;
 	UPROPERTY() int32 Count = 3;
+	UPROPERTY() int32 StreetFlags = 0;
 };
 
 UCLASS()
