@@ -2,12 +2,18 @@
 
 
 #include "AIAtlasPlayerController.h"
+#include "BellWorkshop.h"
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
 #include "InputMappingContext.h"
 #include "Blueprint/UserWidget.h"
 #include "AIAtlas.h"
 #include "Widgets/Input/SVirtualJoystick.h"
+
+AAIAtlasPlayerController::AAIAtlasPlayerController()
+{
+	Workshop = CreateDefaultSubobject<UBellWorkshop>(TEXT("Workshop"));
+}
 
 void AAIAtlasPlayerController::BeginPlay()
 {

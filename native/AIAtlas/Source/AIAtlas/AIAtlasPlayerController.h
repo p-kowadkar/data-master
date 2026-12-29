@@ -6,6 +6,7 @@
 #include "GameFramework/PlayerController.h"
 #include "AIAtlasPlayerController.generated.h"
 
+class UBellWorkshop;
 class UInputMappingContext;
 class UUserWidget;
 
@@ -17,6 +18,11 @@ UCLASS(abstract)
 class AAIAtlasPlayerController : public APlayerController
 {
 	GENERATED_BODY()
+
+public:
+	AAIAtlasPlayerController();
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Spells")
+	TObjectPtr<UBellWorkshop> Workshop;
 
 protected:
 

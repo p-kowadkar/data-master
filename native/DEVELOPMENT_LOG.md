@@ -255,3 +255,15 @@ python3 native/Tools/check_bells.py native/.local/check-bells
 ```
 
 The editor module compiled. The standalone harness passed 66 trusted Python comparisons and rejected 19 invalid inputs. It also tested source and output boundaries, step exhaustion and tampered events. First call 2.375 microseconds, 10,000 repeats averaged 0.150 microseconds on this host. A result occupies 200 bytes. These exclude game scheduling, rendering and audio.
+
+### Playable loop and Echo
+
+The first draft uses a fixed three. Tab or View opens the paused Slate book anywhere in Emberfall. X or West also opens it at the small practice rack. The rack is original runtime geometry built from Epic primitives with the M1 palette. It has no collision. Choose a count, change the text directly or use the token controls, then Run or Step. Practice previews play UI chimes while world time stays frozen. Pulse markers expose the first spare spark or silent bell. Print writes to the page alone. Escape closes the book. A typed draft survives focus loss.
+
+A worker receives only a source snapshot, count and request identity. It computes all six bounded traces. The game checks identity, count and draft before accepting a response. The game thread applies the five-second real-time deadline independently of pause. Edit, cancel, exit or supersession discards pending results. Timeout and stopped-worker tests inject a missing reply and an unavailable runner. The runtime does not launch a child interpreter. No technical failure spends mana or overwrites an equipped preset.
+
+Equip requires valid traces for every row, checked in 3, 2, 4 order first. Q or the left bumper checks ownership, line of sight, range, cooldown, energy and the entire prepared variant before spending 5 mana per bell. One through six pulses are spaced at 0.25 seconds. Five seconds of cooldown precede passive recovery at 5 mana per second. The world rack and book share the existing original S_FestivalBell one-shot. The tower bell remains a separate Spark interaction.
+
+A game-instance journal owns the versioned draft, preset source and revision, and selected count. Equipping or leaving the book writes alternating local SaveGame slots with read-back checks. The previous valid slot remains available. An unknown schema prevents writes. Restoring re-evaluates the preset instead of deserializing actions. A separate offscreen test recovered a valid slot alongside an empty slot. This is local workshop state only. No campaign mastery, loot or lesson progression is granted.
+
+Ten M1 regression laps still passed on the M2 code. The 720p editor test confirmed the fixed loop produced 3/3/3 and could not equip. The adaptive loop produced 3/2/4 and equipped once. With a draft typo, the previously equipped revision still chimed four times, costing 20 mana. Tests cover single stepping, mid-playback cancellation, pending cancellation, stale response rejection, a worker stop, timeout, invalid input, no mana, cooldown, pause and return to play.

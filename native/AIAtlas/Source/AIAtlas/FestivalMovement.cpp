@@ -1,6 +1,7 @@
 #include "AIAtlasCharacter.h"
 #include "AIAtlas.h"
 #include "AtlasRoute.h"
+#include "BellWorkshop.h"
 #include "Components/CapsuleComponent.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
@@ -56,6 +57,19 @@ void AAIAtlasCharacter::BindFestival(UEnhancedInputComponent* Input)
 	Bind(TEXT("View"), EKeys::V, EKeys::Gamepad_RightThumbstick, &AAIAtlasCharacter::ToggleView);
 	Bind(TEXT("Focus"), EKeys::RightMouseButton, EKeys::Gamepad_LeftTrigger, &AAIAtlasCharacter::FocusOn, &AAIAtlasCharacter::FocusOff);
 	Bind(TEXT("Spark"), EKeys::LeftMouseButton, EKeys::Gamepad_RightTrigger, &AAIAtlasCharacter::CastSpark);
+	if (auto* Workshop = PC->FindComponentByClass<UBellWorkshop>())
+	{
+		auto SpellKey = [&](FKey Key, FKey Pad, void (UBellWorkshop::*Press)())
+		{
+			auto* Action = NewObject<UInputAction>(FestivalControls);
+			Action->ValueType = EInputActionValueType::Boolean;
+			FestivalControls->MapKey(Action, Key);
+			FestivalControls->MapKey(Action, Pad);
+			Input->BindAction(Action, ETriggerEvent::Started, Workshop, Press);
+		};
+		SpellKey(EKeys::Tab, EKeys::Gamepad_Special_Left, &UBellWorkshop::Open);
+		SpellKey(EKeys::Q, EKeys::Gamepad_LeftShoulder, &UBellWorkshop::QuickCast);
+	}
 	Subsystem->AddMappingContext(FestivalControls, 1);
 }
 
@@ -97,6 +111,11 @@ bool AAIAtlasCharacter::AtWell() const
 void AAIAtlasCharacter::Interact()
 {
 	if (Busy()) return;
+	if (Controller)
+	{
+		auto* Workshop = Controller->FindComponentByClass<UBellWorkshop>();
+		if (Workshop && Workshop->AtRack()) { Workshop->Open(); return; }
+	}
 	if (NearLadder() && GetCharacterMovement()->IsMovingOnGround())
 	{
 		if (!LadderReady()) Notify(TEXT("The bell releases this ladder."));

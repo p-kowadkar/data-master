@@ -1,5 +1,6 @@
 #include "FestivalHUD.h"
 #include "AIAtlasCharacter.h"
+#include "BellWorkshop.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "GameFramework/PlayerController.h"
@@ -9,6 +10,8 @@ void AFestivalHUD::DrawHUD()
 	Super::DrawHUD();
 	auto* Hero = Cast<AAIAtlasCharacter>(GetOwningPawn());
 	if (!Canvas || !Hero) return;
+	auto* Workshop = GetOwningPlayerController()->FindComponentByClass<UBellWorkshop>();
+	if (Workshop && Workshop->Editing()) return;
 	const float Scale = Canvas->SizeY / 900.f;
 	const float CX = Canvas->SizeX * 0.5f;
 	const FLinearColor Gold(1, 0.64f, 0.19f);
@@ -51,6 +54,16 @@ void AFestivalHUD::DrawHUD()
 		}
 	}
 	FString Hint = Hero->Notice();
+	if (Workshop)
+	{
+		if (Hint.IsEmpty()) Hint = Workshop->Cue();
+		if (Workshop->Revision() > 0)
+		{
+			DrawRect(Dark, 26*Scale, 25*Scale, 212*Scale, 43*Scale);
+			DrawText(FString::Printf(TEXT("Q   ECHO      %d / 100"), Workshop->Energy()), Gold, 40*Scale, 33*Scale,
+				GEngine->GetLargeFont(), Scale);
+		}
+	}
 	if (Hint.IsEmpty() && Hero->NearLadder())
 		Hint = Hero->LadderReady() ? TEXT("X  /  West     Climb") : TEXT("X  /  West     Inspect the ladder");
 	if (Hint.IsEmpty() && bReady) Hint = TEXT("Spark     LMB  /  RT");
