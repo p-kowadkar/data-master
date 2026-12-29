@@ -28,4 +28,7 @@ struct Result
 
 // No Unreal dependencies. Input is a bounded ASCII view and the result owns its entire trace.
 Result Evaluate(std::string_view Source, int Count);
+// Exactly one additional input exists at an Archive station.
+Result Steps(std::string_view Source, int Count, int Limit);
+Result HeatStrip(std::string_view Source, int Heat);
 }
