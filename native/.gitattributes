@@ -12,3 +12,4 @@ Evidence/*.mp4 filter=lfs diff=lfs merge=lfs -text
 Evidence/*.wav filter=lfs diff=lfs merge=lfs -text
 Evidence/M2-*.png filter=lfs diff=lfs merge=lfs -text
 Evidence/M3-*.png filter=lfs diff=lfs merge=lfs -text
+Evidence/M4-*.png filter=lfs diff=lfs merge=lfs -text

@@ -1,0 +1,252 @@
+AI Atlas -- The Awakening | M4 | 2026-12-29 | Mac Development arm64 | selected lines
+Tested source 59436dda2a620d12fb080a18982a6fa99f47f4d8
+
+Result: Succeeded
+Total execution time: 6.26 seconds
+LogInit: Display: Success - 0 error(s), 0 warning(s)
+BuildCookRun time: 54.05 s
+BUILD SUCCESSFUL
+AutomationTool exiting with ExitCode=0 (Success)
+LogInit: Build: ++UE5+Release-5.8-CL-58902052
+LogInit: OS: macOS 27.3.1 (26C91), CPU: Apple M5 Pro, GPU: Apple M5 Pro
+[2026.12.29-16.54.28:095][  0]LogCsvProfiler: Display: Metadata set : systemresolution.resx="1920"
+[2026.12.29-16.54.28:095][  0]LogCsvProfiler: Display: Metadata set : systemresolution.resy="1080"
+[2026.12.29-16.54.28:095][  0]LogConfig: Applying CVar settings from Section [ViewDistanceQuality@1] File [Scalability]
+[2026.12.29-16.54.28:095][  0]LogConfig: Applying CVar settings from Section [ShadowQuality@1] File [Scalability]
+[2026.12.29-16.54.28:095][  0]LogConfig: Applying CVar settings from Section [TextureQuality@1] File [Scalability]
+[2026.12.29-16.54.28:095][  0]LogConfig: Applying CVar settings from Section [EffectsQuality@1] File [Scalability]
+[2026.12.29-16.54.28:095][  0]LogConfig: Set CVar [[r.MaterialQualityLevel:2 ; Medium quality]]
+818M	native/Packages/Mac/AIAtlas.app
+
+M4_CORE_OK 6 duel, 6 heat, 4 loop, 40 ward scores, browser continuity, count-first diagnosis
+BELLS_CORE_OK first_us=0.666 repeat_us=0.0746125 result_bytes=200
+BELLS_PARITY_OK trusted=66 rejected=19
+M3_MODEL_OK orders=240 exact words, both decisions, idempotence, invalid saves
+
+Mode 1
+[2026.12.29-16.53.18:533][217]LogAIAtlas: Display: M4_CHECK opened seal and companion
+[2026.12.29-16.53.19:100][219]LogAIAtlas: Display: M4_HALL pieces=3672 batches=122
+[2026.12.29-16.53.19:100][219]LogAIAtlas: Display: M4_DEPART from=0 pending=1 rotate=0 sequence=6
+[2026.12.29-16.53.19:186][236]LogAIAtlas: Display: M4_ARRIVE requested=1 here=1 pending=-1 clears=0 retry=0 sequence=7
+[2026.12.29-16.53.19:356][265]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.53.21:543][601]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.53.21:907][629]LogAIAtlas: Display: M4_RESULT room=4 commit=1 result=3 count=4 limit=2 step=0 emitted=4
+[2026.12.29-16.53.21:913][631]LogAIAtlas: Display: M4_CHECK direct pass without tour
+[2026.12.29-16.53.22:082][634]LogAIAtlas: Display: M4_RESULT room=4 commit=1 result=3 count=3 limit=1 step=0 emitted=3
+[2026.12.29-16.53.22:084][636]LogAIAtlas: Display: M4_CHECK repeat idempotent
+[2026.12.29-16.53.22:489][707]LogAIAtlas: Display: M4_DEPART from=4 pending=1 rotate=0 sequence=14
+[2026.12.29-16.53.22:588][724]LogAIAtlas: Display: M4_ARRIVE requested=1 here=1 pending=-1 clears=4 retry=2 sequence=15
+[2026.12.29-16.53.22:757][753]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.53.22:770][755]LogAIAtlas: Display: M4_DEPART from=1 pending=0 rotate=0 sequence=16
+[2026.12.29-16.53.22:870][772]LogAIAtlas: Display: M4_ARRIVE requested=0 here=0 pending=-1 clears=4 retry=2 sequence=17
+[2026.12.29-16.53.23:032][801]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.53.23:037][802]LogAIAtlas: Display: M4_CHECK street and journal retained
+[2026.12.29-16.53.23:042][803]LogAIAtlas: Display: M4_ARCHIVE_OK mode=1 here=0 pending=-1 clears=4 retry=2 remedy=0 flags=2761 echo=0 count=3
+[2026.12.29-16.53.23:048][804]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+Mode 2
+[2026.12.29-16.53.24:535][217]LogAIAtlas: Display: M4_CHECK opened seal and companion
+[2026.12.29-16.53.24:547][219]LogAIAtlas: Display: M4_HALL pieces=3672 batches=122
+[2026.12.29-16.53.24:547][219]LogAIAtlas: Display: M4_DEPART from=0 pending=1 rotate=0 sequence=6
+[2026.12.29-16.53.25:191][236]LogAIAtlas: Display: M4_ARRIVE requested=1 here=1 pending=-1 clears=0 retry=0 sequence=7
+[2026.12.29-16.53.25:361][265]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.53.27:551][601]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.53.27:898][629]LogAIAtlas: Display: M4_RESULT room=4 commit=1 result=0 count=4 limit=2 step=0 emitted=0
+[2026.12.29-16.53.27:904][631]LogAIAtlas: Display: M4_CHECK syntax local
+[2026.12.29-16.53.27:910][632]LogAIAtlas: Display: M4_TECHNICAL discarded request
+[2026.12.29-16.53.27:910][632]LogAIAtlas: Display: M4_CHECK stale and cancelled
+[2026.12.29-16.53.27:921][633]LogAIAtlas: Display: M4_RESULT room=4 commit=0 result=1 count=3 limit=1 step=3 emitted=4
+[2026.12.29-16.53.27:926][635]LogAIAtlas: Display: M4_CHECK preview stays local
+[2026.12.29-16.53.28:098][638]LogAIAtlas: Display: M4_RESULT room=4 commit=1 result=1 count=3 limit=1 step=3 emitted=4
+[2026.12.29-16.53.28:098][638]LogAIAtlas: Display: M4_DEPART from=4 pending=2 rotate=1 sequence=14
+[2026.12.29-16.53.28:601][727]LogAIAtlas: Display: M4_CHECK quit during rotation
+[2026.12.29-16.53.28:607][728]LogAIAtlas: Display: M4_CHECK street and journal retained
+[2026.12.29-16.53.28:613][729]LogAIAtlas: Display: M4_ARCHIVE_OK mode=2 here=4 pending=2 clears=0 retry=2 remedy=2 flags=2761 echo=0 count=3
+[2026.12.29-16.53.28:619][730]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+Mode 3
+[2026.12.29-16.53.29:539][  0]LogAIAtlas: Display: M4_HALL pieces=3672 batches=122
+[2026.12.29-16.53.29:539][  0]LogAIAtlas: Display: M4_ARRIVE requested=2 here=2 pending=-1 clears=0 retry=2 sequence=15
+[2026.12.29-16.53.30:332][ 44]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.53.30:348][ 45]LogAIAtlas: Display: M4_CHECK resume count once
+[2026.12.29-16.53.30:980][ 73]LogAIAtlas: Display: M4_RESULT room=2 commit=1 result=3 count=2 limit=0 step=0 emitted=2
+[2026.12.29-16.53.31:013][ 75]LogAIAtlas: Display: M4_CHECK practice separate from trial
+[2026.12.29-16.53.32:547][167]LogAIAtlas: Display: M4_CHECK west bridge unfolded
+[2026.12.29-16.53.37:865][476]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.53.38:119][482]LogAIAtlas: Display: M4_RESULT room=4 commit=1 result=2 count=5 limit=4 step=4 emitted=5
+[2026.12.29-16.53.38:120][482]LogAIAtlas: Display: M4_DEPART from=4 pending=3 rotate=0 sequence=20
+[2026.12.29-16.53.38:152][484]LogAIAtlas: Display: M4_CHECK equality fade
+[2026.12.29-16.53.38:420][500]LogAIAtlas: Display: M4_ARRIVE requested=3 here=3 pending=-1 clears=1 retry=3 sequence=21
+[2026.12.29-16.53.39:019][536]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.53.39:036][537]LogAIAtlas: Display: M4_CHECK count retained
+[2026.12.29-16.53.39:052][538]LogAIAtlas: Display: M4_CHECK street and journal retained
+[2026.12.29-16.53.39:069][539]LogAIAtlas: Display: M4_ARCHIVE_OK mode=3 here=3 pending=-1 clears=1 retry=3 remedy=3 flags=2761 echo=0 count=3
+[2026.12.29-16.53.39:086][540]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+Mode 4
+[2026.12.29-16.53.39:940][  0]LogAIAtlas: Display: M4_HALL pieces=3672 batches=122
+[2026.12.29-16.53.39:940][  0]LogAIAtlas: Display: M4_ARRIVE requested=3 here=3 pending=-1 clears=1 retry=3 sequence=21
+[2026.12.29-16.53.40:723][ 44]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.53.40:740][ 45]LogAIAtlas: Display: M4_CHECK resume after arrival
+[2026.12.29-16.53.41:362][ 72]LogAIAtlas: Display: M4_DEPART from=3 pending=1 rotate=0 sequence=22
+[2026.12.29-16.53.41:646][ 89]LogAIAtlas: Display: M4_ARRIVE requested=1 here=1 pending=-1 clears=1 retry=3 sequence=23
+[2026.12.29-16.53.42:131][118]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.53.42:165][120]LogAIAtlas: Display: M4_DEPART from=1 pending=0 rotate=0 sequence=24
+[2026.12.29-16.53.42:451][137]LogAIAtlas: Display: M4_ARRIVE requested=0 here=0 pending=-1 clears=1 retry=3 sequence=25
+[2026.12.29-16.53.42:917][165]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.53.42:951][167]LogAIAtlas: Display: M4_DEPART from=0 pending=1 rotate=0 sequence=26
+[2026.12.29-16.53.43:239][184]LogAIAtlas: Display: M4_ARRIVE requested=1 here=1 pending=-1 clears=1 retry=3 sequence=27
+[2026.12.29-16.53.43:722][213]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.53.48:457][497]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.53.48:508][500]LogAIAtlas: Display: M4_RESULT room=3 commit=1 result=3 count=1 limit=6 step=0 emitted=1
+[2026.12.29-16.53.49:691][571]LogAIAtlas: Display: M4_CHECK both bridges open
+[2026.12.29-16.53.54:408][854]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.53.54:441][856]LogAIAtlas: Display: M4_ARRIVE requested=4 here=4 pending=-1 clears=3 retry=3 sequence=31
+[2026.12.29-16.53.54:841][880]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.53.54:858][881]LogAIAtlas: Display: M4_CHECK fall preserves lesson
+[2026.12.29-16.53.55:094][886]LogAIAtlas: Display: M4_RESULT room=4 commit=1 result=3 count=2 limit=3 step=0 emitted=2
+[2026.12.29-16.53.55:126][888]LogAIAtlas: Display: M4_CHECK fresh trial opens seal
+[2026.12.29-16.54.00:460][208]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.54.01:150][238]LogAIAtlas: Display: M4_CHECK linear ward incomplete
+[2026.12.29-16.54.01:389][244]LogAIAtlas: Display: M4_CHECK prediction distinct from action
+[2026.12.29-16.54.06:671][561]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.54.06:688][562]LogAIAtlas: Display: M4_CHECK street and journal retained
+[2026.12.29-16.54.06:705][563]LogAIAtlas: Display: M4_ARCHIVE_OK mode=4 here=4 pending=-1 clears=15 retry=4 remedy=0 flags=2761 echo=0 count=3
+[2026.12.29-16.54.06:722][564]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+Mode 5
+[2026.12.29-16.54.08:702][  0]LogAIAtlas: Display: M4_HALL pieces=3672 batches=122
+[2026.12.29-16.54.08:702][  0]LogAIAtlas: Display: M4_ARRIVE requested=4 here=4 pending=-1 clears=15 retry=4 sequence=40
+[2026.12.29-16.54.09:074][ 47]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.54.09:078][ 48]LogAIAtlas: Display: M4_CHECK reload victory
+[2026.12.29-16.54.09:090][ 50]LogAIAtlas: Display: M4_DEPART from=4 pending=1 rotate=0 sequence=41
+[2026.12.29-16.54.09:189][ 67]LogAIAtlas: Display: M4_ARRIVE requested=1 here=1 pending=-1 clears=15 retry=4 sequence=42
+[2026.12.29-16.54.09:526][ 96]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.54.09:539][ 98]LogAIAtlas: Display: M4_DEPART from=1 pending=0 rotate=0 sequence=43
+[2026.12.29-16.54.09:638][115]LogAIAtlas: Display: M4_ARRIVE requested=0 here=0 pending=-1 clears=15 retry=4 sequence=44
+[2026.12.29-16.54.09:798][144]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.54.09:803][145]LogAIAtlas: Display: M4_CHECK street and journal retained
+[2026.12.29-16.54.09:808][146]LogAIAtlas: Display: M4_ARCHIVE_OK mode=5 here=0 pending=-1 clears=15 retry=4 remedy=0 flags=2761 echo=0 count=3
+[2026.12.29-16.54.09:814][147]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+Mode 6
+[2026.12.29-16.54.11:220][217]LogAIAtlas: Display: M4_CHECK opened seal and companion
+[2026.12.29-16.54.11:232][219]LogAIAtlas: Display: M4_HALL pieces=3672 batches=122
+[2026.12.29-16.54.11:233][219]LogAIAtlas: Display: M4_DEPART from=0 pending=1 rotate=0 sequence=6
+[2026.12.29-16.54.11:863][236]LogAIAtlas: Display: M4_ARRIVE requested=1 here=1 pending=-1 clears=0 retry=0 sequence=7
+[2026.12.29-16.54.12:031][265]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.54.13:991][599]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.54.14:142][625]LogAIAtlas: Display: M4_CHECK lost journal write stays local
+[2026.12.29-16.54.14:144][626]LogAIAtlas: Display: M4_RESULT room=4 commit=1 result=1 count=3 limit=1 step=3 emitted=4
+[2026.12.29-16.54.14:144][626]LogAIAtlas: Display: M4_CHECK uncommitted travel refused
+[2026.12.29-16.54.14:272][648]LogAIAtlas: Display: M4_RESULT room=4 commit=1 result=1 count=3 limit=1 step=3 emitted=4
+[2026.12.29-16.54.14:273][648]LogAIAtlas: Display: M4_DEPART from=4 pending=2 rotate=1 sequence=10
+[2026.12.29-16.54.14:978][772]LogAIAtlas: Display: M4_ARRIVE requested=2 here=1 pending=-1 clears=0 retry=2 sequence=11
+[2026.12.29-16.54.15:182][807]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.54.15:188][808]LogAIAtlas: Display: M4_CHECK fallback keeps evidence
+[2026.12.29-16.54.15:200][810]LogAIAtlas: Display: M4_DEPART from=1 pending=0 rotate=0 sequence=12
+[2026.12.29-16.54.15:299][827]LogAIAtlas: Display: M4_ARRIVE requested=0 here=0 pending=-1 clears=0 retry=2 sequence=13
+[2026.12.29-16.54.15:458][856]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.54.15:464][857]LogAIAtlas: Display: M4_CHECK street and journal retained
+[2026.12.29-16.54.15:469][858]LogAIAtlas: Display: M4_ARCHIVE_OK mode=6 here=0 pending=-1 clears=0 retry=2 remedy=2 flags=2761 echo=0 count=3
+[2026.12.29-16.54.15:475][859]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+Mode 7
+[2026.12.29-16.54.16:925][217]LogAIAtlas: Display: M4_CHECK opened seal and companion
+[2026.12.29-16.54.16:936][219]LogAIAtlas: Display: M4_HALL pieces=3672 batches=122
+[2026.12.29-16.54.16:937][219]LogAIAtlas: Display: M4_DEPART from=0 pending=1 rotate=0 sequence=6
+[2026.12.29-16.54.17:570][236]LogAIAtlas: Display: M4_ARRIVE requested=1 here=1 pending=-1 clears=0 retry=0 sequence=7
+[2026.12.29-16.54.17:739][265]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.54.19:542][572]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.54.20:232][693]LogAIAtlas: Display: M4_CHECK three clappers no mastery
+[2026.12.29-16.54.20:254][697]LogAIAtlas: Display: M4_RESULT room=2 commit=1 result=1 count=2 limit=0 step=2 emitted=3
+[2026.12.29-16.54.20:260][698]LogAIAtlas: Display: M4_CHECK free count miss
+[2026.12.29-16.54.21:001][827]LogAIAtlas: Display: M4_CHECK ghost grants nothing
+[2026.12.29-16.54.22:621][108]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.54.24:258][393]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.54.24:548][443]LogAIAtlas: Display: M4_CHECK first cool plate
+[2026.12.29-16.54.24:822][490]LogAIAtlas: Display: M4_CHECK threshold plate no diagnosis
+[2026.12.29-16.54.25:258][566]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.54.25:281][569]LogAIAtlas: Display: M4_RESULT room=3 commit=1 result=2 count=1 limit=5 step=0 emitted=1
+[2026.12.29-16.54.25:286][571]LogAIAtlas: Display: M4_CHECK free threshold miss
+[2026.12.29-16.54.27:316][925]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.54.27:327][927]LogAIAtlas: Display: M4_DEPART from=1 pending=0 rotate=0 sequence=14
+[2026.12.29-16.54.27:422][944]LogAIAtlas: Display: M4_ARRIVE requested=0 here=0 pending=-1 clears=0 retry=0 sequence=15
+[2026.12.29-16.54.27:581][973]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.54.27:586][974]LogAIAtlas: Display: M4_CHECK street and journal retained
+[2026.12.29-16.54.27:592][975]LogAIAtlas: Display: M4_ARCHIVE_OK mode=7 here=0 pending=-1 clears=0 retry=0 remedy=0 flags=2761 echo=0 count=3
+[2026.12.29-16.54.27:598][976]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+Mode profile
+[2026.12.29-16.54.32:442][721]LogAIAtlas: Display: M4_CHECK opened seal and companion
+[2026.12.29-16.54.32:464][723]LogAIAtlas: Display: M4_HALL pieces=3672 batches=122
+[2026.12.29-16.54.32:465][723]LogAIAtlas: Display: M4_DEPART from=0 pending=1 rotate=0 sequence=6
+[2026.12.29-16.54.32:752][776]LogAIAtlas: Display: M4_ARRIVE requested=1 here=1 pending=-1 clears=0 retry=0 sequence=7
+[2026.12.29-16.54.33:219][856]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.54.45:767][ 21]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.54.46:171][ 91]LogAIAtlas: Display: M4_RESULT room=4 commit=1 result=3 count=4 limit=2 step=0 emitted=4
+[2026.12.29-16.54.46:176][ 93]LogAIAtlas: Display: M4_CHECK direct pass without tour
+[2026.12.29-16.54.46:187][ 94]LogAIAtlas: Display: M4_RESULT room=4 commit=1 result=3 count=3 limit=1 step=0 emitted=3
+[2026.12.29-16.54.46:193][ 96]LogAIAtlas: Display: M4_CHECK repeat idempotent
+[2026.12.29-16.54.47:336][299]LogAIAtlas: Display: M4_DEPART from=4 pending=1 rotate=0 sequence=14
+[2026.12.29-16.54.47:633][352]LogAIAtlas: Display: M4_ARRIVE requested=1 here=1 pending=-1 clears=4 retry=2 sequence=15
+[2026.12.29-16.54.48:104][433]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.54.48:117][435]LogAIAtlas: Display: M4_DEPART from=1 pending=0 rotate=0 sequence=16
+[2026.12.29-16.54.48:413][486]LogAIAtlas: Display: M4_ARRIVE requested=0 here=0 pending=-1 clears=4 retry=2 sequence=17
+[2026.12.29-16.54.48:880][571]LogAIAtlas: Display: M4_CHECK stable landing
+[2026.12.29-16.54.48:885][572]LogAIAtlas: Display: M4_CHECK street and journal retained
+[2026.12.29-16.54.48:890][573]LogAIAtlas: Display: M4_ARCHIVE_OK mode=1 here=0 pending=-1 clears=4 retry=2 remedy=0 flags=2761 echo=0 count=3
+[2026.12.29-16.54.48:896][574]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+1.log 1 0 -1 4 2 0 2761 0 3
+2.log 2 4 2 0 2 2 2761 0 3
+3.log 3 3 -1 1 3 3 2761 0 3
+4.log 4 4 -1 15 4 0 2761 0 3
+5.log 5 0 -1 15 4 0 2761 0 3
+6.log 6 0 -1 0 2 2 2761 0 3
+7.log 7 0 -1 0 0 0 2761 0 3
+profile.log 1 0 -1 4 2 0 2761 0 3
+| View | Frames | Seconds | FPS | Game p50 ms | GPU p50 ms | Frame p95 ms | Max ms | >100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Landing 1 | 344 | 2.00 | 171.8 | 1.26 | 5.72 | 6.22 | 6.66 | 0 |
+| Landing 2 | 344 | 2.00 | 171.8 | 1.24 | 5.72 | 6.21 | 7.02 | 0 |
+| Landing 3 | 343 | 2.00 | 171.4 | 1.23 | 5.72 | 6.24 | 12.16 | 0 |
+| Combined | 1031 | 6.01 | 171.6 | 1.24 | 5.72 | 6.23 | 12.16 | 0 |
+Hitch at settle frame 225 took 559.0531 ms
+M4_VERIFIED   direct, rotation, resume, equality, exit, fall, ward, fallback and free practice
+
+Older profile | M2 draft and preset plus M3 market, well and wisp
+[2026.12.29-16.58.13:945][723]LogAIAtlas: Display: M4_ARCHIVE_OK mode=2 here=4 pending=2 clears=0 retry=2 remedy=2 flags=3033 echo=1 count=4
+[2026.12.29-16.58.13:948][724]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+[2026.12.29-16.58.16:670][538]LogAIAtlas: Display: M4_ARCHIVE_OK mode=3 here=3 pending=-1 clears=1 retry=3 remedy=3 flags=3033 echo=1 count=4
+[2026.12.29-16.58.16:674][539]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+[2026.12.29-16.58.23:296][559]LogAIAtlas: Display: M4_ARCHIVE_OK mode=4 here=4 pending=-1 clears=15 retry=4 remedy=0 flags=3033 echo=1 count=4
+[2026.12.29-16.58.23:300][560]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+[2026.12.29-16.58.24:531][146]LogAIAtlas: Display: M4_ARCHIVE_OK mode=5 here=0 pending=-1 clears=15 retry=4 remedy=0 flags=3033 echo=1 count=4
+[2026.12.29-16.58.24:533][147]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+[2026.12.29-16.58.26:166][253]LogAIAtlas: Display: M2_RESTORE_OK draft preset revision=1 count=4 backup=0
+
+M1, M2 and M3 regressions
+[2026.12.29-16.54.58:919][954]LogAIAtlas: Display: ATLAS_EDGE_OK well low_eave missed_jump dodge recovery
+[2026.12.29-16.55.01:656][939]LogAIAtlas: Display: ATLAS_SPARK_OK swap focus cooldown repeat drops=1
+[2026.12.29-16.55.46:576][579]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=10 frames=0
+[2026.12.29-16.56.04:911][ 85]LogAIAtlas: Display: M2_RESTORE_OK draft preset revision=1 count=4 backup=0
+[2026.12.29-16.56.01:001][346]LogAIAtlas: Display: M2_ECHO_OK pulses=4 mana=80 cooldown draft_safe
+[2026.12.29-16.56.01:708][433]LogAIAtlas: Display: M2_SPELL_OK
+SPELL_CHECKS_OK 20 practice pulses and 4 equipped pulses
+OFFLINE_AUDIO_OK 24 strikes, Echo intervals [0.245, 0.265, 0.255] seconds
+[2026.12.29-16.56.24:534][270]LogAIAtlas: Display: M3_STREET_OK mode=1 return=0 events=1 flags=3033 sequence=10
+[2026.12.29-16.56.34:516][468]LogAIAtlas: Display: M3_STREET_OK mode=1 return=1 events=0 flags=3033 sequence=10
+[2026.12.29-16.56.45:366][696]LogAIAtlas: Display: M3_STREET_OK mode=2 return=0 events=1 flags=2277 sequence=7
+[2026.12.29-16.56.54:585][472]LogAIAtlas: Display: M3_STREET_OK mode=2 return=1 events=0 flags=2277 sequence=7
+[2026.12.29-16.57.08:697][679]LogAIAtlas: Display: M3_STREET_OK mode=3 return=0 events=1 flags=2771 sequence=8
+[2026.12.29-16.57.18:733][458]LogAIAtlas: Display: M3_STREET_OK mode=3 return=1 events=0 flags=2771 sequence=8
+
+Isolated web export
+Verified 115 Python scrolls and 385 independent fixture expectations.
+146 replays, 68856 drawings, 0 problems.
+Patrol spacing checks passed.
+Expedition checks passed for 10808 generated rooms and 28 full routes.
+Both routes through the five-subject final expedition passed.
+Campaign catalogue verified for 14 regions and 115 full lessons (61 story, 54 optional).
+✓ built in 2.87s

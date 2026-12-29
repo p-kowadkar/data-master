@@ -3,8 +3,29 @@
 Use **UE 5.8.4** and Git LFS. The Mac owns development on `awakening-mac`. The browser game remains in web/. This project is a playable blockout.
 
 - [Windows Codex handoff for M0 and M1](WINDOWS_M0_M1_HANDOFF.md) pins both checkpoints, includes a safe pull workflow and separates testing from development.
-- [Build commands and results](DEVELOPMENT_LOG.md) cover Mac and Windows. Use L_Emberfall for M1 through M3. A pull supplies the project, game assets and evidence. Build binaries locally.
+- [Build commands and results](DEVELOPMENT_LOG.md) cover Mac and Windows. Use L_Emberfall for M1 through M4. A pull supplies the project, game assets and evidence. Build binaries locally.
 - [M1 route](Evidence/M1-Mac.mp4) is a silent, fixed-step traversal. [M2 workshop](Evidence/M2-loop.png) and the [offline game mix](Evidence/M2-bells.wav) show what the current loop does.
+
+## M4 | The Turning Archive
+
+[Landing](Evidence/M4-landing.png) · [Bells](Evidence/M4-loops.png) · [Prism](Evidence/M4-prism.png) · [Saved retry](Evidence/M4-retry.png) · [Ward](Evidence/M4-ward.png)
+
+Open the well seal with **X / West** after any of the three street routes below. Use **E / RB** to descend. In the Archive the same button recalls the lift to the landing. Press it there to return to the well, even in the middle of a retry. Focus on a route to see its destination.
+
+| From the lift | What to try |
+| --- | --- |
+| Straight ahead, amber star | Walk straight to the sentinel. Open the book with X / West. Preview stays here. **Submit trial** tests six rows. Print one move per step starting at zero. A wrong length turns the floor toward the bells. With the right length, a wrong decision sends you to the prism. |
+| Left, turquoise arrows | Aim Spark at the clappers. Make the spell ring once per bell as the count changes. Test the rows to open the short bridge. Equip Echo only if you want to replace the preset you carry. |
+| Right, violet fork | Walk across the first plate and jump over the next two. In the book, test the boundary at heat 5. Passing opens the second short bridge. A fall returns you to the nearest saved room. |
+| Beyond the sentinel, paired sockets | Train a ward with zero to four hidden units. Compare scores and actual plates, then choose safe or trap. Check the next pair. The ward is optional. |
+
+**Try again** by following a workshop bridge or the original path. Edit the ring draft using the previous miss and the new example together. Neither practice nor a demonstration awards a ring clear. The sentinel opens the aqueduct seal. The area beyond it is a later milestone.
+
+**Book controls** -- type directly, or use Range and Boundary to swap individual tokens in the starters. Ctrl+Enter submits. Watch replays a trace and Sage demonstrates an input. Switch motion settings to slow playback and replace turns with a fade. Escape closes the book and saves. Each room has its own draft.
+
+**Controller** -- D-pad left changes the range and right changes the comparison. Up toggles reduced motion and down cancels a run. South submits, West previews, North demonstrates, LB replays, RB changes the practice input and Menu equips a tested Echo. East closes the book. At the ward, left and right change width, South trains, West chooses safe and North chooses trap.
+
+The [Mac check](Tools/verify_m4_mac.sh) runs a packaged Development build in isolated, silent offscreen profiles. See the [log](DEVELOPMENT_LOG.md) for build steps and evidence.
 
 ## M3 | The living street
 
@@ -14,7 +35,7 @@ Use **UE 5.8.4** and Git LFS. The Mac owns development on `awakening-mac`. The b
 
 - **At the striped tea stall** press X / West to mend the awning or aim Spark at the rockets on the counter. The seller remembers the first choice. Check the [patch](Evidence/M3-patch.png) or [scorch mark](Evidence/M3-soot.png) on your return.
 - **At the well** use X / West to inspect. F / North opens the inscription. Type the exact words inside the quotes, or use tokens or the left and right D-pad. Enter / South speaks. Esc / East backs out. A miss changes the rune. The words are literal text and never run as code.
-- **On the roof** sound the tower bell with Spark to draw the imp away. The ladder stays down after a reload. **In the drain** open the brass sluice with X / West to uncover a second trail. Any approach clears the seal. Return to the well and press X. The Archive interior belongs to M4.
+- **On the roof** sound the tower bell with Spark to draw the imp away. The ladder stays down after a reload. **In the drain** open the brass sluice with X / West to uncover a second trail. Any approach clears the seal. Return to the well and press X. Press E or the right shoulder button to descend.
 
 <details>
 <summary>Optional secret at the blinking reflection</summary>
@@ -23,7 +44,7 @@ Speak `moonlight` at the well or select **moon** followed by **light**. Follow t
 
 </details>
 
-The existing M2 draft and Echo preset carry forward. The game starts back in the square, with the saved clues, wisp and market outcome restored. Saves stay on the current machine. Use a fresh test profile for the other choice. The [Mac script](Tools/verify_m3_mac.sh) does this automatically.
+The existing M2 draft and Echo preset carry forward. A town save starts back in the square. An Archive save returns to the last safe room. Both retain clues, the wisp and the market outcome. Saves stay on the current machine. Use a fresh test profile for the other choice. The [Mac script](Tools/verify_m3_mac.sh) does this automatically.
 
 ## Try the spell
 

@@ -331,3 +331,82 @@ For timings run route 1 on AC with `-AtlasProfile` in a fourth profile. Omit `-U
 - The M1 movement test passed all ten laps again. A copy of the M2 save completed a street route and a new process recovered the existing unfinished draft, equipped revision 1 and count 4. The final packaged M2 test passed the watchdog, cancellation, stale response and restore checks. Its non-realtime audio mix contained all 24 strikes with final gaps of 265, 255 and 255 ms.
 - An isolated export passed npm test, validation of all 115 lessons and the web production build, with Vite's existing chunk-size warning. The 25 legacy save checks passed using muted headless Chrome in place of Edge. The adjacent browser worktree, curriculum, planning documents and reference images stayed untouched.
 - Open checks include human play, physical keyboard and controller, audible playback and Windows. All automated gameplay ran silently offscreen. The M3 scene uses captioned dialogue and environmental bell effects. Full festival music and voice acting are absent. No M4 content was started.
+
+## 2026-12-29 | M4 -- The Turning Archive on Mac
+
+**Tested source** `59436dda2a620d12fb080a18982a6fa99f47f4d8` on `awakening-mac`. Parent milestone `68c3ece`. The M0 and M1 [Windows pins](WINDOWS_M0_M1_HANDOFF.md) stay in force. Do not switch an active verification checkout. M5 has not started.
+
+[Landing](Evidence/M4-landing.png) · [Loop workshop](Evidence/M4-loops.png) · [Split prism](Evidence/M4-prism.png) · [Changed retry](Evidence/M4-retry.png) · [Ward](Evidence/M4-ward.png) · [Selected logs](Evidence/M4-Mac.log.txt) · [Unfiltered frame times](Evidence/M4-Mac-frames.csv)
+
+### What changed
+
+- `7165785` extends the native bounded evaluator with `limit` at the ring and `heat` at the prism. ArchiveRules prioritises invalid code, then step count, then decisions across changed rows. A change of input that exposes a bad length takes priority over an earlier branch miss. The ward trains a tiny network locally with fixed initial values, zero to four hidden units and 500 updates. Its predicted score, actual plate and player choice remain separate.
+- `8d6a378` connects the M3 seal to a separate interior **inside the loaded Emberfall level**. The lift creates the whole room kit before moving the pawn. One pawn and one journal carry equipment, street choices, the wisp and room drafts across the lift. This blockout uses more resident memory after entry than a streamed interior. The stage hides on return. No replacement of the binary street map or new world streaming dependency.
+- `59436dd` adds individually targetable bells, movement feedback at the heat threshold, sentinel replay, a slower demonstration, the reduced-motion fade and packaged checks. Doors, floor signs, route sounds and the two working bridges use the project's primitives, ten new instanced palette materials and pitch variants of the existing festival bell. The kit reports 3,672 instances in 122 groups. Draw calls remain unmeasured. The aqueduct seal lowers on a clear. The area beyond the seal is future work.
+
+**How to play** -- [controls](README.md). Inspect the cleared well with X, then use E to descend. X opens a room book. Straight ahead is the formal trial. Practice, previews, edits, syntax errors, deadlines and falls never assign a workshop. Watch or Sage replays a trace in the room. Successful practice opens the bridge and leaves the ring draft for the player to repair. E from a room recalls the landing, then E returns to the well at any time outside the book. Esc closes the book.
+
+### Persistence and recovery
+
+`BellJournal` migrates schema 1 through 2 to 3, keeping both alternating slots. Archive content revision 1 uses stable room IDs 0 town, 1 landing, 2 loops, 3 prism, 4 ring, 5 ward. Independent clear bits are 1, 2, 4 and 8. The profile holds the last stable room, source, pending destination, practice reason, first mismatch, new probe, three drafts, ward settings and motion preference. A successful trial flips a bit once. Only an explicit equip can replace the carried preset. The existing M2 street draft remains separate.
+
+The formal test saves its input before evaluation. A failed runnable submission writes the diagnosis and pending destination together before rotation. The next launch finishes an interrupted move once. A walkable floor and capsule clearance are checked before placement, control restoration and retirement of the pending record. Failed compulsory writes keep the pawn at the ring. An unavailable workshop falls back to the landing with the missed example. Unknown save versions stay read-only. Use separate test profiles for old builds. There is no backward export from schema 3 or cross-device sync.
+
+### Mac reproduction
+
+Use the M0 editor build and M1 Mac packaging procedure with UE 5.8.4 and Xcode 27.3 on arm64. Keep all launches offscreen. From the repository root, with `E` set to the installed Engine directory and `P` set to the absolute project path, run
+
+```sh
+S=native/AIAtlas/Source/AIAtlas
+mkdir -p native/.local
+clang++ -std=c++20 -Wall -Wextra -Werror -O2 -I"$S" "$S/BellScript.cpp" "$S/ArchiveRules.cpp" native/Tools/check_archive.cpp -o native/.local/check-archive
+python3 -B native/Tools/check_archive.py native/.local/check-archive
+"$E/Build/BatchFiles/Mac/Build.sh" AIAtlasEditor Mac Development -Project="$P" -architecture=arm64 -WaitMutex -NoHotReloadFromIDE -MaxParallelActions=6
+"$E/Build/BatchFiles/RunUAT.sh" BuildCookRun -project="$P" -nop4 -unattended -utf8output -platform=Mac -architecture=arm64 -clientconfig=Development -map=/Game/Atlas/Maps/L_Emberfall -build -cook -stage -pak -iostore -package -archive -archivedirectory="$PWD/native/Packages" -AdditionalCookerOptions="-RenderOffscreen -nullrhi -nosound -nosplash"
+bash native/Tools/verify_m4_mac.sh
+```
+
+The verifier checks the signature, launches hidden Metal offscreen sessions with no audio, then checks logs, screenshots and timing continuity with Python and FFmpeg. The materials are already tracked in LFS. `Tools/prepare_archive.py` is a one-time offscreen Unreal Python authoring commandlet for missing surfaces. The game has no Python runtime dependency.
+
+| Mode | Profile and observation |
+| --- | --- |
+| 1 | Fresh. Opened the seal, walked straight to the sentinel, passed twice, left for town. Only ring bit 4 set. |
+| 2 | New journey. Syntax error, edit, cancellation, forced deadline and preview stayed local. Submitted a four-step trace for three steps. Exited the process while the dial was turning with destination 2 saved. |
+| 3 | Same journey. Completed that move once. Cleared the two-bell row and changed counts, crossed the west bridge and failed step 4 at limit 4 on a five-step trial. The fade reached the prism and retained bit 1. |
+| 4 | Same journey. Resumed at the prism, left for town and returned, cleared the threshold and crossed the other bridge. A fall retained both clears. Retried with count 2 and limit 3. Checked linear and two-hidden-unit wards, including a wrong player action, then returned to the ring. |
+| 5 | Same journey. Reloaded all four clears, both bridges, chosen width, next gem pair, motion preference and corrected draft. Left for town. |
+| 6 | Fresh. Injected a failed write at submission and again before mandatory travel. Blocked the workshop destination, verified landing fallback and took the exit. |
+| 7 | Fresh. Walked both optional paths in both directions, rang all three clappers via Spark, watched Sage and crossed the threshold. Wrong practice answers left every mastery bit unset. |
+| profile | Fresh mode 1 without screenshots, fixed time or cap. Three consecutive two-second samples at the landing. |
+
+### Windows reproduction after the pinned verification
+
+Use a separate worktree at this source or its evidence commit, run `git lfs pull` and `git lfs fsck`, then follow M1's Win64 Development build and cook for L_Emberfall. For the cook add `-AdditionalCookerOptions="-RenderOffscreen -nullrhi -nosound -nosplash"`. With the absolute packaged game executable in `$Game`, from the repository root in PowerShell run the following. An unsupported offscreen renderer is a reportable gap. Keep automated runs hidden.
+
+```powershell
+$Root = Join-Path $env:TEMP ("AIAtlas-M4-" + [guid]::NewGuid())
+$Report = Join-Path $Root "report"
+New-Item -ItemType Directory -Path $Report -Force | Out-Null
+foreach ($N in 1..7) {
+    $Id = if ($N -in 2..5) { "journey" } else { "test-$N" }
+    $U = Join-Path $Root $Id
+    $Clock = if ($N -in 3,4) { '"-ExecCmds=t.MaxFPS 60"' } else { '-UseFixedTimeStep -FPS=60' }
+    $Common = '-RenderOffscreen -nosound -NoSplash -NoAnalytics -unattended -windowed -ForceRes -ResX=1920 -ResY=1080 -d3d12 -seconds=100 -AtlasRoute'
+    $Options = "$Common -AtlasArchive=$N $Clock -UserDir=`"$U`""
+    $Process = Start-Process -FilePath $Game -ArgumentList $Options -WindowStyle Hidden -PassThru -Wait
+    if ($Process.ExitCode -ne 0) { throw "Mode $N failed" }
+    Copy-Item (Join-Path $U 'Saved\Logs\AIAtlas.log') (Join-Path $Report "$N.log")
+}
+python -B native/Tools/verify_archive.py $Report
+```
+
+For screenshots add `-AtlasScreens` for modes 1 through 4 and copy `Saved/M4-*.png` to the report before changing profiles. Install FFmpeg for the image checks. Profile on AC with a fresh directory, mode 1 and `-AtlasProfile`, omitting Clock and screenshots. Save the log as `profile.log` and the matching `Saved/Route/*/frames.csv` as `archive.csv` in the report. Run the same verifier. Keep Windows measurements separate from Mac results.
+
+### Mac results and remaining checks
+
+- UE 5.8.4 on macOS 27.3.1 compiled the editor and packaged the arm64 Development game. BuildCookRun took 54.05 s. Cook returned zero errors and warnings. UBT still reports the missing engine include directory `metal_irconverter_ext`. Strict signature verification passed for the local 818 MiB app at `native/Packages/Mac/AIAtlas.app`. The previous Mac bundle is under `native/.local/M3`. The repo carries the source, art and evidence. Build the executable locally on each machine.
+- The core checks matched 56 cases including 40 model scores from the trusted browser curriculum. All seven packaged modes and the profile passed. Local report `native/.local/M4Test-20261229-222317-13283`. The first cold editor capture had grey surfaces. The cooked palette rendered correctly. Initial fixed-step reload screenshots caught a HUD over an empty sky. Real-time 60 fps capped captures for modes 3 and 4 showed both rooms. A brightness-only test also rejected the dark bookshelves. The final image check requires lit detail and colour at deck height. It accepted the inspected frames and rejected both original empty captures. The five raw 1080p PNGs use 10,333,993 bytes of LFS.
+- A separate 720p packaged run copied a schema 2 **test** profile from M3 into a new save directory. Modes 2 through 5 kept flags 3033, Echo revision 1 and count 4. A fifth process using `-AtlasSpellTest -AtlasRestore` verified that the older unfinished draft was still distinct from the equipped spell. Local report `native/.local/M4Upgrade-20261229-222810-15699`. The automated quit was a requested process exit during rotation. Disk failure, a missing destination and a late response were injected. Physical power loss was not tested.
+- 1920 × 1080 Medium on **battery**, M5 Pro. The three warm views of the landing averaged 171.6 fps over 6.01 seconds. Game thread median 1.24 ms, GPU median 5.72 ms, frame p95 6.23 ms, maximum 12.16 ms. The full profile records a 559.05 ms hitch on frame 225 during initial settle before the lift. No other recorded interval crossed 100 ms. Swap was 3,088.69 MiB before packaged testing and 2,945.00 MiB after profiling. These short stationary windows do not establish sustained performance. Repeat on AC with the Windows comparison.
+- M1 passed all ten traversal laps. M2 passed its guardrails, save restoration and 24 offline bell strikes. M3 passed the three street approaches and their new-process returns. The standalone street model passed 240 orders. An isolated Git export passed npm test, all 115 lessons across 14 regions and the web production build. The first export lacked CAMPAIGN.md and Vite's test listener was sandboxed. Repeating with the complete plan input and a permitted local listener passed. Vite retained its large-chunk warning. No tracked file outside native changed.
+- Every automated game session ran offscreen. The tests use the pawn and key bindings, programmatic Slate edits and the station submission methods. A human keyboard, controller, audio playback, player comprehension and the five-person practice test remain open. This is a blockout with a prototype ward bench. Windows M4 verification is pending. No engine upgrade, paid asset or cloud resource was used.
