@@ -1,0 +1,235 @@
+M1 Mac Development | source c99a1e11ebbc7e02eac4de8f4b0e4bebdb9e24d1
+Selected Unreal log lines. Local absolute paths shortened.
+
+UE 5.8.4 arm64 | editor
+Using Clang compiler 21.1.6 (/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++)
+Result: Succeeded
+Total execution time: 7.19 seconds
+
+Editor regression | null RHI | 60 Hz fixed
+[2026.12.29-14.47.35:059][954]LogAIAtlas: Display: ATLAS_EDGE_OK well low_eave missed_jump dodge recovery
+[2026.12.29-14.47.35:151][849]LogAIAtlas: Display: ATLAS_LADDER_DROP parts=15
+[2026.12.29-14.47.35:158][939]LogAIAtlas: Display: ATLAS_SPARK_OK swap focus cooldown repeat drops=1
+[2026.12.29-14.47.35:254][854]LogAIAtlas: Display: ATLAS_LAP_OK 1
+[2026.12.29-14.47.35:297][278]LogAIAtlas: Display: ATLAS_SHORTCUT_OK lap=2
+[2026.12.29-14.47.35:428][441]LogAIAtlas: Display: ATLAS_LAP_OK 2
+[2026.12.29-14.47.35:580][935]LogAIAtlas: Display: ATLAS_LAP_OK 3
+[2026.12.29-14.47.35:744][429]LogAIAtlas: Display: ATLAS_LAP_OK 4
+[2026.12.29-14.47.35:787][853]LogAIAtlas: Display: ATLAS_SHORTCUT_OK lap=5
+[2026.12.29-14.47.35:905][ 16]LogAIAtlas: Display: ATLAS_LAP_OK 5
+[2026.12.29-14.47.36:057][510]LogAIAtlas: Display: ATLAS_LAP_OK 6
+[2026.12.29-14.47.36:221][  4]LogAIAtlas: Display: ATLAS_LAP_OK 7
+[2026.12.29-14.47.36:264][428]LogAIAtlas: Display: ATLAS_SHORTCUT_OK lap=8
+[2026.12.29-14.47.36:381][591]LogAIAtlas: Display: ATLAS_LAP_OK 8
+[2026.12.29-14.47.36:543][ 85]LogAIAtlas: Display: ATLAS_LAP_OK 9
+[2026.12.29-14.47.36:696][579]LogAIAtlas: Display: ATLAS_LAP_OK 10
+[2026.12.29-14.47.36:696][580]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=10 frames=0
+
+BuildCookRun | final package
+Engine/Source/ThirdParty/Apple/MetalShaderConverter/MetalShaderConverter.build.cs: warning: Referenced directory 'Engine/Source/ThirdParty/Apple/MetalShaderConverter/include/metal_irconverter_ext' does not exist.
+Compiling with Mac SDK 27.3, minimum Target OS version 14.00
+[12/15] Link [Apple] AIAtlas
+Result: Succeeded
+Total execution time: 20.58 seconds
+Build command time: 20.78 s
+LogInit: Display: Success - 0 error(s), 0 warning(s)
+Cook command time: 16.22 s
+Stage command time: 8.25 s
+Package command time: 2.72 s
+Archive command time: 0.29 s
+BuildCookRun time: 48.76 s
+BUILD SUCCESSFUL
+AutomationTool exiting with ExitCode=0 (Success)
+
+Earlier foreground build | startup and rejected run
+[2026.12.29-14.41.42:253][  0]LogAudioMixerAudioUnit: Warning: Error querying Sample Rate: 2003332927
+[2026.12.29-14.41.42:362][  0]LogLoad: Took 0.024146 seconds to LoadMap(/Game/Atlas/Maps/L_Emberfall)
+[2026.12.29-14.41.42:371][  0]LogLoad: (Engine Initialization) Total time: 0.90 seconds
+[2026.12.29-14.42.55:654][720]LogAIAtlas: Error: ATLAS_FAIL shift mapping lap=3 step=walk -1050,-950 position=X=-1028.458 Y=-950.000 Z=92.150
+
+Rejected early capture
+[2026.12.29-14.46.18:513][107]LogAIAtlas: Error: ATLAS_FAIL shift mapping lap=4 step=walk -1050,-950 position=X=-1028.230 Y=-949.997 Z=92.111
+
+Final packaged replay | offscreen 30 Hz fixed
+[2026.12.29-14.48.43:863][  0]LogLoad: LoadMap: /Game/Atlas/Maps/L_Emberfall?Name=Player
+[2026.12.29-14.48.43:883][  0]LogLoad: Game class is 'BP_ThirdPersonGameMode_C'
+[2026.12.29-14.48.43:888][  0]LogLoad: Took 0.024764 seconds to LoadMap(/Game/Atlas/Maps/L_Emberfall)
+[2026.12.29-14.48.43:895][  0]LogLoad: (Engine Initialization) Total time: 0.92 seconds
+[2026.12.29-14.48.44:261][ 62]LogAIAtlas: Display: ATLAS_CAPTURE 1 1920x1080
+[2026.12.29-14.48.48:729][302]LogAIAtlas: Display: ATLAS_CAPTURE 240 1920x1080
+[2026.12.29-14.48.49:625][351]LogAIAtlas: Display: ATLAS_LADDER_DROP parts=15
+[2026.12.29-14.48.50:453][396]LogAIAtlas: Display: ATLAS_SPARK_OK swap focus cooldown repeat drops=1
+[2026.12.29-14.48.53:211][542]LogAIAtlas: Display: ATLAS_CAPTURE 480 1920x1080
+[2026.12.29-14.48.57:810][782]LogAIAtlas: Display: ATLAS_CAPTURE 720 1920x1080
+[2026.12.29-14.48.59:154][854]LogAIAtlas: Display: ATLAS_LAP_OK 1
+[2026.12.29-14.49.02:369][ 22]LogAIAtlas: Display: ATLAS_CAPTURE 960 1920x1080
+[2026.12.29-14.49.03:188][ 67]LogAIAtlas: Display: ATLAS_SHORTCUT_OK lap=2
+[2026.12.29-14.49.06:838][262]LogAIAtlas: Display: ATLAS_CAPTURE 1200 1920x1080
+[2026.12.29-14.49.11:397][502]LogAIAtlas: Display: ATLAS_CAPTURE 1440 1920x1080
+[2026.12.29-14.49.14:189][651]LogAIAtlas: Display: ATLAS_LAP_OK 2
+[2026.12.29-14.49.15:921][742]LogAIAtlas: Display: ATLAS_CAPTURE 1680 1920x1080
+[2026.12.29-14.49.20:396][982]LogAIAtlas: Display: ATLAS_CAPTURE 1920 1920x1080
+[2026.12.29-14.49.24:873][222]LogAIAtlas: Display: ATLAS_CAPTURE 2160 1920x1080
+[2026.12.29-14.49.28:199][402]LogAIAtlas: Display: ATLAS_LAP_OK 3
+[2026.12.29-14.49.29:339][462]LogAIAtlas: Display: ATLAS_CAPTURE 2400 1920x1080
+[2026.12.29-14.49.33:774][702]LogAIAtlas: Display: ATLAS_CAPTURE 2640 1920x1080
+[2026.12.29-14.49.38:245][942]LogAIAtlas: Display: ATLAS_CAPTURE 2880 1920x1080
+[2026.12.29-14.49.42:187][153]LogAIAtlas: Display: ATLAS_LAP_OK 4
+[2026.12.29-14.49.42:752][182]LogAIAtlas: Display: ATLAS_CAPTURE 3120 1920x1080
+[2026.12.29-14.49.46:129][366]LogAIAtlas: Display: ATLAS_SHORTCUT_OK lap=5
+[2026.12.29-14.49.47:186][422]LogAIAtlas: Display: ATLAS_CAPTURE 3360 1920x1080
+[2026.12.29-14.49.51:712][662]LogAIAtlas: Display: ATLAS_CAPTURE 3600 1920x1080
+[2026.12.29-14.49.53:286][950]LogAIAtlas: Display: ATLAS_LAP_OK 5
+[2026.12.29-14.49.57:440][701]LogAIAtlas: Display: ATLAS_LAP_OK 6
+[2026.12.29-14.49.57:440][701]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=6 frames=3600
+[2026.12.29-14.49.57:527][702]LogExit: Exiting.
+
+Final package | Metal offscreen | no sound | variable time | 1080p Medium
+[2026.12.29-14.50.53:951][  0]LogCsvProfiler: Display: Metadata set : systemresolution.resx="1920"
+[2026.12.29-14.50.53:951][  0]LogCsvProfiler: Display: Metadata set : systemresolution.resy="1080"
+[2026.12.29-14.50.53:952][  0]LogConfig: Applying CVar settings from Section [ViewDistanceQuality@1] File [Scalability]
+[2026.12.29-14.50.53:952][  0]LogConfig: Applying CVar settings from Section [AntiAliasingQuality@1] File [Scalability]
+[2026.12.29-14.50.53:952][  0]LogConfig: Applying CVar settings from Section [ShadowQuality@1] File [Scalability]
+[2026.12.29-14.50.53:952][  0]LogConfig: Applying CVar settings from Section [GlobalIlluminationQuality@1] File [Scalability]
+[2026.12.29-14.50.53:952][  0]LogConfig: Applying CVar settings from Section [ReflectionQuality@1] File [Scalability]
+[2026.12.29-14.50.53:952][  0]LogConfig: Applying CVar settings from Section [PostProcessQuality@1] File [Scalability]
+[2026.12.29-14.50.53:952][  0]LogConfig: Applying CVar settings from Section [TextureQuality@1] File [Scalability]
+[2026.12.29-14.50.53:952][  0]LogConfig: Applying CVar settings from Section [EffectsQuality@1] File [Scalability]
+[2026.12.29-14.50.53:952][  0]LogConfig: Applying CVar settings from Section [FoliageQuality@1] File [Scalability]
+[2026.12.29-14.50.53:952][  0]LogConfig: Applying CVar settings from Section [ShadingQuality@1] File [Scalability]
+[2026.12.29-14.50.53:952][  0]LogConfig: Applying CVar settings from Section [LandscapeQuality@1] File [Scalability]
+[2026.12.29-14.50.54:001][  0]LogCsvProfiler: Display: Metadata set : gpu="Apple M5 Pro"
+[2026.12.29-14.50.54:350][  0]LogLoad: LoadMap: /Game/Atlas/Maps/L_Emberfall?Name=Player
+[2026.12.29-14.50.54:366][  0]LogLoad: Game class is 'BP_ThirdPersonGameMode_C'
+[2026.12.29-14.50.54:370][  0]LogLoad: Took 0.019966 seconds to LoadMap(/Game/Atlas/Maps/L_Emberfall)
+[2026.12.29-14.50.54:378][  0]LogLoad: (Engine Initialization) Total time: 0.61 seconds
+[2026.12.29-14.51.03:660][687]LogAIAtlas: Display: ATLAS_LADDER_DROP parts=15
+[2026.12.29-14.51.05:119][956]LogAIAtlas: Display: ATLAS_SPARK_OK swap focus cooldown repeat drops=1
+[2026.12.29-14.51.20:316][687]LogAIAtlas: Display: ATLAS_LAP_OK 1
+[2026.12.29-14.51.45:067][144]LogAIAtlas: Display: ATLAS_LAP_OK 2
+[2026.12.29-14.52.09:813][624]LogAIAtlas: Display: ATLAS_LAP_OK 3
+[2026.12.29-14.52.34:561][106]LogAIAtlas: Display: ATLAS_LAP_OK 4
+[2026.12.29-14.52.34:563][106]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=4 frames=0
+[2026.12.29-14.52.34:737][107]LogExit: Exiting.
+
+Host pressure samples | RSS in KiB
+Tue Dec 29 20:20:53 IST 2026
+Now drawing from 'AC Power'
+vm.swapusage: total = 5120.00M  used = 3565.25M  free = 1554.75M  (encrypted)
+kern.memorystatus_vm_pressure_level: 1
+The system has 25769803776 (1572864 pages with a page size of 16384).
+System-wide memory free percentage: 72%
+20:20:53
+vm.swapusage: total = 5120.00M  used = 3565.25M  free = 1554.75M  (encrypted)
+kern.memorystatus_vm_pressure_level: 1
+20:20:58
+vm.swapusage: total = 5120.00M  used = 3565.25M  free = 1554.75M  (encrypted)
+kern.memorystatus_vm_pressure_level: 1
+   RSS COMM
+1675888 AIAtlas
+20:21:03
+vm.swapusage: total = 5120.00M  used = 3565.25M  free = 1554.75M  (encrypted)
+kern.memorystatus_vm_pressure_level: 1
+   RSS COMM
+1683136 AIAtlas
+20:21:08
+vm.swapusage: total = 5120.00M  used = 3565.25M  free = 1554.75M  (encrypted)
+kern.memorystatus_vm_pressure_level: 1
+   RSS COMM
+1688592 AIAtlas
+20:21:13
+vm.swapusage: total = 5120.00M  used = 3565.25M  free = 1554.75M  (encrypted)
+kern.memorystatus_vm_pressure_level: 1
+   RSS COMM
+1693920 AIAtlas
+20:21:18
+vm.swapusage: total = 5120.00M  used = 3565.25M  free = 1554.75M  (encrypted)
+kern.memorystatus_vm_pressure_level: 1
+   RSS COMM
+1699488 AIAtlas
+20:21:23
+vm.swapusage: total = 5120.00M  used = 3565.25M  free = 1554.75M  (encrypted)
+kern.memorystatus_vm_pressure_level: 1
+   RSS COMM
+1703856 AIAtlas
+20:21:28
+vm.swapusage: total = 5120.00M  used = 3565.25M  free = 1554.75M  (encrypted)
+kern.memorystatus_vm_pressure_level: 1
+   RSS COMM
+1710048 AIAtlas
+20:21:34
+vm.swapusage: total = 5120.00M  used = 3565.25M  free = 1554.75M  (encrypted)
+kern.memorystatus_vm_pressure_level: 1
+   RSS COMM
+1714736 AIAtlas
+20:21:39
+vm.swapusage: total = 5120.00M  used = 3565.25M  free = 1554.75M  (encrypted)
+kern.memorystatus_vm_pressure_level: 1
+   RSS COMM
+1721232 AIAtlas
+20:21:44
+vm.swapusage: total = 5120.00M  used = 3565.25M  free = 1554.75M  (encrypted)
+kern.memorystatus_vm_pressure_level: 1
+   RSS COMM
+1725632 AIAtlas
+20:21:49
+vm.swapusage: total = 5120.00M  used = 3565.25M  free = 1554.75M  (encrypted)
+kern.memorystatus_vm_pressure_level: 1
+   RSS COMM
+1730208 AIAtlas
+20:21:54
+vm.swapusage: total = 5120.00M  used = 3565.25M  free = 1554.75M  (encrypted)
+kern.memorystatus_vm_pressure_level: 1
+   RSS COMM
+1737840 AIAtlas
+20:21:59
+vm.swapusage: total = 5120.00M  used = 3565.25M  free = 1554.75M  (encrypted)
+kern.memorystatus_vm_pressure_level: 1
+   RSS COMM
+1742944 AIAtlas
+20:22:04
+vm.swapusage: total = 5120.00M  used = 3565.25M  free = 1554.75M  (encrypted)
+kern.memorystatus_vm_pressure_level: 1
+   RSS COMM
+1747920 AIAtlas
+20:22:09
+vm.swapusage: total = 5120.00M  used = 3565.25M  free = 1554.75M  (encrypted)
+kern.memorystatus_vm_pressure_level: 1
+   RSS COMM
+1752784 AIAtlas
+20:22:14
+vm.swapusage: total = 5120.00M  used = 3565.25M  free = 1554.75M  (encrypted)
+kern.memorystatus_vm_pressure_level: 1
+   RSS COMM
+1758336 AIAtlas
+20:22:19
+vm.swapusage: total = 5120.00M  used = 3565.25M  free = 1554.75M  (encrypted)
+kern.memorystatus_vm_pressure_level: 1
+   RSS COMM
+1764256 AIAtlas
+20:22:24
+vm.swapusage: total = 5120.00M  used = 3565.25M  free = 1554.75M  (encrypted)
+kern.memorystatus_vm_pressure_level: 1
+   RSS COMM
+1768992 AIAtlas
+20:22:29
+vm.swapusage: total = 5120.00M  used = 3565.25M  free = 1554.75M  (encrypted)
+kern.memorystatus_vm_pressure_level: 1
+   RSS COMM
+1774688 AIAtlas
+20:22:34
+vm.swapusage: total = 5120.00M  used = 3565.25M  free = 1554.75M  (encrypted)
+kern.memorystatus_vm_pressure_level: 1
+   RSS COMM
+1779184 AIAtlas
+Tue Dec 29 20:22:39 IST 2026
+The system has 25769803776 (1572864 pages with a page size of 16384).
+System-wide memory free percentage: 73%
+
+Replay file
+codec_name=h264
+width=1920
+height=1080
+r_frame_rate=30/1
+duration=120.000000
+nb_frames=3600

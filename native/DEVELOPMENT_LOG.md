@@ -206,7 +206,31 @@ U="$D/M1Capture-$(date +%s)"
 open -g -j -n -W "$APP" --args -windowed -ForceRes -ResX=1920 -ResY=1080 -RenderOffscreen -MetalOffscreenOnly -nosound -NoSplash -NoAnalytics -unattended -UserDir="$U" -AtlasRoute -AtlasCleanRoute -AtlasCapture=3600 -AtlasLaps=6 -benchmark -fps=30
 python3 native/Tools/verify_route.py "$U/Saved/Logs/AIAtlas.log" --laps 6 --clean --frames 3600
 F=$(find "$U/Saved/Route" -name '00000.jpg' -print -quit)
-ffmpeg -framerate 30 -i "$(dirname "$F")/%05d.jpg" -frames:v 3600 -c:v libx264 -preset fast -crf 21 -pix_fmt yuv420p -movflags +faststart native/.local/M1-route.mp4
+ffmpeg -framerate 30 -i "$(dirname "$F")/%05d.jpg" -frames:v 3600 -c:v libx264 -preset medium -crf 24 -maxrate 2800k -bufsize 5600k -pix_fmt yuv420p -movflags +faststart native/.local/M1-route.mp4
 ```
 
 On Windows omit Mac-specific launcher and Metal flags. For an interactive test launch the app directly without any replay flags. The recording is a continuous fixed-step demonstration driven by the test component. It cannot supply a first-time player's observation.
+
+### A06 | Mac results
+
+**Tested M1 source** `c99a1e11ebbc7e02eac4de8f4b0e4bebdb9e24d1` on awakening-mac. This is the M1 revision for Windows verification after M0. [Build and test log excerpts](Evidence/M1-Mac.log.txt) and [uncut Mac route](Evidence/M1-Mac.mp4).
+
+- Xcode 27.3, UE 5.8.4. AIAtlasEditor and AIAtlas arm64 compiled. Final incremental BuildCookRun 48.76 s, cook zero errors and warnings, exit 0. The locally signed 816 MiB package passed strict signature verification. The missing Metal converter include-directory warning from M0 remains. No engine modifications.
+- Final headless regression checked ten laps and all edge cases. The replay process ran six laps and the recorder saved 3,600 consecutive viewport frames after preroll. The silent H.264 recording is 1920 × 1080 at 30 fps, 120.000 seconds, verified by ffprobe and a full decode. It includes the kitchen stair, mantle, shot, street drop, drain return and deployed shortcut. The MP4 uses 40,994,311 bytes of scoped LFS storage. Raw captures, local logs and the app stay out of Git.
+- MacBook Pro M5 Pro, 24 GB unified memory, AC power. First foreground package before camera refinements took 0.90 s for engine initialization and 0.024 s for Emberfall. Final build with a fresh offscreen profile took 0.61 s and 0.020 s respectively. Existing system and engine caches were available.
+- Profile conditions were **offscreen Metal, 1920 × 1080, Medium, no audio or display presentation**. This measures the rendered blockout only. A normal window with audio, input latency, the future chamber transition and worst swarm have no comparable result yet.
+
+| Lap | Frames | Seconds | FPS | Game p50 ms | GPU p50 ms | Frame p95 ms | Max ms | >100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Start | 251 | 1.17 | 214.5 | 0.41 | 4.51 (247/251) | 2.54 | 669.08 | 1 |
+| Warm-up | 4435 | 24.70 | 179.5 | 1.05 | 5.41 | 6.11 | 40.96 | 0 |
+| Roof 1 | 4457 | 24.75 | 180.1 | 1.17 | 5.40 | 6.30 | 8.66 | 0 |
+| Roof 2 | 4480 | 24.75 | 181.0 | 1.20 | 5.39 | 6.27 | 20.27 | 0 |
+| Roof 3 | 4482 | 24.75 | 181.1 | 1.18 | 5.40 | 6.26 | 7.41 | 0 |
+| Three warm laps | 13419 | 74.24 | 180.7 | 1.19 | 5.40 | 6.27 | 20.27 | 0 |
+
+Hitch on lap 0, frame 251 at settle took 669.0756 ms (game 0.5298 ms, GPU 4.7934 ms).
+
+[Raw per-frame data](Evidence/M1-Mac-frames.csv). The startup gap fell before movement. The log does not identify its cause. System swap stayed at 3,565.25 MiB and memory pressure stayed at level 1 throughout the five-second samples. Peak sampled app RSS was 1,737.5 MiB. These are host and process readings, not a GPU memory budget. No warm interval exceeded 100 ms.
+
+**Review gate.** The Mac implementation and automated route checks are ready for review. Mantling and ladder use still move a placeholder mannequin without dedicated climbing animation. Verify feel, obstruction, focus and audio in a manual session. Observe a new player before describing the route, then record one spontaneous action verbatim and any help given. No unprompted observation was available in this session. Windows M0 verification and the separate M1 package, timing and recording are pending. Stay at M1 until review.
