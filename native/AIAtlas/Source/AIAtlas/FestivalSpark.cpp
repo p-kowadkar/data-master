@@ -1,0 +1,149 @@
+#include "AIAtlasCharacter.h"
+#include "AIAtlas.h"
+#include "Camera/CameraComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "GameFramework/SpringArmComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "Materials/MaterialInterface.h"
+#include "Sound/SoundWave.h"
+#include "UObject/ConstructorHelpers.h"
+
+void AAIAtlasCharacter::BuildArms()
+{
+	static ConstructorHelpers::FObjectFinder<USoundWave> Sound(TEXT("/Game/Atlas/Audio/S_FestivalBell"));
+	Chime = Sound.Object;
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Tube(TEXT("/Engine/BasicShapes/Cylinder"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Ball(TEXT("/Engine/BasicShapes/Sphere"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Bronze(TEXT("/Game/Atlas/Blockout/M_brass"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Leather(TEXT("/Game/Atlas/Blockout/M_umber"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Cyan(TEXT("/Game/Atlas/Blockout/M_foam"));
+	auto Add = [&](FName Label, UStaticMesh* Shape, UMaterialInterface* Surface,
+		FVector Offset, FVector Size, FRotator Angle)
+	{
+		auto* Piece = CreateDefaultSubobject<UStaticMeshComponent>(Label);
+		Piece->SetupAttachment(FollowCamera);
+		Piece->SetStaticMesh(Shape);
+		Piece->SetMaterial(0, Surface);
+		Piece->SetRelativeLocationAndRotation(Offset, Angle);
+		Piece->SetRelativeScale3D(Size / 100);
+		Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Piece->SetCastShadow(false);
+		Piece->SetOnlyOwnerSee(true);
+		Piece->SetVisibility(false);
+		Arms.Add(Piece);
+	};
+	for (int32 Side : {-1, 1})
+	{
+		const FRotator Angle(-67, -Side * 18, 0);
+		Add(Side > 0 ? TEXT("RightBracer") : TEXT("LeftBracer"), Tube.Object, Bronze.Object,
+			FVector(31, Side*21, -18), FVector(10, 10, 24), Angle);
+		Add(Side > 0 ? TEXT("RightGlove") : TEXT("LeftGlove"), Ball.Object, Leather.Object,
+			FVector(42, Side*17, -13), FVector(12, 9, 10), Angle);
+	}
+	Add(TEXT("Rod"), Tube.Object, Bronze.Object, FVector(48, 15, -10), FVector(3, 3, 31), FRotator(-61, -17, 0));
+	Add(TEXT("SparkTip"), Ball.Object, Cyan.Object, FVector(61, 11, -3), FVector(5), FRotator::ZeroRotator);
+}
+
+void AAIAtlasCharacter::BeginFestival()
+{
+	CameraBoom->TargetOffset = FVector(0, 0, 80);
+	CameraBoom->SocketOffset = FVector::ZeroVector;
+	CameraBoom->TargetArmLength = 350;
+	CameraBoom->bEnableCameraLag = false;
+	CameraBoom->bEnableCameraRotationLag = false;
+	TArray<AActor*> Pieces;
+	UGameplayStatics::GetAllActorsWithTag(this, TEXT("Ladder"), Pieces);
+	for (AActor* Piece : Pieces)
+	{
+		Ladder.Add(Piece);
+		LadderBase += Piece->GetActorLocation();
+	}
+	if (!Pieces.IsEmpty()) LadderBase /= Pieces.Num();
+	LadderBase.Z = 0;
+}
+
+void AAIAtlasCharacter::ToggleView()
+{
+	bFirstPerson = !bFirstPerson;
+	CameraBoom->TargetArmLength = bFirstPerson ? 0 : 350;
+	GetMesh()->SetOwnerNoSee(bFirstPerson);
+	for (UStaticMeshComponent* Piece : Arms) Piece->SetVisibility(bFirstPerson);
+}
+
+void AAIAtlasCharacter::FocusOn() { bFocus = true; }
+void AAIAtlasCharacter::FocusOff() { bFocus = false; }
+
+FVector AAIAtlasCharacter::AimOrigin() const
+{
+	return GetActorLocation() + CameraBoom->TargetOffset;
+}
+
+FHitResult AAIAtlasCharacter::Target() const
+{
+	// Both cameras sit on the same line through the eye, even when the arm retracts.
+	FHitResult Hit;
+	const FVector Origin = AimOrigin();
+	GetWorld()->LineTraceSingleByChannel(Hit, Origin, Origin + GetControlRotation().Vector()*6500,
+		ECC_Visibility, FCollisionQueryParams(SCENE_QUERY_STAT(Focus), false, this));
+	return Hit;
+}
+
+FHitResult AAIAtlasCharacter::RodTrace(const FHitResult& Aim) const
+{
+	const FVector Eye = AimOrigin();
+	const FVector Tip = Eye + GetControlRotation().RotateVector(FVector(61, 11, -3));
+	const FVector Goal = Aim.bBlockingHit ? Aim.ImpactPoint : Aim.TraceEnd;
+	const FCollisionQueryParams Params(SCENE_QUERY_STAT(Rod), false, this);
+	FHitResult Hit;
+	// The tip can already extend beyond thin cover. Sweep from the hand before firing.
+	if (GetWorld()->SweepSingleByChannel(Hit, Eye, Tip, FQuat::Identity, ECC_Visibility,
+		FCollisionShape::MakeSphere(2), Params)) return Hit;
+	if (Aim.bBlockingHit && FVector::DotProduct(Goal-Tip, Tip-Eye) <= 0) return Aim;
+	GetWorld()->LineTraceSingleByChannel(Hit, Tip, Goal + (Goal-Tip).GetSafeNormal() * 2, ECC_Visibility, Params);
+	return Hit.bBlockingHit ? Hit : Aim;
+}
+
+bool AAIAtlasCharacter::BellHit(const FHitResult& Hit) const
+{
+	return Hit.GetActor() && Hit.GetActor()->ActorHasTag(TEXT("Bell"));
+}
+
+void AAIAtlasCharacter::CastSpark()
+{
+	if (Busy() || SparkDelay > 0) return;
+	++Casts;
+	SparkDelay = .42f;
+	const FHitResult Hit = RodTrace(Target());
+	Impact = Hit.bBlockingHit ? Hit.ImpactPoint : Hit.TraceEnd;
+	if (!BellHit(Hit)) return;
+	if (Chime) UGameplayStatics::PlaySoundAtLocation(this, Chime, Impact, 0.8f, 1.f);
+	if (!Drops && !Ladder.IsEmpty())
+	{
+		++Drops;
+		Notify(TEXT("The bell rings. The market ladder drops."));
+		UE_LOG(LogAIAtlas, Display, TEXT("ATLAS_LADDER_DROP parts=%d"), Ladder.Num());
+	}
+	else Notify(TEXT("The bell rings across the square."));
+}
+
+bool AAIAtlasCharacter::NearLadder() const
+{
+	const FVector Pos = GetActorLocation();
+	return !Ladder.IsEmpty() && Pos.Z < 170 && Pos.Y < LadderBase.Y && FVector::Dist2D(Pos, LadderBase) < 200;
+}
+
+void AAIAtlasCharacter::UpdateFestival(float Dt)
+{
+	SparkDelay = FMath::Max(0.f, SparkDelay - Dt);
+	FollowCamera->SetFieldOfView(FMath::FInterpTo(FollowCamera->FieldOfView, bFocus ? 70.f : 90.f, Dt, 14.f));
+	if (!Drops || LadderReady()) return;
+	const float Next = FMath::Min(1.f, DropProgress + Dt / 0.65f);
+	const float Fall = (Next*Next - DropProgress*DropProgress) * 450.f;
+	for (auto& Piece : Ladder)
+	{
+		if (Piece.IsValid()) Piece->AddActorWorldOffset(FVector(0, 0, -Fall));
+	}
+	DropProgress = Next;
+}

@@ -13,7 +13,48 @@ void AFestivalHUD::DrawHUD()
 	const float CX = Canvas->SizeX * 0.5f;
 	const FLinearColor Gold(1, 0.64f, 0.19f);
 	const FLinearColor Dark(0.009f, 0.022f, 0.038f, 0.88f);
+	const float CY = Canvas->SizeY * .5f;
+	const auto Aim = Hero->Target();
+	const bool bReady = Hero->BellHit(Aim) && Hero->BellHit(Hero->RodTrace(Aim));
+	const FLinearColor Spark(.16f, 1, .91f);
+	const float Radius = (Hero->Focusing() ? 7 : 10) * Scale;
+	for (int I = 0; I < 4; ++I)
+	{
+		const float T = (I + .5f) * HALF_PI;
+		const float X = FMath::Cos(T), Y = FMath::Sin(T);
+		const float Reach = Radius + (bReady ? 11 : 5) * Scale;
+		for (int Pass = 0; Pass < 2; ++Pass)
+		{
+			DrawLine(CX+X*Radius, CY+Y*Radius, CX+X*Reach, CY+Y*Reach,
+				Pass ? (bReady ? Gold : FLinearColor::White) : Dark, (Pass ? 2 : 4)*Scale);
+		}
+	}
+	DrawRect(Dark, CX-3*Scale, CY-3*Scale, 6*Scale, 6*Scale);
+	DrawRect(bReady ? Gold : Spark, CX-1.5f*Scale, CY-1.5f*Scale, 3*Scale, 3*Scale);
+	if (Hero->Flash() > 0)
+	{
+		FVector2D Tip;
+		if (GetOwningPlayerController()->ProjectWorldLocationToScreen(Hero->LastImpact(), Tip, true))
+		{
+			FLinearColor Glow = Spark;
+			Glow.A = Hero->Flash();
+			DrawLine(CX+92*Scale, CY+88*Scale, Tip.X, Tip.Y, Glow, 4*Scale);
+			for (int I = 0; I < 8; ++I)
+			{
+				const float D = (1-Glow.A)*65*Scale, T = I*PI/4;
+				const FVector2D Dir(FMath::Cos(T), FMath::Sin(T));
+				const FVector2D A = Tip+Dir*D, B = A+Dir*14*Scale;
+				DrawLine(A.X, A.Y, B.X, B.Y, Glow, 3*Scale);
+			}
+		}
+	}
 	FString Hint = Hero->Notice();
+	if (Hint.IsEmpty() && Hero->NearLadder())
+		Hint = Hero->LadderReady() ? TEXT("X  /  West     Climb") : TEXT("X  /  West     Inspect the ladder");
+	if (Hint.IsEmpty() && bReady) Hint = TEXT("Spark     LMB  /  RT");
+	if (Hint.IsEmpty() && Aim.GetActor() && Aim.GetActor()->ActorHasTag(TEXT("Roof"))
+		&& Aim.Distance < 160 && Hero->GetActorLocation().Z > 415 && !Hero->Busy())
+		Hint = TEXT("Space  /  South     Mantle");
 	if (Hint.IsEmpty() && Hero->AtWell()) Hint = TEXT("X  /  West     Inspect the well");
 	if (!Hint.IsEmpty())
 	{

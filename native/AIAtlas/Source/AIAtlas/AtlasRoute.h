@@ -35,7 +35,10 @@ private:
 	void Tap(FKey K);
 	void Walk(double X, double Y, double Floor, bool Sprint = false);
 	void Face(double Yaw, double Pitch = -10);
+	FVector SavedTarget;
+	int32 BeforeCast = 0;
 	void Challenges();
+	void Shooting();
 	void Circuit();
 #endif
 };

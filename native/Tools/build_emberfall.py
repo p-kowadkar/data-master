@@ -62,7 +62,8 @@ def part(label, xyz, dims, col, kind="Cube", *, solid=True, rot=(0, 0, 0), tag=N
     c.set_material(0, mats[col])
     a.set_actor_scale3d(ue.Vector(*(d / 100 for d in dims)))
     if not solid:
-        c.set_collision_enabled(ue.CollisionEnabled.NO_COLLISION)
+        c.set_collision_profile_name("NoCollision")
+        a.set_actor_enable_collision(False)
     return a
 
 
@@ -157,11 +158,11 @@ trim("Pinnacle", (2920, 950, 1515), (65, 65, 200), "gold", "Cylinder")
 trim("Axle", (2920, 950, 845), (65, 380, 55), "umber")
 trim("Hanger", (2920, 950, 759), (38, 38, 146), "brass")
 part("Festival bell", (2920, 950, 656), (200, 200, 182), "gold", "Cylinder", tag="Bell")
-trim("Bell crown", (2920, 950, 739), (199, 199, 116), "gold", "Sphere")
-trim("Skirt", (2920, 950, 580), (239, 239, 39), "light", "Cylinder")
-trim("Clapper", (2920, 950, 534), (70, 70, 87), "brass", "Sphere")
+part("Bell crown", (2920, 950, 739), (199, 199, 116), "gold", "Sphere", tag="Bell")
+part("Skirt", (2920, 950, 580), (239, 239, 39), "light", "Cylinder", tag="Bell")
+part("Clapper", (2920, 950, 534), (70, 70, 87), "brass", "Sphere", tag="Bell")
 for a in (0, 45):
-    trim("Seal", (2818, 950, 667), (8, 61, 61), "light", rot=(a, 0, 0))
+    part("Seal", (2818, 950, 667), (8, 61, 61), "light", rot=(a, 0, 0), tag="Bell")
 
 # Solid perimeter with staggered gables and contrasting market stalls.
 for side in (-1, 1):

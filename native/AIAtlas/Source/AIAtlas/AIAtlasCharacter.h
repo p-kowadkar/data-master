@@ -10,6 +10,8 @@
 class USpringArmComponent;
 class UCameraComponent;
 class UInputAction;
+class USoundWave;
+class UStaticMeshComponent;
 class UInputMappingContext;
 class UEnhancedInputComponent;
 struct FInputActionValue;
@@ -97,6 +99,21 @@ public:
 	void Dodge();
 	void Interact();
 	bool AtWell() const;
+	void ToggleView();
+	void FocusOn();
+	void FocusOff();
+	void CastSpark();
+	bool FirstPerson() const { return bFirstPerson; }
+	bool Focusing() const { return bFocus; }
+	bool LadderReady() const { return DropProgress >= 1; }
+	bool NearLadder() const;
+	FHitResult Target() const;
+	FHitResult RodTrace(const FHitResult& Aim) const;
+	bool BellHit(const FHitResult& Hit) const;
+	float Flash() const { return FMath::Max(0.f, (SparkDelay - .19f) / .23f); }
+	FVector LastImpact() const { return Impact; }
+	int32 DropCount() const { return Drops; }
+	int32 CastCount() const { return Casts; }
 	bool Busy() const { return Motion != EMotion::Free; }
 	bool Sprinting() const { return bSprint; }
 	FString Notice() const { return MessageTime > 0 ? Message : FString(); }
@@ -115,6 +132,23 @@ private:
 	bool bSprint = false;
 	FString Message;
 	TWeakObjectPtr<AActor> Well;
+	TArray<TWeakObjectPtr<AActor>> Ladder;
+	FVector LadderBase = FVector::ZeroVector;
+	FVector Impact = FVector::ZeroVector;
+	bool bFirstPerson = false, bFocus = false;
+	float SparkDelay = 0, DropProgress = 0;
+	int32 Drops = 0, Casts = 0;
+
+	UPROPERTY()
+	TObjectPtr<USoundWave> Chime;
+
+	UPROPERTY()
+	TArray<TObjectPtr<UStaticMeshComponent>> Arms;
+
+	void BuildArms();
+	void BeginFestival();
+	void UpdateFestival(float Dt);
+	FVector AimOrigin() const;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UInputMappingContext> FestivalControls;

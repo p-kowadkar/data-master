@@ -33,10 +33,14 @@
 <rect x="2785" y="640" width="270" height="620" fill="#94878b"/>
 <rect x="1100" y="500" width="950" height="950" fill="#ff9857"/>
 <rect x="1950" y="814" width="100" height="272" fill="#94878b"/>
+<rect x="2885" y="915" width="70" height="70" fill="#ffc400"/>
+<rect x="2800" y="830" width="239" height="239" fill="#ffc400"/>
 <rect x="965" y="1050" width="330" height="150" fill="#b64d4d"/>
 <rect x="-960" y="2100" width="640" height="280" fill="#94878b"/>
 <rect x="2240" y="2100" width="640" height="280" fill="#94878b"/>
 <rect x="320" y="-2380" width="640" height="280" fill="#94878b"/>
+<rect x="2814" y="920" width="8" height="61" fill="#ffc400"/>
+<rect x="2814" y="907" width="8" height="86" fill="#ffc400"/>
 <rect x="1950" y="1086" width="100" height="168" fill="#683f51"/>
 <rect x="1950" y="646" width="100" height="168" fill="#683f51"/>
 <rect x="1945" y="1083" width="110" height="174" fill="#94878b"/>
@@ -46,6 +50,7 @@
 <rect x="320" y="2100" width="640" height="280" fill="#94878b"/>
 <rect x="2820" y="850" width="200" height="200" fill="#ffc400"/>
 <rect x="1950" y="640" width="100" height="620" fill="#94878b"/>
+<rect x="2820" y="851" width="199" height="199" fill="#ffc400"/>
 <rect x="-960" y="-2380" width="640" height="280" fill="#94878b"/>
 <rect x="2240" y="-2380" width="640" height="280" fill="#94878b"/>
 <rect x="960" y="2100" width="640" height="280" fill="#94878b"/>

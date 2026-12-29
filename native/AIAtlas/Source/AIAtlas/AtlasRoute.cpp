@@ -96,6 +96,29 @@ void UAtlasRoute::Walk(double X, double Y, double Floor, bool Sprint)
 
 void UAtlasRoute::Challenges()
 {
+	Face(0, 0);
+	Queue(TEXT("sprint start"), [this]
+	{
+		if (bFirst) Key(EKeys::LeftShift, true);
+		Hero->DoMove(0, 1);
+		return Age > .23f;
+	});
+	Queue(TEXT("moving swap"), [this]
+	{
+		if (bFirst)
+		{
+			SavedTarget = Hero->Target().ImpactPoint;
+			Key(EKeys::V, true);
+		}
+		Hero->DoMove(0, 1);
+		if (Age < .10f) return false;
+		Require(Hero->FirstPerson() && Hero->Sprinting() && Hero->GetVelocity().X > 490
+			&& Hero->Target().bBlockingHit && Hero->Target().ImpactPoint.Equals(SavedTarget, 3), TEXT("sprint target"));
+		Key(EKeys::V, false);
+		Key(EKeys::LeftShift, false);
+		return true;
+	});
+	Tap(EKeys::V);
 	Walk(-285, 0, 0);
 	Tap(EKeys::X);
 	Queue(TEXT("well"), [this] { Require(!Hero->Notice().IsEmpty(), TEXT("well interaction")); return true; });
@@ -134,19 +157,100 @@ void UAtlasRoute::Challenges()
 	Walk(-1030, 0, 0, true);
 }
 
-void UAtlasRoute::Circuit()
+void UAtlasRoute::Shooting()
 {
-	Walk(-560, 950, 0, true);
-	Walk(1025, 950, 360, true);
-	Face(0);
-	Tap(EKeys::SpaceBar);
-	Wait(0.50f);
-	Queue(TEXT("mantle"), [this]
+	if (Lap == 1 && !FParse::Param(FCommandLine::Get(), TEXT("AtlasCleanRoute")))
 	{
-		Require(Hero->GetActorLocation().Z > 565 && !Hero->Busy(), TEXT("mantled roof"));
+		Walk(1810, 720, 480);
+		Face(12, 0);
+		Queue(TEXT("wall"), [this]
+		{
+			const FHitResult Aim = Hero->Target();
+			Require(Aim.GetActor() && Aim.GetActor()->ActorHasTag(TEXT("Cover")), TEXT("occluded ray"));
+			return true;
+		});
+		Tap(EKeys::LeftMouseButton);
+		Queue(TEXT("blocked shot"), [this]
+		{
+			Require(Hero->LastImpact().X < 2051 && Hero->CastCount() == 1 && !Hero->DropCount(), TEXT("wall stopped spark"));
+			return true;
+		});
+	}
+	Walk(1560, 950, 480);
+	Face(0, 0);
+	Queue(TEXT("aim"), [this]
+	{
+		if (bFirst) Key(EKeys::RightMouseButton, true);
+		if (Age < .4f) return false;
+		const auto Aim = Hero->Target();
+		UE_LOG(LogAIAtlas, Display, TEXT("ATLAS_AIM focus=%d hit=%s tags=%s ray=%s -> %s impact=%s"),
+			Hero->Focusing(), *GetNameSafe(Aim.GetActor()),
+			Aim.GetActor() ? *FString::JoinBy(Aim.GetActor()->Tags, TEXT(","), [](FName Tag){ return Tag.ToString(); }) : TEXT("none"),
+			*Aim.TraceStart.ToString(), *Aim.TraceEnd.ToString(), *Aim.ImpactPoint.ToString());
+		Require(Hero->BellHit(Aim) && Hero->Focusing(), TEXT("acquired bell"));
+		SavedTarget = Aim.ImpactPoint;
+		BeforeCast = Hero->CastCount();
 		return true;
 	});
-	Walk(1560, 950, 480);
+	Tap(EKeys::V);
+	Wait(.5f);
+	Queue(TEXT("focus swap"), [this]
+	{
+		Require(Hero->FirstPerson() && Hero->Focusing() &&
+			Hero->Target().ImpactPoint.Equals(SavedTarget, 1), TEXT("aim retained"));
+		return true;
+	});
+	Tap(EKeys::LeftMouseButton);
+	Tap(EKeys::V);
+	Tap(EKeys::LeftMouseButton);
+	Queue(TEXT("cooldown"), [this]
+	{
+		Require(!Hero->FirstPerson() && Hero->CastCount() == BeforeCast + 1, TEXT("swap cooldown"));
+		Key(EKeys::RightMouseButton, false);
+		return true;
+	});
+	Wait(.6f);
+	Tap(EKeys::LeftMouseButton);
+	Wait(.5f);
+	Queue(TEXT("ladder"), [this]
+	{
+		Require(Hero->CastCount() == BeforeCast+2 && Hero->LastImpact().X > 2800
+			&& Hero->LadderReady() && Hero->DropCount() == 1, TEXT("single release"));
+		if (Lap == 1) UE_LOG(LogAIAtlas, Display, TEXT("ATLAS_SPARK_OK swap focus cooldown repeat drops=1"));
+		return true;
+	});
+}
+
+void UAtlasRoute::Circuit()
+{
+	if (Lap % 3 == 2)
+	{
+		Walk(-450, 365, 0);
+		Walk(1570, 365, 0, true);
+		Face(90, 20);
+		Tap(EKeys::X);
+		Wait(1.5f);
+		Queue(TEXT("shortcut"), [this]
+		{
+			Require(Hero->GetActorLocation().Z > 565 && Hero->LadderReady(), TEXT("ladder traversal"));
+			UE_LOG(LogAIAtlas, Display, TEXT("ATLAS_SHORTCUT_OK lap=%d"), Lap);
+			return true;
+		});
+	}
+	else
+	{
+		Walk(-560, 950, 0, true);
+		Walk(1025, 950, 360, true);
+		Face(0);
+		Tap(EKeys::SpaceBar);
+		Wait(0.50f);
+		Queue(TEXT("mantle"), [this]
+		{
+			Require(Hero->GetActorLocation().Z > 565 && !Hero->Busy(), TEXT("mantled roof"));
+			return true;
+		});
+	}
+	Shooting();
 	Walk(1700, 1350, 480);
 	Walk(2450, 1350, 0);
 	Walk(2450, -950, 0, true);

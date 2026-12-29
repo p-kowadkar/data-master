@@ -1,0 +1,28 @@
+[2026.12.29-14.38.33:604][  0]LogPython: AIATLAS_A03_OK 66 blockers, 15 movable ladder pieces. /Users/pkowadkar/Projects/data-master-awakening/native/AIAtlas/Saved/Emberfall.svg
+[2026.12.29-14.38.29:367][954]LogAIAtlas: Display: ATLAS_EDGE_OK well low_eave missed_jump dodge recovery
+[2026.12.29-14.38.29:451][810]LogAIAtlas: Display: ATLAS_AIM focus=1 hit=StaticMeshActor_646 tags=AtlasBlockout,Bell ray=X=1575.326 Y=935.189 Z=652.150 -> X=8075.326 Y=935.189 Z=652.150 impact=X=2814.000 Y=935.189 Z=652.150
+[2026.12.29-14.38.29:454][849]LogAIAtlas: Display: ATLAS_LADDER_DROP parts=15
+[2026.12.29-14.38.29:461][939]LogAIAtlas: Display: ATLAS_SPARK_OK swap focus cooldown repeat drops=1
+[2026.12.29-14.38.29:551][854]LogAIAtlas: Display: ATLAS_LAP_OK 1
+[2026.12.29-14.38.29:593][278]LogAIAtlas: Display: ATLAS_SHORTCUT_OK lap=2
+[2026.12.29-14.38.29:603][396]LogAIAtlas: Display: ATLAS_AIM focus=1 hit=StaticMeshActor_646 tags=AtlasBlockout,Bell ray=X=1560.609 Y=929.807 Z=652.150 -> X=8060.609 Y=929.807 Z=652.150 impact=X=2814.000 Y=929.807 Z=652.150
+[2026.12.29-14.38.29:715][441]LogAIAtlas: Display: ATLAS_LAP_OK 2
+[2026.12.29-14.38.29:758][891]LogAIAtlas: Display: ATLAS_AIM focus=1 hit=StaticMeshActor_646 tags=AtlasBlockout,Bell ray=X=1539.426 Y=949.993 Z=652.150 -> X=8039.426 Y=949.993 Z=652.150 impact=X=2814.000 Y=949.993 Z=652.150
+[2026.12.29-14.38.29:857][935]LogAIAtlas: Display: ATLAS_LAP_OK 3
+[2026.12.29-14.38.29:901][385]LogAIAtlas: Display: ATLAS_AIM focus=1 hit=StaticMeshActor_646 tags=AtlasBlockout,Bell ray=X=1539.426 Y=949.993 Z=652.150 -> X=8039.426 Y=949.993 Z=652.150 impact=X=2814.000 Y=949.993 Z=652.150
+[2026.12.29-14.38.30:011][429]LogAIAtlas: Display: ATLAS_LAP_OK 4
+[2026.12.29-14.38.30:052][853]LogAIAtlas: Display: ATLAS_SHORTCUT_OK lap=5
+[2026.12.29-14.38.30:063][971]LogAIAtlas: Display: ATLAS_AIM focus=1 hit=StaticMeshActor_646 tags=AtlasBlockout,Bell ray=X=1560.609 Y=929.807 Z=652.150 -> X=8060.609 Y=929.807 Z=652.150 impact=X=2814.000 Y=929.807 Z=652.150
+[2026.12.29-14.38.30:162][ 16]LogAIAtlas: Display: ATLAS_LAP_OK 5
+[2026.12.29-14.38.30:205][466]LogAIAtlas: Display: ATLAS_AIM focus=1 hit=StaticMeshActor_646 tags=AtlasBlockout,Bell ray=X=1539.426 Y=949.993 Z=652.150 -> X=8039.426 Y=949.993 Z=652.150 impact=X=2814.000 Y=949.993 Z=652.150
+[2026.12.29-14.38.30:317][510]LogAIAtlas: Display: ATLAS_LAP_OK 6
+[2026.12.29-14.38.30:363][960]LogAIAtlas: Display: ATLAS_AIM focus=1 hit=StaticMeshActor_646 tags=AtlasBlockout,Bell ray=X=1539.426 Y=949.993 Z=652.150 -> X=8039.426 Y=949.993 Z=652.150 impact=X=2814.000 Y=949.993 Z=652.150
+[2026.12.29-14.38.30:476][  4]LogAIAtlas: Display: ATLAS_LAP_OK 7
+[2026.12.29-14.38.30:517][428]LogAIAtlas: Display: ATLAS_SHORTCUT_OK lap=8
+[2026.12.29-14.38.30:528][546]LogAIAtlas: Display: ATLAS_AIM focus=1 hit=StaticMeshActor_646 tags=AtlasBlockout,Bell ray=X=1560.609 Y=929.807 Z=652.150 -> X=8060.609 Y=929.807 Z=652.150 impact=X=2814.000 Y=929.807 Z=652.150
+[2026.12.29-14.38.30:628][591]LogAIAtlas: Display: ATLAS_LAP_OK 8
+[2026.12.29-14.38.30:671][ 41]LogAIAtlas: Display: ATLAS_AIM focus=1 hit=StaticMeshActor_646 tags=AtlasBlockout,Bell ray=X=1539.426 Y=949.993 Z=652.150 -> X=8039.426 Y=949.993 Z=652.150 impact=X=2814.000 Y=949.993 Z=652.150
+[2026.12.29-14.38.30:782][ 85]LogAIAtlas: Display: ATLAS_LAP_OK 9
+[2026.12.29-14.38.30:826][535]LogAIAtlas: Display: ATLAS_AIM focus=1 hit=StaticMeshActor_646 tags=AtlasBlockout,Bell ray=X=1539.426 Y=949.993 Z=652.150 -> X=8039.426 Y=949.993 Z=652.150 impact=X=2814.000 Y=949.993 Z=652.150
+[2026.12.29-14.38.30:925][579]LogAIAtlas: Display: ATLAS_LAP_OK 10
+[2026.12.29-14.38.30:925][579]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=10

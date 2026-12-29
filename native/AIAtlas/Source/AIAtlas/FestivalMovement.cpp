@@ -16,6 +16,7 @@ void AAIAtlasCharacter::BeginPlay()
 	Super::BeginPlay();
 	GetCharacterMovement()->MaxWalkSpeed = 500;
 	GetCharacterMovement()->JumpZVelocity = 420;
+	BeginFestival();
 	TArray<AActor*> Wells;
 	UGameplayStatics::GetAllActorsWithTag(this, TEXT("Well"), Wells);
 	if (!Wells.IsEmpty()) Well = Wells[0];
@@ -51,6 +52,9 @@ void AAIAtlasCharacter::BindFestival(UEnhancedInputComponent* Input)
 	Bind(TEXT("Sprint"), EKeys::LeftShift, EKeys::Gamepad_LeftThumbstick, &AAIAtlasCharacter::SprintOn, &AAIAtlasCharacter::SprintOff);
 	Bind(TEXT("Dodge"), EKeys::LeftControl, EKeys::Gamepad_FaceButton_Right, &AAIAtlasCharacter::Dodge);
 	Bind(TEXT("Interact"), EKeys::X, EKeys::Gamepad_FaceButton_Left, &AAIAtlasCharacter::Interact);
+	Bind(TEXT("View"), EKeys::V, EKeys::Gamepad_RightThumbstick, &AAIAtlasCharacter::ToggleView);
+	Bind(TEXT("Focus"), EKeys::RightMouseButton, EKeys::Gamepad_LeftTrigger, &AAIAtlasCharacter::FocusOn, &AAIAtlasCharacter::FocusOff);
+	Bind(TEXT("Spark"), EKeys::LeftMouseButton, EKeys::Gamepad_RightTrigger, &AAIAtlasCharacter::CastSpark);
 	Subsystem->AddMappingContext(FestivalControls, 1);
 }
 
@@ -92,7 +96,22 @@ bool AAIAtlasCharacter::AtWell() const
 void AAIAtlasCharacter::Interact()
 {
 	if (Busy()) return;
-	if (AtWell()) Notify(TEXT("A star in the stone. The banner bears its twin."));
+	if (NearLadder() && GetCharacterMovement()->IsMovingOnGround())
+	{
+		if (!LadderReady()) Notify(TEXT("The bell releases this ladder."));
+		else
+		{
+			FHitResult Roof;
+			const FVector Above = LadderBase + FVector(0, 145, 560);
+			if (GetWorld()->LineTraceSingleByChannel(Roof, Above, Above - FVector(0, 0, 180), ECC_Pawn,
+				FCollisionQueryParams(SCENE_QUERY_STAT(Ladder), false, this)) && Roof.GetActor()->ActorHasTag(TEXT("Roof")))
+			{
+				const double Half = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+				ClimbTo(Roof.ImpactPoint + FVector(0, 0, Half + 3), 1.38f);
+			}
+		}
+	}
+	else if (AtWell()) Notify(TEXT("A star in the stone. The banner bears its twin."));
 }
 
 void AAIAtlasCharacter::Dodge()
@@ -184,6 +203,7 @@ void AAIAtlasCharacter::MoveAlongPath(float DeltaSeconds)
 void AAIAtlasCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	UpdateFestival(DeltaSeconds);
 	MessageTime = FMath::Max(0.f, MessageTime - DeltaSeconds);
 	DodgeDelay = FMath::Max(0.f, DodgeDelay - DeltaSeconds);
 	if (Busy()) MoveAlongPath(DeltaSeconds);

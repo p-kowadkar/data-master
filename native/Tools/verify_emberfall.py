@@ -19,7 +19,7 @@ for a in actors:
     if "Ladder" in tags:
         assert c.get_editor_property("mobility") == ue.ComponentMobility.MOVABLE
         assert c.get_collision_enabled() == ue.CollisionEnabled.NO_COLLISION
-    if c.get_collision_enabled() == ue.CollisionEnabled.NO_COLLISION:
+    if not a.get_actor_enable_collision() or c.get_collision_enabled() == ue.CollisionEnabled.NO_COLLISION:
         continue
     assert c.get_collision_response_to_channel(ue.CollisionChannel.ECC_PAWN).value == 2  # ECR_Block in EngineTypes.h
     assert c.get_collision_response_to_channel(ue.CollisionChannel.ECC_VISIBILITY).value == 2  # ECR_Block in EngineTypes.h
@@ -27,7 +27,7 @@ for a in actors:
     color = next((colors[t] for t in tags if t in colors), "#eee2cb" if p.z+e.z <= 20 else "#94878b")
     solids.append((p.z+e.z, f'<rect x="{p.x-e.x:.0f}" y="{p.y-e.y:.0f}" width="{2*e.x:.0f}" '
                    f'height="{2*e.y:.0f}" fill="{color}"/>'))
-for t, n in dict(Well=1, Bell=1, Stair=15, LowEave=1, Ladder=15, Cover=2, Ramp=2, Roof=1, Drain=1).items():
+for t, n in dict(Well=1, Bell=6, Stair=15, LowEave=1, Ladder=15, Cover=2, Ramp=2, Roof=1, Drain=1).items():
     assert counts[t] == n, (t, counts[t])
 drawing = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1910 -2600 5720 5200">',
            '<rect x="-1910" y="-2600" width="5720" height="5200" fill="#263549"/>',
