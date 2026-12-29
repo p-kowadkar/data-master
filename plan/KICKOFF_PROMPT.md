@@ -1,8 +1,10 @@
 # AI Atlas | Claude and Codex handoff
 
-**Updated 28 December 2026.** Open this file first in a fresh session. The project is in `D:\My-Projects\DataMaster`. Pranav is building an open-source AI learning RPG. Sage teaches a beginner to cast a Python spell against a lesser demon. The long-term goal is to build a personal version of Sage.
+**Updated 29 December 2026.** Open this file first in a fresh session. The project is in `D:\My-Projects\DataMaster`. Pranav is building an open-source AI learning RPG. Sage teaches a beginner to cast a Python spell against a lesser demon. The long-term goal is to build a personal version of Sage.
 
 ## Read the right plan
+
+Start with [Game design](GAME_DESIGN.md). It is the current direction, and it wins where an older plan disagrees. Its build order says which step is next and where to stop for a playtest.
 
 1. [Master plan](MASTER_PLAN.md) defines the product, campaign, eight playstyles, companion, bosses and capstone.
 2. [Campaign](CAMPAIGN.md) maps 115 lessons to 61 story quests and 54 optional quests across four acts. [Bellwood Road](BELLWOOD_ROAD.md) records the first chapter after Emberfall. The [build plan](BUILD_PLAN.md) records release order, evidence and acceptance tests.
@@ -17,21 +19,21 @@ The [design studies](archive/DESIGN_NOTES.md), [mechanics research](archive/GAME
 - **Web app.** [Vite, React and TypeScript](../web/README.md). It runs Python in the browser and saves on the device. It has no accounts and no backend.
 - **Source check.** [parse_nodes.py](../pipeline/parse_nodes.py) reads the lessons for [validate_campaign.py](../web/tools/validate_campaign.py), which checks the quest plan against them. The game itself loads `volumes/Part*.md` and `volumes/AppendixA_*.md` directly.
 - **New material.** [A.4 to A.6](../volumes/AppendixA_Agent_Layer.md#a4-multi-agent-orchestration) include the NYC talk's twelve patterns, dispatch and review exercises, framework mappings and interoperability notes. Their exercises run offline in Python. The sequel with the two warnings is a design experiment.
-- **Default adventure.** [Emberfall](../web/src/rpg/Adventure.tsx) has four Python quests, General Traptrix’s trainable neural ward, a secret wisp and an authored Sage.
+- **Default adventure.** [Emberfall](../web/src/rpg/Adventure.tsx) has four Python quests, a trainable neural ward, General Traptrix as the boss, a secret wisp and an authored Sage. Each quest is a walk with Sage, a try by hand, a skirmish and a fight. The other regions still go straight to the fight.
 - **Campaign.** All 115 lessons are [broken spells to repair](../web/src/campaign/quests/), with a replay of the player's own function, a two-phase boss in every region, spaced patrols and a multi-phase finale.
 - **Removed.** The first prototype, the Attention Route map with its lighthouse trial, went on 28 December 2026. The git tag `before-cleanup` keeps it.
 - **Still planned.** First-time player and delayed-transfer studies, a reusable mission engine, map expansion, live Sage service, multiplayer, offline web packs and capstone.
 
 ## The next working session
 
-Follow Pranav's current request. Keep Emberfall's one-action opening, character dialogue, editable Python, visible spell effects and small optional hints. The [campaign](CAMPAIGN.md) runs from Bellwood Road through 115 curriculum encounters and the finale. The Library holds the full source and all five depths for each lesson.
+Follow Pranav's current request. Keep the character dialogue, editable Python, visible spell effects and small optional hints. The [campaign](CAMPAIGN.md) runs from Bellwood Road through 115 curriculum encounters and the finale. The Library holds the full source and all five depths for each lesson.
 
-All eighteen sprints in the [sprint table](BUILD_PLAN.md#every-quest-a-broken-spell) are done. What is left needs people or a decision. Real players have to say whether the clues are fair and whether the skills last. Sound, a real phone and a screen reader need a check by hand. A public release, a live Sage and multiplayer each need Pranav’s go-ahead.
+All eighteen sprints in the [sprint table](BUILD_PLAN.md#every-quest-a-broken-spell) are done. What is left needs people or a decision. Real players have to say whether the clues are fair and whether the skills last. Sound, a real phone and a screen reader need a check by hand. A public release, a live Sage and multiplayer each need Pranav’s go-ahead. The newer steps, from the lesson loop to 3D and Sage's exam, are in [Game design](GAME_DESIGN.md#build-order).
 
 Where a campaign row or a Workshop exercise teaches something other than its lesson in `volumes/`, the lesson wins and the row or exercise changes.
 
 1. In `web/`, install dependencies if needed. Run `npm test`, `npm run validate` and `npm run build`. The campaign check compares design rows to source lessons. The [repair tests](../web/tools/test_repairs.py) require a playable repair for every one of them.
-2. Preserve the five current Emberfall quest IDs, previous saves, wisp and sound. Try a new profile and an old completion. Keep graph navigation, service integration and multiplayer separate from the next chapter.
+2. Preserve the six current Emberfall quest IDs, previous saves, wisp and sound. Try a new profile and an old completion. Keep graph navigation, service integration and multiplayer separate from the next chapter.
 3. Observe actual players separately from automated checks. Test delayed transfer with a changed rule on the road and with patrols, as the [open playtest](BUILD_PLAN.md#the-playtest-that-is-still-open) describes. Record the sample size and assistance observed before drawing conclusions.
 
 For curriculum or PDF work, follow the mission brief. Trace changes to reviewed source revisions. Check the math, run the affected trusted examples and record dependency limits. Keep AI proposals separate from approved content. No crawling, external publication, scheduled jobs or paid services are required to author a local mission.
