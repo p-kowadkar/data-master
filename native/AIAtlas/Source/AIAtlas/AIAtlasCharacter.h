@@ -100,6 +100,9 @@ public:
 	void Dodge();
 	void Interact();
 	void SpeakAtWell();
+	void ArchiveLift();
+	UPROPERTY(Transient) TObjectPtr<class UTurningArchive> Hall;
+	bool bInTransit = false;
 	void DescribeWell() { Notify(TEXT("A star in the stone. The banner bears its twin.")); }
 	void RestoreLadder();
 	UPROPERTY(Transient) TObjectPtr<class UEmberStreet> StreetScene;
@@ -122,7 +125,7 @@ public:
 	FVector LastImpact() const { return Impact; }
 	int32 DropCount() const { return Drops; }
 	int32 CastCount() const { return Casts; }
-	bool Busy() const { return Motion != EMotion::Free; }
+	bool Busy() const { return bInTransit || Motion != EMotion::Free; }
 	bool Sprinting() const { return bSprint; }
 	FString Notice() const { return MessageTime > 0 ? Message : FString(); }
 

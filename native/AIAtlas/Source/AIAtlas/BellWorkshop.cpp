@@ -295,3 +295,24 @@ void UBellWorkshop::Equip()
 	Inform(TEXT("Echo equipped. Return to town and press Q near the rack."));
 	Store();
 }
+
+// The Archive has its own draft. Only an explicit equip may replace the carried preset.
+bool UBellWorkshop::EquipFromArchive(const FString& Source)
+{
+	if (Pending || Book || !Journal || Journal->Page->Revision==MAX_int32) return false;
+	FTCHARToUTF8 Bytes(*Source,Source.Len());
+	FVariants Results{};
+	for (int N=1; N<=BellScript::MaxTargets; ++N)
+	{
+		Results[N-1]=BellScript::Evaluate({Bytes.Get(),static_cast<size_t>(Bytes.Length())},N);
+		if (!Results[N-1].ValidFor(N)) return false;
+	}
+	if (Journal->Page->Preset!=Source)
+	{
+		Journal->Page->Preset=Source;
+		++Journal->Page->Revision;
+	}
+	Equipped=Results;
+	bPrepared=true;
+	return true;
+}

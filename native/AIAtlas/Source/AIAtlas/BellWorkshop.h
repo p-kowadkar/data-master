@@ -37,6 +37,7 @@ public:
 	void Run(bool Step = false);
 	void Cancel();
 	void Equip();
+	bool EquipFromArchive(const FString& Source);
 	bool Running() const;
 	bool CanEquip() const;
 	int32 Lit() const { return Preview; }

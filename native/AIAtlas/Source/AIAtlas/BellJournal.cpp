@@ -1,7 +1,20 @@
 #include "BellJournal.h"
 #include "BellScript.h"
 #include "StreetStory.h"
+#include "ArchiveRules.h"
 #include "Kismet/GameplayStatics.h"
+
+bool FArchiveSave::Valid() const
+{
+	using namespace AtlasTrial;
+	const auto Room = [](int32 N){ return N>=Town && N<=Ward; };
+	return Content==1 && Room(Here) && Room(From) && (Pending==-1 || Room(Pending)) &&
+		!(Clears & ~15) && Variant>=0 && Variant<6 && Practice>=0 && Practice<6 &&
+		Width>=0 && Width<=4 && Reading>=0 && Reading<8 &&
+		(Remedy==0 || ((Remedy==Loops || Remedy==Prism) && MissCount>0 && MissCount<=6 &&
+			MissLimit>=0 && MissLimit<=6 && MissIndex>=0 && MissIndex<=6 && Emitted>=0 && Emitted<=12)) &&
+		Bells.Len()<=BellScript::MaxSource && Strip.Len()<=BellScript::MaxSource && Steps.Len()<=BellScript::MaxSource;
+}
 
 FString UBellJournal::Slot(int32 N) const
 {
@@ -20,8 +33,9 @@ void UBellJournal::Load()
 		Any = true;
 		auto* Saved = Cast<UBellPage>(UGameplayStatics::LoadGameFromSlot(Slot(N), 0));
 		if (Saved && Saved->Schema == 1) { Saved->StreetFlags = 0; Saved->Schema = 2; }
-		if (Saved && Saved->Schema != 2) { ReadOnly = true; continue; }
-		if (!Saved || !Street::Valid(Saved->StreetFlags) || Saved->Sequence <= 0 || Saved->Sequence % 2 != N ||
+		if (Saved && Saved->Schema == 2) { Saved->Archive = FArchiveSave(); Saved->Schema = 3; }
+		if (Saved && (Saved->Schema != 3 || Saved->Archive.Content != 1)) { ReadOnly = true; continue; }
+		if (!Saved || !Saved->Archive.Valid() || !Street::Valid(Saved->StreetFlags) || Saved->Sequence <= 0 || Saved->Sequence % 2 != N ||
 			Saved->Revision < 0 || Saved->Count < 1 || Saved->Count > BellScript::MaxTargets ||
 			Saved->Draft.Len() > BellScript::MaxSource || Saved->Preset.Len() > BellScript::MaxSource)
 		{
@@ -35,14 +49,15 @@ void UBellJournal::Load()
 
 bool UBellJournal::Write()
 {
-	if (!Page || ReadOnly || !Street::Valid(Page->StreetFlags) || Page->Sequence == MAX_int32) return false;
+	if (!Page || ReadOnly || !Page->Archive.Valid() || !Street::Valid(Page->StreetFlags) || Page->Sequence == MAX_int32) return false;
 	const int32 Next = Page->Sequence + 1;
 	Page->Sequence = Next;
 	const FString Name = Slot(Next);
 	if (UGameplayStatics::SaveGameToSlot(Page, Name, 0))
 	{
 		const auto* Check = Cast<UBellPage>(UGameplayStatics::LoadGameFromSlot(Name, 0));
-		if (Check && Check->Schema == 2 && Check->StreetFlags == Page->StreetFlags &&
+		if (Check && Check->Schema == 3 &&
+			FArchiveSave::StaticStruct()->CompareScriptStruct(&Check->Archive,&Page->Archive,0) && Check->StreetFlags == Page->StreetFlags &&
 			Check->Sequence == Next && Check->Preset == Page->Preset &&
 			Check->Draft == Page->Draft && Check->Revision == Page->Revision && Check->Count == Page->Count)
 			return true;

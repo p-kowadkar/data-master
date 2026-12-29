@@ -285,16 +285,18 @@ void UAtlasRoute::TickComponent(float Dt, ELevelTick Type, FActorComponentTickFu
 		PrepareEvidence();
 		Wait(FrameLimit > 0 ? 3.4f : 0.75f);
 		int32 Mode = 0;
-		if (FParse::Value(FCommandLine::Get(), TEXT("AtlasStreet="), Mode))
+		const bool ArchiveTest = FParse::Value(FCommandLine::Get(),TEXT("AtlasArchive="),Mode);
+		if (ArchiveTest || FParse::Value(FCommandLine::Get(), TEXT("AtlasStreet="), Mode))
 		{
 			FString Directory;
-			Require(Mode>=1 && Mode<=3 && FParse::Param(FCommandLine::Get(), TEXT("RenderOffscreen")) &&
+			Require(Mode>=1 && Mode<=(ArchiveTest ? 7 : 3) && FParse::Param(FCommandLine::Get(), TEXT("RenderOffscreen")) &&
 				FParse::Value(FCommandLine::Get(), TEXT("UserDir="), Directory) && !Directory.IsEmpty() &&
-				Hero->StreetScene != nullptr, TEXT("offscreen street profile"));
+				Hero->StreetScene != nullptr && Hero->Hall != nullptr, TEXT("offscreen test profile"));
 			if (bFailed) return;
 			Count = 0;
 			PrimaryComponentTick.bTickEvenWhenPaused = true;
-			StreetRun(Mode);
+			if (ArchiveTest) ArchiveRun(Mode);
+			else StreetRun(Mode);
 		}
 		else if (!FParse::Param(FCommandLine::Get(), TEXT("AtlasCleanRoute"))) Challenges();
 	}

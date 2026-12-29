@@ -48,5 +48,6 @@ private:
 	void Shooting();
 	void Circuit();
 	void StreetRun(int32 Mode);
+	void ArchiveRun(int32 Mode);
 #endif
 };

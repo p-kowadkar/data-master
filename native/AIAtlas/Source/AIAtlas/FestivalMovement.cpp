@@ -1,5 +1,6 @@
 #include "AIAtlasCharacter.h"
 #include "EmberStreet.h"
+#include "TurningArchive.h"
 #include "AIAtlas.h"
 #include "AtlasRoute.h"
 #include "BellWorkshop.h"
@@ -27,6 +28,9 @@ void AAIAtlasCharacter::BeginPlay()
 		StreetScene = NewObject<UEmberStreet>(this);
 		StreetScene->RegisterComponent();
 		StreetScene->Start(this, Chime);
+		Hall = NewObject<UTurningArchive>(this);
+		Hall->RegisterComponent();
+		Hall->Start(this,Chime);
 	}
 #if !UE_BUILD_SHIPPING
 	if (IsLocallyControlled() && FParse::Param(FCommandLine::Get(), TEXT("AtlasRoute")))
@@ -61,6 +65,7 @@ void AAIAtlasCharacter::BindFestival(UEnhancedInputComponent* Input)
 	SprintAction = Bind(TEXT("Sprint"), EKeys::LeftShift, EKeys::Gamepad_LeftThumbstick, &AAIAtlasCharacter::SprintOn, &AAIAtlasCharacter::SprintOff);
 	Bind(TEXT("Dodge"), EKeys::LeftControl, EKeys::Gamepad_FaceButton_Right, &AAIAtlasCharacter::Dodge);
 	Bind(TEXT("Interact"), EKeys::X, EKeys::Gamepad_FaceButton_Left, &AAIAtlasCharacter::Interact);
+	Bind(TEXT("ArchiveLift"), EKeys::E, EKeys::Gamepad_RightShoulder, &AAIAtlasCharacter::ArchiveLift);
 	Bind(TEXT("WellWord"), EKeys::F, EKeys::Gamepad_FaceButton_Top, &AAIAtlasCharacter::SpeakAtWell);
 	Bind(TEXT("View"), EKeys::V, EKeys::Gamepad_RightThumbstick, &AAIAtlasCharacter::ToggleView);
 	Bind(TEXT("Focus"), EKeys::RightMouseButton, EKeys::Gamepad_LeftTrigger, &AAIAtlasCharacter::FocusOn, &AAIAtlasCharacter::FocusOff);
@@ -121,9 +126,15 @@ void AAIAtlasCharacter::SpeakAtWell()
 	if (StreetScene && !Busy()) StreetScene->Listen();
 }
 
+void AAIAtlasCharacter::ArchiveLift()
+{
+	if (Hall && !Busy()) Hall->Lift();
+}
+
 void AAIAtlasCharacter::Interact()
 {
 	if (Busy()) return;
+	if (Hall && Hall->Interact()) return;
 	if (StreetScene && StreetScene->Interact()) return;
 	if (Controller)
 	{
@@ -256,9 +267,11 @@ void AAIAtlasCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	UpdateFestival(DeltaSeconds);
+	if (Hall) Hall->Advance(DeltaSeconds);
 	if (StreetScene) StreetScene->Advance(DeltaSeconds);
 	MessageTime = FMath::Max(0.f, MessageTime - DeltaSeconds);
 	DodgeDelay = FMath::Max(0.f, DodgeDelay - DeltaSeconds);
+	if (bInTransit) { JumpBuffer = 0; return; }
 	if (Busy()) MoveAlongPath(DeltaSeconds);
 	else if (JumpBuffer > 0 && !TryMantle()) JumpBuffer -= DeltaSeconds;
 }

@@ -1,6 +1,7 @@
 #include "FestivalHUD.h"
 #include "AIAtlasCharacter.h"
 #include "EmberStreet.h"
+#include "TurningArchive.h"
 #include "BellWorkshop.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -13,7 +14,8 @@ void AFestivalHUD::DrawHUD()
 	if (!Canvas || !Hero) return;
 	auto* Workshop = GetOwningPlayerController()->FindComponentByClass<UBellWorkshop>();
 	auto* Street = Hero->StreetScene.Get();
-	if ((Workshop && Workshop->Editing()) || (Street && Street->Listening())) return;
+	auto* Hall = Hero->Hall.Get();
+	if ((Hall && Hall->Editing()) || (Workshop && Workshop->Editing()) || (Street && Street->Listening())) return;
 	const float Scale = Canvas->SizeY / 900.f;
 	const float CX = Canvas->SizeX * 0.5f;
 	const FLinearColor Gold(1, 0.64f, 0.19f);
@@ -56,7 +58,8 @@ void AFestivalHUD::DrawHUD()
 			}
 		}
 	}
-	FString Hint = Hero->Notice();
+	FString Hint = Hall ? Hall->Cue() : FString();
+	if (Hint.IsEmpty()) Hint = Hero->Notice();
 	if (Street && Hint.IsEmpty()) Hint = Street->Cue();
 	if (Workshop)
 	{
@@ -70,7 +73,7 @@ void AFestivalHUD::DrawHUD()
 	}
 	if (Street)
 	{
-		const FString Caption = Street->Caption();
+		const FString Caption = Hall && (Hall->Inside() || !Hall->Caption().IsEmpty()) ? Hall->Caption() : Street->Caption();
 		if (!Caption.IsEmpty())
 		{
 			auto* Font = GEngine->GetLargeFont();
