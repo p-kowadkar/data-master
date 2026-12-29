@@ -103,7 +103,7 @@ Transformer Empire puzzles that were checked against the Python sandbox before b
 
 **The thin quests are deepened.** Reviewers had called 36 quests near one-word fixes, or narrower than their row in the campaign plan. Each now makes the player build the missing part of its lesson, twelve of them in a new phase. Players who saw only the task text then tried every one of them, in two rounds, and the wording was changed wherever it could be read two ways. The game has 146 repairs across the 115 lessons, the finale and the ferry return.
 
-**Limits every quest keeps.** A prompt has at most 400 characters, a line of a starter or a shown answer at most 34, and a label in a drawing is at least 9 pixels tall on a screen 320 pixels wide.
+**Limits every quest keeps.** Quest text follows [how Sage talks](GAME_DESIGN.md#how-sage-talks), with no length cap. A line of a starter or a shown answer at most 34, and a label in a drawing is at least 9 pixels tall on a screen 320 pixels wide.
 
 **The spell checker is roomier and stricter.** It now takes `lambda`, `del` and the everyday list, string and set methods. When it refuses something, it names the line and the word and says what to write instead. An attack on it closed several old holes: loops that could run past the step limit, spells that call themselves without end, growth that skipped the size limit, and values left behind for the next cast. A single step that does enormous work, such as a list doubled inside itself, still relies on the five-second limit in the game.
 

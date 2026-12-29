@@ -14,6 +14,7 @@ By the last expedition, you can build the intelligence that has guided you throu
 
 | Question | Current document |
 | --- | --- |
+| How does the game play now, and where is it going? | [Game design](GAME_DESIGN.md) |
 | What are we making, and why? | This plan |
 | What happens from the first village to the final bell? | [Four acts and the complete quest catalogue](CAMPAIGN.md) |
 | What exactly should we build after Emberfall? | [Bellwood Road](BELLWOOD_ROAD.md) |

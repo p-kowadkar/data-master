@@ -42,6 +42,7 @@ The daily expedition has a shared seed and standard equipment. The crew board gi
 
 | Start here | What it covers |
 | --- | --- |
+| [Game design](plan/GAME_DESIGN.md) | Current direction: the lesson loop, region bosses, Sage's exam, writing rules and 3D |
 | [Master plan](plan/MASTER_PLAN.md) | Game design, learning goals, playstyles, companion and capstone |
 | [The Second Bell](plan/CAMPAIGN.md) | Story, regional bosses, player actions and win checks for each lesson |
 | [Bellwood Road](plan/BELLWOOD_ROAD.md) | Chapter design, dialogue, spell examples and fixtures |
