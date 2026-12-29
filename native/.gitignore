@@ -1,0 +1,44 @@
+# Local verification, logs and package archives
+/.local/
+/Packages/
+
+# Unreal project and plugin outputs
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+**/Build/*/FileOpenOrder/
+**/Build/*/*.PackageVersionCounter
+# Stock files copied by the local Mac packaging step
+**/Build/Mac/Resources/Info.Template.plist
+**/Build/Mac/Resources/Sandbox.NoNet.entitlements
+**/Build/Mac/Resources/Sandbox.Server.entitlements
+**/Content/Developers/
+**/Content/Collections/
+*.xcodeproj/
+*.xcworkspace/
+*.sln
+*.slnx
+*.suo
+*.VC.db
+*.code-workspace
+.vs/
+.vsconfig
+.cache/
+.clangd/
+compile_commands.json
+*.dSYM/
+*.app/
+*.ipa
+*.log
+
+# Private signing materials and local configuration
+*.p12
+*.pfx
+*.key
+*.pem
+*.mobileprovision
+*.provisionprofile
+.env.*
+**/Config/DefaultEditorPerProjectUserSettings.ini
+**/Config/User*.ini
