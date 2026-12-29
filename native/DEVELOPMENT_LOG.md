@@ -115,3 +115,23 @@ git status --short --branch
 ```
 
 Confirm the editor check marker and AutomationTool exit 0. If the CLI returns success without a package, record the missing artifact as a failed check. Verify the packaged EXE loads L_M0 with BP_ThirdPersonGameMode_C and the camera behind the mannequin. Record D3D12, the selected adapter, visible scene, any warnings, exit and clean Git status here. Rebuild from a clean Windows checkout before closing the two-host M0 gate. Record the reviewed Git revision alongside the Windows evidence. Coordinate ownership of L_M0 with the Mac branch before any edits. M1 awaits review.
+
+## M1 | 29 December 2026 | Mac primary
+
+Windows is running UE 5.8 per Pranav. The exact patch, M0 rebuild and Windows play results remain open. [Independent M0 verification prompt](WINDOWS_M0_HANDOFF.md) pins `18c6000c2aa4e5ecbde6fdea599fb91c4cc6adf6` while this branch advances. Do not resave the Mac-owned map during verification.
+
+### A03 | Festival square
+
+L_Emberfall is the new startup and game map. L_M0 remains in the project. The red banner marks the kitchen stair and 120 cm parapet. Drop off the far side past the firing slit and cross into the channel. Both slopes lead out, with two bridges above the drain. A raised ladder faces the market. The well, belfry, stalls, awnings, banners, architecture and palette are original blockout work in Content/Atlas using Epic's engine primitives. No external art, audio or attribution was added. See the M0 asset notes for template terms.
+
+The [collision view](Evidence/M1-collision.svg) projects the reopened map's world bounds, with bridges above the drain. Red marks the low eave, orange the roof, ochre the steps and turquoise the ramps. The labels are annotations. The ladder has interaction geometry only. The editor reported `AIATLAS_A03_OK`, 61 blockers on Pawn and Visibility, 15 movable ladder pieces, zero errors and warnings. Physical route tests follow separately.
+
+To validate from the repository root on Mac after building AIAtlasEditor, run
+
+```sh
+E="/Users/Shared/Epic Games/UE_5.8/Engine"
+P="$PWD/native/AIAtlas/AIAtlas.uproject"
+"$E/Binaries/Mac/UnrealEditor-Cmd" "$P" -run=pythonscript -script="$PWD/native/Tools/verify_emberfall.py" -EnablePlugins=PythonScriptPlugin -unattended -nop4 -nullrhi -nosound -NoAnalytics
+```
+
+Read the SVG under AIAtlas/Saved. The checked-in map is ready to use. Only the map owner should run build_emberfall.py, which requires `-RebuildEmberfall` to replace tagged actors on an existing map.
