@@ -1,5 +1,6 @@
 #include "FestivalHUD.h"
 #include "AIAtlasCharacter.h"
+#include "EmberStreet.h"
 #include "BellWorkshop.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -11,14 +12,16 @@ void AFestivalHUD::DrawHUD()
 	auto* Hero = Cast<AAIAtlasCharacter>(GetOwningPawn());
 	if (!Canvas || !Hero) return;
 	auto* Workshop = GetOwningPlayerController()->FindComponentByClass<UBellWorkshop>();
-	if (Workshop && Workshop->Editing()) return;
+	auto* Street = Hero->StreetScene.Get();
+	if ((Workshop && Workshop->Editing()) || (Street && Street->Listening())) return;
 	const float Scale = Canvas->SizeY / 900.f;
 	const float CX = Canvas->SizeX * 0.5f;
 	const FLinearColor Gold(1, 0.64f, 0.19f);
 	const FLinearColor Dark(0.009f, 0.022f, 0.038f, 0.88f);
 	const float CY = Canvas->SizeY * .5f;
 	const auto Aim = Hero->Target();
-	const bool bReady = Hero->BellHit(Aim) && Hero->BellHit(Hero->RodTrace(Aim));
+	const bool bReady = (Hero->BellHit(Aim) && Hero->BellHit(Hero->RodTrace(Aim))) ||
+		(Street && Street->Targetable(Hero->RodTrace(Aim)));
 	const FLinearColor Spark(.16f, 1, .91f);
 	const float Radius = (Hero->Focusing() ? 7 : 10) * Scale;
 	for (int I = 0; I < 4; ++I)
@@ -54,6 +57,7 @@ void AFestivalHUD::DrawHUD()
 		}
 	}
 	FString Hint = Hero->Notice();
+	if (Street && Hint.IsEmpty()) Hint = Street->Cue();
 	if (Workshop)
 	{
 		if (Hint.IsEmpty()) Hint = Workshop->Cue();
@@ -62,6 +66,21 @@ void AFestivalHUD::DrawHUD()
 			DrawRect(Dark, 26*Scale, 25*Scale, 212*Scale, 43*Scale);
 			DrawText(FString::Printf(TEXT("Q   ECHO      %d / 100"), Workshop->Energy()), Gold, 40*Scale, 33*Scale,
 				GEngine->GetLargeFont(), Scale);
+		}
+	}
+	if (Street)
+	{
+		const FString Caption = Street->Caption();
+		if (!Caption.IsEmpty())
+		{
+			auto* Font = GEngine->GetLargeFont();
+			float W, H;
+			GetTextSize(Caption, W, H, Font, 1);
+			const float Size = FMath::Min(Scale*1.32f, Canvas->SizeX*.89f / FMath::Max(W,1.f));
+			const float Y = Canvas->SizeY*.741f;
+			DrawRect(Dark,CX-W*Size/2-24*Scale,Y-11*Scale,W*Size+48*Scale,H*Size+22*Scale);
+			DrawRect(Gold,CX-25*Scale,Y-12*Scale,50*Scale,3*Scale);
+			DrawText(Caption,FLinearColor::White,CX-W*Size/2,Y,Font,Size);
 		}
 	}
 	if (Hint.IsEmpty() && Hero->NearLadder())

@@ -30,6 +30,7 @@ public:
 	FString Cue() const;
 	bool Editing() const { return Book.IsValid(); }
 	int32 BellCount() const;
+	bool RemembersArin() const;
 	const FString& Draft() const;
 	void Edit(FString Source);
 	void Choose(int32 Count);

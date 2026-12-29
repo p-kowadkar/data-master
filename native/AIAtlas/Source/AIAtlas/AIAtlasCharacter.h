@@ -99,6 +99,10 @@ public:
 	void SprintOff();
 	void Dodge();
 	void Interact();
+	void SpeakAtWell();
+	void DescribeWell() { Notify(TEXT("A star in the stone. The banner bears its twin.")); }
+	void RestoreLadder();
+	UPROPERTY(Transient) TObjectPtr<class UEmberStreet> StreetScene;
 	bool AtWell() const;
 	bool CanMantle() const;
 	virtual void CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult) override;

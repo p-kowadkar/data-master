@@ -1,4 +1,5 @@
 #include "AIAtlasCharacter.h"
+#include "EmberStreet.h"
 #include "AIAtlas.h"
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
@@ -146,6 +147,7 @@ void AAIAtlasCharacter::CastSpark()
 	SparkDelay = .42f;
 	const FHitResult Hit = RodTrace(Target());
 	Impact = Hit.bBlockingHit ? Hit.ImpactPoint : Hit.TraceEnd;
+	if (StreetScene) StreetScene->Spark(Hit, BellHit(Hit));
 	if (!BellHit(Hit)) return;
 	if (Chime) UGameplayStatics::PlaySoundAtLocation(this, Chime, Impact, 0.8f, 1.f);
 	if (!Drops && !Ladder.IsEmpty())
@@ -155,6 +157,15 @@ void AAIAtlasCharacter::CastSpark()
 		UE_LOG(LogAIAtlas, Display, TEXT("ATLAS_LADDER_DROP parts=%d"), Ladder.Num());
 	}
 	else Notify(TEXT("The bell rings across the square."));
+}
+
+void AAIAtlasCharacter::RestoreLadder()
+{
+	if (Drops || Ladder.IsEmpty()) return;
+	Drops = 1;
+	DropProgress = 1;
+	for (auto& Piece : Ladder)
+		if (Piece.IsValid()) Piece->AddActorWorldOffset(FVector(0, 0, -450));
 }
 
 bool AAIAtlasCharacter::NearLadder() const

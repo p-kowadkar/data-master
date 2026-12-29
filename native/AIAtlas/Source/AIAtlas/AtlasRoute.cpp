@@ -284,7 +284,19 @@ void UAtlasRoute::TickComponent(float Dt, ELevelTick Type, FActorComponentTickFu
 		Count = FMath::Clamp(Count, 1, 30);
 		PrepareEvidence();
 		Wait(FrameLimit > 0 ? 3.4f : 0.75f);
-		if (!FParse::Param(FCommandLine::Get(), TEXT("AtlasCleanRoute"))) Challenges();
+		int32 Mode = 0;
+		if (FParse::Value(FCommandLine::Get(), TEXT("AtlasStreet="), Mode))
+		{
+			FString Directory;
+			Require(Mode>=1 && Mode<=3 && FParse::Param(FCommandLine::Get(), TEXT("RenderOffscreen")) &&
+				FParse::Value(FCommandLine::Get(), TEXT("UserDir="), Directory) && !Directory.IsEmpty() &&
+				Hero->StreetScene != nullptr, TEXT("offscreen street profile"));
+			if (bFailed) return;
+			Count = 0;
+			PrimaryComponentTick.bTickEvenWhenPaused = true;
+			StreetRun(Mode);
+		}
+		else if (!FParse::Param(FCommandLine::Get(), TEXT("AtlasCleanRoute"))) Challenges();
 	}
 	Sample();
 	if (Index == Steps.Num())
@@ -307,7 +319,7 @@ void UAtlasRoute::TickComponent(float Dt, ELevelTick Type, FActorComponentTickFu
 		Circuit();
 	}
 	bFirst = Age == 0;
-	Age += Delta;
+	Age += FMath::Max(Delta,.0001f);
 	if (Steps[Index].Advance())
 	{
 		++Index;

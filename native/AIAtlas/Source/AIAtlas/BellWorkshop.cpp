@@ -3,6 +3,7 @@
 #include "AIAtlasCharacter.h"
 #include "Async/Async.h"
 #include "BellJournal.h"
+#include "StreetStory.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/StaticMesh.h"
@@ -76,6 +77,7 @@ void UBellWorkshop::EndPlay(const EEndPlayReason::Type Reason)
 	Super::EndPlay(Reason);
 }
 
+bool UBellWorkshop::RemembersArin() const { return Journal && (Journal->Page->StreetFlags & Street::Missing); }
 int32 UBellWorkshop::BellCount() const { return Journal->Page->Count; }
 int32 UBellWorkshop::Revision() const { return Journal->Page->Revision; }
 const FString& UBellWorkshop::Draft() const { return Journal->Page->Draft; }

@@ -1,4 +1,5 @@
 #include "AIAtlasCharacter.h"
+#include "EmberStreet.h"
 #include "AIAtlas.h"
 #include "AtlasRoute.h"
 #include "BellWorkshop.h"
@@ -21,6 +22,12 @@ void AAIAtlasCharacter::BeginPlay()
 	TArray<AActor*> Wells;
 	UGameplayStatics::GetAllActorsWithTag(this, TEXT("Well"), Wells);
 	if (!Wells.IsEmpty()) Well = Wells[0];
+	if (Well.IsValid() && IsLocallyControlled() && GetWorld()->GetMapName().EndsWith(TEXT("L_Emberfall")))
+	{
+		StreetScene = NewObject<UEmberStreet>(this);
+		StreetScene->RegisterComponent();
+		StreetScene->Start(this, Chime);
+	}
 #if !UE_BUILD_SHIPPING
 	if (IsLocallyControlled() && FParse::Param(FCommandLine::Get(), TEXT("AtlasRoute")))
 	{
@@ -54,6 +61,7 @@ void AAIAtlasCharacter::BindFestival(UEnhancedInputComponent* Input)
 	SprintAction = Bind(TEXT("Sprint"), EKeys::LeftShift, EKeys::Gamepad_LeftThumbstick, &AAIAtlasCharacter::SprintOn, &AAIAtlasCharacter::SprintOff);
 	Bind(TEXT("Dodge"), EKeys::LeftControl, EKeys::Gamepad_FaceButton_Right, &AAIAtlasCharacter::Dodge);
 	Bind(TEXT("Interact"), EKeys::X, EKeys::Gamepad_FaceButton_Left, &AAIAtlasCharacter::Interact);
+	Bind(TEXT("WellWord"), EKeys::F, EKeys::Gamepad_FaceButton_Top, &AAIAtlasCharacter::SpeakAtWell);
 	Bind(TEXT("View"), EKeys::V, EKeys::Gamepad_RightThumbstick, &AAIAtlasCharacter::ToggleView);
 	Bind(TEXT("Focus"), EKeys::RightMouseButton, EKeys::Gamepad_LeftTrigger, &AAIAtlasCharacter::FocusOn, &AAIAtlasCharacter::FocusOff);
 	Bind(TEXT("Spark"), EKeys::LeftMouseButton, EKeys::Gamepad_RightTrigger, &AAIAtlasCharacter::CastSpark);
@@ -108,9 +116,15 @@ bool AAIAtlasCharacter::AtWell() const
 	return Well.IsValid() && FVector::Dist(GetActorLocation(), Well->GetActorLocation()) < 345;
 }
 
+void AAIAtlasCharacter::SpeakAtWell()
+{
+	if (StreetScene && !Busy()) StreetScene->Listen();
+}
+
 void AAIAtlasCharacter::Interact()
 {
 	if (Busy()) return;
+	if (StreetScene && StreetScene->Interact()) return;
 	if (Controller)
 	{
 		auto* Workshop = Controller->FindComponentByClass<UBellWorkshop>();
@@ -242,6 +256,7 @@ void AAIAtlasCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	UpdateFestival(DeltaSeconds);
+	if (StreetScene) StreetScene->Advance(DeltaSeconds);
 	MessageTime = FMath::Max(0.f, MessageTime - DeltaSeconds);
 	DodgeDelay = FMath::Max(0.f, DodgeDelay - DeltaSeconds);
 	if (Busy()) MoveAlongPath(DeltaSeconds);

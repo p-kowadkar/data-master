@@ -43,7 +43,7 @@ bool UBellJournal::Write()
 	{
 		const auto* Check = Cast<UBellPage>(UGameplayStatics::LoadGameFromSlot(Name, 0));
 		if (Check && Check->Schema == 2 && Check->StreetFlags == Page->StreetFlags &&
-			 Check->Sequence == Next && Check->Preset == Page->Preset &&
+			Check->Sequence == Next && Check->Preset == Page->Preset &&
 			Check->Draft == Page->Draft && Check->Revision == Page->Revision && Check->Count == Page->Count)
 			return true;
 	}

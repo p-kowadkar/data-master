@@ -112,6 +112,8 @@ public:
 		auto Header = SNew(SHorizontalBox)
 			+SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)
 			[Title(TEXT("Loop workshop"),28,Paper)]
+			+SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0,0,25,0)
+			[Title(Model->RemembersArin() ? TEXT("Arin   /   One muddy boot") : TEXT(""),12,BrassTone)]
 			+SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0,0,22,0)
 			[SNew(STextBlock).Font(Face(12,"Bold")).ColorAndOpacity(Mint)
 				.Text_Lambda([this]{ return FText::FromString(W->Revision() ?

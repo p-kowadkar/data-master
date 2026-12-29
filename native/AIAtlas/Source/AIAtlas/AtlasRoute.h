@@ -47,5 +47,6 @@ private:
 	void Challenges();
 	void Shooting();
 	void Circuit();
+	void StreetRun(int32 Mode);
 #endif
 };
