@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Awakening · Emberfall route planner</title>
+<style>
+:root{color-scheme:dark;--gold:#edca86;--aqua:#83e0d7;--rule:#325058;--ivory:#fff5df;--body:#cfddde}
+*{box-sizing:border-box}
+body{margin:0;color:var(--body);background:radial-gradient(ellipse at 19% -15%,#1a4147,transparent 65%),#09121b;font:16px/1.48 system-ui,sans-serif;min-height:100vh}
+main{max-width:1470px;margin:auto;padding:0 clamp(16px,4vw,64px) 32px}
+header,nav,.foot,.row,.caption{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header{padding:22px 0;border-bottom:1px solid var(--rule)}
+a,button{color:inherit;font:inherit;cursor:pointer}a{color:var(--gold);text-underline-offset:4px}
+button{background:transparent;border:1px solid var(--rule);border-radius:7px;padding:8px 14px}
+button:hover,a:hover{color:white;border-color:var(--gold)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--aqua);outline-offset:4px}
+header strong{display:flex;align-items:center;gap:10px;letter-spacing:.125em;color:var(--ivory);font:600 19px Georgia,serif}
+header svg{width:32px;height:32px;color:var(--gold)}
+header a,header button,.foot{font-size:14px}
+.intro{margin:26px 0 22px}
+h1,h2{font:normal clamp(30px,3vw,48px)/1.13 Georgia,serif;color:var(--ivory);margin:0}
+h2{font-size:clamp(28px,2.6vw,40px);margin:9px 0 14px}
+p{margin:6px 0}
+small,.kicker{color:var(--gold);font:650 11px/1.6 system-ui;letter-spacing:.16em;text-transform:uppercase}
+#steps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:21px}
+#steps button{border-width:0 0 2px;border-radius:0;padding:10px 4px;color:#b1c4c9;text-align:left;font-size:14px}
+#steps span{color:var(--gold);margin-right:8px;font-size:12px}
+#steps button[aria-current=true]{border-color:var(--aqua);background:#81e3e410;color:var(--ivory);font-weight:650}
+.grid{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(340px,1fr);gap:clamp(22px,3vw,50px);align-items:start}
+figure{margin:0}figure img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:9px}
+.caption{font-size:13px;color:#aac0c7;margin-top:9px}
+aside{margin-top:20px;padding-left:15px;border-left:2px solid var(--aqua)}
+aside small{color:var(--aqua)}
+#choices{display:grid;gap:9px;margin:20px 0}
+#choices button{display:flex;text-align:left;align-items:center;justify-content:space-between;color:var(--ivory);background:#14232f;width:100%;padding:12px 14px}
+#choices button:first-child{background:#124440;border-color:#3e8b81}
+#choices button:hover{border-color:var(--gold)}
+#choices b{font-size:21px;color:var(--gold);margin-left:10px;line-height:1}
+#status{color:#a7c3c8;font-size:14px}
+.foot{border-top:1px solid var(--rule);padding-top:14px;margin-top:28px;flex-wrap:wrap}
+#trail{color:#b3c9ce;max-width:100%;overflow-wrap:anywhere}
+h2:focus{outline:0}
+@media(max-width:880px){.grid{grid-template-columns:1fr;gap:16px}.intro{margin:16px 0 10px}.art{display:contents}figure{grid-row:1}aside{grid-row:3;margin-top:6px}article{grid-row:2}#steps{margin-bottom:13px}#steps button{text-align:center;padding:7px 0;font-size:12px}#steps span{display:block;margin:0}#choices{margin:14px 0}h2{margin:5px 0 9px}header strong{font-size:16px;gap:5px}header{padding:13px 0}nav{gap:9px}header button{padding:6px 9px}header a{font-size:13px}}
+@media(max-width:450px){header a{display:none}.caption{font-size:12px}#steps button{font-size:11px}.intro p{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<strong><svg aria-hidden="true" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" stroke="currentColor" fill="none" stroke-width="2" stroke-dasharray="46 7.4" transform="rotate(20 20 20)"/><path d="M20 5 Q22 18 34 20 Q22 22 20 35 Q18 22 6 20 Q18 18 20 5" fill="currentColor"/></svg>AI ATLAS</strong>
+<nav><a href="../visual-references/ai-atlas/index.html">Art gallery</a><button id="back">Back</button><button id="reset">Reset</button></nav>
+</header>
+<section class="intro"><h1>The Awakening</h1><p>Explore the proposed routes through Emberfall. Pick an outcome to see where it leads, or jump to a chapter.</p></section>
+<nav id="steps" aria-label="Jump to chapter"></nav>
+<div class="grid">
+<div class="art">
+<figure><img id="art" alt=""><figcaption class="caption"><span id="caption"></span><a id="imageLink" target="_blank" rel="noopener">View image ↗</a></figcaption></figure>
+<aside><small>Playtest question</small><p id="test"></p></aside>
+</div>
+<article>
+<div class="kicker" id="type"></div>
+<h2 id="title" tabindex="-1"></h2>
+<p id="body"></p>
+<div id="choices"></div>
+<p id="status"></p>
+</article>
+</div>
+<div class="foot"><span id="trail"></span><a href="EMBERFALL.md">Encounter design ↗</a></div>
+<noscript>This route planner uses local JavaScript. Read the encounter design for the same decisions.</noscript>
+</main>
+<script>
+const art=[
+ ['01-emberfall','Festival market','The well between a downhill street and an upper stair.'],
+ ['02-turning-archive','Turning Archive','A turquoise workshop, gold trial platform and violet prism room.'],
+ ['03-loop-workshop','Loop workshop','Two of three bells have rung above a working spell.'],
+ ['04-aqueduct','Flooded aqueduct','Aimed lightning arcs between three imps in water.'],
+ ['05-traptrix','Vault · gem colours need correction','The general swings the bell across the shattered floor.'],
+ ['06-emberfall-evolved','Future era · long-term target','Sky trams above the original market, a dragon beside the hero.']
+];
+const chapters=[['market','Market'],['landing','Archive'],['water','Aqueduct'],['boss','Vault'],['home','Return']];
+const nodes={
+ market:[0,0,'Free exploration','The missing boot','The band misses a beat. Arin vanishes. Nia still holds one boot. The footprints beside the well keep moving. Which lead would you follow?','The player keeps control throughout the disappearance.','Can a new player identify two routes without an objective marker?',[
+ ['Chase the sound across the roofs','roof'],['Follow the prints into the drain','drain'],['Investigate the well directly','well']]],
+ roof:[0,0,'High route','The loose banner','Climb the kitchen stair and mantle over the parapet. From here, a decoy cast can lure the imp away from the well. A chain glints below.','The ladder remains down when you come home.','Does the player try a second target after the bell rings?',[
+ ['Drop the ladder and take the lift','landing'],['Investigate the water instead','drain']]],
+ drain:[0,3,'Low route','Water remembers','The sluice reveals two sets of prints and a passage behind the imp. The image previews where this water will go.','An extra channel floods in the aqueduct.','Will the player recognise the changed channel when it matters?',[
+ ['Open the sluice and take the lift','landing'],['Climb back to the well','well']]],
+ well:[0,0,'Direct route','A voice in the stone','The imp changes its colour. Speak the current rune, distract it or defeat it. A faint light blinks in the reflection.','The optional word moonlight calls the wisp.','Will anyone try speaking to the reflection without being asked?',[
+ ['Descend into the Archive','landing'],['Explore the upper town','roof']]],
+ landing:[1,1,'Route choice','The Turning Archive','The sentinel waits straight ahead. Follow the chasing arrows to the bell bench or the split prism to the heat strip. The lift behind you stays open.','Practice is optional. A ready player can challenge the sentinel immediately.','Can someone tell a workshop from a trial before walking across?',[
+ ['Challenge the sentinel','ring'],['Try the loop workshop','loop'],['Study the branching prism','branch'],['Return to the market','market']]],
+ ring:[1,1,'Committed test','A changing staircase','The sentinel varies the number of steps and the first hot one. Choose a test result to inspect the response.','An unfinished draft or a syntax error stays on the slate. Only a submitted working attempt can trigger relocation.','Does the player understand which choice caused the return?',[
+ ['Both rules hold','water'],['Wrong number of steps','loop'],['Missed the exact threshold','branch'],['Leave the trial','landing']]],
+ loop:[1,2,'Loop practice','The bell workshop','The count changes from three to two. A fixed three rings an extra bell. Make the number of chimes follow the row. A short bridge carries the revised spell back.','Keep the draft and all other clears. A failed count test relocates the hero here automatically.','Can the player predict what will happen with four bells?',[
+ ['Solve a new count and retry','ring'],['Return to the landing','landing']]],
+ branch:[1,1,'Branch practice','The violet prism','A plate burns at exactly five. Check four, five and six. A split beam shows which branch handled each step.','Repair the boundary here and carry the revised spell directly back.','Can the player explain why greater than five missed a step?',[
+ ['Fix the equality case and retry','ring'],['Return to the landing','landing']]],
+ water:[2,3,'Field encounter','A new use for Echo','The next targets are moving cages. The flooded channel links the imps. An upper walkway bypasses the water.','A freed courier gives an extra warning in the vault. The normal warning remains available.','Can the player use a prepared loop with a new input and no sample solution?',[
+ ['Use Echo and rescue the courier','boss'],['Take the dry ledge to the vault','boss'],['Lose the fight','bank']]],
+ bank:[2,3,'Combat checkpoint','Back on the bank','Retry the encounter from the dry bank with your working preset. No one has diagnosed a problem with your code.','Keep the spell, gear and Archive clears.','How soon can the player try a different approach?',[
+ ['Retry the aqueduct','water']]],
+ boss:[3,4,'Milestone · level 10','The stolen bell','Dodge the bell, release the chains and reach the protected forecast bench. The gem rule follows the existing game. Matching gems are safe. Exactly one lit gem is a trap. The sketch reverses those markings.','A missed dodge retries the current phase. A wrong submitted forecast returns you to the ward bench.','Can the player tell a movement mistake from an incorrect forecast?',[
+ ['Cross safely and reclaim the bell','home'],['Submit an incorrect forecast','ward'],['Miss the dodge','checkpoint']]],
+ ward:[3,1,'Ward practice','Inside the visor','The protected bench exposes four possible gem pairs. Flip one gem, inspect the prediction and test a changed row. The crossed-arms symbol on the two mismatched pairs warns of a trap.','Keep the broken chains and all previous phases. The image shows the adjoining Archive.','Do the cue, collision and model feedback agree on every state?',[
+ ['Rejoin the crossing','boss']]],
+ checkpoint:[3,4,'Combat checkpoint','A second swing','The bell caught you after a correct forecast. Return to firm ground just before the crossing. Watch its shadow before moving.','The ward remains trained. No learning room is required.','Did the player notice the chain sound or ground cue?',[
+ ['Retry the crossing','boss']]],
+ home:[4,0,'End of first playable','One missing instrument','The street band returns. A musician is still missing. The inn reflects your earlier choices. Nia finds the Bellwood toll stamp beneath the boot.','A save keeps the reclaimed bell, shortcuts, earlier decisions and working spells.','Can someone name a consequence and a reason to go to Bellwood?',[
+ ['Look ahead to the future city','future'],['Review the opening routes','market']]],
+ future:[4,5,'Beyond the prototype','The same street, years later','The belfry powers an aerial transit line. A dragon trained on mountain tracks trots beside the mage. The well still stands where Arin vanished.','This is the long-term art target. The first playable ends at the inn.','Which landmarks must survive the transformation for the street to feel like home?',[
+ ['Compare the opening market','market'],['Review the Archive','landing']]]
+};
+const byId=id=>document.getElementById(id);
+const path=[];
+function go(id,focus=true){
+ const [chapter,picture,kind,name,body,status,test,choices]=nodes[id];
+ const [file,caption,alt]=art[picture];
+ path.push(id);
+ for(const [key,value] of Object.entries({type:kind,title:name,body,status,test,caption}))byId(key).textContent=value;
+ const url='../visual-references/ai-atlas/'+file+'.png';
+ byId('art').src=url;byId('art').alt=alt;byId('imageLink').href=url;
+ byId('back').disabled=path.length===1;
+ const picks=byId('choices');picks.replaceChildren();
+ for(const [text,target] of choices){
+  const btn=document.createElement('button');btn.textContent=text;
+  const icon=document.createElement('b');icon.textContent='→';icon.setAttribute('aria-hidden','true');btn.append(icon);
+  btn.onclick=()=>go(target);picks.append(btn);
+ }
+ [...byId('steps').children].forEach((el,i)=>el.setAttribute('aria-current',String(i===chapter)));
+ byId('trail').textContent=path.slice(-4).map(n=>nodes[n][3]).join('  /  ');
+ if(focus){byId('title').focus({preventScroll:true});byId('steps').scrollIntoView({block:'nearest'});}
+}
+chapters.forEach(([id,label],i)=>{
+ const btn=document.createElement('button');const n=document.createElement('span');n.textContent='0'+(i+1);
+ btn.append(n,label);btn.onclick=()=>go(id);byId('steps').append(btn);
+});
+byId('back').onclick=()=>{if(path.length>1){path.pop();go(path.pop())}};
+byId('reset').onclick=()=>{path.length=0;go('market')};
+go('market',false);
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 **29 December 2026 · How the game plays, how it teaches, and how it ends**
 
-This is the current direction. Where an older plan disagrees with this page, this page wins.
+**Current 3D direction** · Start with [The Awakening](awakening/README.md) and its [production plan](awakening/PRODUCTION.md). The earlier proposal below documents the browser experiment and preserves the original exam and writing guidance. Its uniform lesson order, React 3D stack and sequence of future steps have been superseded for the native game.
 
 The player learns an idea, tries it by hand, beats small enemies with it, and then writes the code. At the end, Sage tests everything with real projects. The player leaves with working git repos to show in an interview.
 
@@ -79,6 +79,8 @@ The game becomes a walkable low-poly world. Scenes are already separate from que
 - **Machines:** quest drawings first appear on boards in the world, then become moving machines, region by region.
 
 ## Build order
+
+Historical browser proposal. Use the [native milestones](awakening/PRODUCTION.md#route-to-the-first-playable) for the new game.
 
 | Step | Work | Then |
 | --- | --- | --- |

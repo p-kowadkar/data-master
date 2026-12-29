@@ -1,5 +1,7 @@
 # AI Atlas | Build plan
 
+This document tracks the browser build. [The Awakening production plan](awakening/PRODUCTION.md) tracks the proposed Unreal game separately.
+
 **28 December 2026** · [Product and campaign](MASTER_PLAN.md) · [Mission and Sage design](LIVING_WORLD_AND_SAGE.md) · [Session handoff](KICKOFF_PROMPT.md)
 
 **Emberfall is the playable opening.** The [RPG](../web/src/rpg/Adventure.tsx) begins in a battle with a lesser demon. Four Python quests lead to a neural network, a three-row bridge, a boss who tests all five lessons, and a homecoming. Each quest is a walk with Sage, a try by hand, a skirmish and a fight. Play solo with an authored Sage, saved quests, a spellbook and a hidden companion. Multiplayer and the live Sage service remain future work.

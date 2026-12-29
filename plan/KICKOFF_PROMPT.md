@@ -4,7 +4,7 @@
 
 ## Read the right plan
 
-Start with [Game design](GAME_DESIGN.md). It is the current direction, and it wins where an older plan disagrees. Its build order says which step is next and where to stop for a playtest.
+For 3D work start with [The Awakening](awakening/README.md), [the first playable](awakening/EMBERFALL.md) and [the native backlog](awakening/PRODUCTION.md). This is a plan for Unreal Engine 5, C++ and Blueprints. Keep the existing browser game independently playable. [Game design](GAME_DESIGN.md) preserves the earlier browser experiment and teaching notes.
 
 1. [Master plan](MASTER_PLAN.md) defines the product, campaign, eight playstyles, companion, bosses and capstone.
 2. [Campaign](CAMPAIGN.md) maps 115 lessons to 61 story quests and 54 optional quests across four acts. [Bellwood Road](BELLWOOD_ROAD.md) records the first chapter after Emberfall. The [build plan](BUILD_PLAN.md) records release order, evidence and acceptance tests.
@@ -26,9 +26,13 @@ The [design studies](archive/DESIGN_NOTES.md), [mechanics research](archive/GAME
 
 ## The next working session
 
+**Native track.** Planning is complete for the first build. No Unreal project has been created yet. When starting implementation, take A01–A06 in [production](awakening/PRODUCTION.md) and record the host, build and movement evidence. The first review is a two-route traversal with one bell and a persistent ladder. Use the [engineering plan](awakening/ENGINEERING.md) for the packaged Python experiment. Cloud provisioning, external publishing and account changes are outside this first build.
+
+**Browser track.** The following notes apply to the existing application.
+
 Follow Pranav's current request. Keep the character dialogue, editable Python, visible spell effects and small optional hints. The [campaign](CAMPAIGN.md) runs from Bellwood Road through 115 curriculum encounters and the finale. The Library holds the full source and all five depths for each lesson.
 
-All eighteen sprints in the [sprint table](BUILD_PLAN.md#every-quest-a-broken-spell) are done. What is left needs people or a decision. Real players have to say whether the clues are fair and whether the skills last. Sound, a real phone and a screen reader need a check by hand. A public release, a live Sage and multiplayer each need Pranav’s go-ahead. The newer steps, from the lesson loop to 3D and Sage's exam, are in [Game design](GAME_DESIGN.md#build-order).
+All eighteen sprints in the [sprint table](BUILD_PLAN.md#every-quest-a-broken-spell) are done. Real players have to say whether the clues are fair and whether the skills last. Sound, a real phone and a screen reader need a check by hand. A public release, a live Sage and multiplayer each need Pranav’s go-ahead. See [the native campaign](awakening/WORLD.md) for Sage's six proposed trials.
 
 Where a campaign row or a Workshop exercise teaches something other than its lesson in `volumes/`, the lesson wins and the row or exercise changes.
 

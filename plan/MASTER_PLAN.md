@@ -1,5 +1,7 @@
 # AI Atlas | Master plan
 
+For the native 3D game, use [The Awakening](awakening/README.md). This document preserves the browser campaign, its design rationale and source material for adaptation.
+
 **23 December 2026 · Product direction for the game, curriculum and Sage**
 
 [Playstyles](#eight-ways-into-the-same-adventure) · [Campaign](#campaign-and-curriculum) · [Companion](#your-companion) · [Bosses](#boss-encounters) · [World events](#shared-world-events) · [Mastery](#what-players-remember-and-keep) · [Sage](#a-world-that-keeps-learning) · [Final expedition](#the-final-expedition--become-the-sage)
@@ -14,7 +16,7 @@ By the last expedition, you can build the intelligence that has guided you throu
 
 | Question | Current document |
 | --- | --- |
-| How does the game play now, and where is it going? | [Game design](GAME_DESIGN.md) |
+| How does the game play now, and where is it going? | [Browser design](GAME_DESIGN.md) and [native direction](awakening/README.md) |
 | What are we making, and why? | This plan |
 | What happens from the first village to the final bell? | [Four acts and the complete quest catalogue](CAMPAIGN.md) |
 | What exactly should we build after Emberfall? | [Bellwood Road](BELLWOOD_ROAD.md) |

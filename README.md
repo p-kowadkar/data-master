@@ -2,6 +2,8 @@
 
 **A browser RPG where your Python spells change the world.** Sage walks you through an idea, you try it by hand, small enemies test you on it, and then you fix a broken spell and cast it. The feedback depends on what your spell actually said.
 
+**Next game in planning** · [AI Atlas — The Awakening](plan/awakening/README.md) is the proposed free-roaming Unreal Engine 5 adventure. Explore the [interactive route plan](plan/awakening/routes.html) or [compare the two eras](plan/visual-references/ai-atlas/index.html). The instructions below run the existing browser game.
+
 ## Run it
 
 You need Node.js with npm. The tests also need Python, with no extra packages. From the repository root, run
@@ -42,7 +44,8 @@ The daily expedition has a shared seed and standard equipment. The crew board gi
 
 | Start here | What it covers |
 | --- | --- |
-| [Game design](plan/GAME_DESIGN.md) | Current direction: the lesson loop, region bosses, Sage's exam, writing rules and 3D |
+| [The Awakening](plan/awakening/README.md) | Native RPG direction, campaign, engineering decisions and first playable milestones |
+| [Browser game design](plan/GAME_DESIGN.md) | Earlier design, teaching guidance and the original proposal for Sage's exam |
 | [Master plan](plan/MASTER_PLAN.md) | Game design, learning goals, playstyles, companion and capstone |
 | [The Second Bell](plan/CAMPAIGN.md) | Story, regional bosses, player actions and win checks for each lesson |
 | [Bellwood Road](plan/BELLWOOD_ROAD.md) | Chapter design, dialogue, spell examples and fixtures |

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Atlas • World studies</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#e8c284;--paper:#f9f0dc;--muted:#aec1c7;--edge:#30434b}
+body{margin:0;color:var(--paper);background:radial-gradient(ellipse at 20% 0,#132e36,transparent 55%),#080f16;font:16px/1.45 system-ui,sans-serif;min-height:100vh}
+main{max-width:min(1540px,100vw - 6vw);margin:auto;padding:18px 0 24px}
+header,nav,.foot,.group,.cap{display:flex;align-items:center;gap:12px}
+header,.foot,.cap{justify-content:space-between}
+header{padding-bottom:15px}
+.logo{display:flex;align-items:center;gap:12px;font:600 19px Georgia,serif;letter-spacing:3px}
+.logo svg{color:var(--gold);width:31px;height:31px}
+small,.num{font:600 11px/1.5 system-ui,sans-serif;text-transform:uppercase;letter-spacing:2px;color:var(--gold)}
+header small{border-left:1px solid var(--edge);padding-left:15px;color:var(--muted)}
+button,a{font:inherit;color:inherit;cursor:pointer}
+button{border:1px solid var(--edge);background:transparent;border-radius:7px;padding:6px 12px}
+button:hover,a:hover{color:white;border-color:var(--gold)}
+#compare[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#e8c2840e}
+button:focus-visible,a:focus-visible,#divider:focus-visible{outline:3px solid #7bdfea;outline-offset:3px}
+#frame{position:relative;width:100%;max-height:69vh;aspect-ratio:1672/941;max-width:calc(69vh * 1672 / 941);margin:auto;border-radius:8px;box-shadow:0 8px 44px #0005,0 0 0 1px #e8c28452;--split:50%;background:#0a121a}
+#frame>img,#overlay,#overlay>img,#divider{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:inherit}
+#frame>img,#overlay>img{object-fit:contain}
+#overlay[hidden]{display:none}
+#overlay>img{clip-path:inset(0 0 0 var(--split))}
+#divider{margin:0;appearance:none;background:transparent;cursor:ew-resize;touch-action:pan-y}
+#divider::-webkit-slider-thumb{appearance:none;width:1px;height:1px;background:transparent}
+#divider::-moz-range-thumb{background:transparent;border:0;width:1px;height:1px}
+.line{position:absolute;left:clamp(0%,var(--split),100%);height:100%;width:2px;box-shadow:0 0 6px #0009;background:#fff5d4;transform:translateX(-50%);pointer-events:none}
+.line b{position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);display:grid;place-items:center;width:42px;height:42px;background:#112530ed;border:2px solid var(--gold);border-radius:50%;color:var(--paper);font-size:22px}
+.era{position:absolute;top:14%;background:#08141ede;padding:5px 11px;border-radius:4px;color:#fff;font:600 12px system-ui;letter-spacing:.4px;pointer-events:none}
+.before{left:2%}.after{right:2%}
+.wrap{max-width:calc(69vh * 1672 / 941);margin:auto}
+.cap{margin:16px 0 18px;gap:18px}
+h1{margin:0;font:normal clamp(22px,2.2vw,34px)/1.18 Georgia,serif}
+p{margin:5px 0 0;color:var(--muted);font-size:14px;max-width:82ch}
+nav{flex-shrink:0;gap:7px}
+nav button{font-size:20px;line-height:1.2}
+#strip{display:grid;grid-template-columns:repeat(6,1fr);gap:11px}
+#strip button{display:block;min-width:0;text-align:left;padding:0;overflow:hidden;color:#bccdd2;background:#101c25}
+#strip img{display:block;width:100%;aspect-ratio:16/8;object-fit:cover}
+#strip span{display:block;font-size:12px;line-height:1.25;padding:8px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#strip button[aria-current=true]{border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.foot{margin-top:18px;color:var(--muted);font-size:12px}
+.foot a{text-underline-offset:4px;color:var(--gold)}
+@media(max-width:850px){header small{display:none}#strip{grid-template-columns:repeat(3,1fr)}.cap{align-items:start}.logo{font-size:16px}.cap p{font-size:13px}#compare{font-size:13px}.line b{width:33px;height:33px}.era{font-size:10px}}
+@media(max-width:530px){.cap{display:grid;grid-template-columns:1fr auto;gap:7px 10px}.cap div{display:contents}.cap p{grid-column:1/-1;grid-row:2}#strip{gap:7px}#strip span{font-size:11px;padding:7px 4px}.foot{flex-wrap:wrap}nav button{padding:4px 8px}.logo{letter-spacing:1px;gap:6px}.foot .group{gap:16px}.era{padding:3px 6px}}
+</style>
+</head>
+<body>
+<main>
+<div class="wrap">
+<header>
+<div class="group"><div class="logo"><svg aria-hidden="true" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" stroke="currentColor" fill="none" stroke-width="2" stroke-dasharray="46 7.4" transform="rotate(20 20 20)"/><path d="M20 5 Q22 18 34 20 Q22 22 20 35 Q18 22 6 20 Q18 18 20 5" fill="currentColor"/></svg>AI ATLAS</div><small>World studies</small></div>
+<button id="compare" aria-pressed="true">Compare eras</button>
+</header>
+<div id="frame">
+<img id="scene" src="01-emberfall.png" alt="Emberfall market during the bell festival">
+<div id="overlay">
+<img src="06-emberfall-evolved.png" alt="The same market with glowing sky rails and a dragon companion">
+<span class="era before">First arrival</span><span class="era after">Future city</span>
+<div class="line"><b>↔</b></div>
+<input id="divider" type="range" min="0" max="100" value="50" aria-label="Share of the picture showing medieval Emberfall">
+</div>
+</div>
+<section class="cap">
+<div aria-live="polite"><h1 id="title">One street, two eras</h1><p id="description">Drag the divider to see what becomes of the bell tower, the market stall and the old stone well.</p></div>
+<nav aria-label="Change view"><button id="prev" aria-label="Previous scene">←</button><button id="next" aria-label="Next scene">→</button></nav>
+</section>
+<div id="strip" role="group" aria-label="Select a reference">
+<button><img src="01-emberfall.png" alt=""><span>Emberfall</span></button>
+<button><img src="02-turning-archive.png" alt=""><span>The Turning Archive</span></button>
+<button><img src="03-loop-workshop.png" alt=""><span>The loop workshop</span></button>
+<button><img src="04-aqueduct.png" alt=""><span>The flooded aqueduct</span></button>
+<button><img src="05-traptrix.png" alt=""><span>Traptrix</span></button>
+<button><img src="06-emberfall-evolved.png" alt=""><span>Emberfall evolved</span></button>
+</div>
+<div class="foot"><span>Concept art &nbsp;·&nbsp; Six gameplay views</span><div class="group"><a id="full" href="01-emberfall.png" target="_blank" rel="noopener" hidden>Full resolution ↗</a><a href="prompts.md">Image prompts ↗</a></div></div>
+</div>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const buttons = [...document.querySelectorAll('#strip button')];
+const captions = [
+'The festival opens up three routes around the well. The academy bell stays in sight as you explore.',
+'Take the turquoise staircase to practise loops, cross the violet bridge to study branching, or challenge the sentinel in the middle.',
+'A missed loop sends you here. Ring all three bells to reopen the short route to the trial visible through the arch.',
+'First-person aiming lets you strike one imp and use the flooded path to carry lightning to the others.',
+'This sketch reverses the tested rule. Matching gems are safe. Exactly one glowing gem means a trap. Correct the markings before building the arena.',
+'The academy powers the skyline. Your trained dragon joins you on a familiar walk through a city changed by magic and technology.'
+];
+const compareTitle = byId('title').textContent, compareText = byId('description').textContent;
+let current = -1, last = 0;
+function show(i){
+ current = i;
+ const split = i === -1;
+ if(!split) last = i;
+ const src = buttons[split?0:i].querySelector('img').src;
+ byId('scene').src = src;
+ byId('scene').alt = captions[split?0:i];
+ byId('full').href = src;
+ byId('full').hidden = split;
+ byId('overlay').hidden = !split;
+ byId('compare').setAttribute('aria-pressed', String(split));
+ byId('title').textContent = split ? compareTitle : buttons[i].innerText;
+ byId('description').textContent = split ? compareText : captions[i];
+ buttons.forEach((b,n)=>b.setAttribute('aria-current', String(n===i)));
+}
+buttons.forEach((b,i)=>b.onclick=()=>show(i));
+byId('compare').onclick=()=>show(current===-1?last:-1);
+byId('divider').oninput = event => byId('frame').style.setProperty('--split', event.target.value+'%');
+function step(direction){
+ const count = buttons.length;
+ show(current===-1 ? (direction>0?0:count-1) : (current+direction+count)%count);
+}
+byId('prev').onclick=()=>step(-1);
+byId('next').onclick=()=>step(1);
+document.addEventListener('keydown',e=>{
+ if(e.target===byId('divider')||e.altKey||e.ctrlKey||e.metaKey) return;
+ if(e.key==='ArrowRight')step(1);
+ if(e.key==='ArrowLeft')step(-1);
+});
+show(-1);
+</script>
+</body>
+</html>
