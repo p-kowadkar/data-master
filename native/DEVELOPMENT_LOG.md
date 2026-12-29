@@ -1,0 +1,117 @@
+# AI Atlas -- The Awakening
+
+## M0 | 29 December 2026 | Mac
+
+Starting revision `bbf7d39a37c6a490f51decfeb97ce03b66b448f0` on `awakening-mac` matched GitHub main. The adjacent browser worktree had independent edits. Keep the source lessons, browser game and project plans in their original locations. [Production criteria](../plan/awakening/PRODUCTION.md) define A01 and A02. Windows evidence is pending.
+
+### Mac results
+
+Tested the project tree in `8f807a46e054948f0029156e0cd43fb8a2609c7a`. Local Mac Development builds use arm64, Metal SM6, a simple lit floor and template input. These tests covered startup and shutdown on L_M0. Movement, assist settings and traversal remain untested. M1 has not started.
+
+| Check | Observed |
+| --- | --- |
+| A01 host | Xcode first launch, arm64 C++20 executable, Metal compile and link passed. The native editor module linked using the bundled .NET SDK. |
+| A01 package | The final clean BuildCookRun took 86.80 s. The cook reported zero errors and warnings. AutomationTool exited 0. The arm64 app passed strict signature verification. [Selected build and runtime logs](Evidence/M0-mac.log.txt) |
+| Desktop launch | Launch Services opened the 815 MiB app from the final clean build, both at normal window size and forced 1080p. In the 1080p run, a fresh profile loaded `BP_ThirdPersonGameMode_C` on L_M0 using the M5 Pro. Engine init 1.92 s, map load 0.037 s, timed exit clean. These are startup observations only. |
+| A02 repository | Independent local clone via `git clone --no-local --no-checkout --branch awakening-mac`, then local LFS setup, checkout, pull and `git lfs fsck`. All 140 uassets and one umap hydrated (131,824,383 bytes). No Binaries, Intermediate, Saved or project DDC copied. Shared engine and system caches remained available. |
+| A02 rebuild | Clean editor target 33.48 s. The [editor check](Tools/verify_m0.py) reopened L_M0, verified the start, floor, native Blueprint parents, game mode assignments and skeletal mesh, and returned `AIATLAS_M0_OK` with zero errors and warnings. Git status was clean after repackaging. |
+| Browser | The web, volumes, pipeline and plan Git trees match `bbf7d39`. An isolated export passed `npm test`, `npm run validate` and `npm run build`. The local save suite passed all 25 checks, including legacy progress and blocked storage. The disposable copy targeted Chrome because Edge was absent. No existing browser profile was used. |
+
+[Packaged Mac startup frame](Evidence/M0-mac.png) from the standard window with a 1920 × 1080 HighResShot. The Mac reports a scaled desktop of 1512 × 982 points and picked a 1280 × 720 window. A separate run with `-windowed -ForceRes -ResX=1920 -ResY=1080` produced a 1920 × 1080 frame at screenshot multiplier 1. Medium settings and 100% resolution quality loaded. The forced window showed a lower camera angle than the normal window. Recheck focus and camera pitch on real input at A06. No FPS result is claimed.
+
+**Startup fix.** Two startup frames showed the camera pointed down. An A/B launch using AppKit mouse handling restored the view behind the character. The Mac-only `Config/Mac/MacEngine.ini` selects this path with normal mouse capture. The packaged retest used no camera override. Check mouse feel and focus changes during M1.
+
+**Open observations.** UnrealBuildTool warned about a missing `metal_irconverter_ext` include directory in the installed engine. No engine changes were needed to build. CoreAudio warned that it could not query the sample rate (2003332927), then initialized the mixer. L_M0 has no authored audio. Audible output remains unverified. Vite emitted its large-chunk warning.
+
+**Source control.** The default Android File Server plugin wrote a generated token into the project configuration during initial editor setup. It was removed before publication. The desktop project disables this unused plugin. On any later platform change check generated configuration again before staging. Keep local credentials, package version counters, generated signing resources and build output out of Git.
+
+### Host and tools
+
+- Mac17,9, Apple M5 Pro (15 CPU, 16 GPU), 24 GB unified memory, Metal 4, AC power. 341.9 GB free at audit on the internal APFS SSD. macOS 27.3.1 (26C91).
+- Xcode 27.3 (27C47), macOS SDK 27.3, Apple Clang 21.0.0. Existing license check succeeded. First-launch status changed from 69 to 0 after `xcodebuild -runFirstLaunch`. A native arm64 C++20 executable compiled, linked and ran.
+- Epic Games Launcher 20.3.13. Installed UE 5.8.4, CL 58902052, in `/Users/Shared/Epic Games/UE_5.8`. Editor includes arm64. Bundled .NET SDK 10.0.203. Check `Engine/Build/Build.version` on each host because the project association records only 5.8.
+- [Epic's Mac matrix](https://dev.epicgames.com/documentation/en-us/unreal-engine/macos-development-requirements-for-unreal-engine?application_version=5.8) recommends Xcode 26.1.1. [Apple's compatibility table](https://developer.apple.com/xcode/system-requirements) ends its host range at macOS 26.x. The installed `Engine/Config/Apple/Apple_SDK.json` allows through 27.9.0. Retain the installed pair and test actual packages.
+- Git 2.54.0 (Apple Git-157), Git LFS 3.8.1 via Homebrew. Worktree-specific filters and hooks use Git's worktreeConfig extension. The browser checkout retains its previous hooks path. Native attributes leave web, plan and volumes unfiltered. VS Code Insiders 1.152.0 is present. Blender is optional.
+- Metal Toolchain 27C47 installed via `xcodebuild -downloadComponent MetalToolchain`. Apple Metal 32023.928 compiled an air64 compute kernel. `metallib` linked a 3,505-byte macOS Metal library. These were temporary host tests under `native/.local/`.
+
+### Project and assets
+
+One module, `AIAtlas`, builds both Game and Editor targets. The editor and game open `/Game/Atlas/Maps/L_M0`. This is an empty test floor with a PlayerStart, sun, sky and third-person character. There are no Emberfall mechanics in M0. No services, account integrations, runtime Python or marketplace content were added. The verification script runs in the editor process only.
+
+| Repository paths relative to AIAtlas | Source and handling |
+| --- | --- |
+| Source, Config/DefaultInput.ini, Content/ThirdPerson/Blueprints | Epic Games, UE 5.8.4 Templates/TP_ThirdPerson, base C++ classes, input and Blueprints. Renamed the module, trimmed unused dependencies and resaved the three Blueprints against their new C++ parents. Excluded variant games and their example levels. |
+| Content/Characters, Content/Input | Epic Games, Templates/TemplateResources/High, Characters and Input packs. Kept the original mount paths, including Quinn and the animation and input references. |
+| Content/Atlas/Maps/L_M0.umap | AI Atlas test level, created in Unreal Editor. References the engine's BasicShapes cube. No engine source or engine binaries in Git. |
+
+Retain Epic's copyright notices and the [Unreal Engine terms for Examples](https://www.unrealengine.com/eula/unreal). Treat Epic's template assets separately from original project content. The native Git attributes store Unreal packages in LFS. Keep an owner for each binary level and coordinate before editing it.
+
+### Mac reproduction
+
+From the repository root with the Launcher 5.8.4 installation, Xcode 27.3 and its Metal component selected, use a standalone clone with LFS hydrated. Stop on any nonzero exit or missing success marker.
+
+```zsh
+E="/Users/Shared/Epic Games/UE_5.8/Engine"
+P="$PWD/native/AIAtlas/AIAtlas.uproject"
+xcodebuild -checkFirstLaunchStatus
+xcrun -sdk macosx metal --version
+git lfs fsck
+"$E/Build/BatchFiles/Mac/Build.sh" AIAtlasEditor Mac Development -Project="$P" -architecture=arm64 -WaitMutex -NoHotReloadFromIDE -MaxParallelActions=6
+"$E/Binaries/Mac/UnrealEditor-Cmd" "$P" -run=pythonscript -script="$PWD/native/Tools/verify_m0.py" -EnablePlugins=PythonScriptPlugin -unattended -nop4 -nosplash -nullrhi -nosound -stdout -FullStdOutLogOutput -NoAnalytics
+"$E/Build/BatchFiles/RunUAT.sh" BuildCookRun -project="$P" -nop4 -unattended -utf8output -platform=Mac -architecture=arm64 -clientconfig=Development -map=/Game/Atlas/Maps/L_M0 -build -cook -stage -pak -iostore -package -archive -archivedirectory="$PWD/native/Packages"
+codesign --verify --strict --verbose=2 native/Packages/Mac/AIAtlas.app
+open native/Packages/Mac/AIAtlas.app
+```
+
+The verification command should log `AIATLAS_M0_OK` and the package step should log `BUILD SUCCESSFUL`. Signing is local and ad hoc. The bundle is for development on this Mac. Distribution and notarization are outside M0. The macOS app writes to its container under `~/Library/Containers/local.aiatlas.AIAtlas/Data/Library/`. Check `Logs/AIAtlas/AIAtlas.log` for the RHI, GPU, game class, map and exit. The generated bundle and local diagnostic logs are ignored.
+
+### Windows handoff | untested
+
+Use the i7-9750H laptop with 32 GB RAM and RTX 2060. Confirm OS, actual dedicated VRAM, driver, power, disk headroom and which GPU Unreal selects. The earlier Windows disk and Git LFS numbers in the plan are historical. Check before installing. Use the Launcher 5.8.4 build with templates and the Win64 target. Do not convert the project or edit binary assets during this reproduction.
+
+Follow [Epic's UE 5.8 Visual Studio requirements](https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine?application_version=5.8). Use Visual Studio 2022 17.14 with MSVC 14.44.35211 or newer within 14.44, or VS 2026 with the 14.50 LTSC tools at 14.50.35723 or later within that range. These patch floors avoid the exclusions in `Engine/Config/Windows/Windows_SDK.json`. Include the C++ desktop and game workloads and Windows SDK 10.0.26100. Record the exact MSVC and SDK from the build output.
+
+Use PowerShell in a fresh parent folder. Set `$UE` to the local install path. Keep the existing Windows checkout intact.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+function Confirm-AtlasCommand {
+    if ($LASTEXITCODE -ne 0) { throw "Previous command exited with $LASTEXITCODE" }
+}
+Get-PSDrive -PSProvider FileSystem
+nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
+git lfs version
+Confirm-AtlasCommand
+git clone --no-checkout --branch awakening-mac https://github.com/p-kowadkar/data-master.git AIAtlas-M0
+Confirm-AtlasCommand
+Set-Location AIAtlas-M0
+git lfs install --local
+Confirm-AtlasCommand
+git checkout awakening-mac
+Confirm-AtlasCommand
+git lfs pull
+Confirm-AtlasCommand
+git lfs fsck
+Confirm-AtlasCommand
+git rev-parse HEAD
+git status --short --branch
+
+$UE = 'C:\Program Files\Epic Games\UE_5.8'
+$E = Join-Path $UE 'Engine'
+$V = Get-Content "$E\Build\Build.version" -Raw | ConvertFrom-Json
+if ("$($V.MajorVersion).$($V.MinorVersion).$($V.PatchVersion)" -ne '5.8.4') { throw 'Check engine patch' }
+$V
+$P = (Resolve-Path 'native\AIAtlas\AIAtlas.uproject').Path
+$Check = (Resolve-Path 'native\Tools\verify_m0.py').Path
+$Archive = Join-Path $PWD.Path 'native\Packages'
+& "$E\Build\BatchFiles\Build.bat" AIAtlasEditor Win64 Development "-Project=$P" -WaitMutex -NoHotReloadFromIDE
+Confirm-AtlasCommand
+& "$E\Binaries\Win64\UnrealEditor-Cmd.exe" $P -run=pythonscript "-script=$Check" -EnablePlugins=PythonScriptPlugin -unattended -nop4 -nosplash -nullrhi -nosound -stdout -FullStdOutLogOutput -NoAnalytics
+Confirm-AtlasCommand
+& "$E\Build\BatchFiles\RunUAT.bat" BuildCookRun "-project=$P" -nop4 -unattended -utf8output -platform=Win64 -clientconfig=Development -map=/Game/Atlas/Maps/L_M0 -build -cook -stage -pak -iostore -package -archive "-archivedirectory=$Archive"
+Confirm-AtlasCommand
+Start-Process -FilePath "$Archive\Windows\AIAtlas.exe" -ArgumentList '-windowed -ResX=1920 -ResY=1080 -log -NoAnalytics' -Wait
+git status --short --branch
+```
+
+Confirm the editor check marker and AutomationTool exit 0. If the CLI returns success without a package, record the missing artifact as a failed check. Verify the packaged EXE loads L_M0 with BP_ThirdPersonGameMode_C and the camera behind the mannequin. Record D3D12, the selected adapter, visible scene, any warnings, exit and clean Git status here. Rebuild from a clean Windows checkout before closing the two-host M0 gate. Record the reviewed Git revision alongside the Windows evidence. Coordinate ownership of L_M0 with the Mac branch before any edits. M1 awaits review.

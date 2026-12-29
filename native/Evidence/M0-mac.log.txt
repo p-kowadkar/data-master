@@ -1,0 +1,38 @@
+AI Atlas -- Mac M0  |  2026-12-29  |  UE 5.8.4 CL 58902052
+Project revision 8f807a46e054948f0029156e0cd43fb8a2609c7a
+Selected log lines from the clean checkout. Unreal timestamps use UTC.
+
+Editor target
+Compiling with Mac SDK 27.3, minimum Target OS version 14.00
+Result: Succeeded
+Total execution time: 33.48 seconds
+
+Saved map and Blueprint verification
+[2026.12.29-12.19.03:122][  0]LogPython: AIATLAS_M0_OK L_M0, PlayerStart, floor, game mode, controller, character and mesh
+[2026.12.29-12.19.03:122][  0]LogInit: Display: Success - 0 error(s), 0 warning(s)
+
+Development build and archive
+Result: Succeeded
+LogInit: Display: Success - 0 error(s), 0 warning(s)
+Build command time: 38.31 s
+Cook command time: 26.43 s
+Stage command time: 15.56 s
+Package command time: 5.56 s
+Archive command time: 0.06 s
+BuildCookRun time: 86.80 s
+BUILD SUCCESSFUL
+AutomationTool exiting with ExitCode=0 (Success)
+
+Packaged launch
+[2026.12.29-12.20.54:838][  0]LogCsvProfiler: Display: Metadata set : gpu="Apple M5 Pro"
+[2026.12.29-12.20.54:838][  0]LogCsvProfiler: Display: Metadata set : rhiname="Metal"
+[2026.12.29-12.20.54:838][  0]LogCsvProfiler: Display: Metadata set : shaderplatform="METAL_SM6"
+[2026.12.29-12.20.56:069][  0]LogLoad: LoadMap: /Game/Atlas/Maps/L_M0?Name=Player
+[2026.12.29-12.20.56:100][  0]LogLoad: Game class is 'BP_ThirdPersonGameMode_C'
+[2026.12.29-12.20.56:106][  0]LogLoad: Took 0.037003 seconds to LoadMap(/Game/Atlas/Maps/L_M0)
+[2026.12.29-12.20.56:122][  0]LogLoad: (Engine Initialization) Total time: 1.92 seconds
+[2026.12.29-12.20.56:389][  0]Slate.MacUseNewMouseControllerMovement = "false"      LastSetBy: SystemSettingsIni
+[2026.12.29-12.20.56:389][  0]sg.ShadowQuality = "1"      LastSetBy: Scalability
+[2026.12.29-12.20.56:389][  0]sg.ResolutionQuality = "100"      LastSetBy: Scalability
+[2026.12.29-12.21.06:322][577]LogExit: Exiting.
+[2026.12.29-12.20.55:875][  0]LogAudioMixerAudioUnit: Warning: Error querying Sample Rate: 2003332927
