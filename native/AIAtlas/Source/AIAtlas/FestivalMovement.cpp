@@ -48,8 +48,9 @@ void AAIAtlasCharacter::BindFestival(UEnhancedInputComponent* Input)
 			Input->BindAction(Action, ETriggerEvent::Completed, this, Release);
 			Input->BindAction(Action, ETriggerEvent::Canceled, this, Release);
 		}
+		return Action;
 	};
-	Bind(TEXT("Sprint"), EKeys::LeftShift, EKeys::Gamepad_LeftThumbstick, &AAIAtlasCharacter::SprintOn, &AAIAtlasCharacter::SprintOff);
+	SprintAction = Bind(TEXT("Sprint"), EKeys::LeftShift, EKeys::Gamepad_LeftThumbstick, &AAIAtlasCharacter::SprintOn, &AAIAtlasCharacter::SprintOff);
 	Bind(TEXT("Dodge"), EKeys::LeftControl, EKeys::Gamepad_FaceButton_Right, &AAIAtlasCharacter::Dodge);
 	Bind(TEXT("Interact"), EKeys::X, EKeys::Gamepad_FaceButton_Left, &AAIAtlasCharacter::Interact);
 	Bind(TEXT("View"), EKeys::V, EKeys::Gamepad_RightThumbstick, &AAIAtlasCharacter::ToggleView);
@@ -132,6 +133,18 @@ void AAIAtlasCharacter::Dodge()
 
 bool AAIAtlasCharacter::TryMantle()
 {
+	FVector Destination;
+	return FindLedge(Destination) && ClimbTo(Destination, 0.42f);
+}
+
+bool AAIAtlasCharacter::CanMantle() const
+{
+	FVector Destination;
+	return GetCharacterMovement()->IsMovingOnGround() && FindLedge(Destination) && ClearClimb(Destination);
+}
+
+bool AAIAtlasCharacter::FindLedge(FVector& Destination) const
+{
 	if (Busy() || !Controller) return false;
 	const FVector Forward = Controller->GetControlRotation().Vector().GetSafeNormal2D();
 	const double Half = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
@@ -146,10 +159,11 @@ bool AAIAtlasCharacter::TryMantle()
 		|| !GetCharacterMovement()->IsWalkable(Top)) return false;
 	const double Rise = Top.ImpactPoint.Z - Foot.Z;
 	if (Rise < 50 || Rise > 130) return false;
-	return ClimbTo(Top.ImpactPoint + FVector::UpVector * (Half + 3), 0.42f);
+	Destination = Top.ImpactPoint + FVector::UpVector * (Half + 3);
+	return true;
 }
 
-bool AAIAtlasCharacter::ClimbTo(const FVector& Destination, float Seconds)
+bool AAIAtlasCharacter::ClearClimb(const FVector& Destination) const
 {
 	const FVector From = GetActorLocation();
 	const FVector Lift(From.X, From.Y, Destination.Z);
@@ -159,8 +173,13 @@ bool AAIAtlasCharacter::ClimbTo(const FVector& Destination, float Seconds)
 	{
 		return GetWorld()->SweepTestByChannel(A, B, FQuat::Identity, ECC_Pawn, Shape, Params);
 	};
-	if (Blocked(From, Lift) || Blocked(Lift, Destination)) return false;
-	Start = From;
+	return !Blocked(From, Lift) && !Blocked(Lift, Destination);
+}
+
+bool AAIAtlasCharacter::ClimbTo(const FVector& Destination, float Seconds)
+{
+	if (!ClearClimb(Destination)) return false;
+	Start = GetActorLocation();
 	End = Destination;
 	Elapsed = JumpBuffer = 0;
 	Duration = Seconds;

@@ -8,6 +8,6 @@ public class AIAtlas : ModuleRules
     {
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "InputCore" });
-        PrivateDependencyModuleNames.AddRange(new[] { "EnhancedInput", "UMG", "Slate" });
+        PrivateDependencyModuleNames.AddRange(new[] { "EnhancedInput", "UMG", "Slate", "RHI", "RenderCore", "ImageCore" });
     }
 }

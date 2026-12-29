@@ -94,11 +94,15 @@ public:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+	UInputAction* GetSprintAction() const { return SprintAction; }
 	void SprintOn();
 	void SprintOff();
 	void Dodge();
 	void Interact();
 	bool AtWell() const;
+	bool CanMantle() const;
+	virtual void CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult) override;
+	FVector SparkOrigin() const;
 	void ToggleView();
 	void FocusOn();
 	void FocusOff();
@@ -153,9 +157,14 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UInputMappingContext> FestivalControls;
 
+	UPROPERTY(Transient)
+	TObjectPtr<UInputAction> SprintAction;
+
 	void BindFestival(UEnhancedInputComponent* Input);
 	void Notify(const FString& Text);
 	bool TryMantle();
+	bool FindLedge(FVector& Destination) const;
+	bool ClearClimb(const FVector& Destination) const;
 	bool ClimbTo(const FVector& Destination, float Seconds);
 	void MoveAlongPath(float DeltaSeconds);
 

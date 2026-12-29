@@ -1,6 +1,8 @@
 #include "AIAtlasCharacter.h"
 #include "AIAtlas.h"
 #include "Camera/CameraComponent.h"
+#include "Camera/PlayerCameraManager.h"
+#include "GameFramework/PlayerController.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -17,6 +19,7 @@ void AAIAtlasCharacter::BuildArms()
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Tube(TEXT("/Engine/BasicShapes/Cylinder"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Ball(TEXT("/Engine/BasicShapes/Sphere"));
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Bronze(TEXT("/Game/Atlas/Blockout/M_brass"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Gold(TEXT("/Game/Atlas/Blockout/M_gold"));
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Leather(TEXT("/Game/Atlas/Blockout/M_umber"));
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Cyan(TEXT("/Game/Atlas/Blockout/M_foam"));
 	auto Add = [&](FName Label, UStaticMesh* Shape, UMaterialInterface* Surface,
@@ -39,6 +42,10 @@ void AAIAtlasCharacter::BuildArms()
 		const FRotator Angle(-67, -Side * 18, 0);
 		Add(Side > 0 ? TEXT("RightBracer") : TEXT("LeftBracer"), Tube.Object, Bronze.Object,
 			FVector(31, Side*21, -18), FVector(10, 10, 24), Angle);
+		Add(Side > 0 ? TEXT("RightBand") : TEXT("LeftBand"), Tube.Object, Gold.Object,
+			FVector(38, Side*18.7, -15), FVector(10.7, 10.7, 2.1), Angle);
+		Add(Side > 0 ? TEXT("RightThumb") : TEXT("LeftThumb"), Ball.Object, Leather.Object,
+			FVector(43, Side*13.5, -12), FVector(7, 4, 5), Angle);
 		Add(Side > 0 ? TEXT("RightGlove") : TEXT("LeftGlove"), Ball.Object, Leather.Object,
 			FVector(42, Side*17, -13), FVector(12, 9, 10), Angle);
 	}
@@ -49,7 +56,7 @@ void AAIAtlasCharacter::BuildArms()
 void AAIAtlasCharacter::BeginFestival()
 {
 	CameraBoom->TargetOffset = FVector(0, 0, 80);
-	CameraBoom->SocketOffset = FVector::ZeroVector;
+	CameraBoom->SocketOffset = FVector(0, 55, 18);
 	CameraBoom->TargetArmLength = 350;
 	CameraBoom->bEnableCameraLag = false;
 	CameraBoom->bEnableCameraRotationLag = false;
@@ -64,9 +71,31 @@ void AAIAtlasCharacter::BeginFestival()
 	LadderBase.Z = 0;
 }
 
+void AAIAtlasCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
+{
+	Super::CalcCamera(DeltaTime, OutResult);
+	if (bFirstPerson || !Controller) return;
+	// Converge the offset third-person camera on the shared trace, including under spring arm compression.
+	const FHitResult Aim = Target();
+	const FVector ToTarget = (Aim.bBlockingHit ? Aim.ImpactPoint : Aim.TraceEnd) - OutResult.Location;
+	if (FVector::DotProduct(ToTarget, GetControlRotation().Vector()) > 1)
+		OutResult.Rotation = ToTarget.Rotation();
+}
+
+FVector AAIAtlasCharacter::SparkOrigin() const
+{
+	return bFirstPerson ? Arms.Last()->GetComponentLocation() : GetMesh()->GetSocketLocation(TEXT("hand_r"));
+}
+
 void AAIAtlasCharacter::ToggleView()
 {
+	// This is an instantaneous cut. Do not reuse motion vectors from the previous viewpoint.
+	if (auto* PC = Cast<APlayerController>(Controller))
+	{
+		if (PC->PlayerCameraManager) PC->PlayerCameraManager->SetGameCameraCutThisFrame();
+	}
 	bFirstPerson = !bFirstPerson;
+	CameraBoom->SocketOffset = bFirstPerson ? FVector::ZeroVector : FVector(0, 55, 18);
 	CameraBoom->TargetArmLength = bFirstPerson ? 0 : 350;
 	GetMesh()->SetOwnerNoSee(bFirstPerson);
 	for (UStaticMeshComponent* Piece : Arms) Piece->SetVisibility(bFirstPerson);

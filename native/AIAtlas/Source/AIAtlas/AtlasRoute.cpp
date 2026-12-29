@@ -5,6 +5,10 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "InputKeyEventArgs.h"
+#include "Engine/LocalPlayer.h"
+#include "EnhancedInputSubsystems.h"
+#include "InputAction.h"
+#include "Misc/FileHelper.h"
 
 UAtlasRoute::UAtlasRoute()
 {
@@ -61,11 +65,18 @@ void UAtlasRoute::Face(double Yaw, double Pitch)
 	});
 }
 
-void UAtlasRoute::Walk(double X, double Y, double Floor, bool Sprint)
+void UAtlasRoute::Walk(double X, double Y, double Floor, bool Sprint, bool ContinueSprint)
 {
-	Queue(FString::Printf(TEXT("walk %.0f,%.0f"), X, Y), [this, X, Y, Floor, Sprint]
+	Queue(FString::Printf(TEXT("walk %.0f,%.0f"), X, Y), [this, X, Y, Floor, Sprint, ContinueSprint]
 	{
-		if (bFirst && Sprint) Key(EKeys::LeftShift, true);
+		// Keep long replays independent of desktop modifier changes. Challenges still exercise the key mapping.
+		const bool Replay = bProfile || FrameLimit > 0;
+		if (Sprint && Replay)
+		{
+			auto* Input = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer());
+			Input->InjectInputForAction(Hero->GetSprintAction(), FInputActionValue(true), {}, {});
+		}
+		else if (bFirst && Sprint && !Hero->Sprinting()) Key(EKeys::LeftShift, true);
 		const FVector Here = Hero->GetActorLocation();
 		const FVector Offset(X-Here.X, Y-Here.Y, 0);
 		const double Range = Offset.Size();
@@ -75,7 +86,7 @@ void UAtlasRoute::Walk(double X, double Y, double Floor, bool Sprint)
 			if (Sprint)
 			{
 				Require(Hero->Sprinting(), TEXT("shift mapping"));
-				Key(EKeys::LeftShift, false);
+				if (!ContinueSprint && !Replay) Key(EKeys::LeftShift, false);
 			}
 			const double Feet = Here.Z - Hero->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 			Require(FMath::Abs(Feet - Floor) < 13, TEXT("landing height"));
@@ -153,7 +164,7 @@ void UAtlasRoute::Challenges()
 		UE_LOG(LogAIAtlas, Display, TEXT("ATLAS_EDGE_OK well low_eave missed_jump dodge recovery"));
 		return true;
 	});
-	Walk(-580, 1580, 0, true);
+	Walk(-580, 1580, 0, true, true);
 	Walk(-1030, 0, 0, true);
 }
 
@@ -223,7 +234,7 @@ void UAtlasRoute::Shooting()
 
 void UAtlasRoute::Circuit()
 {
-	if (Lap % 3 == 2)
+	if (!bProfile && Lap % 3 == 2)
 	{
 		Walk(-450, 365, 0);
 		Walk(1570, 365, 0, true);
@@ -253,8 +264,8 @@ void UAtlasRoute::Circuit()
 	Shooting();
 	Walk(1700, 1350, 480);
 	Walk(2450, 1350, 0);
-	Walk(2450, -950, 0, true);
-	Walk(800, -950, -240, true);
+	Walk(2450, -950, 0, true, true);
+	Walk(800, -950, -240, true, true);
 	Walk(-1050, -950, 0, true);
 	Walk(-1030, 0, 0);
 	Face(0);
@@ -271,15 +282,21 @@ void UAtlasRoute::TickComponent(float Dt, ELevelTick Type, FActorComponentTickFu
 		PC = CastChecked<APlayerController>(Hero->GetController());
 		FParse::Value(FCommandLine::Get(), TEXT("AtlasLaps="), Count);
 		Count = FMath::Clamp(Count, 1, 30);
-		Wait(0.75f);
+		PrepareEvidence();
+		Wait(FrameLimit > 0 ? 3.4f : 0.75f);
 		if (!FParse::Param(FCommandLine::Get(), TEXT("AtlasCleanRoute"))) Challenges();
 	}
+	Sample();
 	if (Index == Steps.Num())
 	{
 		if (Lap) UE_LOG(LogAIAtlas, Display, TEXT("ATLAS_LAP_OK %d"), Lap);
 		if (Lap >= Count)
 		{
-			UE_LOG(LogAIAtlas, Display, TEXT("ATLAS_ROUTE_OK laps=%d"), Lap);
+			if (bProfile && !FFileHelper::SaveStringToFile(Samples, *(Output / TEXT("frames.csv")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
+				UE_LOG(LogAIAtlas, Error, TEXT("ATLAS_FAIL writing timings"));
+			if (FrameLimit > 0 && Frames != FrameLimit)
+				UE_LOG(LogAIAtlas, Error, TEXT("ATLAS_FAIL incomplete capture %d/%d"), Frames, FrameLimit);
+			UE_LOG(LogAIAtlas, Display, TEXT("ATLAS_ROUTE_OK laps=%d frames=%d"), Lap, Frames);
 			SetComponentTickEnabled(false);
 			FPlatformMisc::RequestExit(false);
 			return;

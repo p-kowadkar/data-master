@@ -38,7 +38,9 @@ void AFestivalHUD::DrawHUD()
 		{
 			FLinearColor Glow = Spark;
 			Glow.A = Hero->Flash();
-			DrawLine(CX+92*Scale, CY+88*Scale, Tip.X, Tip.Y, Glow, 4*Scale);
+			FVector2D Hand;
+			if (GetOwningPlayerController()->ProjectWorldLocationToScreen(Hero->SparkOrigin(), Hand, true))
+				DrawLine(Hand.X, Hand.Y, Tip.X, Tip.Y, Glow, 4*Scale);
 			for (int I = 0; I < 8; ++I)
 			{
 				const float D = (1-Glow.A)*65*Scale, T = I*PI/4;
@@ -52,18 +54,18 @@ void AFestivalHUD::DrawHUD()
 	if (Hint.IsEmpty() && Hero->NearLadder())
 		Hint = Hero->LadderReady() ? TEXT("X  /  West     Climb") : TEXT("X  /  West     Inspect the ladder");
 	if (Hint.IsEmpty() && bReady) Hint = TEXT("Spark     LMB  /  RT");
-	if (Hint.IsEmpty() && Aim.GetActor() && Aim.GetActor()->ActorHasTag(TEXT("Roof"))
-		&& Aim.Distance < 160 && Hero->GetActorLocation().Z > 415 && !Hero->Busy())
+	if (Hint.IsEmpty() && Hero->CanMantle())
 		Hint = TEXT("Space  /  South     Mantle");
 	if (Hint.IsEmpty() && Hero->AtWell()) Hint = TEXT("X  /  West     Inspect the well");
 	if (!Hint.IsEmpty())
 	{
 		float W, H;
 		auto* Font = GEngine->GetLargeFont();
-		GetTextSize(Hint, W, H, Font, Scale);
+		const float FontScale = FMath::Max(1.f, Scale*1.24f);
+		GetTextSize(Hint, W, H, Font, FontScale);
 		const float Y = Canvas->SizeY * 0.84f;
 		DrawRect(Dark, CX-W/2-21*Scale, Y-10*Scale, W+42*Scale, H+20*Scale);
 		DrawRect(Gold, CX-W/2-21*Scale, Y-10*Scale, 4*Scale, H+20*Scale);
-		DrawText(Hint, FLinearColor::White, CX-W/2, Y, Font, Scale);
+		DrawText(Hint, FLinearColor::White, CX-W/2, Y, Font, FontScale);
 	}
 }

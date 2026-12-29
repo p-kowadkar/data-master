@@ -87,7 +87,7 @@ Confirm-AtlasCommand
 Set-Location AIAtlas-M0
 git lfs install --local
 Confirm-AtlasCommand
-git checkout awakening-mac
+git switch --detach 18c6000c2aa4e5ecbde6fdea599fb91c4cc6adf6
 Confirm-AtlasCommand
 git lfs pull
 Confirm-AtlasCommand
@@ -155,3 +155,58 @@ V or right stick click swaps cameras on the same pawn. Hold right mouse or left 
 A failed centre shot hit the decorative seal instead of the body. The six visible bell meshes now share a hit tag. Other decorative meshes have actor collision disabled explicitly. The updated [collision view](Evidence/M1-collision.svg) covers 66 blockers. Reopened map check passed with zero errors and warnings.
 
 [Retest](Evidence/M1-spark.log.txt) passed 10 laps at 60 Hz, including three climbs using the deployed ladder. The driver verifies a moving sprint swap, a blocked shot, first-person aim at the same point, cooldown across a switch back, a second hit and exactly one release. Check the log markers even if the editor exits zero. The failing probe also returned zero.
+
+### A06 | Repeatable Development runs
+
+Rebuild AIAtlasEditor using the M0 command. Use the Emberfall validation command from A03. For Mac packaging from the repository root use
+
+```sh
+"$E/Build/BatchFiles/RunUAT.sh" BuildCookRun -project="$P" -nop4 -unattended -utf8output -platform=Mac -architecture=arm64 -clientconfig=Development -map=/Game/Atlas/Maps/L_Emberfall -build -cook -stage -pak -iostore -package -archive -archivedirectory="$PWD/native/Packages"
+APP="$PWD/native/Packages/Mac/AIAtlas.app"
+codesign --verify --strict "$APP"
+open -n "$APP"
+```
+
+For automation, close manual sessions first. Launch a fresh profile for each test. Use the Mac app container as the parent so sandboxed writes succeed. Preserve the packaged game log, whose `ATLAS_OUTPUT` line locates the timing CSV or frames.
+
+```sh
+D="$HOME/Library/Containers/local.aiatlas.AIAtlas/Data/Library"
+U="$D/M1Profile-$(date +%s)"
+open -g -j -n -W "$APP" --args -windowed -ForceRes -ResX=1920 -ResY=1080 -RenderOffscreen -MetalOffscreenOnly -nosound -NoSplash -NoAnalytics -unattended -UserDir="$U" -AtlasRoute -AtlasCleanRoute -AtlasProfile -AtlasLaps=4 -seconds=200
+python3 native/Tools/verify_route.py "$U/Saved/Logs/AIAtlas.log" --profile --clean --laps 4
+python3 native/Tools/route_timings.py "$U"/Saved/Route/*/frames.csv
+```
+
+The profile runs the same roof route four times, with a separate startup segment and a warm-up lap. Exclude both from warm numbers. Time intervals come from the monotonic clock across successive pawn component ticks. Game and GPU times come from Unreal's GGameThreadTime and RHIGetGPUFrameCycles counters and can lag by a frame. Missing zero-valued counters are excluded and coverage is shown. P95 is nearest rank. Intervals above 100 ms are listed individually. The camera and pawn run at variable time during profiling. Capture mode writes viewport frames in a separate process.
+
+**Windows M1 follow-up after M0** -- Leave the detached M0 checkout untouched. In another clean clone, fetch `awakening-mac`, detach at the tested M1 source commit listed below, install local LFS filters, pull and fsck. Reuse the M0 host audit, UE version check, Build.bat and packaging command with the new checkout paths. Set the Python script to `native\Tools\verify_emberfall.py` and change the map to `/Game/Atlas/Maps/L_Emberfall`. Require `AIATLAS_A03_OK`, Win64 AutomationTool exit 0 and the archived EXE. Run a manual session, then the timed test.
+
+```powershell
+$RunDir = Join-Path $PWD.Path ("native\.local\WinM1-" + (Get-Date -Format yyyyMMddHHmmss))
+New-Item -ItemType Directory -Path $RunDir | Out-Null
+$ArgsList = '-windowed -ForceRes -ResX=1920 -ResY=1080 -NoSplash -NoAnalytics -unattended -AtlasRoute -AtlasCleanRoute -AtlasProfile -AtlasLaps=4 -seconds=200 -UserDir="' + $RunDir + '"'
+Start-Process -FilePath "$Archive\Windows\AIAtlas.exe" -ArgumentList $ArgsList -Wait
+python native\Tools\verify_route.py "$RunDir\Saved\Logs\AIAtlas.log" --profile --clean --laps 4
+Confirm-AtlasCommand
+$Frames = Get-ChildItem "$RunDir\Saved\Route" -Recurse -Filter frames.csv
+python native\Tools\route_timings.py $Frames.FullName
+Confirm-AtlasCommand
+```
+
+Confirm the actual D3D12 adapter, 1080p resolution, medium quality and AC power. Sample VRAM during play using nvidia-smi. Report driver, RAM, VRAM, launch time, warm measurements and hitches. Save the uncut route separately with the capture flags below using another fresh UserDir. Keep the M0 and M1 reports separate. No map saves or Windows pushes are necessary.
+
+**Desktop and input findings.** Keep automated runs off the foreground desktop. The first windowed 1080p profile stopped on lap 3 and an early capture stopped on lap 4 because the synthetic Shift state was lost on the drain return. Holding it across waypoints alone did not fix this. Neither partial run contributes to the timing table. Long captures and profiles now inject the held Enhanced Input sprint action each tick. The separate headless regression still generates Shift events and checks sprint speed and target continuity. Real keyboard release, focus loss, rapid re-press, controller feel and audible bell playback need hands-on verification. The normal game still uses the player's Enhanced Input bindings.
+
+At 720p the initial third-person view put the mannequin's head under the crosshair. The revised spring arm sits 55 cm to the side and converges on the shared aim point. The camera switch now marks a cut to discard stale motion vectors. The HUD projects Spark from the rod or right hand, uses a larger minimum font and checks the same ledge clearance as the mantle action. A short fixed-time capture preroll allows the scene to appear before the first saved frame.
+
+**Uncut recording.** Use a different process and profile for capture. Never include screenshot readback or encoding in frame timings. Record just the game viewport with no system or microphone audio.
+
+```sh
+U="$D/M1Capture-$(date +%s)"
+open -g -j -n -W "$APP" --args -windowed -ForceRes -ResX=1920 -ResY=1080 -RenderOffscreen -MetalOffscreenOnly -nosound -NoSplash -NoAnalytics -unattended -UserDir="$U" -AtlasRoute -AtlasCleanRoute -AtlasCapture=3600 -AtlasLaps=6 -benchmark -fps=30
+python3 native/Tools/verify_route.py "$U/Saved/Logs/AIAtlas.log" --laps 6 --clean --frames 3600
+F=$(find "$U/Saved/Route" -name '00000.jpg' -print -quit)
+ffmpeg -framerate 30 -i "$(dirname "$F")/%05d.jpg" -frames:v 3600 -c:v libx264 -preset fast -crf 21 -pix_fmt yuv420p -movflags +faststart native/.local/M1-route.mp4
+```
+
+On Windows omit Mac-specific launcher and Metal flags. For an interactive test launch the app directly without any replay flags. The recording is a continuous fixed-step demonstration driven by the test component. It cannot supply a first-time player's observation.

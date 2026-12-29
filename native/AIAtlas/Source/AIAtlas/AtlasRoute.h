@@ -33,8 +33,15 @@ private:
 	void Wait(float Seconds);
 	void Key(FKey K, bool Press);
 	void Tap(FKey K);
-	void Walk(double X, double Y, double Floor, bool Sprint = false);
+	void Walk(double X, double Y, double Floor, bool Sprint = false, bool ContinueSprint = false);
 	void Face(double Yaw, double Pitch = -10);
+	bool bProfile = false;
+	int32 Frames = 0, FrameLimit = 0;
+	double Previous = 0;
+	FString Output, Samples;
+	void PrepareEvidence();
+	void Sample();
+	void SaveFrame(int32 Width, int32 Height, const TArray<FColor>& Pixels);
 	FVector SavedTarget;
 	int32 BeforeCast = 0;
 	void Challenges();
