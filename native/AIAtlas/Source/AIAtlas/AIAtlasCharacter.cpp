@@ -14,6 +14,8 @@
 
 AAIAtlasCharacter::AAIAtlasCharacter()
 {
+	PrimaryActorTick.bCanEverTick = true;
+
 	// Set size for collision capsule
 	GetCapsuleComponent()->InitCapsuleSize(42.f, 96.0f);
 
@@ -56,8 +58,9 @@ void AAIAtlasCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent)) {
 
 		// Jumping
-		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Started, this, &ACharacter::Jump);
-		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Completed, this, &ACharacter::StopJumping);
+		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Started, this, &AAIAtlasCharacter::DoJumpStart);
+		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Completed, this, &AAIAtlasCharacter::DoJumpEnd);
+		BindFestival(EnhancedInputComponent);
 
 		// Moving
 		EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AAIAtlasCharacter::Move);
@@ -92,7 +95,7 @@ void AAIAtlasCharacter::Look(const FInputActionValue& Value)
 
 void AAIAtlasCharacter::DoMove(float Right, float Forward)
 {
-	if (GetController() != nullptr)
+	if (GetController() && !Busy())
 	{
 		// find out which way is forward
 		const FRotator Rotation = GetController()->GetControlRotation();
@@ -122,7 +125,8 @@ void AAIAtlasCharacter::DoLook(float Yaw, float Pitch)
 
 void AAIAtlasCharacter::DoJumpStart()
 {
-	// signal the character to jump
+	if (Busy() || TryMantle()) return;
+	JumpBuffer = 0.16f;
 	Jump();
 }
 

@@ -10,6 +10,8 @@
 class USpringArmComponent;
 class UCameraComponent;
 class UInputAction;
+class UInputMappingContext;
+class UEnhancedInputComponent;
 struct FInputActionValue;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
@@ -87,9 +89,40 @@ public:
 
 public:
 
+	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaSeconds) override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+	void SprintOn();
+	void SprintOff();
+	void Dodge();
+	void Interact();
+	bool AtWell() const;
+	bool Busy() const { return Motion != EMotion::Free; }
+	bool Sprinting() const { return bSprint; }
+	FString Notice() const { return MessageTime > 0 ? Message : FString(); }
+
 	/** Returns CameraBoom subobject **/
 	FORCEINLINE class USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
 
 	/** Returns FollowCamera subobject **/
 	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
+
+private:
+	enum class EMotion : uint8 { Free, Dodge, Climb };
+	EMotion Motion = EMotion::Free;
+	FVector Start, End;
+	float Elapsed = 0, Duration = 0, DodgeDelay = 0, JumpBuffer = 0, MessageTime = 0;
+	bool bSprint = false;
+	FString Message;
+	TWeakObjectPtr<AActor> Well;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UInputMappingContext> FestivalControls;
+
+	void BindFestival(UEnhancedInputComponent* Input);
+	void Notify(const FString& Text);
+	bool TryMantle();
+	bool ClimbTo(const FVector& Destination, float Seconds);
+	void MoveAlongPath(float DeltaSeconds);
+
 };

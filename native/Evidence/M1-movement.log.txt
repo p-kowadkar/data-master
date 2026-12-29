@@ -1,0 +1,24 @@
+native/.local/a04-route.log:[2026.12.29-14.33.27:418][920]LogAIAtlas: Display: ATLAS_EDGE_OK well low_eave missed_jump dodge recovery
+native/.local/a04-route.log:[2026.12.29-14.33.27:603][508]LogAIAtlas: Display: ATLAS_LAP_OK 1
+native/.local/a04-route.log:[2026.12.29-14.33.27:760][825]LogAIAtlas: Display: ATLAS_LAP_OK 2
+native/.local/a04-route.log:[2026.12.29-14.33.27:912][142]LogAIAtlas: Display: ATLAS_LAP_OK 3
+native/.local/a04-route.log:[2026.12.29-14.33.28:055][459]LogAIAtlas: Display: ATLAS_LAP_OK 4
+native/.local/a04-route.log:[2026.12.29-14.33.28:210][776]LogAIAtlas: Display: ATLAS_LAP_OK 5
+native/.local/a04-route.log:[2026.12.29-14.33.28:355][ 93]LogAIAtlas: Display: ATLAS_LAP_OK 6
+native/.local/a04-route.log:[2026.12.29-14.33.28:502][410]LogAIAtlas: Display: ATLAS_LAP_OK 7
+native/.local/a04-route.log:[2026.12.29-14.33.28:665][727]LogAIAtlas: Display: ATLAS_LAP_OK 8
+native/.local/a04-route.log:[2026.12.29-14.33.28:811][ 44]LogAIAtlas: Display: ATLAS_LAP_OK 9
+native/.local/a04-route.log:[2026.12.29-14.33.28:958][361]LogAIAtlas: Display: ATLAS_LAP_OK 10
+native/.local/a04-route.log:[2026.12.29-14.33.28:958][361]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=10
+native/.local/a04-30.log:[2026.12.29-14.34.19:213][466]LogAIAtlas: Display: ATLAS_EDGE_OK well low_eave missed_jump dodge recovery
+native/.local/a04-30.log:[2026.12.29-14.34.19:300][261]LogAIAtlas: Display: ATLAS_LAP_OK 1
+native/.local/a04-30.log:[2026.12.29-14.34.19:382][922]LogAIAtlas: Display: ATLAS_LAP_OK 2
+native/.local/a04-30.log:[2026.12.29-14.34.19:454][583]LogAIAtlas: Display: ATLAS_LAP_OK 3
+native/.local/a04-30.log:[2026.12.29-14.34.19:525][244]LogAIAtlas: Display: ATLAS_LAP_OK 4
+native/.local/a04-30.log:[2026.12.29-14.34.19:606][905]LogAIAtlas: Display: ATLAS_LAP_OK 5
+native/.local/a04-30.log:[2026.12.29-14.34.19:678][566]LogAIAtlas: Display: ATLAS_LAP_OK 6
+native/.local/a04-30.log:[2026.12.29-14.34.19:750][227]LogAIAtlas: Display: ATLAS_LAP_OK 7
+native/.local/a04-30.log:[2026.12.29-14.34.19:831][888]LogAIAtlas: Display: ATLAS_LAP_OK 8
+native/.local/a04-30.log:[2026.12.29-14.34.19:902][549]LogAIAtlas: Display: ATLAS_LAP_OK 9
+native/.local/a04-30.log:[2026.12.29-14.34.19:972][210]LogAIAtlas: Display: ATLAS_LAP_OK 10
+native/.local/a04-30.log:[2026.12.29-14.34.19:972][211]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=10

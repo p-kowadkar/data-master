@@ -135,3 +135,15 @@ P="$PWD/native/AIAtlas/AIAtlas.uproject"
 ```
 
 Read the SVG under AIAtlas/Saved. The checked-in map is ready to use. Only the map owner should run build_emberfall.py, which requires `-RebuildEmberfall` to replace tagged actors on an existing map.
+
+### A04 | Traversal
+
+The existing Blueprint pawn uses Enhanced Input. WASD and mouse or the sticks steer. Hold left Shift or left stick click for 7.5 m/s sprint, release for 5 m/s jog. Space or South jumps and catches a 50–130 cm ledge with a 160 ms buffer. Climbing tests both sweeps with the pawn capsule and sweeps again during motion. Left Ctrl or East while moving dodges up to 3 m. X or West inspects the well. The HUD shows the inscription. Animation remains the template mannequin.
+
+The arm64 editor module compiled. [Movement log](Evidence/M1-movement.log.txt) records 10 complete physical loops at each of two fixed simulation rates, 60 Hz and 30 Hz. Both passed well interaction, rejection under the eave, a missed jump to the street, dodge and recovery. Each lap checks stairs, mantle, roof, street, drain and return heights. The opt-in driver sends button events through the player controller and steers through DoMove and control rotation, with no teleport. These tests cover logic, with no GPU timing or human input claims.
+
+```sh
+"$E/Binaries/Mac/UnrealEditor-Cmd" "$P" -game -nullrhi -nosound -unattended -stdout -FullStdOutLogOutput -NoAnalytics -UseFixedTimeStep -FPS=60 -AtlasRoute
+```
+
+Require `ATLAS_EDGE_OK`, `ATLAS_ROUTE_OK laps=10` and no `ATLAS_FAIL`. Repeat at 30. The command-line driver is disabled in Shipping.
