@@ -70,9 +70,9 @@ export const packhorse: Replay = {
     if (problem) return problem;
     const { capacity, weights, perItem, wanted } = read(cases[index]);
     const state = COPIES.length * weights;
-    const truth = 'Weights, gradients and two Adam averages are ' + say(weights) + ' units each, ' + say(state) + ' in all, '
-      + (state > capacity ? 'more than the ' + say(capacity) + ' unit pack, so the batch is 0.'
-        : 'so a ' + say(capacity) + ' unit pack has room for ' + examples(wanted) + ' of ' + say(perItem) + ' units.');
+    const truth = 'Weights, gradients and two Adam averages are ' + say(weights) + ' units each, ' + say(state) + ' in all. '
+      + (state > capacity ? 'That is more than the ' + say(capacity) + ' unit pack holds, so the batch is 0.'
+        : 'So a ' + say(capacity) + ' unit pack has room for ' + examples(wanted) + ' of ' + say(perItem) + ' units.');
     if (check.ok) return truth + ' Your spell packs just that.';
     const batch = num(check.value);
     return truth + (batch < 0 ? ' Yours says ' + say(batch) + ', and a batch cannot go below 0.'

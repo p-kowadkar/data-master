@@ -103,7 +103,7 @@ export const court: Replay = {
     const afterReply = flat.some((item, i) => item.role === 'user' && labels[i] === item.token && flat.slice(0, i).some(other => other.trains));
     if (leaked.length) {
       return goal + ' Yours also trains on ' + plural(leaked.length, 'token') + ' the assistant never wrote, such as ' + show(leaked[0].token, 12)
-        + (afterReply ? ', so he learns to write the user’s next line.' : '.');
+        + (afterReply ? '. So he learns to write the user’s next line.' : '.');
     }
     return lost.length ? goal + ' Yours skips ' + lost.length + ' of the assistant’s own, such as ' + show(lost[0].token, 12) + '.' : goal;
   },

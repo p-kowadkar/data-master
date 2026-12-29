@@ -101,7 +101,7 @@ export const shelf: Replay = {
     const grows = tested && reviewed;
     const missing = !tested && !reviewed ? 'test or review' : !tested ? 'test' : 'review';
     const truth = grows
-      ? 'A test and a review both passed, each by someone other than ' + called(author) + ', so “' + text
+      ? 'A test and a review both passed, each by someone other than ' + called(author) + '. So “' + text
         + '” becomes version ' + (history.length + 1) + ' and the old pages stay.'
       : 'There is no passing ' + missing + ' by anyone but ' + called(author) + ', so the Library stays as it was.';
     if (check.ok) return truth + ' Yours does just that.';

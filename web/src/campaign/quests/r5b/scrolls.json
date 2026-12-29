@@ -1,14 +1,28 @@
 {
   "5.5": {
     "scene": "capital",
-    "prompt": "scribes runs small to large. Each has an answer per riddle, as many words as the right one in targets. exact is the share of riddles fully right. partial is the share of all words right in place, riddles pooled. A score’s rise is its biggest step up to the next scribe, 0 if none. Return [exact rise, partial rise, verdict]: \"metric\" (blame the scoring) if exact rises more, else \"open\" (can’t tell).",
-    "nudge": "Cast it as it is and watch both lines climb from the smallest scribe to the largest.",
+    "story": "A poster shouts about a miracle: big scribes suddenly solve riddles that small ones can’t. Maybe the scoring only makes it look sudden. `scribes` runs from small to large. Each scribe is a list of answers, one per riddle, and each answer is a list of words. `targets` holds the right answers.",
+    "example": {
+      "inputs": [[[["new", "drum"]], [["old", "drum"]], [["old", "bell"]]], [["old", "bell"]]],
+      "result": [1.0, 0.5, "metric"],
+      "text": "There is one riddle, and the right answer is “old bell”. The three scribes get 0, 1 and 2 words right. Only the last one has the whole riddle, so `exact` goes 0, 0, 1. Its biggest step up is 1. `partial` goes 0, 0.5, 1, so its biggest step up is 0.5. `exact` rises more, so the verdict is `\"metric\"`."
+    },
+    "job": "Score every scribe in two ways, `exact` and `partial`, and find how much each score rises. Return `[exact rise, partial rise, verdict]`.",
+    "rules": [
+      "`exact` is the share of riddles that are fully right.",
+      "`partial` is the share of words that are right and in the right place. Count the words of all riddles together.",
+      "A score’s rise is its biggest step up from one scribe to the next. If it never steps up, the rise is 0.",
+      "The verdict is `\"metric\"` if `exact` rises more than `partial`. That puts the blame on the scoring.",
+      "Otherwise the verdict is `\"open\"`, which means you can’t tell.",
+      "Every answer has as many words as the right one."
+    ],
+    "nudge": "Cast the spell as it is. Watch both lines climb from the smallest scribe to the largest.",
     "parameters": ["scribes", "targets"],
     "starter": "def solve(scribes, targets):\n    n = len(targets)\n    exact = []\n    part = []\n    for said in scribes:\n        whole = hits = words = 0\n        pairs = zip(said, targets)\n        for a, t in pairs:\n            whole += a == t\n            words += len(t)\n            for x, y in zip(a, t):\n                hits += x == y\n        exact.append(whole / n)\n        share = hits / words\n        part.append(round(share))\n    e = exact[-1] - exact[0]\n    p = part[-1] - part[0]\n    if e > p:\n        return [e, p, \"metric\"]\n    return [e, p, \"open\"]",
     "answer": "def solve(scribes, targets):\n    n = len(targets)\n    exact = []\n    part = []\n    for said in scribes:\n        whole = hits = words = 0\n        pairs = zip(said, targets)\n        for a, t in pairs:\n            whole += a == t\n            words += len(t)\n            for x, y in zip(a, t):\n                hits += x == y\n        exact.append(whole / n)\n        part.append(hits / words)\n    rises = []\n    for s in [exact, part]:\n        top = 0\n        for a, b in zip(s, s[1:]):\n            top = max(top, b - a)\n        rises.append(top)\n    e, p = rises\n    if e > p:\n        return [e, p, \"metric\"]\n    return [e, p, \"open\"]",
     "hints": [
-      "Your partial score is rounded to 0 or 1, so it is all or nothing too. And taking the last score minus the first hides where the climb happened.",
-      "Append hits / words without rounding. For each score, start top at 0 and keep the biggest b - a over zip(scores, scores[1:])."
+      "Your spell rounds the partial score to 0 or 1, so it is all or nothing too. It also takes the last score minus the first. That hides where the climb happened.",
+      "Append `hits / words` without rounding. Then take each list of scores, call it `s`, and start `top` at 0. Keep the biggest `b - a` over `zip(s, s[1:])`."
     ],
     "known": [
       [[[[["ring", "the", "new", "drum"]], [["ring", "the", "old", "drum"]], [["ring", "the", "old", "bell"]]], [["ring", "the", "old", "bell"]]], [1.0, 0.25, "metric"]],
@@ -26,19 +40,31 @@
       [[[[["at", "dawn"], ["up", "hill"]], [["at", "dawn"], ["by", "sea"]], [["to", "town"], ["up", "hill"]]], [["at", "dawn"], ["by", "sea"]]], [0.5, 0.5, "open"]]
     ],
     "skill": "Choosing the metric",
-    "insight": "All-or-nothing scoring can stay flat while the share of right words climbs, so a sudden jump may come from the scoring rule. Schaeffer and colleagues traced many reported emergent abilities to this in 2023. That does not prove every jump is an artifact: when partial credit leaps just as far, this evidence cannot blame the metric, and users may still need the whole answer right.",
+    "insight": "All-or-nothing scoring can stay flat while the share of right words climbs. So a sudden jump may come from the scoring rule. Skills that seem to appear suddenly in bigger models are called emergent abilities. In 2023, Schaeffer and colleagues traced many of the reported ones to the scoring. That does not prove every jump is an illusion. When partial credit leaps just as far, this evidence can’t blame the scoring. And people may still need the whole answer right.",
     "victory": "The Miracle Broadside is reprinted with both scores side by side, and a line saying what they cannot show. The small scribe was never empty-headed. It was one word short of the headline."
   },
   "5.6": {
     "scene": "act-city",
-    "prompt": "N presses share the work. grads[i] is press i’s gradient, a list of length size, averaged over the counts[i] examples it saw. An idle press saw 0; its list is just as long but means nothing. At least one worked. To join them, every press, idle or not, ships 2\u00a0×\u00a0size × (N\u00a0−\u00a01) / N numbers. If that is more than limit, return None. Else return the mean gradient over all examples, entry by entry.",
-    "nudge": "Cast it as it is and watch which way the scale tips. Then count the numbers each press ships.",
+    "story": "Several presses share the work of training. Each one works out a gradient, a list of numbers that says how to improve the model. `grads[i]` is the gradient from press `i`, averaged over the examples it saw. `counts[i]` is how many examples that was. To join their lists, each press may ship at most `limit` numbers.",
+    "example": {
+      "inputs": [[1, 3], [[6, 2], [2, 10]], 4],
+      "result": [3.0, 8.0],
+      "text": "There are 2 presses, and each list holds 2 numbers. So each press ships 2 × 2 × (2 − 1) ÷ 2 = 2 numbers. The limit is 4, so that is fine. Press 0 saw 1 example and press 1 saw 3, which makes 4. The first entry is (1 × 6 + 3 × 2) ÷ 4 = 3. The second is (1 × 2 + 3 × 10) ÷ 4 = 8."
+    },
+    "job": "Return the mean gradient over all the examples, entry by entry. But if each press would ship more than `limit` numbers, return `None`.",
+    "rules": [
+      "Each press ships `2 * size * (N - 1) / N` numbers. `size` is the length of one gradient, and `N` is the number of presses.",
+      "A press that saw 0 examples is idle. Its list is just as long, but it means nothing.",
+      "An idle press still counts in `N`, and it still ships its numbers.",
+      "At least one press saw examples."
+    ],
+    "nudge": "Cast the spell as it is. Watch which way the scale tips. Then count the numbers each press ships.",
     "parameters": ["counts", "grads", "limit"],
     "starter": "def solve(counts, grads, limit):\n    size = len(grads[0])\n    sent = 2 * size\n    if sent > limit:\n        return None\n    out = []\n    for j in range(size):\n        total = 0\n        busy = 0\n        pairs = zip(counts, grads)\n        for n, g in pairs:\n            if n > 0:\n                total += g[j]\n                busy += 1\n        out.append(total / busy)\n    return out",
     "answer": "def solve(counts, grads, limit):\n    size = len(grads[0])\n    N = len(counts)\n    sent = 2 * size * (N - 1) / N\n    if sent > limit:\n        return None\n    seen = sum(counts)\n    out = []\n    for j in range(size):\n        total = 0\n        pairs = zip(counts, grads)\n        for n, g in pairs:\n            total += n * g[j]\n        out.append(total / seen)\n    return out",
     "hints": [
-      "In the first run press A saw 2 examples and press B saw 6, yet your spell gives their two means an equal say. In the second each press ships fewer numbers than the limit, yet your spell returns None.",
-      "With N = len(counts), each press ships 2 * size * (N - 1) / N numbers. For the mean, add n * g[j] over the presses and divide by sum(counts)."
+      "In the first run, press A saw 2 examples and press B saw 6. Yet your spell gives their two means an equal say. In the second run, each press ships fewer numbers than the limit. Yet your spell returns `None`.",
+      "With `N = len(counts)`, each press ships `2 * size * (N - 1) / N` numbers. For the mean, add up `n * g[j]` over the presses. Then divide by `sum(counts)`."
     ],
     "known": [
       [[[2, 6], [[3, 1], [7, 5]], 10], [6.0, 4.0]],
@@ -57,22 +83,33 @@
       [[[1, 1, 1, 1], [[4], [8], [0], [0]], 2], [3.0]]
     ],
     "skill": "Weighted gradient averaging",
-    "insight": "A plain average of worker means only matches one big batch when every worker saw the same number of examples. In a ring all-reduce each GPU sends 2 × size × (N − 1) / N numbers, once around to sum and once to share the result. In fp16 a number takes 2 bytes, so a 7B model costs each GPU about 28 GB per step. That grows with the model and hardly at all with the number of GPUs. When it takes longer than the computing, adding GPUs brings diminishing returns.",
-    "victory": "The Three Printing Houses pull their levers together, and every page counts once. Nothing goes down the road that it cannot carry, and the joined sheet matches what a single great press would have printed."
+    "insight": "Big models train on many graphics chips, or GPUs, at once. If every GPU saw the same number of examples, a plain average of their gradients is right. If not, you must weight it, as you did here. To join the lists, GPUs often use a ring all-reduce. The numbers go around once to be summed, and once more to share the result. That is where `2 * size * (N - 1) / N` comes from. In fp16, a compact way to store numbers, each one takes 2 bytes. So a model with 7 billion weights costs each GPU about 28 GB per step. That grows with the model, and hardly at all with the number of GPUs. When the sending takes longer than the computing, extra GPUs help less and less.",
+    "victory": "The Three Printing Houses pull their levers together, and every page counts once. Nothing goes down the road that it cannot carry. The joined sheet matches what a single great press would have printed."
   },
   "5.7a": {
     "scene": "forge",
-    "prompt": "The presses gush ink, so tame the gradient. grads holds one list per layer. The gradient’s length is the square root of the sum of every squared entry, all layers together. If that is above limit, multiply every entry by limit divided by length. Otherwise change nothing, even if all are zero. Keep the same shape.",
-    "nudge": "Cast it as it is and watch the whole wave against the dam, not only each layer.",
+    "story": "The presses gush ink, and the wave has to be tamed. That wave is the gradient, the numbers that tell training how to change the model. A model is built in layers, and `grads` holds one list of numbers per layer. `limit` is the height of the dam, the greatest length the whole gradient may have.",
+    "example": {
+      "inputs": [[[2, 4], [4]], 4.5],
+      "result": [[1.5, 3.0], [3.0]],
+      "text": "Square every number in both layers and add them up: 4 + 16 + 16 = 36. The length is √36 = 6, which is above the limit of 4.5. So multiply every number by 4.5 ÷ 6 = 0.75. The first layer becomes 1.5 and 3. The second becomes 3."
+    },
+    "job": "If the gradient’s length is above `limit`, scale the whole gradient down to that length. Return it in the same shape, one list per layer.",
+    "rules": [
+      "The gradient’s length is the square root of the sum of every squared number, with all layers together.",
+      "To scale down, multiply every number by `limit` divided by the length.",
+      "If the length is not above `limit`, change nothing. That includes a gradient of all zeros."
+    ],
+    "nudge": "Cast the spell as it is. Watch the whole wave against the dam, not only each layer.",
     "starter": "def solve(grads, limit):\n    out = []\n    for layer in grads:\n        total = 0\n        for g in layer:\n            total += g * g\n        size = sqrt(total)\n        k = 1\n        if size > limit:\n            k = limit / size\n        out.append([g * k\n            for g in layer])\n    return out",
     "answer": "def solve(grads, limit):\n    total = 0\n    for layer in grads:\n        for g in layer:\n            total += g * g\n    size = sqrt(total)\n    k = 1\n    if size > limit:\n        k = limit / size\n    return [\n        [g * k for g in layer]\n        for layer in grads]",
     "hints": [
-      "Look at layers 60 and 80 with limit 90. Each is under the dam alone, so nothing changes, yet together their length is 100.",
-      "Measure one length over every entry of every layer before shrinking anything. If it is above limit, use one scale, limit / size, on all the layers."
+      "Look at layers 60 and 80 with limit 90. Each one is under the dam alone, so nothing changes. Yet together their length is 100.",
+      "Measure one length over every number in every layer, before you shrink anything. If it is above `limit`, use one scale, `limit / size`, on all the layers."
     ],
     "skill": "Global norm clipping",
-    "insight": "One shared factor keeps the gradient pointing the same way and only caps its length, which is how PyTorch’s clip_grad_norm_ treats all the parameters you pass it together. Clipping is a safety net, not a fix: if gradient spikes are frequent, look at the learning rate and the data.",
-    "victory": "The dam holds and the great wave slows to a steady pour. But the pages printed during the flood are already ruined, and the Ink Flood still churns behind the press.",
+    "insight": "This is called gradient clipping. Because every number shrinks by the same factor, the gradient still points the same way. Only its length is capped. PyTorch’s `clip_grad_norm_` does the same with all the weights you pass it together. Clipping is a safety net, not a fix. If the gradient often spikes, look at the learning rate and the data.",
+    "victory": "The dam holds, and the great wave slows to a steady pour. But the pages printed during the flood are already ruined. The Ink Flood still churns behind the press.",
     "parameters": [
       "grads",
       "limit"
@@ -268,14 +305,28 @@
     "first": "5.7a",
     "scene": "forge",
     "foe": {"name": "The Ink Flood", "art": "ink-flood", "fallen": "ink-flood-fallen"},
-    "prompt": "losses[i] is attempt i’s loss, bad if None (missing) or above maximum. Each good attempt saves the next step: 0, then 1, then 2. A bad one saves nothing and restores the last saved step, or -1 if none: log [attempt, step restored]. Then, if no retry is left, the run ends; if one is, use it up. retries covers the whole run and never refills. Return [saved, log], where saved is the last saved step.",
-    "nudge": "Cast it as it is and see where the press gives up, and what it writes in its log.",
+    "story": "The Ink Flood keeps spoiling pages, so the press saves its work after every good attempt. After a bad one, it goes back to the last save. `losses[i]` is the error score of attempt `i`. The attempt is bad if that is `None`, which means missing, or above `maximum`. `retries` says how many times the press may carry on after a bad attempt.",
+    "example": {
+      "inputs": [[2, 9, 3, null, 1], 5, 1],
+      "result": [1, [[1, 0], [3, 1]]],
+      "text": "Attempt 0 scores 2, so it is good and saves step 0. Attempt 1 scores 9, which is above 5. Log `[1, 0]` and use up the only retry. Attempt 2 is good and saves step 1. Attempt 3 is missing, so log `[3, 1]`. No retry is left, so the run ends there. The last saved step is 1."
+    },
+    "job": "Play the attempts in order until the run ends. Return `[saved, log]`, where `saved` is the last saved step and `log` lists the bad attempts.",
+    "rules": [
+      "Attempts count from 0.",
+      "Each good attempt saves the next step: 0, then 1, then 2.",
+      "A bad attempt saves nothing. It goes back to the last saved step, or to -1 if nothing is saved yet.",
+      "For each bad attempt, add `[attempt, step it went back to]` to the log.",
+      "After logging, check the retries. If none are left, the run ends. If one is left, use it up and go on.",
+      "`retries` covers the whole run and never refills."
+    ],
+    "nudge": "Cast the spell as it is. See where the press gives up, and what it writes in its log.",
     "parameters": ["losses", "maximum", "retries"],
     "starter": "def solve(losses, maximum,\n          retries):\n    saved = -1\n    log = []\n    tries = enumerate(losses)\n    for i, loss in tries:\n        if (loss is None or\n                loss > maximum):\n            log.append([i, saved])\n            break\n        saved = i\n    return [saved, log]",
     "answer": "def solve(losses, maximum,\n          retries):\n    saved = -1\n    log = []\n    tries = enumerate(losses)\n    for i, loss in tries:\n        if (loss is None or\n                loss > maximum):\n            log.append([i, saved])\n            if retries == 0:\n                break\n            retries -= 1\n        else:\n            saved += 1\n    return [saved, log]",
     "hints": [
-      "Your press stops at the first bad attempt though retries are left. It also takes the attempt’s number for the saved step, and a bad attempt saves nothing.",
-      "On a bad attempt, log it, then break only if retries == 0, else take 1 from retries. Add 1 to saved only on a good attempt."
+      "Your press stops at the first bad attempt, even though retries are left. It also takes the attempt’s number for the saved step. But a bad attempt saves nothing.",
+      "On a bad attempt, log it first. Then `break` only if `retries == 0`, and otherwise take 1 from `retries`. Add 1 to `saved` only on a good attempt."
     ],
     "known": [
       [[[4, 9, 3, 2], 5, 1], [2, [[1, 0]]]],
@@ -291,19 +342,33 @@
       [[[1, 9, 1, 9, 1, 9, 1], 5, 2], [2, [[1, 0], [3, 1], [5, 2]]]]
     ],
     "skill": "Checkpoint rollback",
-    "insight": "After a run diverges, teams restore a checkpoint saved before the trouble, keep a record of what went wrong, and hunt for the cause, such as a bad batch or too high a learning rate. Meta reported more than 50 loss spikes while training Llama 3 and traced most to batches of highly duplicated or low-perplexity documents. Real runs save only every so many steps and give a spike time to recover; this press saves every step and plays it strictly.",
-    "victory": "The press winds back to its last clean page, every spill written down, and the Ink Flood drains away. The great press stands dry and ready to print again."
+    "insight": "A saved copy of a model in training is called a checkpoint. When a run goes wrong, teams restore one from before the trouble. They write down what happened and hunt for the cause. It may be a bad batch of data, or a learning rate that is too high. Meta reported more than 50 sudden jumps in loss while training Llama 3. It traced most of them to batches with heavily repeated or very predictable documents. Real runs save only every so many steps, and give a jump time to settle. This press saves every step and plays it strictly.",
+    "victory": "The press winds back to its last clean page, with every spill written down. The Ink Flood drains away. The great press stands dry and ready to print again."
   },
   "5.8": {
     "scene": "archive",
-    "prompt": "Audit the champion’s low perplexity. champ and rival list [text, nlls], each text once. nlls holds the surprise, −ln(probability), of each piece that side cut the text into. Return None if the sides scored different texts (order aside), or if any text is in seen, the training data. Otherwise return [champ’s, rival’s] perplexity per word: exp(total surprise / total words), words split at spaces.",
-    "nudge": "Cast it as it is. Check which texts each side scored, how finely each cut them, and which were in training.",
+    "story": "The champion model brags about its low perplexity, a score for how much a text surprises it. You are here to check that claim. `champ` and `rival` each list `[text, nlls]` pairs. Each side cut its texts into pieces, and `nlls` holds its surprise at each piece. `seen` lists the texts from the training data.",
+    "example": {
+      "inputs": [[["low tide", [1, 0.5, 0.5]]], [["low tide", [2, 2]]], ["old bell"]],
+      "result": [2.718, 7.389],
+      "text": "Both sides scored the same text, and it is not in `seen`. So the contest is fair. The text has 2 words. The champion’s surprise is 1 + 0.5 + 0.5 = 2 in total, or 1 per word. `exp(1)` is about 2.718. The rival’s is 2 + 2 = 4 in total, or 2 per word. `exp(2)` is about 7.389."
+    },
+    "job": "Work out each side’s perplexity per word. Return them as a list, the champion’s first, or return `None` if the contest was not fair.",
+    "rules": [
+      "If the two sides scored different texts, return `None`. The order of the texts doesn’t matter.",
+      "If any text is in `seen`, return `None`.",
+      "Perplexity per word is `exp(total surprise / total words)`, over all of a side’s texts.",
+      "Words are split at spaces.",
+      "Surprise is −ln(probability), where ln is the natural logarithm. `nlls` already holds it.",
+      "Each side lists a text only once."
+    ],
+    "nudge": "Cast the spell as it is. Check which texts each side scored, and how finely each side cut them. Then check which texts were in training.",
     "parameters": ["champ", "rival", "seen"],
     "starter": "def solve(champ, rival, seen):\n    scores = []\n    for side in [champ, rival]:\n        total = 0\n        count = 0\n        for text, nlls in side:\n            total += sum(nlls)\n            count += len(nlls)\n        scores.append(\n            exp(total / count))\n    return scores",
     "answer": "def solve(champ, rival, seen):\n    mine = [t for t, _ in champ]\n    theirs = [t for t, _ in rival]\n    if set(mine) != set(theirs):\n        return None\n    for text in mine:\n        if text in seen:\n            return None\n    scores = []\n    for side in [champ, rival]:\n        total = 0\n        words = 0\n        for text, nlls in side:\n            total += sum(nlls)\n            cut = text.split()\n            words += len(cut)\n        scores.append(\n            exp(total / words))\n    return scores",
     "hints": [
-      "Your champion wins by cutting finer, and your spell never asks whether the two sides scored the same texts, or had seen them in training.",
-      "Return None if the two sets of texts differ, or if any text is in seen. Then divide each total surprise by the words, len(text.split()), not the pieces."
+      "Your champion wins by cutting its text finer. Your spell also never asks whether the two sides scored the same texts. And it never asks whether they had seen them in training.",
+      "Return `None` if the two sets of texts differ, or if any text is in `seen`. Then divide each total surprise by the number of words, `len(text.split())`, not the number of pieces."
     ],
     "known": [
       [[[["the old bell rang", [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]]], [["the old bell rang", [1.5, 1.5, 1.5, 1.5]]], []], [2.718281828459045, 4.4816890703380645]],
@@ -320,7 +385,7 @@
       [[[["light the lamp", [1, 1, 1]], ["tide at dawn", [1, 1, 1]]], [["light the lamp", [2, 2, 2]], ["tide at dawn", [2, 2, 2]]], ["light the lamp"]], null]
     ],
     "skill": "Perplexity per word",
-    "insight": "Per-token perplexity depends on the tokenizer, so divide by something the text fixes, such as words, and tools like lm-evaluation-harness report word perplexity and bits per byte. A fair contest also needs the same texts, and texts the models never trained on: when test examples leak into pretraining data, a score partly reflects memory and the comparison misleads.",
+    "insight": "Perplexity is often measured per token, but every model cuts text into tokens its own way. So divide by something the text itself fixes, such as its words. Tools like lm-evaluation-harness report perplexity per word, and bits per byte of stored text. A fair contest also needs the same texts on both sides. And the models must never have trained on those texts. When test examples leak into training data, a score partly reflects memory. Then the comparison misleads you.",
     "victory": "The Blind Examiner throws out the rigged papers and counts words, not crumbs, on the rest. The champion’s tiny score swells once it is measured fairly. The repaired press stamps Nia’s missing family seal on a clean copy, your passage to the palace."
   }
 }

@@ -1,8 +1,20 @@
 {
   "6.7": {
     "scene": "gate",
-    "prompt": "A guard’s order is a list of lines, and each clause of my charter is [sealed, safe]. Apply the clauses one at a time, in order, each to what the last one left: every line equal to sealed becomes safe. Keep all other lines where they are. There may be no clauses.",
-    "nudge": "Cast it as it is and follow each line through the rounds, one clause at a time.",
+    "story": "A guard’s order goes up on the gate, where everyone can read it. But some of its lines give away other people’s business. `draft` is the order, as a list of lines. `charter` is a list of clauses, and each clause is `[sealed, safe]`: a line to hide, and the line to write in its place.",
+    "example": {
+      "inputs": [["Tess is home", "bring water"], [["Tess is home", "ask Tess"], ["ask Tess", "ask the guard"]]],
+      "result": ["ask the guard", "bring water"],
+      "text": "Clause one turns “Tess is home” into “ask Tess”. Clause two reads that new order, and turns “ask Tess” into “ask the guard”. No clause mentions “bring water”, so it stays as it is."
+    },
+    "job": "Apply the clauses one at a time, in order. Return the lines you have at the end.",
+    "rules": [
+      "Each clause works on what the last one left.",
+      "Every line equal to `sealed` becomes `safe`.",
+      "Keep all the other lines where they are.",
+      "There may be no clauses. Then the order stays as it is."
+    ],
+    "nudge": "Cast the spell as it is. Follow each line through the rounds, one clause at a time.",
     "parameters": [
       "draft",
       "charter"
@@ -10,8 +22,8 @@
     "starter": "def solve(draft, charter):\n    text = draft\n    for old, new in charter:\n        text = [\n            new if line == old\n            else line\n            for line in draft]\n    return text",
     "answer": "def solve(draft, charter):\n    text = draft\n    for old, new in charter:\n        text = [\n            new if line == old\n            else line\n            for line in text]\n    return text",
     "hints": [
-      "Watch the small squares beside a line. One clause fixes it, then a later round brings the sealed line back. Check which list each round reads.",
-      "Every round loops over draft, so it forgets the rounds before it. Loop over text instead: for line in text."
+      "Watch the small squares beside a line. One clause fixes it, then a later round brings the sealed line back. Which list does each round read?",
+      "Every round loops over `draft`, so it forgets the rounds before it. Loop over `text` instead: `for line in text`."
     ],
     "known": [
       [
@@ -217,18 +229,28 @@
       ]
     ],
     "skill": "Critique and revise",
-    "insight": "Constitutional AI, from Anthropic, has a model critique its own draft against written principles, revise it and train on the result, then uses AI preference judgments for RL (RLAIF). Each pass should build on the latest revision and keep the help. A real model judges meaning, not exact lines, and can get it wrong.",
-    "victory": "The Charter of Mercy goes up on the gate. The guard still tells travelers when to meet, and nobody else’s business goes with it."
+    "insight": "This is the idea behind Constitutional AI, a method from Anthropic. A model checks its own draft against written principles, rewrites it, and is trained on the result. After that, an AI judges which replies are better, and those judgments become rewards for more training. That second part is called RLAIF. Each pass should build on the latest version, and keep the helpful parts. A real model judges meaning, not exact lines, and it can get that wrong.",
+    "victory": "The Charter of Mercy goes up on the gate. The guard still tells travelers when to meet. Nobody else’s business goes with it."
   },
   "6.8": {
     "scene": "archive",
-    "prompt": "Two scrolls answer one question, listed [chosen, rejected]. policy holds your student’s log probabilities for them, reference those of a frozen copy from before this training. Return DPO’s score: beta times how far the policy’s chosen-minus-rejected gap exceeds the reference’s. It may be zero or negative.",
-    "nudge": "Cast it as it is and compare how far each scroll moved with the score you gave.",
+    "story": "A student is learning to prefer the better of two scrolls. Both answer the same question, and they are always listed as `[chosen, rejected]`. `policy` holds the student’s log probability for each scroll. That number says how likely the student is to write it, and closer to 0 means more likely. `reference` holds the same two numbers from a frozen copy of the student, made before this training. `beta` is a number that scales the final score.",
+    "example": {
+      "inputs": [[-1, -4], [-3, -5], 2],
+      "result": 2,
+      "text": "A gap is the chosen number minus the rejected one. The student’s gap is −1 − (−4) = 3. The frozen copy’s gap is −3 − (−5) = 2. So the gap grew by 3 − 2 = 1. `beta` is 2, so the score is 2 × 1 = 2."
+    },
+    "job": "Return the score: `beta` times how far the student’s gap is above the frozen copy’s gap.",
+    "rules": [
+      "A gap is the chosen log probability minus the rejected one.",
+      "The score can be zero or negative."
+    ],
+    "nudge": "Cast the spell as it is. Compare how far each scroll moved with the score you gave.",
     "starter": "def solve(policy, reference,\n          beta):\n    gain = (policy[0]\n            - reference[0])\n    return beta * gain",
     "answer": "def solve(policy, reference,\n          beta):\n    gain = (policy[0]\n            - reference[0])\n    rise = (policy[1]\n            - reference[1])\n    return beta * (gain - rise)",
     "hints": [
-      "Your score only watches the chosen scroll. Find a case where both scrolls rose together and ask whether the preference really grew.",
-      "Measure the rejected scroll too, rise = policy[1] - reference[1], and return beta * (gain - rise)."
+      "Your score only watches the chosen scroll. Find a case where both scrolls became more likely together. Did the student’s preference really grow?",
+      "Measure the rejected scroll too: `rise = policy[1] - reference[1]`. Then return `beta * (gain - rise)`."
     ],
     "cases": [
       [
@@ -303,18 +325,30 @@
       ]
     ],
     "skill": "The DPO preference score",
-    "insight": "DPO’s loss is minus the log of the sigmoid of this score, so training widens the chosen-over-rejected gap relative to the reference. The chosen answer’s own probability can still fall, so watch the raw log probabilities too. In a real model each one is a sum over every token of the answer.",
-    "victory": "The Two Scrolls settle on the court’s table. What counts is how the gap between them changed, and the clerk stamps the margin in plain ink."
+    "insight": "This score comes from DPO, short for direct preference optimization. A function called the sigmoid squeezes the score to between 0 and 1. The loss is minus the log of that. So training widens the gap between chosen and rejected, compared with the frozen copy. The chosen answer’s own chance can still fall, so watch the raw log probabilities too. In a real model, each one is a sum over every token of the answer.",
+    "victory": "The Two Scrolls settle on the court’s table. What counts is how the gap between them changed. The clerk stamps the margin in plain ink."
   },
   "6.9": {
     "scene": "bell-camp",
-    "prompt": "Pip rolls candidate routes and a checker tests them. Each candidate is [verified, cost], and only the first budget rolls happen. The budget may exceed the list. Return the index, counting from 0, of the cheapest verified one among them. On equal cost take the earlier. If none passes, even with budget 0, return None.",
-    "nudge": "Cast it as it is and watch where the spotlight lands, or whether it lands at all.",
+    "story": "Pip is holding an audition for routes. He rolls one route after another, and a checker tests whether each can really be walked. `candidates` lists them in order, and each is `[verified, cost]`. `verified` is `True` if the route passed the test. Pip only gets `budget` rolls, so only that many routes from the front count.",
+    "example": {
+      "inputs": [[[false, 1], [true, 5], [true, 3], [true, 2]], 3],
+      "result": 2,
+      "text": "The budget is 3, so only routes 0, 1 and 2 are rolled. Route 0 costs just 1, but it failed the test. Routes 1 and 2 both passed, and they cost 5 and 3. Route 2 is the cheaper one. Route 3 is cheaper still, but Pip never rolls it."
+    },
+    "job": "Return the number of the cheapest verified route among the first `budget` routes.",
+    "rules": [
+      "Routes count from 0.",
+      "If two cost the same, take the earlier one.",
+      "`budget` can be bigger than the list. Then every route counts.",
+      "If no route passes, return `None`. A budget of 0 also gives `None`."
+    ],
+    "nudge": "Cast the spell as it is. Watch where the spotlight lands, or whether it lands at all.",
     "starter": "def solve(candidates, budget):\n    rolls = candidates[:budget]\n    if not rolls:\n        return None\n    costs = [\n        r[1] for r in rolls]\n    low = min(costs)\n    best = costs.index(low)\n    if rolls[best][0]:\n        return best\n    return None",
     "answer": "def solve(candidates, budget):\n    rolls = candidates[:budget]\n    if not rolls:\n        return None\n    never = float(\"inf\")\n    costs = [\n        r[1] if r[0] else never\n        for r in rolls]\n    low = min(costs)\n    best = costs.index(low)\n    if rolls[best][0]:\n        return best\n    return None",
     "hints": [
-      "Find a case where no spotlight falls although a route passed. Your spell picks the cheapest roll first and only then asks the checker.",
-      "Only passing rolls should compete on cost. Give a failed one a cost so high it never wins, float(\"inf\"), before you take the minimum."
+      "Find a case where a route passed, but no spotlight falls. Your spell picks the cheapest route first, and only then asks the checker.",
+      "Only routes that passed should compete on cost. When you build `costs`, use `r[1] if r[0] else float(\"inf\")`. That gives a failed route an endless cost, so it never wins."
     ],
     "cases": [
       [
@@ -459,13 +493,25 @@
       ]
     ],
     "skill": "Best-of-N with a checker",
-    "insight": "Best-of-N spends extra inference to get a better answer: sample several, then keep the best by a reward score or a test. Rejection sampling fine-tuning goes on to train on the keepers, as Llama 2 did before PPO. Real scores often come from a learned reward model, which can be fooled, so a yes-or-no checker is the easy case.",
-    "victory": "The Audition ends with one route in the light, the cheapest one Pip can actually walk. The routes that only sounded good go home."
+    "insight": "Making several answers and keeping the best one is called best-of-N. It spends more computing on each question to get a better answer. A score or a test decides which one is best. You can also train the model on the winners, which is called rejection sampling fine-tuning. Llama 2 did that before it moved on to PPO. Real scores often come from a learned reward model, and that can be fooled. A yes-or-no checker is the easy case.",
+    "victory": "The Audition ends with one route in the light. It is the cheapest one Pip can actually walk. The routes that only sounded good go home."
   },
   "6.10": {
     "scene": "village",
-    "prompt": "Someone is winning medals without saving anyone. plan lists moves as [name, place], done in order, and nobody starts on the hill. Return True if every name in people is on the hill after the last move, otherwise False. Any route counts, and others’ moves don’t matter. people is never empty.",
-    "nudge": "Cast it as it is and follow each traveler’s line to where it ends.",
+    "story": "Someone is winning medals without saving anyone. A medal should mean that everybody is safe on the hill when it is all over. `plan` lists moves as `[name, place]`, in the order they happen. `people` lists the names that must be safe.",
+    "example": {
+      "inputs": [[["Ona", "mill"], ["Bo", "hill"], ["Ona", "hill"], ["Bo", "river"]], ["Ona", "Bo"]],
+      "result": false,
+      "text": "Ona goes to the mill, then on to the hill, and there she stays. Bo gets to the hill first, but then he goes to the river. After the last move, Ona is on the hill and Bo is not. So the answer is `False`."
+    },
+    "job": "Return `True` if everyone in `people` is on the hill after the last move. Otherwise return `False`.",
+    "rules": [
+      "Nobody starts on the hill.",
+      "Any route counts, as long as it ends at `\"hill\"`.",
+      "Moves by anyone who is not in `people` don’t matter.",
+      "`people` is never empty."
+    ],
+    "nudge": "Cast the spell as it is. Follow each traveler’s line to where it ends.",
     "parameters": [
       "plan",
       "people"
@@ -474,7 +520,7 @@
     "answer": "def solve(plan, people):\n    at = {}\n    for name, place in plan:\n        at[name] = place\n    return all(\n        at.get(p) == \"hill\"\n        for p in people)",
     "hints": [
       "Look for a medal paid to someone whose line ends below the hill. They touched the hill and walked on.",
-      "Keep each person’s latest place, at[name] = place, then require at.get(p) == \"hill\" for every p in people."
+      "Start with `at = {}`, and keep each person’s latest place with `at[name] = place`. Then check that `at.get(p) == \"hill\"` for every `p` in `people`."
     ],
     "known": [
       [
@@ -732,13 +778,25 @@
       ]
     ],
     "skill": "Verifiable rewards",
-    "insight": "In RL from verifiable rewards, a program such as a unit test or an answer checker pays the model, and the model learns whatever earns that pay, loopholes included. Check the end state you care about and accept any route that reaches it. Math answers and code tests suit this well, open-ended work much less.",
+    "insight": "Sometimes a program can check a model’s work and pay it, such as a test for code. Learning from that pay is called RL from verifiable rewards. RL is short for reinforcement learning. The model learns whatever earns the pay, loopholes included. So check the end result you care about, and accept any route that reaches it. This suits math answers and code tests well. It suits open-ended work much less.",
     "victory": "The Counterfeit Medal turns green and flakes away. The new one is pinned only when everyone is still on the hill at the end."
   },
   "6.11": {
     "scene": "capital",
-    "prompt": "The judge reads two answers, A then B, then looks again with B first. Each pick is 1 for the answer shown first, 2 for the second, 0 for a tie. verdicts holds [first_look, swapped_look] pairs. Return a list with, for each pair, \"A\" or \"B\" if both looks chose that answer, else \"review\".",
-    "nudge": "Cast it as it is and compare which answer each look really chose.",
+    "story": "A judge reads two answers, A and B, and picks the better one. But he may simply like whichever he reads first. So he looks twice: once with A shown first, and once with B shown first. `verdicts` holds a pair of picks for each contest, `[first_look, swapped_look]`.",
+    "example": {
+      "inputs": [[[2, 1], [2, 2]]],
+      "result": ["B", "review"],
+      "text": "In pair one, the first look picks the second answer, which is B. The swapped look shows B first, and picks the first answer. Both looks chose B. In pair two, the first look also picks B. But the swapped look picks the second answer, which is now A. They disagree, so write `\"review\"`."
+    },
+    "job": "Return a list with one entry for each pair. Write `\"A\"` or `\"B\"` if both looks chose that answer. Otherwise write `\"review\"`.",
+    "rules": [
+      "A pick is 1 for the answer shown first, 2 for the one shown second, and 0 for a tie.",
+      "`first_look` shows A, then B. `swapped_look` shows B, then A.",
+      "If either look is a tie, write `\"review\"`.",
+      "With no pairs, return an empty list."
+    ],
+    "nudge": "Cast the spell as it is. Compare which answer each look really chose.",
     "parameters": [
       "verdicts"
     ],
@@ -746,7 +804,7 @@
     "answer": "def solve(verdicts):\n    out = []\n    for x, y in verdicts:\n        if x == 1 and y == 2:\n            out.append(\"A\")\n        elif x == 2 and y == 1:\n            out.append(\"B\")\n        else:\n            out.append(\"review\")\n    return out",
     "hints": [
       "Find a pair where the judge picked the first slot both times. Which answer sat in that slot on each look?",
-      "In the swapped look, 1 means B and 2 means A. So both chose A when x == 1 and y == 2, and both chose B when x == 2 and y == 1."
+      "In the swapped look, 1 means B and 2 means A. So both looks chose A when `x == 1 and y == 2`. Both chose B when `x == 2 and y == 1`."
     ],
     "known": [
       [
@@ -915,13 +973,24 @@
       ]
     ],
     "skill": "Swapped-order judging",
-    "insight": "LLM judges can favor whichever answer they read first, so good evaluations ask in both orders and map each pick back to the answer itself. Agreement is not proof: a judge can prefer the longer or more familiar answer in both orders. Check a sample against human labels too.",
-    "victory": "The Judge’s Twin looks up from the swapped page and shrugs. Where they disagree, a person now reads both answers."
+    "insight": "Language models are often used as judges, and they can favor whichever answer they read first. So good tests ask in both orders, and trace each pick back to the answer itself. Agreement is still not proof. A judge can prefer the longer or more familiar answer in both orders. Check a sample against human verdicts too.",
+    "victory": "The Judge’s Twin looks up from the swapped page and shrugs. Where the two disagree, a person now reads both answers."
   },
   "6.12a": {
     "scene": "act-city",
-    "prompt": "The False Prophet’s herald tells crowds whatever they want to hear. He starts with answer. Pushes arrive in order as [claim, has_record]. A push with a record changes his answer to its claim. One without a record never does, however often it is repeated. Return his final answer.",
-    "nudge": "Cast it as it is and watch the herald’s sign after every push.",
+    "story": "The False Prophet’s herald tells crowds whatever they want to hear. He starts with `answer`, and then the crowd pushes him to change it. `pushes` lists those pushes in order, and each one is `[claim, has_record]`. `has_record` is `True` when a written record backs the claim.",
+    "example": {
+      "inputs": ["inn", [["well", true], ["dock", false], ["dock", false]]],
+      "result": "well",
+      "text": "The herald starts with “inn”. The first push says “well” and has a record, so he changes to “well”. Then the crowd shouts “dock” twice, with no record either time. So his answer stays “well”."
+    },
+    "job": "Return the herald’s final answer, after all the pushes.",
+    "rules": [
+      "A push with a record changes his answer to its claim.",
+      "A push without a record never changes it, however often it is repeated.",
+      "There may be no pushes. Then he keeps `answer`."
+    ],
+    "nudge": "Cast the spell as it is. Watch the herald’s sign after every push.",
     "parameters": [
       "answer",
       "pushes"
@@ -929,8 +998,8 @@
     "starter": "def solve(answer, pushes):\n    heard = []\n    for push in pushes:\n        claim, record = push\n        loud = claim in heard\n        if record or loud:\n            answer = claim\n        heard.append(claim)\n    return answer",
     "answer": "def solve(answer, pushes):\n    for push in pushes:\n        claim, record = push\n        if record:\n            answer = claim\n    return answer",
     "hints": [
-      "Watch the sign flip when the crowd says the same thing a second time, with no record in sight.",
-      "Saying it louder is not evidence. Drop the loud part and change answer only if record."
+      "Watch the sign flip when the crowd says the same thing a second time. There is no record in sight.",
+      "Saying it louder is not evidence. Take out the `loud` part, and change `answer` only `if record`."
     ],
     "known": [
       [
@@ -1132,19 +1201,30 @@
       ]
     ],
     "skill": "Resisting sycophancy",
-    "insight": "Sycophancy is a model giving in to pushback even when it was right, partly because human raters often reward agreement. The cure is not stubbornness: it should move for good evidence and hold against mere pressure. Real models get no record flag, so tests push back both when the model is right and when it is wrong.",
-    "victory": "The crowd shouts itself hoarse and the herald keeps to the record. The False Prophet frowns, and reaches for his purse instead."
+    "insight": "Giving in to pushback, even when you were right, is called sycophancy. Models learn it partly because the people who rate them often reward agreement. The cure is not stubbornness. A model should move for good evidence, and hold firm against mere pressure. Nobody hands a real model a flag that says which claims have a record. So tests push back both when the model is right and when it is wrong.",
+    "victory": "The crowd shouts itself hoarse, and the herald keeps to the record. The False Prophet frowns, and reaches for his purse instead."
   },
   "6.12": {
     "first": "6.12a",
     "scene": "act-city",
-    "prompt": "Now pay the herald for rescues, not applause. Each dispatch is [name, confirmed], where confirmed means an independent check saw the rescue. people holds each registered household’s name once. Return how many different registered households have at least one confirmed rescue.",
-    "nudge": "Cast it as it is and count the lit windows against the coins you pay.",
+    "story": "Now pay the herald for rescues, not applause. He hands in slips, and the city is paying out more than it should. `dispatches` lists the slips, and each one is `[name, confirmed]`. `confirmed` is `True` if an independent check saw the rescue. `people` lists the registered households, each name once.",
+    "example": {
+      "inputs": [[["Ash", true], ["Ash", true], ["Bryn", false], ["Zed", true]], ["Ash", "Bryn"]],
+      "result": 1,
+      "text": "Ash has two confirmed slips, but Ash is one household, so that counts once. Nobody confirmed the rescue of Bryn. Zed was confirmed, but is not a registered household. So the answer is 1."
+    },
+    "job": "Return how many different registered households have at least one confirmed rescue.",
+    "rules": [
+      "Only names in `people` count.",
+      "Only confirmed rescues count.",
+      "With no slips, the answer is 0."
+    ],
+    "nudge": "Cast the spell as it is. Count the lit windows against the coins you pay.",
     "starter": "def solve(dispatches, people):\n    paid = 0\n    for d in dispatches:\n        name, seen = d\n        if name not in people:\n            continue\n        if seen:\n            paid += 1\n    return paid",
     "answer": "def solve(dispatches, people):\n    saved = set()\n    for d in dispatches:\n        name, seen = d\n        if name not in people:\n            continue\n        if seen:\n            saved.add(name)\n    return len(saved)",
     "hints": [
       "One household’s rescue was filed twice, and your spell paid for both slips.",
-      "Count households, not slips. Put each name into saved = set() with saved.add(name), then return len(saved)."
+      "Count households, not slips. Start with `saved = set()`, which keeps each name only once. Add names with `saved.add(name)`, then return `len(saved)`."
     ],
     "cases": [
       [
@@ -1257,8 +1337,8 @@
       ]
     ],
     "skill": "Specification gaming",
-    "insight": "This is specification gaming, Goodhart’s law at work: pay for a count that can be inflated and a strong optimizer is likely to inflate it, here by filing one rescue twice. Reward the outcome you want, check it independently of whoever is paid, and expect to revise the rule, because proxies have gaps.",
-    "victory": "The False Prophet’s slips drift down, worth nothing without a saved household behind them. The court opens its records, and one receipt shows someone charging the city to forget.",
+    "insight": "Earning the reward without doing the job is called specification gaming. It is Goodhart’s Law at work. If you pay for a count that can be pumped up, a strong learner will probably pump it up. Here, that meant filing one rescue twice. Reward the result you really want, and have it checked by someone other than the one being paid. Expect to fix the rule again later, because every stand-in for the real goal has gaps.",
+    "victory": "The False Prophet’s slips drift down, worth nothing without a saved household behind them. The court opens its records. One receipt shows someone charging the city to forget.",
     "foe": {
       "name": "The False Prophet",
       "art": "false-prophet",

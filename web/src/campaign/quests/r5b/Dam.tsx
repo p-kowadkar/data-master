@@ -99,7 +99,7 @@ export const dam: Replay = {
     if (problem) return problem;
     const mine = shaped(check.value, grads)!;
     const truth = total > limit
-      ? 'The whole gradient has length ' + fmt(total) + ', over the limit ' + say(limit) + ', so every entry in every layer is multiplied by '
+      ? 'The whole gradient has length ' + fmt(total) + ', over the limit ' + say(limit) + '. So every entry in every layer is multiplied by '
         + say(limit) + ' / ' + fmt(total) + '.'
       : 'The whole gradient has length ' + fmt(total) + ', within the limit ' + say(limit) + ', so nothing should change.';
     if (check.ok) return truth + ' Yours does exactly that.';

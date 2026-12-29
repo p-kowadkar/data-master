@@ -1,13 +1,23 @@
 {
   "10.1": {
     "scene": "bell-camp",
-    "prompt": "The recording has no labels, so the apprentice learns by guessing hidden notes. mask[i] is True where signal[i] is hidden. Return [seen, goals]. seen is the recording with exactly those places turned to None. goals lists the original notes from those places, in order.",
-    "nudge": "Cast it as it is and watch what still reaches the apprentice’s ear from under each veil.",
+    "story": "The apprentice has a recording, but no labels that say what it means. So it learns by guessing hidden notes. `signal` lists the notes of the recording. `mask` says which ones to hide. Where `mask[i]` is `True`, the note `signal[i]` must be hidden.",
+    "example": {
+      "inputs": [["C", "E", "G", "A"], [false, true, false, true]],
+      "result": [["C", null, "G", null], ["E", "A"]],
+      "text": "The mask is `True` for the second and fourth notes. In `seen`, those two become `None`, while C and G stay. `goals` gets the notes we hid, which are E and then A."
+    },
+    "job": "Return `[seen, goals]`. `seen` is the recording with every hidden note turned into `None`. `goals` lists the original notes from those places, in order.",
+    "rules": [
+      "Change only the hidden places. All the other notes stay as they are.",
+      "If nothing is hidden, `goals` is an empty list."
+    ],
+    "nudge": "Cast the spell as it is. What still reaches the apprentice’s ear from under each veil?",
     "starter": "def solve(signal, mask):\n    seen = []\n    goals = []\n    pairs = zip(signal, mask)\n    for note, hidden in pairs:\n        seen.append(note)\n        if hidden:\n            goals.append(note)\n    return [seen, goals]",
     "answer": "def solve(signal, mask):\n    seen = []\n    goals = []\n    pairs = zip(signal, mask)\n    for note, hidden in pairs:\n        if hidden:\n            seen.append(None)\n            goals.append(note)\n        else:\n            seen.append(note)\n    return [seen, goals]",
     "hints": [
-      "Your goals are right. Now look at what the apprentice hears: the hidden notes are still there, so there is nothing left to guess.",
-      "Append one thing to seen per note. When hidden is True, append None to seen and the note to goals. Otherwise append the note to seen."
+      "Your goals are right. Now look at what the apprentice hears. The hidden notes are still there, so there is nothing left to guess.",
+      "Append one thing to `seen` for every note. When `hidden` is `True`, append `None` to `seen` and the note to `goals`. Otherwise append the note to `seen`."
     ],
     "cases": [
       [
@@ -171,8 +181,8 @@
       ]
     ],
     "skill": "Masked targets",
-    "insight": "Masked self-supervised learning makes its own labels: hide part of the data and grade the model on recovering it. If the hidden values can still reach the input, copying them wins and nothing useful is learned. MAE hides about 75% of an image’s patches and grades only those; where this puzzle writes None, its encoder skips the patch and its decoder gets a mask token.",
-    "victory": "The Missing Verse goes quiet exactly where it should. With the answers off the page, every veiled chime is now a real question for the apprentice."
+    "insight": "This is called masked self-supervised learning, because the data makes its own labels. You hide a part, and grade the model on filling it in. If the hidden values can still reach the input, the model just copies them. Then it learns nothing useful. A method called MAE does this with pictures. It hides about 75% of a picture’s small squares, called patches, and grades only those. Where this puzzle writes `None`, MAE’s first part simply skips the patch. Its second part gets a stand-in there, called a mask token.",
+    "victory": "The Missing Verse goes quiet exactly where it should. The answers are off the page. Every veiled chime is now a real question for the apprentice."
   },
   "10.2a": {
     "scene": "capital",
@@ -181,13 +191,24 @@
       "across",
       "bird"
     ],
-    "prompt": "The mural is cut into square panes, each a flat list of pixels. The panes run left to right, then top to bottom, with across panes in each row. bird is the bird’s paint number. Return [row, column, pairs]. row and column, counted from 0, place the pane with the most bird pixels, the first on a tie. pairs counts attention pairs: each pane looks at every pane, itself too, and each look is one pair.",
-    "nudge": "Cast it as it is. See which pane it points at when only a sliver of the bird sits there, then count the pairs yourself.",
+    "story": "A painted bird has moved, and the aviary’s keeper wants to know where it sits now. The mural is cut into square panes. `panes` lists them left to right, then top to bottom. Each pane is a flat list of pixels, the tiny dots that make up a picture. `across` is the number of panes in each row. `bird` is the number of the bird’s paint.",
+    "example": {
+      "inputs": [[[5, 0, 0, 0], [0, 0, 0, 0], [5, 5, 5, 0], [0, 0, 0, 0]], 2, 5],
+      "result": [1, 0, 16],
+      "text": "Pane 0 has one bird pixel, and pane 2 has three, so pane 2 wins. There are 2 panes in each row, so panes 0 and 1 fill row 0. Pane 2 comes next, at row 1, column 0. Then count the pairs. There are 4 panes, and each one looks at all 4. That makes 4 × 4 = 16."
+    },
+    "job": "Find the pane with the most bird pixels. Return `[row, column, pairs]`, which is its place and the number of attention pairs.",
+    "rules": [
+      "Rows and columns count from 0.",
+      "If panes tie for the most, take the first one.",
+      "Attention means that every pane looks at every pane, itself too. Each look is one pair."
+    ],
+    "nudge": "Cast the spell as it is. Which pane does it pick when only a sliver of the bird sits there? Then count the pairs yourself.",
     "starter": "def solve(panes, across, bird):\n    for k, p in enumerate(panes):\n        if bird in p:\n            break\n    pairs = len(panes)\n    return [k // across,\n            k % across, pairs]",
     "answer": "def solve(panes, across, bird):\n    best = 0\n    most = 0\n    for k, p in enumerate(panes):\n        seen = p.count(bird)\n        if seen > most:\n            most = seen\n            best = k\n    n = len(panes)\n    return [best // across,\n            best % across, n * n]",
     "hints": [
-      "A shifted bird leaves a sliver in an earlier pane. Count the bird’s pixels in every pane and keep the winner. Then look again at what attention has to compare.",
-      "Use p.count(bird) and replace your best only when a count is strictly larger. With n panes, every pane attends to all n, so the pairs are n * n."
+      "A bird that has moved can leave a sliver in an earlier pane. Count the bird’s pixels in every pane, and keep the winner. Then look again at how much attention has to compare.",
+      "Use `p.count(bird)`, and replace your best only when a count is strictly larger. With `n` panes, every pane looks at all `n`. So there are `n * n` pairs."
     ],
     "known": [
       [
@@ -608,19 +629,31 @@
       ]
     ],
     "skill": "Positions and sequence cost",
-    "insight": "A Vision Transformer adds a position embedding to each patch token, because attention alone does not know where a patch came from. Shift the picture and the same bird lands in different tokens. Smaller patches locate it more finely at a price: halving the patch side makes four times as many tokens and about sixteen times as many attention pairs. A real model learns what to look for, while this puzzle counts one paint.",
+    "insight": "A Vision Transformer is a model that reads a picture as small square patches. Each patch becomes a token, which is one piece of input. Attention alone does not know where a patch came from. So the model adds a position embedding, a list of numbers that marks the place. If you shift the picture, the same bird lands in different tokens. Smaller patches show its place more finely, but at a price. Halve the side of each patch, and you get four times as many tokens. That makes about sixteen times as many attention pairs. A real model learns what to look for, while this puzzle just counts one paint.",
     "victory": "The bird is found in its new pane, and the aviary’s keeper marks the place. Now the panes must be cut again from the whole glass."
   },
   "10.2": {
     "first": "10.2a",
     "scene": "capital",
-    "prompt": "The aviary’s mural must be read in panes. image is a list of pixel rows. Cut it into width by width squares that don’t overlap. Return each square as one flat list, read row by row. Order the squares left to right, then top to bottom. Both sides are multiples of width.",
-    "nudge": "Cast it as it is and see whether each of your patches fills one pane of the glass.",
+    "story": "The aviary’s mural is too big to read in one go, so it must be read in panes. `image` holds the whole mural as a list of rows, and each row is a list of pixels. `width` is the side of one square pane, counted in pixels. A bad cut puts pixels from two panes in the same list.",
+    "example": {
+      "inputs": [[[1, 2, 3, 4], [5, 6, 7, 8]], 2],
+      "result": [[1, 2, 5, 6], [3, 4, 7, 8]],
+      "text": "Each square is 2 pixels wide and 2 tall. The left one has 1, 2 in its top row and 5, 6 below. Read row by row, that is 1, 2, 5, 6. The right one has 3, 4 on top and 7, 8 below."
+    },
+    "job": "Cut `image` into squares that are `width` wide and `width` tall. Return each square as one flat list.",
+    "rules": [
+      "The squares don’t overlap.",
+      "Read the pixels inside a square row by row.",
+      "Order the squares left to right, then top to bottom.",
+      "Both sides of `image` are multiples of `width`, so nothing is left over."
+    ],
+    "nudge": "Cast the spell as it is. Does each of your patches fill one pane of the glass?",
     "starter": "def solve(image, width):\n    flat = []\n    for line in image:\n        flat += line\n    area = width * width\n    out = []\n    while flat:\n        out.append(flat[:area])\n        flat = flat[area:]\n    return out",
     "answer": "def solve(image, width):\n    w = width\n    tall = len(image)\n    wide = len(image[0])\n    out = []\n    for y in range(0, tall, w):\n        band = image[y:y+w]\n        xs = range(0, wide, w)\n        for x in xs:\n            tile = []\n            for row in band:\n                tile += row[x:x+w]\n            out.append(tile)\n    return out",
     "hints": [
-      "Your patches have the right size and the wrong shape. Flattening the whole mural first forgets where each row ends, so a patch runs on past its pane.",
-      "Walk the top-left corners, y down the image and x across it, both in steps of width. At each corner, add row[x:x+width] for every row in image[y:y+width]."
+      "Your patches have the right size but the wrong shape. The spell first lays the whole mural out in one long line. That forgets where each row ends, so a patch runs on past its pane.",
+      "Visit the top-left corner of every square. Move `y` down the image and `x` across it, both in steps of `width`. At each corner, go through every `row` in `image[y:y+width]`, and add `row[x:x+width]` to the square."
     ],
     "cases": [
       [
@@ -906,7 +939,7 @@
       ]
     ],
     "skill": "Patch embedding",
-    "insight": "A Vision Transformer flattens each square patch, projects it into a token and adds a position embedding, so both the cut and the order matter. Flattening the whole picture first can give lists of the right number and length that hold the wrong pixels. Halving the patch side makes four times as many tokens and about sixteen times as many attention pairs.",
+    "insight": "A Vision Transformer is a model that cuts a picture into square patches like these. It flattens each one, turns it into a token, and marks its position. So both the cut and the order matter. If you flatten the whole picture first, the lists can still have the right number and length. They just hold the wrong pixels. Halve the side of each patch, and you get four times as many tokens. In attention every token looks at every token, so that means about sixteen times as many pairs.",
     "victory": "Pane by pane, the Stained-Glass Aviary comes into focus. In one square, whole at last, a small painted bird turns its head."
   },
   "10.3a": {
@@ -914,13 +947,26 @@
     "parameters": [
       "scores"
     ],
-    "prompt": "The choir hums one note. scores[i][j] rates mural i with caption j, temperature already applied, and i, i is the true pair. For each row and each column, take the log of the sum of exp of its scores, minus the true pair’s score. Return the mean of all those numbers.",
-    "nudge": "Cast it as it is and compare what your loss charges a silent choir and a singing one.",
+    "story": "The whole choir hums one note, and nobody can tell the birds apart. We need a number that shows how bad that is. It is called a loss, and lower is better. `scores[i][j]` rates how well mural `i` fits caption `j`. Mural `i` and caption `i` belong together, so `scores[i][i]` is a true pair.",
+    "example": {
+      "inputs": [[[2, 0], [1, 1]]],
+      "result": 0.362,
+      "text": "Row 0 holds 2 and 0, and `exp` turns them into 7.389 and 1. The sum is 8.389, and its `log` is 2.127. Take away the true pair’s 2, and 0.127 is left. Row 1 holds 1 and 1, which gives 1.693 − 1 = 0.693. Column 0 holds 2 and 1, which gives 2.313 − 2 = 0.313. Column 1 holds 0 and 1, which gives 1.313 − 1 = 0.313. The mean of all four is about 0.362."
+    },
+    "job": "Work out one number for each row and one for each column. Return the mean of all those numbers.",
+    "rules": [
+      "For a row or column, take `exp` of each of its scores and add them up.",
+      "Then take the `log` of that sum, and subtract the true pair’s score.",
+      "`log` is the natural logarithm, which undoes `exp`.",
+      "Row `i` and column `i` share the true pair `scores[i][i]`.",
+      "A scaling step called temperature is already done, so use the scores as they are."
+    ],
+    "nudge": "Cast the spell as it is. Compare your loss for a choir on one note with your loss for a choir that sings apart.",
     "starter": "def solve(scores):\n    cols = list(zip(*scores))\n    n = len(scores)\n    loss = 0\n    for i in range(n):\n        row = scores[i]\n        col = cols[i]\n        loss -= row[i] + col[i]\n    return loss / (2 * n)",
     "answer": "def solve(scores):\n    cols = list(zip(*scores))\n    n = len(scores)\n    loss = 0\n    for i in range(n):\n        row = scores[i]\n        col = cols[i]\n        loss += log(sum(\n            exp(s) for s in row))\n        loss += log(sum(\n            exp(s) for s in col))\n        loss -= row[i] + col[i]\n    return loss / (2 * n)",
     "hints": [
-      "Your loss only looks at the true pairs. Raise every score in the table by the same amount and your loss drops, while no mural gets any easier to tell apart.",
-      "Before loss -= row[i] + col[i], add the crowd each pair competes with: loss += log(sum(exp(s) for s in row)), then the same line for col."
+      "Your loss only looks at the true pairs. Raise every score in the table by the same amount, and your loss drops. But no mural got any easier to tell apart.",
+      "Each pair must compete with its crowd. Before `loss -= row[i] + col[i]`, write `loss += log(sum(exp(s) for s in row))`. Then add the same line for `col`."
     ],
     "known": [
       [
@@ -1088,8 +1134,8 @@
       ]
     ],
     "skill": "Contrastive loss",
-    "insight": "Pulling true pairs together is not enough, because a model that maps everything to one point does that perfectly. The softmax denominator makes each match compete with the other items in the batch, and CLIP averages this loss over both the image side and the caption side. Real CLIP scores are cosine similarities of normalized embeddings scaled by a learned temperature, over very large batches.",
-    "victory": "Every mural now has to beat the others to keep its caption. One string snaps, and two grey birds on the Silent Collapse’s leash stop sounding alike."
+    "insight": "This is called a contrastive loss. Pulling true pairs together is not enough, because a model that maps everything to one point does that perfectly. Adding up a whole row or column makes each match compete with the rest of the batch. A batch is the group of examples you train on at once. CLIP, a model that matches pictures with text, averages this loss over both sides. Its scores are cosine similarities, which measure how much two lists of numbers point the same way. A learned temperature scales them, and the batches are very large.",
+    "victory": "Every mural now has to beat the others to keep its caption. One string snaps. Two grey birds on the Silent Collapse’s leash stop sounding alike."
   },
   "10.3b": {
     "first": "10.3a",
@@ -1100,13 +1146,26 @@
       "captions",
       "rate"
     ],
-    "prompt": "Now train the matcher. weights[k] says how much feature k counts. images[i] and captions[i] are a true pair. An image with any other image’s caption is a wrong pair, so 3 images make 6 of those. For each k, average image[k] × caption[k] over the true pairs, then over the wrong pairs. Add rate × (true average − wrong average) to weights[k]. There are at least 2 images. Return the new weights.",
-    "nudge": "Cast it as it is and watch the weight for the glare, which every mural shares.",
+    "story": "Now train the matcher that pairs murals with captions. Each image and each caption is a list of numbers, one per feature. A feature is something you can notice, like a color or a glare. `images[i]` and `captions[i]` are a true pair. An image with any other image’s caption is a wrong pair. `weights[k]` says how much feature `k` counts, and `rate` sets the size of the step.",
+    "example": {
+      "inputs": [[1, 1], [[2, 1], [0, 1]], [[1, 1], [0, 1]], 0.5],
+      "result": [1.5, 1.0],
+      "text": "Start with feature 0. The true pairs give 2 × 1 = 2 and 0 × 0 = 0, so they average 1. The wrong pairs give 2 × 0 = 0 and 0 × 1 = 0, so they average 0. The weight goes up by 0.5 × (1 − 0) = 0.5, from 1 to 1.5. Feature 1 is 1 everywhere, so both averages are 1. Its weight stays at 1."
+    },
+    "job": "Update every weight once, using the true pairs and the wrong pairs. Return the new weights.",
+    "rules": [
+      "For feature `k`, a pair gives `image[k] * caption[k]`.",
+      "Average that over the true pairs, then over the wrong pairs.",
+      "Add `rate` × (true average − wrong average) to `weights[k]`.",
+      "Each image meets every other image’s caption, so 3 images make 6 wrong pairs.",
+      "There are at least 2 images."
+    ],
+    "nudge": "Cast the spell as it is. Watch the weight for the glare, which every mural shares.",
     "starter": "def solve(weights, images,\n          captions, rate):\n    n = len(images)\n    new = []\n    for k in range(len(weights)):\n        pull = 0\n        for i in range(n):\n            pull += (images[i][k]\n                * captions[i][k])\n        step = pull / n\n        new.append(weights[k]\n            + rate * step)\n    return new",
     "answer": "def solve(weights, images,\n          captions, rate):\n    n = len(images)\n    new = []\n    for k in range(len(weights)):\n        pull = 0\n        push = 0\n        for i in range(n):\n            a = images[i][k]\n            for j in range(n):\n                b = captions[j][k]\n                if i == j:\n                    pull += a * b\n                else:\n                    push += a * b\n        step = pull / n\n        step -= push / (n * n - n)\n        new.append(weights[k]\n            + rate * step)\n    return new",
     "hints": [
-      "Your step only pulls true pairs together. A glare that every caption mentions gains weight, although it tells no pair apart.",
-      "Visit every i and every j. When i == j the product joins a pull averaged over the n true pairs, and otherwise a push averaged over the n*n - n wrong ones. Step by rate * (pull - push)."
+      "Your step only pulls true pairs together. So a glare that every caption mentions gains weight, although it tells no pair apart.",
+      "Visit every `i` and every `j`. When `i == j`, add the product to `pull`, and otherwise to `push`. Divide `pull` by `n`, and `push` by `n * n - n`, the number of wrong pairs. Then step by `rate * (pull - push)`, using those averages."
     ],
     "known": [
       [
@@ -1454,7 +1513,7 @@
       ]
     ],
     "skill": "Contrastive training",
-    "insight": "Contrastive training raises the score of true pairs and lowers the score of every wrong pair in the batch. Pulling alone rewards whatever all pictures share, and the pictures crowd together. Subtracting the wrong pairs cancels what tells no pair apart and keeps what does. Real CLIP trains two encoders and weighs the wrong pairs with a softmax over each row and column, while this puzzle weighs them all the same.",
+    "insight": "Contrastive training raises the score of true pairs and lowers the score of every wrong pair in the batch. Pulling alone rewards whatever all the pictures share, so the pictures crowd together. Subtracting the wrong pairs cancels what tells no pair apart, and keeps what does. Real CLIP trains two models, one for pictures and one for text. It also uses a softmax over each row and column, so some wrong pairs count more than others. This puzzle counts them all the same.",
     "victory": "The glare no longer counts for anything, and the colors still do. Two grey birds in the choir begin to take on their own notes."
   },
   "10.3": {
@@ -1465,13 +1524,23 @@
       "art": "collapse",
       "fallen": "collapse-fallen"
     },
-    "prompt": "Now prove the birds are distinct. scores[i][j] matches mural i with caption j. Count the pairs i, i that are truly found: the pair’s score beats every other score in its row and in its column. A tie is not a win. A lone pair has no rivals, so it counts.",
-    "nudge": "Cast it as it is and see what your count claims for a choir that hums one note.",
+    "story": "The Silent Collapse says its one-note choir already finds every caption. Now prove which birds are really distinct. `scores[i][j]` says how well mural `i` matches caption `j`. Mural `i` and caption `i` belong together, so their score is `scores[i][i]`.",
+    "example": {
+      "inputs": [[[5, 2], [3, 3]]],
+      "result": 1,
+      "text": "Pair 0 scores 5. It beats the 2 in its row and the 3 in its column, so it is found. Pair 1 scores 3. It beats the 2 in its column, but the other 3 in its row ties with it. So only one pair is found."
+    },
+    "job": "Count the pairs that are truly found. A pair is found when its score beats every other score in its row and in its column.",
+    "rules": [
+      "A tie is not a win.",
+      "A lone pair has no rivals, so it counts."
+    ],
+    "nudge": "Cast the spell as it is. What does your count claim for a choir that hums one note?",
     "starter": "def solve(scores):\n    cols = list(zip(*scores))\n    found = 0\n    for i in range(len(cols)):\n        row = scores[i]\n        pair = row[i]\n        foes = [*row, *cols[i]]\n        above = [\n            s for s in foes\n            if s > pair]\n        if not above:\n            found += 1\n    return found",
     "answer": "def solve(scores):\n    cols = list(zip(*scores))\n    found = 0\n    for i in range(len(cols)):\n        row = scores[i]\n        pair = row[i]\n        foes = [*row, *cols[i]]\n        above = [\n            s for s in foes\n            if s >= pair]\n        if len(above) == 2:\n            found += 1\n    return found",
     "hints": [
-      "When every score is equal, your spell says every pair was found. Nothing scored above them, but they scored above nothing either.",
-      "Count a rival when s >= pair. The pair meets itself twice, once in its row and once in its column, so a clean win leaves exactly 2."
+      "When every score is equal, your spell says every pair was found. Nothing scored above them. But they scored above nothing either.",
+      "Count a rival when `s >= pair`. The pair also meets itself twice, once in its row and once in its column. So a clean win leaves exactly 2 in `above`."
     ],
     "cases": [
       [
@@ -1619,7 +1688,7 @@
       ]
     ],
     "skill": "Retrieval both ways",
-    "insight": "Image and caption retrieval is checked in both directions, and tie handling matters: if a rank counts only the candidates that score strictly higher, a collapsed model ranks first every time. Feed your metric a table of identical scores and make sure it does not cheer. Benchmarks usually report recall at 1, 5 and 10 for each direction separately, while this puzzle asks for a clean top spot both ways.",
-    "victory": "Each mural finds its own caption and each caption finds its mural. The stitches on the Silent Collapse give way, and every bird in the choir sings its own note."
+    "insight": "Matching pictures and captions is checked in both directions, and ties matter. Suppose you only count the rivals that score strictly higher. Then a collapsed model, which scores everything the same, comes first every time. So feed your measure a table of equal scores, and make sure it does not cheer. Real tests usually report recall at 1, 5 and 10. That is how often the right match lands in the top 1, 5 or 10. They report each direction on its own, while this puzzle asks for a clean top spot both ways.",
+    "victory": "Each mural finds its own caption, and each caption finds its mural. The stitches on the Silent Collapse give way. Every bird in the choir sings its own note."
   }
 }

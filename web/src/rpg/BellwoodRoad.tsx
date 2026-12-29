@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { canTravel, explainRoad, initialCases, isRoadSpell, locations, roadQuests } from './bellwood';
 import type { Clue, RoadPlace, RoadSave } from './bellwood';
-import { Dialogue, SpellEditor } from './Dialogue';
+import { Dialogue, SpellEditor, coded } from './Dialogue';
 import { Icon } from './Scene';
 import type { useMagic, RoadReading, RoadSpell } from './magic';
 import type { chime } from './music';
@@ -271,7 +271,7 @@ function RoadEncounter(props: RoadProps & { id: RoadSpell }) {
     </button>}>
       {won ? <>
         <p ref={victory} tabIndex={-1}>{quest.victory}</p>
-        <p className="insight"><strong>{quest.skill}</strong> · {quest.insight}</p>
+        <p className="insight"><strong>{quest.skill}</strong> · {coded(quest.insight)}</p>
         {id === 'tree' && tags > 0 && <p>{road.clues.includes('arin') ? 'Arin’s name is carved on the back.' : 'The carving continues around the back.'}</p>}
         <div className="road-actions"><Go onClick={() => travel(next)}>{id === 'toll' ? 'Enter the launch house' : 'Keep traveling'}</Go></div>
         {readings.length > 0 && <details className="case-review">
@@ -282,11 +282,11 @@ function RoadEncounter(props: RoadProps & { id: RoadSpell }) {
         </details>}
       </> : <>
         <div role="status">
-          {error ? <p>{error}</p> : reading ? <p>{reading.ok && practice ? 'Practice fare accepted. Cast the spell to test all wagons.' : explainRoad(id, reading)}</p> : <p>{quest.prompt}</p>}
+          {error ? <p>{error}</p> : reading ? <p>{reading.ok && practice ? 'Practice fare accepted. Cast the spell to test all wagons.' : explainRoad(id, reading)}</p> : <p>{coded(quest.prompt)}</p>}
           {id === 'tree' && tags > 0 && <p className="insight">{road.clues.includes('arin')
             ? 'Arin’s name is carved on the back.' : 'The carving continues around the back. Look again.'}</p>}
         </div>
-        <div role="status">{help > 0 && (help === 3 ? <pre className="answer">{quest.answer}</pre> : <p className="insight">{quest.hints[help - 1]}</p>)}</div>
+        <div role="status">{help > 0 && (help === 3 ? <pre className="answer">{quest.answer}</pre> : <p className="insight">{coded(quest.hints[help - 1])}</p>)}</div>
         <CaseDisplay key={turn + ':' + readings.length} id={id} values={values} reading={reading} index={index} onIndex={setIndex} />
         {readings.length > 1 && <CaseButtons count={readings.length} turn={turn} change={setTurn} />}
         {id === 'fare' && <div className="fare-practice">

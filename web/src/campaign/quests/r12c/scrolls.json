@@ -1,14 +1,25 @@
 {
   "12.7": {
     "scene": "village",
-    "prompt": "The Market of Echoes ran again under new seeds. Each run in runs is a list of reports, [agent, witness, claim]: the witness saw it, and the agent only passes it on. A run’s verdict is the claim with the most different witnesses, or \"unsure\" if claims tie for the most. Return a dictionary from each verdict that came up, \"unsure\" included, to the number of runs that reached it.",
-    "nudge": "Cast it as it is, then compare your single verdict with who really saw what in each run.",
+    "story": "At the Market of Echoes, one person’s story can sound like ten. The market ran several times, each with a new seed. A seed is a number that sets its random choices. `runs` lists those runs, and each run is a list of reports. A report is `[agent, witness, claim]`: the witness saw it, and the agent only passes it on.",
+    "example": {
+      "inputs": [[[["ada", "ada", "flood"], ["bo", "ada", "flood"], ["cy", "ada", "flood"], ["di", "di", "dry"], ["ed", "ed", "dry"]], [["ada", "ada", "flood"], ["di", "di", "dry"]]]],
+      "result": {"dry": 1, "unsure": 1},
+      "text": "In run 1, three agents say flood, but all three reports come from ada. That is one witness. Dry has two witnesses, di and ed, so the verdict is dry. In run 2, each claim has one witness. That is a tie, so the verdict is unsure."
+    },
+    "job": "Find each run’s verdict. Return a dictionary from each verdict that came up to the number of runs that reached it.",
+    "rules": [
+      "A run’s verdict is the claim with the most different witnesses.",
+      "If claims tie for the most, the verdict is `\"unsure\"`.",
+      "Count `\"unsure\"` like any other verdict."
+    ],
+    "nudge": "Cast the spell as it is. It gives a single verdict. Compare that with who really saw what in each run.",
     "parameters": ["runs"],
     "starter": "def solve(runs):\n    seen = {}\n    for run in runs:\n        for who, eye, said in run:\n            if said not in seen:\n                seen[said] = set()\n            seen[said].add(who)\n    size = {c: len(seen[c])\n            for c in seen}\n    most = max(size.values())\n    top = [c for c in size\n           if size[c] == most]\n    word = \"unsure\"\n    if len(top) == 1:\n        word = top[0]\n    return {word: len(runs)}",
     "answer": "def solve(runs):\n    tally = {}\n    for run in runs:\n        seen = {}\n        for who, eye, said in run:\n            if said not in seen:\n                seen[said] = set()\n            seen[said].add(eye)\n        size = {c: len(seen[c])\n                for c in seen}\n        most = max(size.values())\n        top = [c for c in size\n               if size[c] == most]\n        word = \"unsure\"\n        if len(top) == 1:\n            word = top[0]\n        n = tally.get(word, 0)\n        tally[word] = n + 1\n    return tally",
     "hints": [
-      "Your spell pours every run into one pot and counts who talks. Each run is its own experiment, and only a witness adds evidence.",
-      "Start tally = {} outside the loop and seen = {} inside it. Fill seen[said] with eye, settle that run’s word, then add 1 to tally[word]."
+      "Your spell pours every run into one pot and counts the agents who talk. But each run is its own experiment, and only a witness adds evidence.",
+      "Put `tally = {}` before the loop and `seen = {}` inside it, so every run starts fresh. Fill `seen[said]` with `eye` instead of `who`. Once you have a run’s `word`, count it with `tally[word] = tally.get(word, 0) + 1`. Return `tally` at the end."
     ],
     "known": [
       [[[[["ada", "ada", "flood"], ["bo", "ada", "flood"], ["cy", "ada", "flood"], ["di", "ada", "flood"], ["ed", "ed", "dry"], ["fay", "fay", "dry"]], [["bo", "bo", "flood"], ["cy", "bo", "flood"], ["di", "bo", "flood"], ["ed", "ed", "dry"], ["fay", "fay", "dry"]]]], {"dry": 2}],
@@ -24,19 +35,34 @@
       [[[[["bo", "ada", "flood"], ["cy", "ada", "flood"]], [["di", "ada", "flood"]]]], {"flood": 2}]
     ],
     "skill": "Independent evidence across runs",
-    "insight": "Agents that repeat one source add voices, not evidence, so trace a claim to its origin before counting agreement. One run is one sample: replay it and report how often each verdict comes up. Separate agents can still err together: a 2025 study of over 350 models found their mistakes substantially correlated, including accurate models from different providers. This market labels every witness for you, which real systems rarely get for free.",
+    "insight": "Ten agents repeating one source are ten voices, but only one piece of evidence. So trace a claim back to its origin before you count who agrees. One run is also just one sample. Run it again, and report how often each verdict comes up. Separate agents can still be wrong together. A 2025 study of over 350 models found that their mistakes overlapped a lot. That was true even for accurate models from different companies. Here every witness is named for you, which real systems rarely get for free.",
     "victory": "The Market of Echoes hushes long enough to hear who was actually there, run after run. The loudest story turns out to be one witness wearing many coats."
   },
   "12.8": {
     "scene": "act-frontier",
-    "prompt": "An old mission reads the Library as of revision pin. records lists pages as [revision, claim, reruns], each revision once. A rerun matches if it is at most slack from the claim. Skip pages with no match or no reruns. Of the rest, take the highest revision not above pin. Return [revision, word], or None if no page is left. word is \"reproduced\" if all its reruns match, \"qualified\" if only some do.",
-    "nudge": "Cast it as it is and watch what your spell calls reproduced when the reruns disagree.",
+    "story": "Some pages in the Library claim scores that nobody can repeat. An old mission reads the Library as it stood at revision `pin`, so later pages don’t count. `records` lists the pages as `[revision, claim, reruns]`. The claim is a score, and the reruns are the scores people got when they tried it again. `slack` is how far a rerun may be from the claim.",
+    "example": {
+      "inputs": [[[1, 70, [70, 71]], [2, 80, [80, 60]], [3, 90, [55]], [5, 95, [95]]], 3, 2],
+      "result": [2, "qualified"],
+      "text": "Page 5 is above the pin, so leave it out. Page 3 claims 90, but its only rerun got 55. That is no match, so skip it. Page 2 claims 80. One rerun got 80, which matches. The other got 60, which is 20 away. Only some of its reruns match, so page 2 is qualified."
+    },
+    "job": "Find the page with the highest revision that is not above `pin` and has a matching rerun. Return `[revision, word]`.",
+    "rules": [
+      "A rerun matches if it is at most `slack` away from the claim, above or below.",
+      "Skip pages with no match, and pages with no reruns.",
+      "`word` is `\"reproduced\"` if all of that page’s reruns match.",
+      "`word` is `\"qualified\"` if only some of them match.",
+      "A revision equal to `pin` is allowed.",
+      "The pages can come in any order, and each revision appears once.",
+      "If no page is left, return `None`."
+    ],
+    "nudge": "Cast the spell as it is. Watch what it calls reproduced when the reruns disagree.",
     "parameters": ["records", "pin", "slack"],
     "starter": "def solve(records, pin, slack):\n    best = None\n    word = \"reproduced\"\n    pages = sorted(records)\n    for rev, claim, runs in pages:\n        if rev <= pin and runs:\n            best = [rev, word]\n    return best",
     "answer": "def solve(records, pin, slack):\n    best = None\n    pages = sorted(records)\n    for rev, claim, runs in pages:\n        hits = 0\n        for got in runs:\n            gap = abs(got - claim)\n            if gap <= slack:\n                hits += 1\n        if rev <= pin and hits:\n            word = \"reproduced\"\n            if hits < len(runs):\n                word = \"qualified\"\n            best = [rev, word]\n    return best",
     "hints": [
-      "Your spell takes any rerun as proof. Compare each rerun with the claimed score, and count how many land close enough.",
-      "For each page set hits = 0 and add 1 when abs(got - claim) <= slack. Keep a page only if hits is above 0, and call it reproduced only if hits == len(runs)."
+      "Your spell takes any rerun as proof, whatever its score. Compare each rerun with the claim, and count how many land close enough.",
+      "For each page, start with `hits = 0`. Add 1 whenever `abs(got - claim) <= slack`. Keep the page only if `hits` is above 0. Call it `\"reproduced\"` only if `hits == len(runs)`, and `\"qualified\"` otherwise."
     ],
     "known": [
       [[[[1, 70, [70, 71]], [2, 90, [55, 58]]], 2, 2], [1, "reproduced"]],
@@ -55,7 +81,7 @@
       [[[[3, 20, [22]], [4, 60, [65, 55]]], 4, 4], [3, "reproduced"]]
     ],
     "skill": "Reproduce or qualify",
-    "insight": "Treat a new announcement as something to test, not a fact to build on, and keep each result tied to its revision so old work can be replayed. Real reproduction is rarely a yes or no flag, since it depends on what was rerun and how closely. Even the shelves move: the original Papers With Code, long a place to find code and compare results, was retired in July 2025, and a Hugging Face team member relaunched it at a new address in May 2026.",
-    "victory": "The errata go up beside the old pages, each marked with what the reruns could back, and the Library’s final lesson is yours. Back at the inn, someone is about to knock with one more correction."
+    "insight": "Treat a new announcement as something to test, not a fact to build on. Write down which revision each result came from, so you can replay old work. Reproducing a result is rarely a plain yes or no. It depends on what was rerun, and on how close the scores came. Even the shelves move. Papers With Code was long a place to find code and compare results. The original closed in July 2025. A Hugging Face team member relaunched it at a new address in May 2026.",
+    "victory": "The list of errors goes up beside the old pages. Each page is marked with what the reruns could back, and the Library’s final lesson is yours. Back at the inn, someone is about to knock with one more correction."
   }
 }

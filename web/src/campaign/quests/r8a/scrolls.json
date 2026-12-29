@@ -1,14 +1,28 @@
 {
   "8.1": {
     "scene": "bell-road",
-    "prompt": "Nia packs weights to 8 bits in blocks of a length from sizes. The last may be shorter. A block’s step is its largest absolute value / 127, and each w reads back as round(w / step) * step. A word x, a number per weight, scores sum(x * weight). Its miss is how far reading back moves that, up or down. Return [size, read-back weights] for the first size with every word’s miss within bound, or [0, []].",
-    "nudge": "Cast it as it is. Which weights came back changed, and which words did you check?",
+    "story": "Nia’s model is too heavy for her saddlebag. Its `weights` are the numbers it has learned. She squeezes each one into 8 bits, which leaves only the whole numbers from −127 to 127. So she packs the weights in blocks, and each block gets its own scale. `sizes` lists the block lengths to try. `words` holds the words that must still read right, and `bound` is the biggest miss she allows.",
+    "example": {
+      "inputs": [[127, 3.4, 12.7, 6.3], [[1, 0, 0, 0], [0, 1, 0, 1]], [4, 2], 0.5],
+      "result": [2, [127.0, 3.0, 12.7, 6.3]],
+      "text": "Size 4 makes one block. Its largest weight is 127, so the step is 127 ÷ 127 = 1. The weights read back as 127, 3, 13 and 6. Word one still scores 127. Word two scored 3.4 + 6.3 = 9.7, and now scores 9. That is a miss of 0.7, which is too much. Size 2 makes two blocks, with steps 1 and 0.1. The weights read back as 127, 3, 12.7 and 6.3. Word two now scores 9.3, a miss of 0.4. Both words are fine, so size 2 wins."
+    },
+    "job": "Find the first size in `sizes` where every word’s miss is at most `bound`. Return `[size, back]`, where `back` holds the weights as they read back.",
+    "rules": [
+      "The last block may be shorter than the others.",
+      "A block’s `step` is its largest absolute value divided by 127. The absolute value is a number without its minus sign.",
+      "Each weight `w` reads back as `round(w / step) * step`.",
+      "A word `x` has one number per weight. Its score is the sum of each number times its weight.",
+      "A word’s miss is how far its score moves when you use `back`. Up or down counts the same.",
+      "If no size works, return `[0, []]`."
+    ],
+    "nudge": "Cast the spell as it is. Which weights came back changed, and which words did the spell check?",
     "parameters": ["weights", "words", "sizes", "bound"],
     "starter": "def solve(weights, words,\n          sizes, bound):\n    count = len(weights)\n    top = max(abs(w)\n              for w in weights)\n    step = top / 127\n    for size in sizes:\n        back = []\n        for i in range(\n                0, count, size):\n            block = weights[\n                i:i + size]\n            back += [\n                round(w / step)\n                * step\n                for w in block]\n        off = [\n            b - w for b, w\n            in zip(back, weights)]\n        x = words[0]\n        miss = sum(\n            n * d for n, d\n            in zip(x, off))\n        if abs(miss) <= bound:\n            return [size, back]\n    return [0, []]",
     "answer": "def solve(weights, words,\n          sizes, bound):\n    count = len(weights)\n    for size in sizes:\n        back = []\n        for i in range(\n                0, count, size):\n            block = weights[\n                i:i + size]\n            top = max(\n                abs(w)\n                for w in block)\n            step = top / 127\n            back += [\n                round(w / step)\n                * step\n                for w in block]\n        off = [\n            b - w for b, w\n            in zip(back, weights)]\n        worst = 0\n        for x in words:\n            miss = sum(\n                n * d for n, d\n                in zip(x, off))\n            worst = max(\n                worst, abs(miss))\n        if worst <= bound:\n            return [size, back]\n    return [0, []]",
     "hints": [
-      "Two slips. One step for the whole bag lets the outlier crush the small weights, whatever the size. And the first word is not the only word.",
-      "Move top and step inside the block loop, and take top from that block alone. Then keep the largest abs(miss) over every x in words, and compare that with bound."
+      "Two things go wrong. The whole bag shares one step, so one huge weight crushes the small ones at every size. And the spell only checks the first word.",
+      "Move `top` and `step` inside the block loop, and take `top` from `block` only. Then work out `miss` for every `x` in `words`, and keep the largest `abs(miss)`. Compare that with `bound`."
     ],
     "known": [
       [[[127, 5.2, 31.75, -1.25], [[1, 1, 0, 0], [0, 0, 1, 1]], [4, 2], 0.3], [2, [127, 5, 31.75, -1.25]]],
@@ -27,19 +41,31 @@
       [[[12.7, 0.34, 0.24, 0.14], [[0, -1, 0, 0], [0, 1, 1, 1], [0, 0, -1, 0], [0, 0, 0, -1]], [4, 2], 0.07], [2, [12.7, 0.3, 0.24, 0.13984251968503938]]]
     ],
     "skill": "Block-wise quantization",
-    "insight": "With absmax scaling, a step is set by the largest absolute value it serves, so one outlier can round many small weights to zero. Finer blocks keep the damage local, and QLoRA’s NF4, for one, gives every block of 64 weights its own scale. Each scale takes room too, so prefer the coarsest blocks that still read right. A common word can read fine while a rare one breaks, so check rare inputs on their own.",
+    "insight": "Squeezing weights into fewer bits is called quantization. Here the largest weight in a block sets the step. So one huge weight can round many small ones to zero. Smaller blocks keep that damage in one place. A format called NF4, from the QLoRA method, gives every 64 weights their own scale. But each scale takes up room too, so pick the biggest blocks that still read right. And test rare words on their own, because a common word can read fine while a rare one breaks.",
     "victory": "The Feather Scale settles. The pack fits the saddlebag, and the words of the smallest village are still in it."
   },
   "8.2": {
     "scene": "bell-inn",
-    "prompt": "base is rows of weights. A reply to x has one number per row: each weight times its match in x, added up. adapters holds dialect armor, each [b, a]. Wearing one adds b[i] * a[j] to base[i][j]. Try one at a time; never change base itself. tests lists [x, want]. Return [k, bare]. k is the first adapter, counting from 0, whose replies match every want, or -1. bare is the bare base’s reply to each x.",
-    "nudge": "Cast it as it is, then check what the bare base says after the fittings.",
+    "story": "Nia’s model speaks the common tongue, and `base` holds its weights in rows. For a dialect, it can wear borrowed armor: a small add-on called an adapter. Each one in `adapters` is `[b, a]`, two short lists of numbers. `tests` checks the dialect. Each test is `[x, want]`, a question and the reply it should get. When the armor comes off, the base must be just as it was.",
+    "example": {
+      "inputs": [[[1, 0], [0, 1]], [[[0, 1], [1, 0]], [[1, 0], [0, 1]]], [[[1, 1], [2, 1]], [[0, 2], [2, 2]]]],
+      "result": [1, [[1, 1], [0, 2]]],
+      "text": "Everything counts from 0. This base just repeats `x`, so `bare` is [1, 1] and [0, 2]. Adapter 0 adds 1 to row 1, column 0. It replies [1, 2] to the first question, but we want [2, 1]. Adapter 1 adds 1 to row 0, column 1 instead. It replies [2, 1] and then [2, 2]. Both are right, so `k` is 1."
+    },
+    "job": "Find `k`, the position of the first adapter whose replies match every `want`. Return `[k, bare]`, where `bare` lists the reply of the base alone to each `x`.",
+    "rules": [
+      "A reply has one number per row. Multiply each weight in the row by its match in `x`, then add up.",
+      "Wearing an adapter adds `b[i] * a[j]` to `base[i][j]`, for every row `i` and column `j`.",
+      "Try one adapter at a time. Never change `base` itself.",
+      "Adapters count from 0. If none matches every `want`, `k` is -1."
+    ],
+    "nudge": "Cast the spell as it is. Then check what the bare base says after the fittings.",
     "parameters": ["base", "adapters", "tests"],
     "starter": "def solve(base, adapters,\n          tests):\n    rows = range(len(base))\n    cols = range(len(base[0]))\n    found = -1\n    for k, (b, a) in enumerate(\n            adapters):\n        w = base.copy()\n        for i in rows:\n            for j in cols:\n                w[i][j] += (\n                    b[i] * a[j])\n        for x, want in tests:\n            got = [\n                sum(v * u for v, u\n                    in zip(r, x))\n                for r in w]\n            if got == want:\n                found = k\n    plain = [\n        [sum(v * u for v, u\n             in zip(row, x))\n         for row in base]\n        for x, t in tests]\n    return [found, plain]",
     "answer": "def solve(base, adapters,\n          tests):\n    rows = range(len(base))\n    cols = range(len(base[0]))\n    wants = [t for x, t in tests]\n    found = -1\n    for k, (b, a) in enumerate(\n            adapters):\n        w = [row.copy()\n             for row in base]\n        for i in rows:\n            for j in cols:\n                w[i][j] += (\n                    b[i] * a[j])\n        got = [\n            [sum(v * u for v, u\n                 in zip(row, x))\n             for row in w]\n            for x, t in tests]\n        if got == wants:\n            found = k\n            break\n    plain = [\n        [sum(v * u for v, u\n             in zip(row, x))\n         for row in base]\n        for x, t in tests]\n    return [found, plain]",
     "hints": [
-      "Look at the bare replies, then at the pick. Something stays in base between fittings. One right reply is not a passed test. And later fits should not replace the first.",
-      "Start each adapter from w = [row.copy() for row in base]. Compare the list of all its replies with all the wants, and break at the first match."
+      "Three things go wrong. The bare replies show that something stays in the base between fittings. One right reply counts as passing the whole test. And a later match replaces the first one.",
+      "Start each adapter with `w = [row.copy() for row in base]`, because `base.copy()` still shares the rows. Put all its replies in a list, and compare that with all the wants. At the first match, save `k` and `break`."
     ],
     "known": [
       [[[[2, 1], [1, 3]], [[[1, -1], [1, 2]], [[1, -1], [2, 1]]], [[[1, 1], [6, 1]], [[1, 0], [4, -1]]]], [1, [[3, 4], [2, 1]]]],
@@ -56,17 +82,31 @@
       [[[[1, 0, 2], [0, 1, 1]], [[[1, 1], [0, 1, 0]], [[0, 1], [1, 0, -1]]], [[[1, 0, 1], [3, 1]], [[2, 0, 1], [4, 2]], [[1, 1, 1], [3, 2]]]], [1, [[3, 1], [4, 1], [3, 2]]]]
     ],
     "skill": "Removable adapters",
-    "insight": "LoRA keeps the base frozen and stores the change as two thin matrices, so one base can serve many adapters, and taking one off gives the baseline back exactly. Merging one into the weights saves the extra multiplications, but merge into shared weights and later requests wear it too. Judge an adapter on the whole dialect set, not on one lucky line.",
+    "insight": "This kind of adapter is called LoRA. The base stays frozen, and the change is stored as two thin grids of numbers. So one base can serve many adapters, and taking one off gives the base back exactly. You can also merge an adapter into the weights, which saves some multiplying. But if others share those weights, their requests wear the armor too. Judge an adapter on the whole dialect, not on one lucky line.",
     "victory": "The Borrowed Armor passes every line of the dialect and comes off at the gate. The base is just as Nia left it."
   },
   "8.3a": {
     "scene": "archive",
-    "prompt": "The Overstuffed Tome hides what it knows in its small chances. Soften its next-word scores: divide each score by temp, then apply softmax (exp of each, over the sum of the exps). Return one probability per word, in order. temp is above 0. Above 1 it softens, below 1 it sharpens.",
-    "nudge": "Cast it as it is and see how much the temperature changes.",
+    "story": "The Overstuffed Tome is a huge model that guesses the next word. `scores` holds its score for each word. When the scores become chances, one loud word drowns out the others. But the Tome hides what it knows in its small chances. A number called the temperature, `temp`, can bring them out.",
+    "example": {
+      "inputs": [[2, 0], 2],
+      "result": [0.731, 0.269],
+      "text": "First divide by 2, which gives 1 and 0. `exp(1)` is about 2.718, and `exp(0)` is 1. Together they make 3.718. The chances are 2.718 ÷ 3.718 = 0.731 and 1 ÷ 3.718 = 0.269. At a temperature of 1, the first word would get 0.881. So the quiet word is now easier to hear."
+    },
+    "job": "Divide each score by `temp`, then turn the results into chances with softmax. Return one chance per word, in order.",
+    "rules": [
+      "Softmax takes `exp` of each number, then divides it by the sum of all the `exp` values.",
+      "`temp` is always above 0.",
+      "Above 1 it softens, so the chances move closer together. Below 1 it sharpens, so they move apart."
+    ],
+    "nudge": "Cast the spell as it is. How much does the temperature really change?",
     "parameters": ["scores", "temp"],
     "starter": "def solve(scores, temp):\n    top = max(scores)\n    e = [exp(z - top)\n         for z in scores]\n    p = [v / sum(e) for v in e]\n    q = [v / temp for v in p]\n    s = sum(q)\n    return [v / s for v in q]",
     "answer": "def solve(scores, temp):\n    top = max(scores)\n    e = [exp((z - top) / temp)\n         for z in scores]\n    s = sum(e)\n    return [v / s for v in e]",
-    "hints": ["Your pages look the same at every temperature. Dividing every probability by temp, then making them add to 1 again, undoes itself.", "Divide before softmax, inside exp: exp((z - top) / temp). Then normalize once and return."],
+    "hints": [
+      "Your pages look the same at every temperature. The spell divides the finished chances by `temp`, then makes them add up to 1 again. The second step undoes the first.",
+      "Divide the scores before softmax, inside `exp`. Write `exp((z - top) / temp)`. Then divide each value by the sum, just once, and return the list."
+    ],
     "known": [
       [[[4, 2, 0], 4], [0.506480391055654, 0.3071958857184984, 0.1863237232258476]],
       [[[3, 1, 0], 1], [0.8437947344813395, 0.11419519938459449, 0.04201006613406605]],
@@ -81,21 +121,35 @@
       [[[2, 2, 2, 2], 5], [0.25, 0.25, 0.25, 0.25]]
     ],
     "skill": "Soft targets",
-    "insight": "A softened distribution shows which other words the teacher finds plausible, and a pupil can learn from that too. The temperature must divide the scores before softmax: dividing the finished probabilities and renormalizing changes nothing. For the soft part of the distillation loss, the pupil’s scores are softened by the same temperature.",
+    "insight": "Soft chances show which other words the teacher finds likely. A smaller model, the pupil, can learn from those too. Teaching a small model this way is called distillation. The temperature must divide the scores before softmax. If you divide the finished chances and rescale them, nothing changes. When the pupil is compared with these soft chances, its own scores are softened by the same temperature.",
     "victory": "The Tome’s pages fan open. Between the loud words, quiet ones you had never seen begin to glow."
   },
   "8.3": {
     "first": "8.3a",
     "scene": "archive",
     "foe": {"name": "The Overstuffed Tome", "art": "tome", "fallen": "tome-fallen"},
-    "prompt": "Now train the pupil: one score per word, all 0 at first. A lesson is [teacher, truth]: the Tome’s chance per word, and the right word’s position. Go through the whole lessons list, start to end, passes times. At each lesson, q is the softmax of the current scores. A word’s goal is blend × teacher, plus (1 − blend) for the truth. Add goal − q to its score. Return the softmax of the last scores.",
-    "nudge": "Cast it as it is and see whose word the pupil learns, and whether any score ever comes down.",
+    "story": "Now the Tome must teach a small pupil. The pupil keeps one score per word, and every score starts at 0. Each lesson in `lessons` is `[teacher, truth]`. `teacher` holds the Tome’s chance for each word, and `truth` is the right word’s position. The Tome can be sure and still be wrong. So `blend` says how much to trust it, and `passes` says how many times to go through the lessons.",
+    "example": {
+      "inputs": [[[[0.2, 0.8], 0]], 0.5, 1],
+      "result": [0.55, 0.45],
+      "text": "The scores start at 0 and 0, so `q` is 0.5 and 0.5. The right word is word 0, but the Tome prefers word 1. Half of the Tome’s chances is 0.1 and 0.4. Word 0 gets 0.5 more, so the goals are 0.6 and 0.4. Goal minus `q` is 0.1 and −0.1, and those become the scores. Their softmax is about 0.55 and 0.45."
+    },
+    "job": "Train the pupil on all the lessons. Return the softmax of its last scores.",
+    "rules": [
+      "Go through the whole `lessons` list from start to end, `passes` times.",
+      "At each lesson, first find `q`, the softmax of the scores as they are now.",
+      "Softmax takes `exp` of each score, then divides it by the sum of all the `exp` values.",
+      "A word’s goal is `blend` × its teacher chance. The right word gets `1 - blend` more.",
+      "Then add goal − `q` to each word’s score.",
+      "Positions count from 0."
+    ],
+    "nudge": "Cast the spell as it is. Whose word does the pupil learn? And does any score ever come down?",
     "parameters": ["lessons", "blend", "passes"],
     "starter": "def solve(lessons, blend, passes):\n    size = len(lessons[0][0])\n    z = [0] * size\n    turns = lessons * passes\n    for t, truth in turns:\n        best = max(t)\n        if best > 0.5:\n            truth = t.index(best)\n        goal = [blend * p\n                for p in t]\n        goal[truth] += 1 - blend\n        for i in range(size):\n            z[i] += goal[i]\n    e = [exp(v) for v in z]\n    s = sum(e)\n    return [v / s for v in e]",
     "answer": "def solve(lessons, blend, passes):\n    size = len(lessons[0][0])\n    z = [0] * size\n    turns = lessons * passes\n    for t, truth in turns:\n        e = [exp(v) for v in z]\n        s = sum(e)\n        q = [v / s for v in e]\n        goal = [blend * p\n                for p in t]\n        goal[truth] += 1 - blend\n        for i in range(size):\n            z[i] += goal[i] - q[i]\n    e = [exp(v) for v in z]\n    s = sum(e)\n    return [v / s for v in e]",
     "hints": [
-      "Two slips. Find a lesson where the Tome is sure and wrong: whose word does the pupil learn? Then ask how a score could ever come down.",
-      "Delete the if that swaps truth. At the start of each lesson work out q, the softmax of z, just as the last lines do. Then add goal[i] - q[i]."
+      "Two things go wrong. Find a lesson where the Tome is sure but wrong, and see whose word the pupil learns. Then ask how a score could ever come down.",
+      "Delete the `if` that swaps `truth`. At the start of each lesson, work out `q`, the softmax of `z`. The last lines of your spell already show how. Then add `goal[i] - q[i]` instead of `goal[i]`."
     ],
     "known": [
       [[[[[0.6, 0.3, 0.1], 0]], 0.5, 1], [0.501400831316402, 0.26175418645319026, 0.2368449822304078]],
@@ -111,7 +165,7 @@
       [[[[[0.05, 0.9, 0.05], 0], [[0.1, 0.1, 0.8], 2]], 0.9, 20], [0.11583867742894191, 0.34762796839365917, 0.536533354177399]]
     ],
     "skill": "Distillation targets",
-    "insight": "A teacher can be sure and wrong, and a pupil that trusts it copies the mistake, so the label keeps a share of the goal. Adding goal − q is a step of gradient descent on cross-entropy: it stops pushing once the pupil’s chances match the goal. You blended targets here; the usual recipe blends two losses: one against the label, and one against the softened teacher, multiplied by the temperature squared.",
-    "victory": "The Lantern Pupil glows, and the Overstuffed Tome shrinks until a small book rides in Nia’s saddlebag. It still knows the smallest village’s word."
+    "insight": "A teacher can be sure and wrong, and a pupil that trusts it fully copies the mistake. So the right answer keeps a share of the goal. Adding goal − `q` is a step of gradient descent on cross-entropy, a common measure of error. It stops pushing once the pupil’s chances match the goal. You blended the targets here. The usual recipe blends two losses, which are two scores for how wrong the pupil is. One compares it with the right answer, and one with the softened teacher. The second is multiplied by the temperature squared.",
+    "victory": "The Lantern Pupil glows. The Overstuffed Tome shrinks until a small book rides in Nia’s saddlebag. It still knows the smallest village’s word."
   }
 }

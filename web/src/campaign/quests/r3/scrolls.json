@@ -1,93 +1,153 @@
 {
   "3.1": {
-    "prompt": "Traptrix’s visor is cracked. It should return True for a trap, where exactly one gem is lit, and False for a safe stone.",
-    "nudge": "Cast it as it is and see which stones it gets wrong. Four more wait further along the bridge, with gems at in-between brightness.",
+    "story": "Traptrix’s visor is cracked. It should tell the traps on the bridge from the safe stones. Every stone has two gems. `left` and `right` say how bright they are, from 0 for dark to 1 for lit. A stone is a trap when exactly one gem is lit.",
+    "example": {
+      "inputs": [0.9, 1],
+      "result": false,
+      "text": "The left gem is at 0.9, which is close to 1, so it is lit. The right gem is at 1, so it is lit too. A trap has exactly one lit gem. This stone has two, so it is safe."
+    },
+    "job": "Return `True` for a trap and `False` for a safe stone.",
+    "rules": [
+      "A stone is safe when both gems are lit, or when both are dark.",
+      "Brightness can fall in between. Near 1 counts as lit, and near 0 counts as dark."
+    ],
+    "nudge": "Cast the spell as it is. Which stones does it get wrong? Four more wait further along the bridge, with gems at in-between brightness.",
     "starter": "def solve(left, right):\n    glow = left + right\n    either = glow > 0.5\n    return either",
     "answer": "def solve(left, right):\n    glow = left + right\n    either = glow > 0.5\n    both = glow > 1.5\n    return either and not both",
     "hints": [
-      "Look at glow. Two dark gems land near 0, one lit gem lands near 1, and two lit gems land near 2. The cracked visor only checks the low end.",
-      "Give the visor a second neuron, both = glow > 1.5. A trap sets off either, but not both."
+      "Look at `glow`. Two dark gems add up to about 0. One lit gem makes about 1, and two lit gems make about 2. The cracked visor only checks the low end.",
+      "Give the visor a second neuron, `both = glow > 1.5`. A trap sets off `either`, but not `both`. So return `either and not both`."
     ],
     "cases": [[[0.9, 0.2], true], [[0.1, 0.7], true], [[0.8, 0.9], false], [[0.3, 0.1], false]],
     "skill": "Hidden neurons",
-    "insight": "One neuron draws one straight line across the map. Two neurons draw two, and the traps live in the strip between them. No single line can do that.",
+    "insight": "A neuron adds up its inputs and checks the total against a limit. Picture a map of every possible stone. One neuron draws one straight line across that map. Two neurons draw two lines, and the traps lie in the strip between them. No single line can do that. Neurons in the middle like these are called hidden neurons.",
     "victory": "The crack closes. Every trap on the bridge lights up through the visor, including the stones it had never seen.",
     "scene": "crypt"
   },
   "3.2": {
-    "prompt": "The gate is half asleep. A push, where x is above 0, goes straight through. A pull, where x is below 0, gets no answer. Let pulls through too, shrunk by slope. At slope 0.1, a pull of −2 should arrive as −0.2.",
-    "nudge": "Cast it as it is and see which lanterns stay dark. A lantern lights if a small nudge to x changes the gate’s answer.",
+    "story": "The gate is half asleep. `x` is the force on it. A push is above 0, and it goes straight through. A pull is below 0, and right now it gets no answer at all. The gate should let pulls through too, only weaker. `slope` says how much of a pull gets through.",
+    "example": {
+      "inputs": [-4, 0.5],
+      "result": -2.0,
+      "text": "−4 is below 0, so this is a pull. `slope` is 0.5, so half of it gets through. 0.5 × −4 = −2."
+    },
+    "job": "Return the force that comes out of the gate.",
+    "rules": [
+      "If `x` is above 0, return it unchanged.",
+      "If `x` is below 0, return `slope` × `x`.",
+      "If `x` is 0, return 0."
+    ],
+    "nudge": "Cast the spell as it is. Which lanterns stay dark? A lantern lights if a small nudge to `x` changes the gate’s answer.",
     "starter": "def solve(x, slope):\n    if x > 0:\n        return x\n    return 0",
     "answer": "def solve(x, slope):\n    if x > 0:\n        return x\n    return slope * x",
     "hints": [
-      "Look at the last line. It sends 0 for every x that isn’t above 0, so a pull of −1 and a pull of −4 get the same answer.",
-      "Shrink the pull instead of dropping it. Make the last line return slope * x."
+      "Look at the last line. It returns 0 for every `x` that isn’t above 0. So a pull of −1 and a pull of −4 get the same answer.",
+      "Shrink the pull instead of dropping it. Make the last line `return slope * x`."
     ],
     "cases": [[[-4, 0.3], -1.2], [[2, 0.3], 2], [[-3, 0.2], -0.6]],
     "skill": "Leaky ReLU",
-    "insight": "A lantern goes dark where the response is flat. Flat means a gradient of zero, so a neuron stuck there gets no correction and stops learning. ReLU is flat below zero. Leaky ReLU keeps a small slope there.",
+    "insight": "A lantern goes dark where the answer is flat. Flat means the gradient, or slope, is 0. A neuron stuck there gets no correction, so it stops learning. The sleepy gate is called ReLU, and it is flat below 0. Leaky ReLU keeps a small slope there.",
     "victory": "Five dark lanterns flicker on. The gate feels even the faintest pull now, and its hinges begin to move.",
     "scene": "gate-pixel"
   },
   "3.3": {
-    "prompt": "Light x shines through two crystals and comes out as y = w2 * w1 * x. Nia can only turn the first one, w1. Send her a message: how much does y change for each step she turns it?",
-    "nudge": "Cast it as it is. Then compare what your message promised with how far y really moves.",
+    "story": "Light of strength `x` shines through two crystals. The first multiplies it by `w1`, and the second by `w2`. So it comes out as `y = w2 * w1 * x`. Nia can only turn the first crystal, which changes `w1`. Before she touches it, she wants to know what a turn will do.",
+    "example": {
+      "inputs": [5, 2, 3],
+      "result": 15,
+      "text": "Now `w1` is 2, so `y` is 3 × 2 × 5 = 30. Turn it one step, to 3, and `y` is 3 × 3 × 5 = 45. That is 15 more. One more step, to 4, gives 60, which is 15 more again."
+    },
+    "job": "Send Nia a message: return how much `y` changes for each step that `w1` goes up.",
+    "nudge": "Cast the spell as it is. Then compare what your message promised with how far `y` really moves.",
     "starter": "def solve(x, w1, w2):\n    signal = w1 * x\n    y = w2 * signal\n    return y",
     "answer": "def solve(x, w1, w2):\n    message = w2\n    message = message * x\n    return message",
     "hints": [
-      "The spell sends y itself. Nia needs to know how fast y changes. Try the case where w1 is 0. There y is 0, but turning w1 still moves it.",
-      "Walk backward from y. It changes w2 times as fast as signal, and signal changes x times as fast as w1. Multiply those two."
+      "Your spell sends `y` itself, but Nia needs to know how fast `y` changes. Try the case where `w1` is 0. There `y` is 0, but turning `w1` still moves it.",
+      "Walk backward from `y`. It changes `w2` times as fast as `signal`. And `signal` changes `x` times as fast as `w1`. Multiply those two, `w2 * x`."
     ],
     "cases": [[[2, 1, 3], 6], [[4, 0, 2], 8], [[0.5, -2, 6], 3]],
     "skill": "Backpropagation",
-    "insight": "Your message is a gradient. Backpropagation starts at the end and multiplies by each step’s own rate on the way back, w2 and then x. One trip back gives every weight its gradient, without turning each one to see what happens.",
+    "insight": "Your message is a gradient. It says how fast the result changes when you turn one number. Backpropagation is how networks find their gradients. It starts at the end and works its way back. At each step it multiplies by that step’s own rate, here `w2` and then `x`. One trip back gives every weight its gradient. Nobody has to turn each one to see what happens.",
     "victory": "The message reaches the first crystal. Nia gives it one small turn, and the light lands exactly where you said it would."
   },
   "3.7": {
-    "prompt": "Each batch brings the smith a target. His strike should move the weight toward it, using a gradient from that batch alone. His rhythm has two faults.",
-    "nudge": "Cast it as it is and follow the weight, strike by strike.",
+    "story": "The smith shapes a weight with his hammer. `batches` brings him one target after another. Each strike should move `weight` toward the target of that moment, and `rate` says how hard he hits. But his rhythm has two faults, and the weight ends up in the wrong place.",
+    "example": {
+      "inputs": [8, [0, 2], 0.25],
+      "result": 3.0,
+      "text": "The first target is 0. The weight is 8 above it, so the gradient is 2 × 8 = 16. The strike is 0.25 × 16 = 4, and the weight drops to 4. The next target is 2. The weight is 2 above it, so the gradient is 2 × 2 = 4. The strike is 0.25 × 4 = 1, and the weight ends at 3."
+    },
+    "job": "Strike once for each target, in order. Return the final weight.",
+    "rules": [
+      "The gradient is 2 × (weight − target).",
+      "Each strike uses the gradient from its own batch alone.",
+      "A strike takes `rate` × gradient off the weight.",
+      "With no batches, return `weight` unchanged."
+    ],
+    "nudge": "Cast the spell as it is. Follow the weight, strike by strike.",
     "starter": "def solve(weight, batches, rate):\n    grad = 0\n    for target in batches:\n        weight -= rate * grad\n        miss = weight - target\n        grad += 2 * miss\n    return weight",
     "answer": "def solve(weight, batches, rate):\n    for target in batches:\n        grad = 0\n        miss = weight - target\n        grad += 2 * miss\n        weight -= rate * grad\n    return weight",
     "hints": [
-      "Follow the first trip through the loop. The strike, weight -= rate * grad, lands while grad is still 0. Measure first, then strike.",
-      "Now look at grad on the second trip. += adds to whatever the last batch left behind. Set grad = 0 inside the loop, so every batch starts clean."
+      "Follow the first trip through the loop. The strike, `weight -= rate * grad`, lands while `grad` is still 0. Measure first, then strike.",
+      "Now look at `grad` on the second trip. `+=` adds to whatever the last batch left behind. Put `grad = 0` at the top of the loop, so every batch starts clean. The strike goes last."
     ],
     "cases": [[[5, [1], 0.25], 3], [[0, [2, 2, 2], 0.25], 1.75], [[2, [0, 4], 0.5], 4]],
     "skill": "The training loop",
-    "insight": "Reset, measure, step. PyTorch adds each new gradient to the old one unless you clear it, so a training loop calls zero_grad, then backward, then step. Skip the reset and old batches keep steering the weight.",
+    "insight": "Reset, measure, step. That is the beat of a training loop. PyTorch, a popular AI library, adds each new gradient to the old one unless you clear it. So a training loop calls `zero_grad`, then `backward`, then `step`. If you skip the reset, old batches keep steering the weight.",
     "victory": "The hammer finds its beat. Wipe, measure, strike. Every blow answers the batch in front of him.",
     "scene": "forge-pixel"
   },
   "3.8a": {
-    "prompt": "The giant swallows every call for help. A call starts at strength 1, and each stone layer multiplies it by that layer’s gain. Return the first layer, counting from 0, where the call drops below floor. If it never does, return -1.",
-    "nudge": "Cast it as it is and see where your spell strikes.",
+    "story": "The giant swallows every call for help. A call starts at strength 1 and has to pass through his stone layers. Each layer multiplies the call by its own number, called its gain. `layer_gains` lists the gains in order. Below `floor`, the call is too faint to hear.",
+    "example": {
+      "inputs": [[0.5, 0.5, 0.5], 0.2],
+      "result": 2,
+      "text": "The call starts at 1. After layer 0 it is 0.5. After layer 1 it is 0.5 × 0.5 = 0.25, which is still above 0.2. After layer 2 it is 0.25 × 0.5 = 0.125. That is below 0.2, so the answer is 2."
+    },
+    "job": "Return the number of the first layer where the call drops below `floor`.",
+    "rules": [
+      "Layers count from 0.",
+      "If the call never drops below `floor`, return -1."
+    ],
+    "nudge": "Cast the spell as it is. See where it strikes.",
     "parameters": ["layer_gains", "floor"],
     "starter": "def solve(layer_gains, floor):\n    layer = 0\n    for gain in layer_gains:\n        signal = gain\n        if signal < floor:\n            return layer\n        layer += 1\n    return -1",
     "answer": "def solve(layer_gains, floor):\n    signal = 1\n    layer = 0\n    for gain in layer_gains:\n        signal *= gain\n        if signal < floor:\n            return layer\n        layer += 1\n    return -1",
     "hints": [
-      "Look at signal = gain. It forgets every layer above. Each 0.2 looks fine on its own, but by the second one the call is down to 0.04.",
-      "Let the call shrink as it goes. Put signal = 1 above the loop. Inside it, change signal = gain to signal *= gain."
+      "Look at `signal = gain`. It forgets every layer above. Each 0.2 looks fine on its own. But after the second one, the call is down to 0.04.",
+      "Let the call shrink as it goes. Put `signal = 1` above the loop. Inside it, change `signal = gain` to `signal *= gain`."
     ],
     "known": [[[[0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2], 0.1], 1], [[[0.9, 0.5, 0.4], 0.3], 2], [[[0.9, 0.9], 0.5], -1]],
     "cases": [[[[0.05, 0.9], 0.1], 0], [[[0.5, 2, 0.5, 0.5], 0.4], 3], [[[0.7, 0.7, 0.7, 0.3], 0.4], 2]],
     "skill": "Vanishing gradients",
-    "insight": "A gradient shrinks the same way on its trip back through a network. Eight layers of 0.2 leave 0.0000026 of it, so the layers at the far end barely learn.",
+    "insight": "A network learns from a gradient that travels back through its layers. On that trip it can shrink the same way as this call. Eight layers of 0.2 leave only 0.0000026 of it. So the layers at the far end barely learn. This is called the vanishing gradient.",
     "victory": "Your strike lands on the right stone, and the giant staggers. But every stone below it is still dark, and the call is still stuck.",
     "scene": "village"
   },
   "3.8": {
     "first": "3.8a",
-    "prompt": "Now get the call past him. When skip is True, the call also takes a path around the layers. It arrives untouched, as an extra 1, on top of whatever made it through the stone.",
-    "nudge": "Cast it as it is and see how little arrives.",
+    "story": "Now get the call past the giant. It still starts at 1, and each stone layer still multiplies it by its gain from `layer_gains`. But when `skip` is `True`, the call also takes a path around the layers. That part arrives untouched, as an extra 1.",
+    "example": {
+      "inputs": [[0.5, 0.2], true],
+      "result": 1.1,
+      "text": "Through the stone, the call goes from 1 to 0.5, then to 0.5 × 0.2 = 0.1. `skip` is `True`, so another 1 arrives around the side. Together that makes 0.1 + 1 = 1.1."
+    },
+    "job": "Return the total strength that arrives.",
+    "rules": [
+      "The call through the stone is 1 multiplied by every gain.",
+      "If `skip` is `True`, add 1 to that.",
+      "If `skip` is `False`, only the call through the stone arrives."
+    ],
+    "nudge": "Cast the spell as it is. See how little arrives.",
     "starter": "def solve(layer_gains, skip):\n    signal = 1\n    for gain in layer_gains:\n        signal *= gain\n    return signal",
     "answer": "def solve(layer_gains, skip):\n    signal = 1\n    for gain in layer_gains:\n        signal *= gain\n    if skip:\n        signal += 1\n    return signal",
     "hints": [
-      "The loop is right. It works out what makes it through the stone. But the spell never looks at skip.",
-      "After the loop, add the call that went around. Write if skip: and, indented under it, signal += 1."
+      "The loop is right. It works out what makes it through the stone. But your spell never looks at `skip`.",
+      "After the loop, add the call that went around. Write `if skip:` and, indented under it, `signal += 1`."
     ],
     "cases": [[[[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5], true], 1.00390625], [[[0.5, 0.5], false], 0.25], [[[0.5, 0.5], true], 1.25]],
     "skill": "Residual connections",
-    "insight": "Adding a layer’s input back to its output gives the gradient a path that no layer can shrink. That’s a residual connection. ResNet used it to train networks more than 100 layers deep, and transformers use it in every block.",
+    "insight": "Adding a layer’s input back to its output is called a residual connection. It gives the gradient a path that no layer can shrink. ResNet, a famous network for pictures, used it to train more than 100 layers. Transformers, the networks behind today’s chatbots, use it in every block.",
     "victory": "The call slips past the dark stones and arrives at full strength. The giant kneels, and his layers settle into a staircase. The top step bears the seal from Sage’s notebook.",
     "scene": "village",
     "foe": {"name": "The Vanishing Giant", "art": "giant", "fallen": "giant-stairs"}

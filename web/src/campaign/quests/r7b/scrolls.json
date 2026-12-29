@@ -1,8 +1,25 @@
 {
   "7.5": {
     "scene": "coast",
-    "prompt": "Letter i arrives at step arrive[i], counting from 0. Once seated, it gets one token a step, and stays until it has need[i]. Each step, first seat more letters, in order. Stop if the next has not arrived, all slots are taken, or the full needs of all seated, not what is left, would pass room, the cache limit. Return who sits at each step, [] for nobody, until all have left. No need is above room.",
-    "nudge": "Cast it as it is and read the timetable step by step. Is anyone seated who should still be waiting?",
+    "story": "Letters line up at dawn, and each one needs a reply written one token per step. Letter `i` arrives at step `arrive[i]`, and its reply needs `need[i]` tokens. `slots` is how many letters can be seated at once. `room` is the size of the cache, the memory that all seated letters share.",
+    "example": {
+      "inputs": [[0, 0, 1], [1, 3, 2], 2, 6],
+      "result": [[0, 1], [1, 2], [1, 2]],
+      "text": "At step 0, letters 0 and 1 are here. They need 1 + 3 = 4, which fits in 6, so both sit down. Letter 0 needs only 1 token, so it leaves after this step. At step 1, letter 2 arrives. Now the needs are 3 + 2 = 5, which still fits, so it takes the free place. Letters 1 and 2 both finish at step 2."
+    },
+    "job": "Return who sits at each step: one list of letter numbers per step, until every letter has left.",
+    "rules": [
+      "Letters and steps count from 0.",
+      "Once seated, a letter gets one token per step. It stays until it has all it needs.",
+      "Each step begins by seating more letters, in order.",
+      "Stop seating if the next letter has not arrived, or if all slots are taken.",
+      "Also stop if the next letter would bring the total need of all seated letters above `room`.",
+      "For that total, count each letter’s full need, not what is left of it.",
+      "If nobody is seated at a step, write `[]` for it.",
+      "No letter needs more than `room`.",
+      "With no letters at all, return an empty list."
+    ],
+    "nudge": "Cast the spell as it is. Read the timetable step by step. Is anyone seated who should still be waiting?",
     "parameters": [
       "arrive",
       "need",
@@ -12,8 +29,8 @@
     "starter": "def solve(arrive, need,\n          slots, room):\n    left = need.copy()\n    todo = list(range(len(left)))\n    batch = []\n    steps = []\n    while todo or batch:\n        if not batch:\n            batch = todo[:slots]\n            todo = todo[slots:]\n        steps.append(batch[:])\n        for i in batch:\n            left[i] -= 1\n        batch = [i for i in batch\n                 if left[i] > 0]\n    return steps",
     "answer": "def solve(arrive, need,\n          slots, room):\n    left = need.copy()\n    todo = list(range(len(left)))\n    batch = []\n    steps = []\n    while todo or batch:\n        now = len(steps)\n        free = slots - len(batch)\n        for i in todo[:free]:\n            used = need[i]\n            for k in batch:\n                used += need[k]\n            if used > room:\n                break\n            if arrive[i] > now:\n                break\n            todo.pop(0)\n            batch.append(i)\n        steps.append(batch[:])\n        for i in batch:\n            left[i] -= 1\n        batch = [i for i in batch\n                 if left[i] > 0]\n    return steps",
     "hints": [
-      "Three slips. A place stays empty until the whole batch ends, letters sit before they arrive, and nobody counts the cache.",
-      "Drop the if, so letters can join at every step. Look at i in todo[:slots - len(batch)]. Break if arrive[i] > len(steps), or if need[i] plus the needs of the batch is over room. Else move i from todo to batch."
+      "There are three mistakes. A place stays empty until the whole batch ends. Letters sit down before they arrive. And nobody counts the cache.",
+      "Drop the `if not batch`, so letters can join at every step. Look at each `i` in `todo[:slots - len(batch)]`. Break if `arrive[i] > len(steps)`. Also break if `need[i]` plus the needs of the batch is over `room`. Otherwise move `i` from `todo` to `batch`."
     ],
     "known": [
       [
@@ -332,13 +349,23 @@
       ]
     ],
     "skill": "Continuous batching",
-    "insight": "Continuous batching refills a free place at the next step instead of waiting for the longest reply, and new requests join as they arrive. Cache memory limits how many fit as surely as places do. Taking them in order means a long letter cannot be passed over for ever. Servers such as vLLM hand cache out in pages as replies grow, so they reserve less than this table does.",
+    "insight": "The requests a model works on together are called a batch. Continuous batching fills a free place at the very next step, instead of waiting for the longest reply. New requests join as they arrive. Cache memory limits how many fit, just as surely as places do. Taking letters in order means a long one can’t be passed over forever. Servers such as vLLM hand out cache in pages as replies grow. So they set aside less than this timetable does.",
     "victory": "Short notices slip out between the long letters as soon as they arrive, and the cache never overflows. The Queue at Dawn is gone before the sun clears the harbor."
   },
   "7.6": {
     "scene": "bell-inn",
-    "prompt": "The apprentice drafted some words. In one pass the main scribe gave picks: picks[i] is his best word after the first i draft words, so there is one extra. Return the words this round can write, exactly as he would alone, as far as these picks can tell. A wholly correct draft earns the extra pick too.",
-    "nudge": "Cast it as it is and watch what gets written after the first draft word he rejects.",
+    "story": "The main scribe is slow, so a quick apprentice drafts some words for him. The scribe then reads the whole `draft` in one pass, and says what he would have written at each point. `picks[i]` is his best word after the first `i` words of the draft. So `picks` has one more word than `draft`.",
+    "example": {
+      "inputs": [["go", "to", "mill"], ["go", "by", "mill", "now"]],
+      "result": ["go", "by"],
+      "text": "The draft starts with “go”, and the scribe picks “go” too, so keep it. Next the draft says “to”, but the scribe picks “by”. So write “by”. He made his later picks after reading “go to”, and the text now says “go by”. Those picks no longer tell us anything, so stop here."
+    },
+    "job": "Return the words this round can write. They must be exactly what the scribe would write alone, as far as these picks can tell.",
+    "rules": [
+      "If the whole draft is right, add the extra pick at the end too.",
+      "The draft can be empty. Then the extra pick is the only word."
+    ],
+    "nudge": "Cast the spell as it is. Watch what gets written after the first draft word he rejects.",
     "parameters": [
       "draft",
       "picks"
@@ -346,8 +373,8 @@
     "starter": "def solve(draft, picks):\n    out = []\n    for i in range(len(draft)):\n        if draft[i] == picks[i]:\n            out.append(draft[i])\n        else:\n            out.append(picks[i])\n    out.append(picks[-1])\n    return out",
     "answer": "def solve(draft, picks):\n    out = []\n    for i in range(len(draft)):\n        if draft[i] == picks[i]:\n            out.append(draft[i])\n        else:\n            out.append(picks[i])\n            return out\n    out.append(picks[-1])\n    return out",
     "hints": [
-      "Your spell writes on after a miss. Ask which words the scribe had just read when he made those later picks.",
-      "After a miss, his pick there is the last safe word. Put return out right after you append picks[i]."
+      "Your spell writes on after a miss. Which words had the scribe just read when he made those later picks?",
+      "After a miss, his pick there is the last safe word. Put `return out` right after `out.append(picks[i])`."
     ],
     "known": [
       [
@@ -500,13 +527,26 @@
       ]
     ],
     "skill": "Speculative decoding",
-    "insight": "One pass of the large model can check a whole draft, so a good draft yields several tokens per pass, while a poor one can leave you slower once drafting is paid for. This is the greedy form. With sampling, a probability test replaces the exact match, so the output still follows the large model’s distribution.",
-    "victory": "The apprentice’s shortcut keeps every word the main scribe would have written and drops the rest. “Cross now” never leaves the desk, and “cross later” does."
+    "insight": "This is called speculative decoding. A small model drafts, and one pass of the large model checks the whole draft. A good draft gives you several tokens per pass. A poor one can leave you slower, because drafting takes time too. Here the large model always takes its best word. When it picks by chance instead, a probability test replaces the exact match. That way, the words still come out with the large model’s own odds.",
+    "victory": "The apprentice’s shortcut keeps every word the main scribe would have written, and drops the rest. “Cross now” never leaves the desk, and “cross later” does."
   },
   "7.7": {
     "scene": "village",
-    "prompt": "steps[i] scores the pieces the herald can say at step i. Add bias.get(piece, 0) to each score. Take penalty off any piece he has said before, only once even if he said it twice. He then says the top piece, never a tie. He stops when his text holds the whole stop, or steps run out. A stop may be split across pieces or buried in one. Return his text before the first stop, or all of it if none came.",
-    "nudge": "Cast it as it is and read, step by step, what the herald picks and where he stops.",
+    "story": "The herald should give an address once and then be quiet. Instead he repeats himself and runs on. He speaks in small pieces of text, and `steps[i]` scores the pieces he can say at step `i`. `bias` holds points to add to certain pieces. `penalty` is what a piece loses once he has said it. `stop` is the text that tells him to stop.",
+    "example": {
+      "inputs": [[{"Er ": 6, "Go ": 5}, {"Go ": 5, "north.": 4}, {"E": 3, "!": 1}, {"ND": 3, "?": 1}], {"Er ": -9}, 2, "END"],
+      "result": "Go north.",
+      "text": "“Er ” has a bias of -9, so it drops from 6 to -3. The herald says “Go ”, which has 5. At the next step, “Go ” loses 2 because he already said it. That leaves it 3, so “north.” wins with 4. Then he says “E” and “ND”, and together they make “END”. That is the stop, so the text before it is “Go north.”"
+    },
+    "job": "Return the herald’s text before the first `stop`. If no stop came, return all of it.",
+    "rules": [
+      "First add `bias.get(piece, 0)` to each score. A piece with no bias gets 0.",
+      "Then take `penalty` off any piece he has said before. Take it off only once, even if he said it twice.",
+      "He says the piece with the top score. There is never a tie.",
+      "He stops when his text holds the whole `stop`, or when the steps run out.",
+      "A stop may be split across pieces, or buried inside one."
+    ],
+    "nudge": "Cast the spell as it is. Read, step by step, what the herald picks and where he stops.",
     "parameters": [
       "steps",
       "bias",
@@ -516,8 +556,8 @@
     "starter": "def solve(steps, bias, penalty,\n          stop):\n    text = \"\"\n    for scores in steps:\n        adj = {p: z - penalty\n               for p, z\n               in scores.items()}\n        piece = max(adj,\n                    key=adj.get)\n        if stop in piece:\n            at = piece.index(stop)\n            text += piece[:at]\n            break\n        text += piece\n    return text",
     "answer": "def solve(steps, bias, penalty,\n          stop):\n    text = \"\"\n    said = []\n    for scores in steps:\n        adj = {\n            p: z + bias.get(p, 0)\n            - penalty*(p in said)\n            for p, z\n            in scores.items()}\n        piece = max(adj,\n                    key=adj.get)\n        said.append(piece)\n        text += piece\n        if stop in text:\n            at = text.index(stop)\n            return text[:at]\n    return text",
     "hints": [
-      "Three slips. A penalty taken off every piece changes no winner. The bias is never read. And a stop cut into two pieces is never seen.",
-      "Keep a list, said. Score each piece z + bias.get(p, 0) - penalty * (p in said). Add the winner to text first, then look for stop in text, not in piece, and return text[:text.index(stop)]."
+      "There are three mistakes. A penalty taken off every piece changes no winner. The bias is never read. And a stop that is cut into two pieces is never seen.",
+      "Keep a list called `said`. Score each piece with `z + bias.get(p, 0) - penalty * (p in said)`. Add the winner to `text` first. Then look for `stop` in `text`, not in `piece`, and return `text[:text.index(stop)]`."
     ],
     "known": [
       [
@@ -829,13 +869,26 @@
       ]
     ],
     "skill": "Stop sequences and logit bias",
-    "insight": "Logit bias adds to a token’s score before the pick, and -100 all but bans it. A presence penalty takes the same amount off any token already used, which breaks loops; set it too high and it also drops a word the address needs twice. A stop string can be split across tokens, so match on the decoded text, and read why each reply ended, since a length cap can cut an address in half.",
+    "insight": "Adding points to a token before the pick is called logit bias, and -100 all but bans it. A presence penalty takes the same amount off any token already used. That breaks loops. But set it too high, and it also drops a word the address needs twice. A stop can be split across tokens, so look for it in the finished text. Also read why each reply ended, because a length limit can cut an address in half.",
     "victory": "The herald gives the address once, every letter intact, and falls quiet. The Echoing Order stops echoing."
   },
   "7.8": {
     "scene": "archive",
-    "prompt": "The scribe can read only budget words. Go through docs, a list of passages, in order and send each one with term among its words, if it still fits beside those already sent. If it does not fit, count it as missed and keep looking. Return [sent, missed], two lists of passage numbers.",
-    "nudge": "Cast it as it is and watch what has used up the room before the clause in the middle.",
+    "story": "The clause the scribe needs is somewhere in a long record, and he can read only `budget` words. `docs` is the record, cut into passages, and each passage is a list of words. `term` is the word to look for. Send him the passages that matter, and keep a note of any that didn’t fit.",
+    "example": {
+      "inputs": [[["hay", "and", "oats"], ["oath", "one"], ["the", "long", "oath"], ["oath", "two"]], "oath", 4],
+      "result": [[1, 3], [2]],
+      "text": "Passage 0 doesn’t have “oath”, so skip it. Passage 1 does, and it has 2 words, so send it. That leaves room for 2 more. Passage 2 has “oath” too, but its 3 words don’t fit, so it is missed. Passage 3 has 2 words, which just fit, so send it."
+    },
+    "job": "Go through `docs` in order, and send each passage that has `term` among its words, if it still fits. Return `[sent, missed]`, two lists of passage numbers.",
+    "rules": [
+      "Passages count from 0.",
+      "A passage fits if its words, added to those already sent, come to no more than `budget`.",
+      "If a passage has `term` but doesn’t fit, count it as missed and keep looking.",
+      "`term` must match a whole word. “oaths” is not “oath”.",
+      "With no matching passages, both lists are empty."
+    ],
+    "nudge": "Cast the spell as it is. Watch what has used up the room before the clause in the middle.",
     "parameters": [
       "docs",
       "term",
@@ -845,7 +898,7 @@
     "answer": "def solve(docs, term, budget):\n    sent = []\n    missed = []\n    room = budget\n    for i, p in enumerate(docs):\n        if term in p:\n            if len(p) <= room:\n                sent.append(i)\n                room -= len(p)\n            else:\n                missed.append(i)\n    return [sent, missed]",
     "hints": [
       "A short clause is reported as missed. Look at which passages your spell takes room away for.",
-      "Only a sent passage uses room. Test len(p) <= room, and take len(p) from room only where you append to sent."
+      "Only a sent passage uses room. Test `len(p) <= room`. Then take `len(p)` from `room` only where you append to `sent`."
     ],
     "known": [
       [
@@ -1111,13 +1164,25 @@
       ]
     ],
     "skill": "Selective reading",
-    "insight": "A 2023 study, Lost in the Middle, found models using facts from the middle of a long context less reliably than facts near either end, so a big window is no guarantee. Real retrieval ranks passages, often by meaning, and counts tokens, not words. Test with the key fact at several depths.",
+    "insight": "The text a model can read at once is called its context. A 2023 study called Lost in the Middle tested models with long ones. They used facts from the middle less reliably than facts near either end. So plenty of room is no guarantee. Real search tools rank the passages, often by meaning, and they count tokens instead of words. Test yours with the key fact at several depths.",
     "victory": "The clause is found at the start, the middle and the far end of the record. The Distant Clause is read aloud, and whatever did not fit is written down."
   },
   "7.9": {
     "scene": "bell-camp",
-    "prompt": "Each trial is [batch size, replies per minute, waits for a first reply]. A trial passes if its p90 wait is at most limit and its rate at least goal. p90: sort the waits and take position ceil(0.9 × n), counting from 1. Return the batch size of the passing trial with the highest rate, or 0 if none passes.",
-    "nudge": "Cast it as it is and watch the dots that sit past the limit line.",
+    "story": "Crowds of villagers are waiting for warnings at midnight. Answering in bigger batches serves more people per minute, but some may wait far too long. `trials` lists test runs, and each is `[batch size, replies per minute, waits]`. The waits say how long each person waited for a first reply. `limit` caps the p90 wait, which the rules explain. `goal` is the lowest rate you accept.",
+    "example": {
+      "inputs": [[[2, 30, [1, 2, 1, 3, 2]], [8, 90, [1, 1, 9, 1, 1]]], 4, 20],
+      "result": 2,
+      "text": "Each trial has 5 waits, and 0.9 × 5 = 4.5, which rounds up to 5. So sort the waits and take the 5th. For batch size 2 the 5th wait is 3, and for batch size 8 it is 9. The limit is 4, so batch size 8 fails. Batch size 2 also meets the goal, because 30 is at least 20. So the answer is 2."
+    },
+    "job": "Return the batch size of the passing trial with the highest rate.",
+    "rules": [
+      "A trial passes if its p90 wait is at most `limit` and its rate is at least `goal`.",
+      "The p90 wait is one that about 9 in 10 people don’t go over. To find it, sort the waits from shortest to longest. Take position `ceil(0.9 * n)`, counting from 1.",
+      "Here `n` is the number of waits, and `ceil` rounds up.",
+      "If no trial passes, return 0."
+    ],
+    "nudge": "Cast the spell as it is. Watch the dots that sit past the limit line.",
     "parameters": [
       "trials",
       "limit",
@@ -1126,8 +1191,8 @@
     "starter": "def solve(trials, limit, goal):\n    best = 0\n    top = goal\n    for size, rate, ws in trials:\n        wait = sum(ws) / len(ws)\n        if wait <= limit:\n            if rate >= top:\n                best = size\n                top = rate\n    return best",
     "answer": "def solve(trials, limit, goal):\n    best = 0\n    top = goal\n    for size, rate, ws in trials:\n        k = ceil(0.9 * len(ws))\n        wait = sorted(ws)[k - 1]\n        if wait <= limit:\n            if rate >= top:\n                best = size\n                top = rate\n    return best",
     "hints": [
-      "Your spell picks a batch that leaves some villagers waiting far too long. An average can look fine while the tail does not.",
-      "Judge each trial by its p90 wait instead: sorted(ws)[ceil(0.9 * len(ws)) - 1]."
+      "Your spell picks a batch that leaves some villagers waiting far too long. An average can look fine while the slowest replies do not.",
+      "Judge each trial by its p90 wait instead. That is `sorted(ws)[ceil(0.9 * len(ws)) - 1]`."
     ],
     "known": [
       [
@@ -1486,7 +1551,7 @@
       ]
     ],
     "skill": "Tail latency",
-    "insight": "A bigger batch can raise throughput while some users wait much longer, and an average can hide them. Serving teams set targets on percentiles of time to first token and of the gap between tokens, then push batch size as far as those allow. This puzzle reads recorded trials; real tuning also depends on traffic and memory.",
+    "insight": "A bigger batch can answer more people per minute while some of them wait much longer. An average can hide those people. So teams set targets on percentiles, like the p90 here. They do this for the time to the first token, and for the gap between tokens. Then they raise the batch size as far as those targets allow. This puzzle reads finished trials. Real tuning also depends on how many requests come in, and on memory.",
     "victory": "The warnings reach the back of the crowd in time, and the festival queue still clears. The Midnight Rush is served."
   }
 }

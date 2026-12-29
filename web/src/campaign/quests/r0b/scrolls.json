@@ -1,14 +1,26 @@
 {
   "0.4": {
     "scene": "archive",
-    "prompt": "This poster boasts the new map is faster on every ground in claimed. Each trial that really ran is [ground, new_hours, old_hours], at most one per ground. Return the claimed grounds the trials do not support: no trial ran there, or the new map did not take fewer hours. Keep the poster’s order.",
-    "nudge": "Cast it as it is and watch what happens to ground that nobody walked.",
+    "story": "A poster says the new map is faster on many kinds of ground. `claimed` lists those grounds. Some people really tested it, and `trials` holds what they found. Each trial is `[ground, new_hours, old_hours]`.",
+    "example": {
+      "inputs": [["coast", "cliff", "marsh"], [["coast", 5, 8], ["marsh", 6, 6]]],
+      "result": ["cliff", "marsh"],
+      "text": "On the coast, the new map took 5 hours and the old one took 8. That claim holds. Nobody tested the cliff, so nothing backs it. On the marsh both took 6 hours, so the new map was not faster."
+    },
+    "job": "Return the claimed grounds that the trials do not back up.",
+    "rules": [
+      "A claim fails if no trial ran on that ground.",
+      "A claim also fails if the new map did not take fewer hours. A tie is not faster.",
+      "Each ground has at most one trial.",
+      "Keep the poster’s order."
+    ],
+    "nudge": "Cast the spell as it is. Watch what it says about ground that nobody walked.",
     "parameters": ["claimed", "trials"],
     "starter": "def solve(claimed, trials):\n    lost = []\n    for land, new, old in trials:\n        if new >= old:\n            lost.append(land)\n    return [g for g in claimed\n            if g in lost]",
     "answer": "def solve(claimed, trials):\n    won = []\n    for land, new, old in trials:\n        if new < old:\n            won.append(land)\n    return [g for g in claimed\n            if g not in won]",
     "hints": [
-      "Find a claimed ground with no trial. Your spell lets the poster keep it, as if silence were proof.",
-      "Collect the grounds where new < old instead of where it lost, then return every claimed ground that is not in that list."
+      "Find a claimed ground with no trial. Your spell lets the poster keep that claim, as if silence were proof.",
+      "Collect the grounds where the new map won, which means `new < old`. Then return every claimed ground that is not in that list."
     ],
     "known": [
       [[["coast", "cliff", "marsh"], [["coast", 5, 8]]], ["cliff", "marsh"]],
@@ -23,19 +35,30 @@
       [[["pass", "moor", "ford", "glen"], [["ford", 4, 6], ["scree", 1, 2], ["pass", 8, 5]]], ["pass", "moor", "glen"]]
     ],
     "skill": "Claim checking",
-    "insight": "A win on one benchmark does not show a win on the ones that never ran, so find the actual comparison in the paper’s tables before you repeat a headline. This puzzle lets a single trial settle a ground. Real claims also need enough samples, a fair baseline and a look for later corrections.",
+    "insight": "A win on one test says nothing about the tests that never ran. When you read a big claim, look for the real comparison in the paper’s tables. In this puzzle, one trial settles a ground. Real claims need more: enough samples, a fair rival, and a check for later corrections.",
     "victory": "The Mapmaker’s Footnote now names every ground the trials never backed. The wet cliffs stay uncharted, and Nia takes the old road around them."
   },
   "0.5a": {
     "scene": "bell-road",
-    "prompt": "The storm sent one wagon down two different roads. Nia logged the settings of both trips. Return the names of the settings that differ, in alphabetical order. A setting differs if its value changed, or if only one of the two logs has it. No logged value is None.",
-    "nudge": "Cast it as it is and watch the setting that only the second trip wrote down.",
+    "story": "The storm sent the same wagon down two different roads. Something must have changed between the trips. Nia wrote down the settings each time. `first` and `second` are her two logs.",
+    "example": {
+      "inputs": [{"seed": 3, "version": 1}, {"seed": 3, "version": 2, "shortcut": "yes"}],
+      "result": ["shortcut", "version"],
+      "text": "The seed is 3 both times, so it did not change. The version went from 1 to 2. Only the second log has a shortcut. So two settings differ."
+    },
+    "job": "Return the names of the settings that differ, in alphabetical order.",
+    "rules": [
+      "A setting differs if its value changed.",
+      "A setting also differs if only one log has it.",
+      "No value in the logs is `None`."
+    ],
+    "nudge": "Cast the spell as it is. Watch the setting that only the second log has.",
     "parameters": ["first", "second"],
     "starter": "def solve(first, second):\n    diff = []\n    for name in first:\n        new = second.get(name)\n        if new != first[name]:\n            diff.append(name)\n    return sorted(diff)",
     "answer": "def solve(first, second):\n    diff = []\n    for name in first:\n        new = second.get(name)\n        if new != first[name]:\n            diff.append(name)\n    for name in second:\n        if name not in first:\n            diff.append(name)\n    return sorted(diff)",
     "hints": [
-      "The second trip added a setting called shortcut, and your spell says nothing about it. Your loop takes its names from the first log only, so a new setting is never looked at.",
-      "Keep your loop and add a second one: for name in second, and if name not in first, append it to diff."
+      "The second trip added a setting called shortcut, and your spell never mentions it. Your loop takes its names from the first log only.",
+      "Keep your loop and add another one below it: `for name in second`. If `name not in first`, add it to `diff`."
     ],
     "known": [
       [[{"seed": 3, "version": 1, "load": 5}, {"seed": 3, "version": 3, "load": 5}], ["version"]],
@@ -52,21 +75,34 @@
       [[{"seed": 1, "mules": 4}, {"seed": 1, "mules": 4}], []]
     ],
     "skill": "Comparing runs",
-    "insight": "When two runs disagree, compare every setting either one logged, because a newly added one can change a result as much as an edited value. This puzzle rules out None: real configs use it often, and a plain .get() cannot tell it from a missing name. Nothing can compare what was never written down, so record code, data and library versions with every run.",
-    "victory": "Every change between the two trips is pinned down, and the Unrepeatable Storm loses its first hiding place. It answers by flinging Pip’s stop cards into the mud."
+    "insight": "When two runs disagree, compare every setting that either run wrote down. A setting that was added can matter as much as one that changed. You also can’t compare what nobody wrote down. So save your code, data and library versions with every run.",
+    "victory": "Every change between the two trips is found, and the Unrepeatable Storm loses its first hiding place. It throws Pip’s stop cards into the mud."
   },
   "0.5": {
     "first": "0.5a",
     "foe": {"name": "The Unrepeatable Storm", "art": "storm", "fallen": "storm-fallen"},
     "scene": "bell-road",
-    "prompt": "The storm jumbled Pip’s stop cards. Nia’s log records a seed and a toolkit version. She laid the cards in alphabetical order and set state to seed. While cards remain, state becomes (state * 5 + version) % 16, and she takes the card at position state % (cards left), counting from 0. Return the stop names in visiting order.",
-    "nudge": "Cast it as it is, then check whether the same log sends the wagon down the same road.",
+    "story": "The storm jumbled Pip’s stop cards. Nia wants the same trip every time she uses the same log. Her log holds a `seed` and a `version`, two numbers that drive a simple machine for picking cards. `stops` lists the cards in whatever order they landed.",
+    "example": {
+      "inputs": [3, 1, ["oak", "inn", "mill"]],
+      "result": ["inn", "oak", "mill"],
+      "text": "Lay the cards in order: inn, mill, oak. `state` starts at 3. First, (3 × 5 + 1) % 16 = 0, and 0 % 3 = 0, so take inn. Next, `state` becomes 1, and 1 % 2 = 1, so take oak. Only mill is left."
+    },
+    "job": "Return the stops in the order Nia visits them.",
+    "rules": [
+      "First, lay the cards in alphabetical order.",
+      "`state` starts as `seed`.",
+      "Before each pick, `state` becomes `(state * 5 + version) % 16`. The `%` sign gives the remainder after dividing.",
+      "Take the card at position `state % (cards left)`. Positions count from 0.",
+      "Repeat until no cards are left."
+    ],
+    "nudge": "Cast the spell as it is. Does the same log always send the wagon down the same road?",
     "parameters": ["seed", "version", "stops"],
     "starter": "def solve(seed, version, stops):\n    left = list(stops)\n    state = seed\n    route = []\n    while left:\n        state *= 5\n        state += version\n        state %= 16\n        i = state % len(left)\n        route.append(left.pop(i))\n    return route",
     "answer": "def solve(seed, version, stops):\n    left = sorted(stops)\n    state = seed\n    route = []\n    while left:\n        state *= 5\n        state += version\n        state %= 16\n        i = state % len(left)\n        route.append(left.pop(i))\n    return route",
     "hints": [
-      "Compare the two logs with seed 3 and version 1. Same stops, different roads. Something outside the seed and version is steering: the order the cards arrived in.",
-      "The generator picks a position, not a name. Before the loop, build the row with left = sorted(stops)."
+      "Compare the two logs with seed 3 and version 1. They have the same stops but get different roads. Something else is steering: the order the cards landed in.",
+      "The machine picks a position, not a name. So the cards must start in the same order every time. Before the loop, write `left = sorted(stops)`."
     ],
     "known": [
       [[3, 1, ["ford", "inn", "mill", "oak"]], ["ford", "mill", "inn", "oak"]],
@@ -82,18 +118,30 @@
       [[6, 1, ["barn", "ford", "oak", "pier", "well"]], ["barn", "ford", "pier", "oak", "well"]]
     ],
     "skill": "Reproducible runs",
-    "insight": "A seed fixes the draws, not the list they are drawn from. File listings, database rows without an ORDER BY and sets can come in another order on another run, so sort or save the order before shuffling, and pin library versions too. Real training can also drift through parallel GPU math, which a seed alone does not fix.",
-    "victory": "The wagon takes the same road twice, and Pip finds his lunch where he left it. Nia pins the log to the seat, and the Twice-Lost Wagon stays found. With nothing left to scramble, the Unrepeatable Storm blows itself out."
+    "insight": "A seed is a number that makes random picks repeat. But it only fixes the picks, not the list they are made from. Files and database rows can arrive in a new order on every run. So sort your list before you shuffle it, and write down your library versions too. Big training runs can still drift a little, because graphics chips add numbers in changing orders.",
+    "victory": "The wagon takes the same road twice, and Pip finds his lunch where he left it. The Unrepeatable Storm has nothing left to scramble, and it blows itself out."
   },
   "0.6": {
     "scene": "bell-camp",
-    "prompt": "Teaching the instrument takes more pack than playing it. Four loads go in, each as big as weights: the weights, their gradients and Adam’s two running averages. Each example in the batch adds per_item. Return the largest whole batch that fits within capacity, or 0 if none does. per_item is above 0.",
-    "nudge": "Cast it as it is and watch where the load ends against the pack’s limit.",
+    "story": "A packhorse carries an instrument that has to learn on the road. Learning takes much more room than playing. The horse can carry `capacity` in total. Four loads go in first, and each one is as heavy as `weights`.",
+    "example": {
+      "inputs": [30, 4, 3],
+      "result": 4,
+      "text": "The four loads take 4 × 4 = 16. That leaves 30 − 16 = 14. Each practice example takes 3 more. Four examples fit, because 4 × 3 = 12. A fifth would need 15, which is too much."
+    },
+    "job": "Return how many practice examples fit in the room that is left. Each one takes `per_item`.",
+    "rules": [
+      "Always pack all four loads first.",
+      "Count whole examples only.",
+      "If none fit, return 0.",
+      "`per_item` is always above 0."
+    ],
+    "nudge": "Cast the spell as it is. Watch where the load ends against the pack’s limit.",
     "starter": "def solve(capacity, weights,\n          per_item):\n    model = weights\n    free = capacity - model\n    batch = free // per_item\n    return max(0, batch)",
     "answer": "def solve(capacity, weights,\n          per_item):\n    model = weights * 4\n    free = capacity - model\n    batch = free // per_item\n    return max(0, batch)",
     "hints": [
-      "The load runs past the limit. Look at what your spell sets aside for the instrument before it counts examples.",
-      "Weights, gradients and two Adam averages are four loads of the same size. Set model = weights * 4."
+      "The load goes past the limit. How much does your spell set aside before it counts examples?",
+      "There are four loads of the same size, and your spell packs only one. Write `model = weights * 4`."
     ],
     "known": [
       [[30, 4, 3], 4],
@@ -109,7 +157,7 @@
       [[29, 8, 3], 0]
     ],
     "skill": "Training memory",
-    "insight": "A model that runs fine for inference can still run out of memory in training, because gradients and optimizer state take room beside the weights. per_item stands for the activations saved for each example: a smaller batch trims those, but never the four fixed loads. Real budgets also depend on number precision and framework overhead, so measure peak memory too.",
-    "victory": "The Last Packhorse sets off under a level load, and the instrument learns the whole way up the pass."
+    "insight": "The four loads are real. They are the model’s weights, their gradients, and two running averages kept by Adam, a popular training method. So a model that runs fine can still run out of memory when it trains. A smaller batch frees up room, but it never shrinks those four loads. Real programs need some extra room on top, so measure the peak too.",
+    "victory": "The Last Packhorse sets off under a level load. The instrument learns the whole way up the pass."
   }
 }

@@ -159,7 +159,7 @@ export const presses: Replay = {
     const truth = 'Entry ' + j + ': (' + busy.map(press => say(press.n) + ' × ' + say(press.g)).join(' + ') + ') / '
       + say(sum(counts)) + ' = ' + needed + '.';
     const why = close(value, sum(busy.map(press => press.g)) / busy.length)
-      ? ', a plain average of the working presses, where a small press gets the same say as a big one'
+      ? ', a plain average of the working presses. That gives a small press the same say as a big one'
       : close(value, sum(grads.map(g => g[j])) / grads.length) ? ', a plain average of every press, so even an idle one gets a say'
         : close(value, sum(busy.map(press => press.n * press.g)) / counts.length) ? ', which divides by the presses and not by the examples' : '';
     return truth + ' Your spell sent ' + got + why + '.';

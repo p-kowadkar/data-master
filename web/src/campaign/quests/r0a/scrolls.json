@@ -1,8 +1,19 @@
 {
   "0.1": {
     "scene": "bell-road",
-    "prompt": "Our road lamps stand in rows, listed in grid. A post is one place along a row, and oil holds one top-up per post. Every row has one lamp for each post. Add each post’s top-up to its lamp in every row. Top-ups can be negative. Return the new rows, however many there are, even none.",
-    "nudge": "Cast it as it is and watch which top-up each lamp gets, and whether any lamps stay dark.",
+    "story": "The road lamps are running low on oil. They stand in rows, and `grid` lists the oil in each lamp, row by row. A post is one place along a row. `oil` says how much to add at each post.",
+    "example": {
+      "inputs": [[[3, 1], [2, 5]], [2, -1]],
+      "result": [[5, 0], [4, 4]],
+      "text": "There are two rows with two posts each. The first post gets 2 more, and the second loses 1. Row one goes from 3, 1 to 5, 0. Row two goes from 2, 5 to 4, 4."
+    },
+    "job": "Add each post’s top-up to its lamp, in every row. Return the new rows.",
+    "rules": [
+      "The same top-ups are used again for each row.",
+      "A top-up can be negative.",
+      "There can be any number of rows. With no rows, return an empty list."
+    ],
+    "nudge": "Cast the spell as it is. Watch which top-up each lamp gets, and whether any lamps stay dark.",
     "parameters": [
       "grid",
       "oil"
@@ -10,8 +21,8 @@
     "starter": "def solve(grid, oil):\n    out = []\n    pairs = zip(grid, oil)\n    for row, add in pairs:\n        new = []\n        for x in row:\n            new.append(x + add)\n        out.append(new)\n    return out",
     "answer": "def solve(grid, oil):\n    out = []\n    for row in grid:\n        new = []\n        pairs = zip(row, oil)\n        for x, add in pairs:\n            new.append(x + add)\n        out.append(new)\n    return out",
     "hints": [
-      "A whole row is getting one post’s top-up, and some rows may get nothing at all. Look at what your spell puts together in pairs.",
-      "Top-ups pair with the lamps inside a row, not with whole rows. Loop for row in grid, and inside it use pairs = zip(row, oil)."
+      "One whole row is getting a single post’s top-up. Some rows may get nothing at all. Look at what your spell pairs up in `zip`.",
+      "Top-ups belong to the lamps inside a row, not to whole rows. Loop with `for row in grid`. Inside that loop, use `pairs = zip(row, oil)`."
     ],
     "known": [
       [
@@ -270,13 +281,23 @@
       ]
     ],
     "skill": "Broadcasting",
-    "insight": "With NumPy arrays this whole spell is grid + oil: the single row of top-ups lines up with the last axis and is reused for every row, with no Python loop. Shapes that can’t line up raise an error there, where zip just stops early in silence. Shapes that line up by accident raise nothing, so check them.",
-    "victory": "The whole Lantern Array catches at once, however far the road runs. Nia spots the caravan’s tracks heading down toward the river."
+    "insight": "Using one small list again for every row is called broadcasting. NumPy is a Python library for grids of numbers, and there this whole spell is `grid + oil`. NumPy stops with an error when the shapes can’t fit together. But shapes can also fit by accident, and then nobody warns you. Check your shapes.",
+    "victory": "Every lamp on the road lights at once. Nia spots the caravan’s tracks, heading down to the river."
   },
   "0.2": {
     "scene": "bell-camp",
-    "prompt": "My tin compass walks hill by hill. Each hill adds its slope into grad, then the rate lr times grad is taken from the weight w. Every step must use that hill’s slope alone, yet grad arrives holding something left over from yesterday. Return the final w. With no hills, w stays as it was.",
-    "nudge": "Cast it as it is and follow where the compass stands after each hill.",
+    "story": "A tin compass is walking down the hills to its mark. It keeps its position in one number, `w`. At each hill it adds the hill’s slope into `grad`, its notebook. Then it moves `w` down by `lr` times `grad`. But the notebook still holds a number from yesterday.",
+    "example": {
+      "inputs": [10, 6, [2, 2], 0.5],
+      "result": 8.0,
+      "text": "The notebook starts with an old 6, which should not count. Hill one has slope 2, so the compass moves 0.5 × 2 = 1. It goes from 10 to 9. Hill two also has slope 2, so it goes from 9 to 8."
+    },
+    "job": "Walk every hill in `slopes`, using only that hill’s own slope each time. Return the final `w`.",
+    "rules": [
+      "`grad` may arrive with something left in it.",
+      "With no hills, return `w` unchanged."
+    ],
+    "nudge": "Cast the spell as it is. Follow where the compass stands after each hill.",
     "parameters": [
       "w",
       "grad",
@@ -286,8 +307,8 @@
     "starter": "def solve(w, grad, slopes, lr):\n    for slope in slopes:\n        grad += slope\n        w -= lr * grad\n        grad = 0\n    return w",
     "answer": "def solve(w, grad, slopes, lr):\n    for slope in slopes:\n        grad = 0\n        grad += slope\n        w -= lr * grad\n    return w",
     "hints": [
-      "The compass only strays when grad arrives holding something. Look at what is inside grad just after the first slope is added.",
-      "Clearing after the step is too late for what grad arrived with. Move grad = 0 above grad += slope, still inside the loop."
+      "The compass only goes wrong when `grad` arrives with something in it. What is inside `grad` just after the first slope is added?",
+      "Your spell clears the notebook too late. Move `grad = 0` up, so it comes before `grad += slope`. Keep it inside the loop."
     ],
     "known": [
       [
@@ -389,18 +410,29 @@
       ]
     ],
     "skill": "Zeroing gradients",
-    "insight": "PyTorch adds each backward pass into .grad on purpose, so small batches can be summed, which means a training loop has to clear it, usually with optimizer.zero_grad(). Clearing right after the step works too, as long as the buffer really is empty before each step’s first backward. Here each hill hands you its slope, while real training computes it from a loss.",
-    "victory": "The Tin Familiar shakes yesterday’s hill out of its belly and walks straight to the mark. Its needle settles, pointing down the road."
+    "insight": "The slope a model learns from is called its gradient. PyTorch, a popular AI library, adds each new gradient to the old one. That is useful when you want to add up several small batches. Otherwise you must clear it before each step, usually with `optimizer.zero_grad()`. Forget that, and old slopes push your model the wrong way.",
+    "victory": "The compass shakes yesterday’s hill out of its belly. It walks straight to the mark, and its needle points down the road."
   },
   "0.3": {
     "scene": "expedition-map",
-    "prompt": "tiles is a stack of maps, each a list of rows. The river reader wants every map’s rows and columns swapped: the tile at row r, column c goes to row c, column r. Keep the maps in their order and return the new stack. An empty stack stays empty.",
-    "nudge": "Cast it as it is and follow the gold river tiles into their new places.",
+    "story": "The river reader holds its maps sideways. It needs the rows of each map to become columns, and the columns to become rows. `tiles` is a stack of maps, and each map is a list of rows.",
+    "example": {
+      "inputs": [[[[1, 2, 3], [4, 5, 6]]]],
+      "result": [[[1, 4], [2, 5], [3, 6]]],
+      "text": "The stack holds one map with 2 rows and 3 columns. Its first column is 1, 4, so that becomes the first new row. The second column is 2, 5, and the third is 3, 6. The new map has 3 rows and 2 columns."
+    },
+    "job": "Swap the rows and columns of every map. Return the new stack.",
+    "rules": [
+      "The tile at row r, column c moves to row c, column r.",
+      "Keep the maps in the same order.",
+      "An empty stack stays empty."
+    ],
+    "nudge": "Cast the spell as it is. Follow the gold river tiles to their new places.",
     "starter": "def solve(tiles):\n    out = []\n    for m in tiles:\n        line = []\n        for row in m:\n            line += row\n        h = len(m)\n        new = []\n        while line:\n            new += [line[:h]]\n            line = line[h:]\n        out.append(new)\n    return out",
     "answer": "def solve(tiles):\n    out = []\n    for m in tiles:\n        new = []\n        w = len(m[0])\n        for c in range(w):\n            col = []\n            for row in m:\n                col += [row[c]]\n            new += [col]\n        out.append(new)\n    return out",
     "hints": [
-      "The new shape is right, so look at the river. Your spell reads the tiles in their old order and only cuts that line into new rows.",
-      "New row c is old column c. For each c, collect row[c] from every row of m, instead of cutting up one long line."
+      "The new map has the right shape, but the river is broken. Your spell reads the tiles in their old order and only cuts that line in new places.",
+      "New row `c` is old column `c`. So for each `c`, collect `row[c]` from every row of `m`. Don’t cut up one long line."
     ],
     "known": [
       [
@@ -747,7 +779,7 @@
       ]
     ],
     "skill": "Transpose, not reshape",
-    "insight": "A reshape keeps the entries in the same reading order and only cuts them into new rows, while a transpose swaps which axis you walk first. In PyTorch, for x of shape (b, h, w), x.reshape(b, w, h) runs without complaint and gives the shape you hoped for, usually with values in the wrong places. x.transpose(1, 2) is the real swap.",
-    "victory": "The Folded Road lies open, and the river runs true across every map. Nia traces it with one finger all the way to the harbor."
+    "insight": "Swapping rows and columns is called a transpose. A reshape is different: it keeps the reading order and only cuts the rows in new places. Both can give the same shape, but a reshape usually leaves the numbers in the wrong spots. In PyTorch, use `x.transpose(1, 2)` for this swap. No error will tell you if you picked the wrong one.",
+    "victory": "The Folded Road lies open, and the river runs true across every map. Nia traces it with one finger, all the way to the harbor."
   }
 }

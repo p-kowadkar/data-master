@@ -1,8 +1,19 @@
 {
   "10.7": {
     "scene": "bell-road",
-    "prompt": "The Witness swears the painted flight ran backward. diffs[i] is how much frame i differs from the one before. Keep the k frames with the biggest diffs, the earlier one on a tie. Return their numbers in the order they happened. k never exceeds the number of frames.",
-    "nudge": "Cast it as it is and read the film strip from left to right, watching the frame numbers.",
+    "story": "The Witness swears that the painted flight ran backward. To settle it, you need a short strip of the moments where the most changed. A frame is one still picture from the flight. `diffs[i]` says how much frame `i` differs from the one before. `k` is how many frames to keep.",
+    "example": {
+      "inputs": [[0, 5, 1, 9, 5], 2],
+      "result": [1, 3],
+      "text": "The biggest change is 9, at frame 3, so keep that one. The next biggest is 5, at frames 1 and 4. That is a tie, so keep the earlier one, frame 1. Frame 1 happened before frame 3, so the strip reads 1, 3."
+    },
+    "job": "Keep the `k` frames with the biggest `diffs`. Return their numbers in the order they happened.",
+    "rules": [
+      "Frames count from 0.",
+      "If frames tie, keep the earlier one.",
+      "`k` is never more than the number of frames."
+    ],
+    "nudge": "Cast the spell as it is. Read the film strip from left to right, and watch the frame numbers.",
     "parameters": [
       "diffs",
       "k"
@@ -10,8 +21,8 @@
     "starter": "def solve(diffs, k):\n    ranked = []\n    for i in range(len(diffs)):\n        ranked.append(\n            (-diffs[i], i))\n    ranked.sort()\n    picked = []\n    for score, i in ranked[:k]:\n        picked.append(i)\n    return picked",
     "answer": "def solve(diffs, k):\n    ranked = []\n    for i in range(len(diffs)):\n        ranked.append(\n            (-diffs[i], i))\n    ranked.sort()\n    picked = []\n    for score, i in ranked[:k]:\n        picked.append(i)\n    return sorted(picked)",
     "hints": [
-      "A strip can hold the right frames and still tell the story wrong. Read its numbers: the biggest change comes first, even when it happened last.",
-      "ranked chose which frames to keep, and picked is still in that order. Return sorted(picked)."
+      "Your strip can hold the right frames and still tell the story wrong. Read its numbers. The biggest change comes first, even when it happened last.",
+      "`ranked` chose which frames to keep, and `picked` is still in that order. Put the numbers back in time order with `return sorted(picked)`."
     ],
     "known": [
       [[[0, 2, 0, 6, 0, 0, 9, 0], 2], [3, 6]],
@@ -29,21 +40,32 @@
       [[[0, 5, 0, 5, 0, 9], 2], [1, 5]]
     ],
     "skill": "Keyframe order",
-    "insight": "Evenly spaced frames are enough for many video tasks, yet they can step right over a quick event. Picking frames by how much they change can catch it, but a top-k step usually hands them back biggest first, so sort them back into time order and keep their timestamps. A change score is crude, since camera shake and scene cuts score high too.",
+    "insight": "For many video tasks, evenly spaced frames are enough. But they can step right over something quick. Picking the frames that change the most can catch it. Code that picks the top few usually hands them back biggest first. So sort them back into time order, and keep their timestamps. A change score is crude, though. A shaky camera or a cut to a new scene scores high too.",
     "victory": "The frames fall into line and the Backward Flight turns round. At last the Witness can say which bird crossed first."
   },
   "10.8": {
     "scene": "gate-pixel",
-    "prompt": "The Many-Tongued Gate hears a map, a caller and a sign. tongues holds one list from each: the ways it allows, best guess first, or empty if it is missing. Return the one way that every present input allows. If none does, if several do, or if all are missing, return None.",
-    "nudge": "Cast it as it is and compare the lit lamps with the door your gate opens, or leaves shut.",
+    "story": "The Many-Tongued Gate listens to a map, a caller and a sign before it opens a door. Any of them can be unsure and allow several ways. `tongues` holds one list from each, naming the ways it allows. The best guess comes first. An empty list means that input is missing.",
+    "example": {
+      "inputs": [[["north", "east"], [], ["east", "south"]]],
+      "result": "east",
+      "text": "The map allows north and east. The caller is missing, so leave it out. The sign allows east and south. North is only on the map’s list, and south is only on the sign’s. East is on both, so the gate opens east."
+    },
+    "job": "Return the one way that every present input allows.",
+    "rules": [
+      "If no way is allowed by every present input, return `None`.",
+      "If several ways are allowed by all of them, return `None`.",
+      "If all the inputs are missing, return `None`."
+    ],
+    "nudge": "Cast the spell as it is. Compare the lit lamps with the door your gate opens, or leaves shut.",
     "parameters": [
       "tongues"
     ],
     "starter": "def solve(tongues):\n    fit = set()\n    for ways in tongues:\n        if ways:\n            fit.add(ways[0])\n    if len(fit) == 1:\n        return fit.pop()\n    return None",
     "answer": "def solve(tongues):\n    fit = None\n    for ways in tongues:\n        if ways:\n            if fit is None:\n                fit = set(ways)\n            fit &= set(ways)\n    if fit and len(fit) == 1:\n        return fit.pop()\n    return None",
     "hints": [
-      "Find a gate that stayed shut though one door is lit by every present input, or one that opened though two doors were. Your spell hears only the first way on each list.",
-      "Keep every way, not just ways[0]. Start fit as None, set it to set(ways) at the first present input, narrow it with fit &= set(ways), and finish with if fit and len(fit) == 1."
+      "Find a gate that stayed shut, though every present input allows the same door. Or find one that opened, though two doors were allowed. Your spell hears only the first way on each list.",
+      "Keep every way, not just `ways[0]`. Start with `fit = None`, and set it to `set(ways)` at the first present input. Narrow it with `fit &= set(ways)`, which keeps only the ways in both. Finish with `if fit and len(fit) == 1`."
     ],
     "known": [
       [[[["east"], ["west", "east"], ["east"]]], "east"],
@@ -64,13 +86,23 @@
       [[[["west"], ["east"], ["east"]]], null]
     ],
     "skill": "Keeping every reading",
-    "insight": "A chain of speech-to-text, language model and text-to-speech usually hands on one best transcript and drops the tone of voice, so a reading another input could have confirmed may be lost before anything compares them. Unified any-to-any models take the inputs in together and learn how to weigh them, rather than intersecting lists as this gate does. Text can still dominate such a model, so test what happens when inputs clash.",
+    "insight": "Many voice assistants are a chain: speech to text, then a language model, then text to speech. The first step usually passes on one best guess and drops the tone of voice. Another input might have confirmed a different guess, but by then it is gone. Some newer models take in sound, pictures and text together. They learn how much to trust each one, and they don’t compare lists as this gate does. Text can still drown out the rest, so test what happens when inputs disagree.",
     "victory": "The Many-Tongued Gate swings open where every tongue can agree and stays shut where they cannot. Nobody is sent down the wrong wing on a guess."
   },
   "10.9": {
     "scene": "bell-camp",
-    "prompt": "The Dreaming Bird grades her dreams against a slower self. online lists her quick self’s weight each night. slow is the slower self’s weight at the start. Each night it keeps the share tau of itself, and the rest comes from that night’s quick weight. Return the slow weight after each night, as a list.",
-    "nudge": "Cast it as it is and watch how far the slow self jumps on the first night.",
+    "story": "The Dreaming Bird grades her dreams against a slower self. That self should drift gently, so the grades stay steady. Each self is a single number here, called its weight. `slow` is the slower self’s weight at the start. `online` lists her quick self’s weight each night. `tau` is the share of itself that the slower self keeps each night.",
+    "example": {
+      "inputs": [4, [12, 0], 0.75],
+      "result": [6.0, 4.5],
+      "text": "The slow self starts at 4 and keeps 0.75 of itself, which is 3. The other 0.25 comes from the quick weight: 0.25 × 12 = 3. So after night one it is 3 + 3 = 6. On night two it keeps 0.75 × 6 = 4.5. The quick weight is 0, so it adds nothing."
+    },
+    "job": "Each night, the slow self keeps the share `tau` of itself. The rest comes from that night’s quick weight. Return the slow weight after each night, as a list.",
+    "rules": [
+      "Each night starts from the slow weight of the night before.",
+      "With no nights, return an empty list."
+    ],
+    "nudge": "Cast the spell as it is. Watch how far the slow self jumps on the first night.",
     "parameters": [
       "slow",
       "online",
@@ -79,8 +111,8 @@
     "starter": "def solve(slow, online, tau):\n    trail = []\n    for weight in online:\n        gap = weight - slow\n        slow += tau * gap\n        trail.append(slow)\n    return trail",
     "answer": "def solve(slow, online, tau):\n    trail = []\n    for weight in online:\n        gap = weight - slow\n        slow += (1 - tau) * gap\n        trail.append(slow)\n    return trail",
     "hints": [
-      "With tau at 0.9 the slow self should barely stir, yet yours leaps most of the way to the quick self. Look at how much of the gap it takes.",
-      "tau is the share the slow self keeps, not the share it moves. Change the step to slow += (1 - tau) * gap."
+      "With `tau` at 0.9, the slow self should barely stir. Yours leaps most of the way to the quick self. How much of the gap does it take?",
+      "`tau` is the share the slow self keeps, not the share it moves. Change the step to `slow += (1 - tau) * gap`."
     ],
     "known": [
       [[0, [10, 10, 10], 0.9], [1, 1.9, 2.71]],
@@ -98,7 +130,7 @@
       [[0, [8, 8], 0.25], [6, 7.5]]
     ],
     "skill": "The EMA target",
-    "insight": "JEPA learns by predicting representations of hidden regions, and its targets come from a second encoder that gets no gradient and trails the trained one as a moving average, which helps avoid collapse to a constant without negative pairs. The kept share tau is typically 0.996 to 0.999, so a bigger tau means slower change, the reverse of a learning rate. This toy averages one weight where a real encoder averages millions.",
+    "insight": "JEPA is a kind of model that learns by predicting the hidden parts of its input. It predicts a summary in numbers, not the raw picture. The right answers come from a second network that isn’t trained directly. It trails the trained one as a moving average. This helps keep the model from giving the same answer to everything. It also needs no pairs of things that don’t match. `tau` is typically 0.996 to 0.999. A bigger `tau` means slower change, which is the reverse of a learning rate. This toy averages one weight, and a real network averages millions.",
     "victory": "The Dreaming Bird stops chasing every flicker of her waking self. Her slower self drifts softly behind, steady enough to grade the next dream."
   }
 }

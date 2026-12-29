@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { explain, quests } from './quests';
 import type { Quest } from './quests';
-import { Dialogue, SpellEditor } from './Dialogue';
+import { Dialogue, SpellEditor, coded } from './Dialogue';
 import { loadJourney, saveJourney } from './journey';
 import BellwoodRoad from './BellwoodRoad';
 import { canTravel, isRoadSpell, locations, roadQuests } from './bellwood';
@@ -17,14 +17,14 @@ import '@fontsource-variable/nunito-sans';
 import './emberfall.css';
 
 const lessons: Record<Spell, ReactNode> = {
-  demon: <>A lesser demon! Quick, cast <strong>demon destructo</strong> to save the village!<br />
-    In Python, <code>print("spark")</code> says “spark”. Change the words inside the quotes.</>,
-  echo: <>This imp changes its weakness! I’ll store each new word in <strong>rune</strong>.<br />
-    Print the value of <code>rune</code>. A name without quotes gives you the value it holds.</>,
-  swarm: <>One <strong>spark</strong> per imp! A loop repeats the indented spell. <code>range(2)</code> fires twice.
-    Make it fire once for each imp, even when <code>count</code> changes.</>,
-  floor: <>These stairs burn at <strong>5 or hotter</strong>. If the step burns, print <strong>jump</strong>. Otherwise, print <strong>walk</strong>.
-    Try my spell. I think I missed a step…</>,
+  demon: <>A lesser demon! Only the words <strong>demon destructo</strong> can stop it.<br />
+    Your wand speaks Python. <code>print("spark")</code> makes it say “spark”. Change the words inside the quotes, then cast.</>,
+  echo: <>This imp keeps changing its weakness! Each time, I’ll put the right word in a box called <strong>rune</strong>.<br />
+    With quotes, <code>"rune"</code> is just the word “rune”. Without quotes, <code>rune</code> opens the box. Say what’s inside it.</>,
+  swarm: <>So many! Each imp needs one <strong>spark</strong>. A loop repeats the lines under it, so you only write the spell once.<br />
+    <code>range(2)</code> repeats it 2 times. <code>count</code> holds the number of imps. Make the loop repeat that many times.</>,
+  floor: <>Careful! A step burns when its heat is <strong>5 or more</strong>. Say <strong>jump</strong> if it burns, and <strong>walk</strong> if it doesn’t.<br />
+    <code>if</code> asks a question, and <code>else</code> covers every other case. Try my spell. I think it gets one step wrong…</>,
 };
 
 function Book({ level, current, wisp, road, onClose, jump, travel, onLibrary, onCampaign, onWorkshop, onExpeditions }: {
@@ -55,7 +55,7 @@ function Book({ level, current, wisp, road, onClose, jump, travel, onLibrary, on
           <b>{i === current ? 'Playing' : i < level ? 'Replay' : i === level ? 'Start' : 'Locked'}</b>
         </button>
         {i < level && <details><summary>What I learned</summary>
-          <p>{quest.insight}</p>
+          <p>{coded(quest.insight)}</p>
           {quest.example && <pre>{quest.example}</pre>}
         </details>}
       </div>)}
@@ -72,7 +72,7 @@ function Book({ level, current, wisp, road, onClose, jump, travel, onLibrary, on
               </button>
               {road.cleared.includes(id) && <details>
                 <summary>What I learned</summary>
-                <p>{roadQuests[id].insight}</p>
+                <p>{coded(roadQuests[id].insight)}</p>
                 <pre>{roadQuests[id].answer}</pre>
               </details>}
             </div>
@@ -167,14 +167,14 @@ function Encounter({ quest, wisp, discover, play, onWin, onNext, cast, busy, set
     <Dialogue hint={help}>
       {won ? <div className="won-copy">
         <p ref={victory} tabIndex={-1}>{quest.victory}</p>
-        <p className="insight"><strong>{quest.skill}</strong> · {quest.insight}</p>
+        <p className="insight"><strong>{quest.skill}</strong> · {coded(quest.insight)}</p>
         <button className="cast-btn" onClick={onNext}>{quest.next} <Icon name="arrow" /></button>
       </div> : <>
         {quest.id !== 'ward' ? <>
           <div role="status" ref={told} tabIndex={-1}>
             {moon ? <p>Something is blinking back! Print <strong>moonlight</strong> to call it here. Tap the moon again to return.</p>
               : hint === 2 ? <pre className="answer">{quest.example}</pre>
-              : hint ? <p>{quest.hint}</p>
+              : hint ? <p>{coded(quest.hint)}</p>
               : message ? <div className="feedback">
                 {reading && <div className="reading"><span>You said </span>
                   <code>{reading.spoken ? reading.spoken.split('\n').join(' ↵ ') : '(nothing)'}</code>
@@ -188,7 +188,7 @@ function Encounter({ quest, wisp, discover, play, onWin, onNext, cast, busy, set
           </div>
           <SpellEditor quest={quest} busy={busy} cast={run} reading={reading} />
         </> : <>
-          {hint > 0 && <p className="insight">{quest.hint}</p>}
+          {hint > 0 && <p className="insight">{coded(quest.hint)}</p>}
           {message && <p role="alert">{message}</p>}
           <Ward busy={busy} step={step} advance={() => { setStep(step + 1); play('cast'); }} train={async hidden => {
             setBusy(true);

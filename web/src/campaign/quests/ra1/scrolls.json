@@ -1,14 +1,27 @@
 {
   "A.1a": {
     "scene": "village",
-    "prompt": "Write the scout’s orders. looks lists [pier, state] in the order the scout checks them. The scout makes at most limit looks and picks the first pier whose state is want. If none is found, return \"hold\". Otherwise reply like example, a worked reply given as [pier, words]: copy its words, but put the picked pier wherever the example’s pier stands. Spells here have split and join, but no replace.",
-    "nudge": "Cast it as it is. Which pier does the scout name, and how long does it go on looking?",
+    "story": "A scout sails out with sealed orders to find a pier in the right state. `want` is that state, such as open. `looks` lists `[pier, state]` in the order the scout checks them. `limit` is the most looks it may take. `example` is a finished reply from another trip, written `[pier, words]`. It shows how a reply should sound.",
+    "example": {
+      "inputs": ["open", ["North", "sail to North now"], [["East", "shut"], ["West", "open"], ["South", "open"]], 2],
+      "result": "sail to West now",
+      "text": "The scout looks at East first, and it is shut. The second look finds West open, so the scout picks West. The example’s pier is North, and its words are “sail to North now”. Put West where North stands, and you get “sail to West now”."
+    },
+    "job": "Pick the first pier whose state is `want`, using at most `limit` looks. Return a reply worded like the example.",
+    "rules": [
+      "Copy the example’s words, but put the picked pier wherever the example’s pier stands.",
+      "The example’s pier may stand in more than one place.",
+      "`looks` may hold fewer piers than `limit`.",
+      "If the scout finds no such pier in time, return `\"hold\"`.",
+      "Spells here have `split` and `join`, but no `replace`."
+    ],
+    "nudge": "Cast the spell as it is. Which pier does the scout name? And how long does it go on looking?",
     "parameters": ["want", "example", "looks", "limit"],
     "starter": "def solve(want, example,\n          looks, limit):\n    old, words = example\n    for pier, state in looks:\n        if state == want:\n            return words\n    return \"hold\"",
     "answer": "def solve(want, example,\n          looks, limit):\n    old, words = example\n    parts = words.split()\n    seen = looks[:limit]\n    for pier, state in seen:\n        if state == want:\n            out = []\n            for w in parts:\n                if w == old:\n                    w = pier\n                out.append(w)\n            return \" \".join(out)\n    return \"hold\"",
     "hints": [
-      "The example shows how to say it, not where to go. Your spell also keeps looking long after the orders said to stop.",
-      "Search looks[:limit] only. Then rebuild the reply word by word from words.split(), putting pier where old stood, and join the words with \" \".join."
+      "The example shows how to say the answer, not where to go. Your spell also keeps looking long after the orders said to stop.",
+      "Loop over `looks[:limit]` only. When a pier matches, go through `words.split()` and collect each word in a new list, `out`. Where a word equals `old`, collect `pier` instead. Then return `\" \".join(out)`."
     ],
     "known": [
       [["open", ["North", "sail to North now"], [["East", "open"], ["North", "shut"]], 3], "sail to East now"],
@@ -24,22 +37,34 @@
       [["lit", ["North", "sail to North now"], [["East", "dark"]], 4], "hold"]
     ],
     "skill": "Instructions, one example, a stop",
-    "insight": "Instructions say what to do, a worked example shows the shape of the answer, and a stop rule says when to quit. Few-shot examples buy format control, but they cost tokens and a model is sensitive to which ones you pick, so test with a case the example does not share. Here you wrote the rules as code: a model only conditions on your words, and can still get them wrong.",
-    "victory": "The scout reads its sealed orders at a pier the example never showed, names that pier in the old words, and stops when told. Then several copies answer at once, and they do not agree."
+    "insight": "Good orders have three parts. Instructions say what to do. An example shows the shape of the answer. A stop rule says when to quit. Giving a model a few worked examples is called few-shot prompting. It helps you control the format. But every example costs tokens, the small pieces of text a model reads. A model is also sensitive to which examples you pick. So test with a case that the example does not share. Here you wrote the rules as code, and code follows them. Your words only steer a model, and it can still get them wrong.",
+    "victory": "The scout reads its sealed orders at a pier the example never showed. It names that pier in the old words, and stops when told. Then several copies answer at once, and they do not agree."
   },
   "A.1": {
     "first": "A.1a",
     "scene": "village",
-    "prompt": "Several scouts opened copies of the same sealed orders. Each slip is one scout’s reasoning, and its last word names the pier chosen. No full stop follows it. Return the pier that most slips end on. On a tie, take the tied pier whose slip comes first.",
-    "nudge": "Cast it as it is and compare the pier you get back with the last word on each slip.",
+    "story": "Several scouts opened copies of the same sealed orders, and now they disagree. `slips` holds what each scout wrote while thinking it through, one slip per scout. The last word on a slip is the pier that scout chose.",
+    "example": {
+      "inputs": [["West is shut so North", "Fog lifting so East", "Not North so East"]],
+      "result": "East",
+      "text": "The last words are North, East and East. That makes one vote for North and two for East. The two East slips give different reasons, but they still agree on the pier. So return East."
+    },
+    "job": "Return the pier that the most slips end on.",
+    "rules": [
+      "A slip can mention other piers. Only its last word is a vote.",
+      "No full stop follows the last word.",
+      "The winner doesn’t need more than half of the votes.",
+      "On a tie, take the tied pier whose slip comes first."
+    ],
+    "nudge": "Cast the spell as it is. Compare the pier you get back with the last word on each slip.",
     "parameters": [
       "slips"
     ],
     "starter": "def solve(slips):\n    best = max(\n        slips, key=slips.count)\n    return best.split()[-1]",
     "answer": "def solve(slips):\n    picks = []\n    for slip in slips:\n        picks.append(\n            slip.split()[-1])\n    return max(\n        picks, key=picks.count)",
     "hints": [
-      "Your spell counts whole slips, and two scouts seldom reason in the very same words, so most slips get one vote each.",
-      "Collect each last word first with picks.append(slip.split()[-1]), then return max(picks, key=picks.count)."
+      "Your spell counts whole slips. Two scouts seldom reason in the very same words, so most slips get one vote each.",
+      "First collect every last word with `picks.append(slip.split()[-1])`. Then count those instead of the slips: `return max(picks, key=picks.count)`."
     ],
     "known": [
       [
@@ -141,19 +166,33 @@
       ]
     ],
     "skill": "Self-consistency voting",
-    "insight": "Self-consistency samples several answers to one question and takes a majority over the final answers, not over the reasoning, which rarely matches word for word. It multiplies the cost, and with many samples it settles on whatever single tries say most often, right or wrong. Real replies need more careful answer extraction than taking the last word.",
-    "victory": "The Sealed Orders are read many times and answered once. The scout sails for the pier most readings reach, and no single stray slip steers the boat."
+    "insight": "Ask a model the same question several times, then take the most common answer. This is called self-consistency. Count the final answers, not the reasoning, because the reasoning rarely matches word for word. Every extra sample adds to the cost. With many samples, the vote settles on whatever single tries say most often, right or wrong. In real replies, finding the final answer takes more care than reading the last word.",
+    "victory": "The Sealed Orders are read many times and answered once. The scout sails for the pier that most readings reach. No single stray slip steers the boat."
   },
   "A.2a": {
     "scene": "bell-road",
-    "prompt": "notes are [words, by, value, cost], with cost in tokens. Go through them from most value per token to least, and pack each one that still fits the budget. No two tie. A packed note by the captain is an order. Any other is quoted, however much it sounds like an order. Return [orders, quoted, left], three lists of words, each highest value per token first. left holds the notes that did not fit.",
-    "nudge": "Cast it as it is. Whose words land among the orders, and where do the notes that did not fit end up?",
+    "story": "A scout’s satchel can’t hold every note. It has room for `budget` tokens, the small pieces of text a model reads. `notes` lists each note as `[words, by, value, cost]`. `by` is who wrote it, `value` is how useful it is, and `cost` is its size in tokens. Some notes only sound like orders.",
+    "example": {
+      "inputs": [[["tide chart", "harbor", 8, 4], ["sail at noon", "poster", 2, 2], ["hold the ferry", "captain", 9, 3], ["old songs", "bard", 9, 6]], 9],
+      "result": [["hold the ferry"], ["tide chart", "sail at noon"], ["old songs"]],
+      "text": "First divide value by cost. The captain’s note gets 3, the chart 2, the songs 1.5 and the poster’s note 1. Pack the captain’s note, and 9 − 3 = 6 tokens are left. The chart takes 4, which leaves 2. The songs need 6, so they stay behind. The poster’s note needs 2, so it fits. It is not from the captain, so it is quoted."
+    },
+    "job": "Pack the satchel, taking the notes with the most value per token first. Return `[orders, quoted, left]`, three lists of words.",
+    "rules": [
+      "Go through the notes from most value per token to least. No two tie.",
+      "Pack each note that still fits the budget. If one doesn’t fit, go on to the next.",
+      "A packed note by `\"captain\"` goes in `orders`.",
+      "Any other packed note goes in `quoted`, however much it sounds like an order.",
+      "`left` holds every note that did not fit, whoever wrote it.",
+      "In each list, the highest value per token comes first."
+    ],
+    "nudge": "Cast the spell as it is. Whose words land among the orders? And where do the notes that did not fit end up?",
     "parameters": ["notes", "budget"],
     "starter": "def solve(notes, budget):\n    rank = []\n    for note in notes:\n        score = -note[2]\n        rank.append([score, note])\n    orders = []\n    quoted = []\n    left = []\n    verbs = [\"sail\", \"hold\"]\n    for _, note in sorted(rank):\n        words, by, _, cost = note\n        if cost > budget:\n            continue\n        budget -= cost\n        verb = words.split()\n        if verb[0] in verbs:\n            orders.append(words)\n        else:\n            quoted.append(words)\n    return [orders, quoted, left]",
     "answer": "def solve(notes, budget):\n    rank = []\n    for note in notes:\n        score = -note[2] / note[3]\n        rank.append([score, note])\n    orders = []\n    quoted = []\n    left = []\n    for _, note in sorted(rank):\n        words, by, _, cost = note\n        if cost > budget:\n            left.append(words)\n            continue\n        budget -= cost\n        if by == \"captain\":\n            orders.append(words)\n        else:\n            quoted.append(words)\n    return [orders, quoted, left]",
     "hints": [
-      "Your spell takes a poster’s shout for an order, favors big costly notes, and never says what it left behind. Who wrote each note, and what does each token buy?",
-      "Rank by -value / cost. A packed note goes in orders only if by == \"captain\". When cost is more than the budget left, add the words to left."
+      "Your spell takes a poster’s shout for an order. It favors big, costly notes, and it never says what it left behind. Who wrote each note, and what does each token buy?",
+      "Rank the notes with `score = -note[2] / note[3]`, so the most value per token comes first. Put a packed note in `orders` only if `by == \"captain\"`. When `cost > budget`, add the words to `left` before you `continue`."
     ],
     "known": [
       [[[["old songs", "bard", 1, 5], ["hold the ferry", "captain", 9, 3], ["tide chart", "harbor", 8, 4], ["reef warning", "lookout", 7, 2], ["sail at noon", "poster", 1, 2]], 10], [["hold the ferry"], ["reef warning", "tide chart"], ["sail at noon", "old songs"]]],
@@ -170,20 +209,32 @@
       [[[["reef warning", "lookout", 9, 3], ["polish the brass", "captain", 2, 3], ["hold every boat", "poster", 5, 2], ["light the lamp", "captain", 8, 2]], 7], [["light the lamp"], ["reef warning", "hold every boat"], ["polish the brass"]]]
     ],
     "skill": "Packing a window under a budget",
-    "insight": "A context window is a budget. Greedy packing by value per token is a quick rule for a knapsack, not a perfect one, and leaving things out is the job. A real agent reserves room for its instructions first, so they are never what gets left out. Pulled-in text can carry orders of its own, which is how prompt injection works, so treat quoted words as something to read, not something to obey. Keeping a list of what stayed out lets you check the choice later.",
-    "victory": "The satchel closes with the captain’s orders in one pocket, the harbor’s notices in another, and a list of what stayed behind. Now each note needs the right place in line."
+    "insight": "Everything a model reads must fit in its context window, and that works like a budget. Taking the best value per token first is a quick rule, not a perfect one. Leaving things out is the job. A real agent sets aside room for its instructions first, so they are never what gets left out. Text you pull in can carry orders of its own. That is how an attack called prompt injection works. So treat quoted words as something to read, not something to obey. Keep a list of what stayed out, so you can check the choice later.",
+    "victory": "The satchel closes with the captain’s orders in one pocket and the harbor’s notices in another. A list says what stayed behind. Now each note needs the right place in line."
   },
   "A.2": {
     "first": "A.2a",
     "scene": "bell-road",
-    "prompt": "Readers like ours often lose what sits in the middle of a long satchel. notes are listed most important first. Pack the most important at the front, the second at the back, the third second from the front, the fourth second from the back, and so on inward. Return the packed list.",
-    "nudge": "Cast it as it is and see where the second note in the list lands on the curve.",
+    "story": "The satchel is long, and readers like ours often lose what sits in the middle. They do better with the start and the end. `notes` holds the notes to pack, with the most important first. The ones that matter most should sit at the two ends.",
+    "example": {
+      "inputs": [["reef", "bell", "rope", "sail", "song"]],
+      "result": ["reef", "rope", "song", "sail", "bell"],
+      "text": "Reef matters most, so it goes at the very front. Bell is second, so it goes at the very back. Rope is third and goes just behind reef. Sail is fourth and goes just before bell. Song matters least, so it ends up in the middle."
+    },
+    "job": "Pack the notes from the two ends inward. Return the packed list.",
+    "rules": [
+      "The most important note goes at the front, and the second at the back.",
+      "The third goes second from the front, and the fourth goes second from the back.",
+      "Keep switching between front and back like this, moving inward.",
+      "With no notes, return an empty list."
+    ],
+    "nudge": "Cast the spell as it is. See where the second note in the list lands on the curve.",
     "parameters": ["notes"],
     "starter": "def solve(notes):\n    front = []\n    end = []\n    for i, n in enumerate(notes):\n        if i % 2 == 0:\n            front.append(n)\n        else:\n            end.append(n)\n    return front + end",
     "answer": "def solve(notes):\n    front = []\n    end = []\n    for i, n in enumerate(notes):\n        if i % 2 == 0:\n            front.append(n)\n        else:\n            end.insert(0, n)\n    return front + end",
     "hints": [
-      "Your first half is right, but the second most important note has slid toward the middle. Look at the order inside end.",
-      "Each later note must go in front of the ones already in end. Use end.insert(0, n) in place of append."
+      "Your front half is right. But the second most important note has slid toward the middle. Look at the order inside `end`.",
+      "Each later note must go in front of the ones already in `end`. Use `end.insert(0, n)` instead of `end.append(n)`."
     ],
     "known": [
       [[["warning", "chart", "tide", "gull"]], ["warning", "tide", "gull", "chart"]],
@@ -198,13 +249,25 @@
       [[["toll", "ebb", "reef", "lamp", "dock", "crew", "bell"]], ["toll", "reef", "dock", "bell", "crew", "lamp", "ebb"]]
     ],
     "skill": "Ordering the context",
-    "insight": "In 2023, Liu and colleagues found that models often used a fact best near the start or end of a long context and worst in the middle, so being in the window is not the same as being used. That was measured on the models of the time, so test yours. Here the ranking is given; real systems have to estimate it, and also choose what to leave out.",
-    "victory": "The Torn Satchel is buckled shut with the warning at the front and the chart at the very back, where a tired reader still looks."
+    "insight": "In 2023, Liu and colleagues gave models long contexts, meaning a lot of text to read at once. The models often used a fact best near the start or the end. They did worst with facts in the middle. So being in the context is not the same as being used. That was measured on the models of the time, so test yours. Here the ranking is given to you. Real systems have to estimate it, and also choose what to leave out.",
+    "victory": "The Torn Satchel is buckled shut. The warning sits at the front and the chart at the very back, where a tired reader still looks."
   },
   "A.3": {
     "scene": "crypt",
-    "prompt": "In the Labyrinth a ticket begins with start. routes[name] is who gets it next, or None if that scout settles it. Return [status, trail], trail being the holders in order. status is \"done\" once a holder settles it, \"loop\" if the next scout has held it before, and \"budget\" if the next is new but trail already has budget names.",
-    "nudge": "Cast it as it is and follow the ticket round the ring of three scouts.",
+    "story": "In the Labyrinth, scouts pass a ticket along, and some tickets never come out. `start` is the scout who holds it first. `routes[name]` is who gets it after `name`, or `None` if that scout settles it. `budget` is the most names the trail may hold.",
+    "example": {
+      "inputs": [{"Di": "Ed", "Ed": "Fay", "Fay": "Gil", "Gil": "Ed"}, "Di", 6],
+      "result": ["loop", ["Di", "Ed", "Fay", "Gil"]],
+      "text": "Di starts with the ticket and passes it to Ed. Ed passes it to Fay, and Fay passes it to Gil. Next would be Ed, who has held it before. So stop with `\"loop\"`. The trail has 4 names, which is still within the budget of 6."
+    },
+    "job": "Follow the ticket until it has to stop. Return `[status, trail]`, where `trail` lists the holders in order.",
+    "rules": [
+      "`status` is `\"done\"` once a holder settles the ticket, even if the trail is full.",
+      "`status` is `\"loop\"` if the next scout has held the ticket before.",
+      "`status` is `\"budget\"` if the next scout is new, but `trail` already has `budget` names.",
+      "With `\"loop\"` or `\"budget\"`, the next scout never gets the ticket. Don’t add them to the trail."
+    ],
+    "nudge": "Cast the spell as it is. Follow the ticket around the ring of three scouts.",
     "parameters": [
       "routes",
       "start",
@@ -213,8 +276,8 @@
     "starter": "def solve(routes, start, budget):\n    trail = [start]\n    end = \"done\"\n    while routes[trail[-1]]:\n        nxt = routes[trail[-1]]\n        if nxt in trail[-2:]:\n            end = \"loop\"\n            break\n        if len(trail) == budget:\n            end = \"budget\"\n            break\n        trail.append(nxt)\n    return [end, trail]",
     "answer": "def solve(routes, start, budget):\n    trail = [start]\n    end = \"done\"\n    while routes[trail[-1]]:\n        nxt = routes[trail[-1]]\n        if nxt in trail:\n            end = \"loop\"\n            break\n        if len(trail) == budget:\n            end = \"budget\"\n            break\n        trail.append(nxt)\n    return [end, trail]",
     "hints": [
-      "Your spell catches two scouts passing back and forth, but lets three go round until the budget runs out. How much of the trail does it search?",
-      "trail[-2:] holds only the last two names. Search every holder instead: if nxt in trail."
+      "Your spell catches two scouts passing the ticket back and forth. But it lets three go around until the budget runs out. How much of the trail does it search?",
+      "`trail[-2:]` holds only the last two names. Search every holder instead: `if nxt in trail`."
     ],
     "known": [
       [
@@ -430,21 +493,32 @@
       ]
     ],
     "skill": "Stopping the agent loop",
-    "insight": "An agent loop needs more than one way out, and it should say which one it took. Here one repeated name proves a circle, but a real transcript grows every turn, so a repeat has to be looked for in something smaller, such as a handoff or a tool call. Keep a hard step limit as the backstop for whatever that check misses.",
+    "insight": "An agent works in a loop, and it needs more than one way out. It should also say which way out it took. Here, one repeated name proves the ticket is going in a circle. A real agent keeps a transcript, a record of everything so far, and it grows every turn. So look for a repeat in something smaller, such as a handoff or a tool call. Keep a hard limit on steps as well, to catch whatever that check misses.",
     "victory": "The Infinite Labyrinth runs out of corners. The ticket stops before anyone holds it twice, with a note saying why."
   },
   "A.4": {
     "scene": "coast",
-    "prompt": "The scouts’ replies reach the harbor in any order. Each report is [pier, revision, state]. Revisions start at 1, and higher is newer. Return a chart mapping each pier to the state of its highest revision. If reports carrying that revision disagree, chart \"conflict\". A report may arrive twice.",
-    "nudge": "Cast it as it is and watch what a late, old reply does to the chart.",
+    "story": "The scouts’ replies reach the harbor in any order, so old news can land after new news. `reports` lists the replies as they arrived. Each one is `[pier, revision, state]`. Revisions start at 1, and a higher number is newer.",
+    "example": {
+      "inputs": [[["North", 2, "closed"], ["East", 3, "open"], ["North", 1, "open"], ["East", 3, "closed"]]],
+      "result": {"North": "closed", "East": "conflict"},
+      "text": "North has revisions 2 and 1. The highest is 2, so North is closed, even though the other reply came later. East has two replies, both at revision 3. One says open and the other says closed, so East is a conflict."
+    },
+    "job": "Return a chart: a dictionary that maps each pier to the state of its highest revision.",
+    "rules": [
+      "If reports with a pier’s highest revision disagree, its state is `\"conflict\"`.",
+      "Reports with lower revisions don’t matter, even if they disagree.",
+      "The same report may arrive twice. That is not a conflict."
+    ],
+    "nudge": "Cast the spell as it is. Watch what a late, old reply does to the chart.",
     "parameters": [
       "reports"
     ],
     "starter": "def solve(reports):\n    chart = {}\n    newest = {}\n    for report in reports:\n        pier, rev, word = report\n        top = newest.get(pier, 0)\n        if rev != top:\n            newest[pier] = rev\n            chart[pier] = word\n        elif word != chart[pier]:\n            word = \"conflict\"\n            chart[pier] = word\n    return chart",
     "answer": "def solve(reports):\n    chart = {}\n    newest = {}\n    for report in reports:\n        pier, rev, word = report\n        top = newest.get(pier, 0)\n        if rev < top:\n            continue\n        if rev != top:\n            newest[pier] = rev\n            chart[pier] = word\n        elif word != chart[pier]:\n            word = \"conflict\"\n            chart[pier] = word\n    return chart",
     "hints": [
-      "A late, old report is overwriting a newer one. Look at which revisions your first if lets through.",
-      "A different revision is not always a newer one. Under the line that sets top, skip old news: if rev < top: continue."
+      "A late, old report is overwriting a newer one. Look at which revisions your first `if` lets through.",
+      "A different revision is not always a newer one. Right after the line that sets `top`, skip old news with `if rev < top: continue`."
     ],
     "known": [
       [
@@ -679,7 +753,7 @@
       ]
     ],
     "skill": "Merging parallel reports",
-    "insight": "Agents working in parallel can finish in any order, so the last reply to land need not be the newest fact. Version each observation, let newer replace older, and flag disagreement at the same version instead of picking one silently. This harbor stamps the revisions for you, but real systems have to assign them, which is often the hard part.",
-    "victory": "The last ferry leaves on today’s chart. The reply that dawdled in last is filed under yesterday, and the one true quarrel is flagged for a second look."
+    "insight": "Agents that work at the same time can finish in any order. So the last reply to land may not be the newest fact. Give each observation a version number, and let newer ones replace older ones. If two disagree at the same version, flag it. Don’t quietly pick one. This harbor stamps the revisions for you. Real systems have to number them, and that is often the hard part.",
+    "victory": "The last ferry leaves on today’s chart. The reply that dawdled in last is filed under yesterday. The one true quarrel is flagged for a second look."
   }
 }

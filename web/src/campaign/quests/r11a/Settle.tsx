@@ -16,7 +16,7 @@ const verdicts = ['new', 'old', 'unsettled'];
 function truth({ cut, low, high }: ReturnType<typeof read>) {
   const span = (cut ? 'With ' + cut + ' dropped from each end, the gaps' : 'The gaps') + ' run from ' + say(low) + ' to ' + say(high);
   return span + (low > 0 ? ', all above 0, so the new bell is ahead.' : high < 0 ? ', all below 0, so the old bell is ahead.'
-    : ', which reaches 0, so this sample cannot settle it.');
+    : '. That range includes 0, so this sample cannot settle it.');
 }
 
 function Scales(props: ReplayProps) {

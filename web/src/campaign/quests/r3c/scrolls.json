@@ -1,14 +1,27 @@
 {
   "3.9": {
     "scene": "act-archive",
-    "prompt": "Something crossed this wall. Lay pad blank tiles, worth 0, on each end. Start the stencil flush left and move stride tiles at a time while all of it fits. At each stop, multiply every stencil number by the tile under it, then add. Return the scores in order, or [] if it never fits.",
-    "nudge": "Cast it as it is and watch which end of the mural the stencil never quite reaches.",
+    "story": "Something crossed this painted wall and left its marks in the tiles. `wall` lists the tiles as numbers. To find the marks, you slide a stencil along the wall. `stencil` is a short list of numbers, and `stride` is how many tiles it moves each time. `pad` is how many blank tiles to lay on each end first.",
+    "example": {
+      "inputs": [[1, 2, 4, 3], [1, 2], 2, 1],
+      "result": [2, 10, 3],
+      "text": "Lay one blank on each end, so the row is 0, 1, 2, 4, 3, 0. The stencil starts on 0 and 1, which scores 1×0 + 2×1 = 2. Two tiles on, it covers 2 and 4: 1×2 + 2×4 = 10. Then it covers 3 and 0: 1×3 + 2×0 = 3. The next move would not fit, so stop."
+    },
+    "job": "Return the score of every stop, in order.",
+    "rules": [
+      "Lay `pad` blank tiles on each end of the wall. A blank tile is worth 0.",
+      "Start with the stencil at the far left, blank tiles included.",
+      "Move `stride` tiles at a time, while all of the stencil fits.",
+      "At each stop, multiply every stencil number by the tile under it, then add.",
+      "If the stencil never fits, return `[]`."
+    ],
+    "nudge": "Cast the spell as it is. Which end of the wall does the stencil never quite reach?",
     "parameters": ["wall", "stencil", "stride", "pad"],
     "starter": "def solve(wall, stencil,\n          stride, pad):\n    blanks = [0]*pad\n    row = blanks + wall\n    size = len(stencil)\n    scores = []\n    at = 0\n    while at + size <= len(row):\n        hit = 0\n        for i in range(size):\n            w = stencil[i]\n            hit += w * row[at+i]\n        scores.append(hit)\n        at += stride\n    return scores",
     "answer": "def solve(wall, stencil,\n          stride, pad):\n    blanks = [0]*pad\n    row = blanks + wall + blanks\n    size = len(stencil)\n    scores = []\n    at = 0\n    while at + size <= len(row):\n        hit = 0\n        for i in range(size):\n            w = stencil[i]\n            hit += w * row[at+i]\n        scores.append(hit)\n        at += stride\n    return scores",
     "hints": [
-      "Compare the two ends. With pad above 0, your stencil hangs past the left edge of the mural but never past the right one.",
-      "Blank tiles go on both ends. Change the line to row = blanks + wall + blanks."
+      "Compare the two ends. When `pad` is above 0, your stencil hangs past the left edge of the wall. It never hangs past the right one.",
+      "Blank tiles go on both ends. Change the line to `row = blanks + wall + blanks`."
     ],
     "known": [
       [[[0, 1, 1, 0, 0], [1, 1], 1, 0], [1, 2, 1, 0]],
@@ -25,18 +38,29 @@
       [[[0, 3, 3], [-1, 1], 1, 1], [0, 3, 0, -3]]
     ],
     "skill": "Stride and padding",
-    "insight": "With p blanks on each end, a k-tile stencil that fits makes floor((n + 2p − k) / s) + 1 stops over n tiles, the arithmetic used to check a CNN’s layer shapes. The same weights are reused at every stop, so with stride 1 a shifted mark earns the same score in its new place, edges aside. A real network learns many stencils and slides them over two dimensions, and some layers, such as causal ones for audio, pad only one end on purpose.",
+    "insight": "Sliding a stencil like this is called convolution, and networks built on it are called CNNs. Say a wall has `n` tiles, with `p` blanks on each end. The stencil has `k` tiles and the stride is `s`. If it fits, it makes `floor((n + 2*p - k) / s) + 1` stops. People use this to check the shapes inside a CNN. Every stop reuses the same stencil. So at stride 1, a mark that shifts scores the same in its new place, except near the edges. A real network learns many stencils and slides them both across and down. Some layers pad only one end on purpose, such as audio layers that must not hear the future.",
     "victory": "The stencil reaches the last stone and flares. There are the tracks on the wall, leading straight off the edge of the mural."
   },
   "3.10": {
     "scene": "bell-camp",
-    "prompt": "The Watch keeps a slate on each traveller, starting at 0. At every post, in order, new slate = decay × old slate + what that post hears. travellers holds one list of signals per traveller. Return a list of their slates after the last post. No posts means 0.",
-    "nudge": "Cast it as it is and follow the slate from post to post, then on to the next traveller.",
+    "story": "The Night Watch keeps a slate on each traveller, with one number that starts at 0. At every post the old number fades, and the Watch adds what that post hears. `travellers` holds one list of signals per traveller, in the order of the posts. `decay` says how much of the old number stays.",
+    "example": {
+      "inputs": [[[4, 0, 3], [2]], 0.5],
+      "result": [4.0, 2.0],
+      "text": "The first post hears 4, so the slate says 4. At the next post, half of 4 stays and nothing is added, which makes 2. At the last post, half of 2 stays and 3 is added, which makes 4. The second traveller starts again at 0. One post hears 2, so the slate says 2."
+    },
+    "job": "Return a list with each traveller’s slate after the last post.",
+    "rules": [
+      "At every post, in order, the new slate is `decay` × old slate + what that post hears.",
+      "Every traveller starts with a slate of 0.",
+      "A traveller with no posts ends with 0."
+    ],
+    "nudge": "Cast the spell as it is. Follow the slate from post to post, then on to the next traveller.",
     "starter": "def solve(travellers, decay):\n    results = []\n    last = 0\n    for heard in travellers:\n        state = 0\n        for value in heard:\n            faded = decay * last\n            state = faded + value\n            last = value\n        results.append(state)\n    return results",
     "answer": "def solve(travellers, decay):\n    results = []\n    for heard in travellers:\n        state = 0\n        for value in heard:\n            faded = decay * state\n            state = faded + value\n        results.append(state)\n    return results",
     "hints": [
-      "Look at what goes forward from one post to the next. It is only the last thing heard, not the slate, and it even follows into the next traveller.",
-      "Fade the slate itself: faded = decay * state. Then last has no job left, and state = 0 already gives each traveller a clean start."
+      "What goes forward from one post to the next? Only the last thing heard, not the slate. It even follows into the next traveller.",
+      "Fade the slate itself, `faded = decay * state`. Then `last` has no job left. `state = 0` already gives each traveller a clean start."
     ],
     "cases": [
       [[[[8, 0, 2], [0, 1]], 0.5], [4, 1]],
@@ -48,19 +72,29 @@
       [[[], 0.5], []]
     ],
     "skill": "Recurrent state",
-    "insight": "A recurrent net remembers only what its state carries from step to step (in an LSTM, the cell state as well as the hidden state), so pass it on every time and reset it between unrelated sequences. When you serve such a model one step at a time, you hold that state yourself, so losing it or mixing two users’ states is a bug to guard against. A real net carries a vector through learned weights, tanh and often gates, where your slate is one number with a fixed fade.",
+    "insight": "A recurrent network reads one step at a time. It remembers only its state, the numbers it carries from step to step. One kind, the LSTM, carries two sets: a hidden state and a cell state. So pass the state on at every step, and reset it between sequences that aren’t related. If you serve such a model one step at a time, you hold that state yourself. Losing it, or mixing up two users’ states, is a bug to guard against. A real network carries a whole list of numbers. They pass through learned weights, a squashing function called tanh, and often gates. Your slate is one number with a fixed fade.",
     "victory": "What the first post heard still counts at the last one, and the next traveller starts clean. For once the Night Watch agrees on who came through."
   },
   "3.11": {
     "scene": "village",
-    "prompt": "The two villages sing different words for the same things. A word’s neighbours are the words right before or after it in a song. Return the choice that shares the most neighbours with word, counting each shared word once. On a tie, take the first listed.",
-    "nudge": "Cast it as it is and watch which word your spell calls kin, above all for bank, which the songs use for two things.",
+    "story": "Two villages sing different words for the same things. You want to know which word in `choices` means the same as `word`. `songs` holds their songs, and each song is a list of words. A word’s neighbors are the words right before or right after it in a song. Two words for one thing tend to have the same neighbors.",
+    "example": {
+      "inputs": [[["hot", "soup", "bowl"], ["hot", "broth", "bowl"], ["soup", "spoon"]], "soup", ["spoon", "broth"]],
+      "result": "broth",
+      "text": "The neighbors of soup are hot, bowl and spoon. The only neighbor of spoon is soup, so spoon shares none of them. The neighbors of broth are hot and bowl. Soup has both of those, so broth shares 2 and wins."
+    },
+    "job": "Return the choice that shares the most neighbors with `word`.",
+    "rules": [
+      "Count each shared neighbor once, however often it appears.",
+      "On a tie, take the choice listed first."
+    ],
+    "nudge": "Cast the spell as it is. Which word does it call a match? Watch bank above all, because the songs use it for two things.",
     "parameters": ["songs", "word", "choices"],
     "starter": "def solve(songs, word, choices):\n    pairs = []\n    for s in songs:\n        for a, b in zip(s, s[1:]):\n            pairs.append((a, b))\n            pairs.append((b, a))\n    mine = [b for a, b in pairs\n            if a == word]\n    scores = []\n    for c in choices:\n        score = mine.count(c)\n        scores.append(score)\n    i = scores.index(max(scores))\n    return choices[i]",
     "answer": "def solve(songs, word, choices):\n    pairs = []\n    for s in songs:\n        for a, b in zip(s, s[1:]):\n            pairs.append((a, b))\n            pairs.append((b, a))\n    mine = {b for a, b in pairs\n            if a == word}\n    scores = []\n    for c in choices:\n        score = 0\n        for w in mine:\n            if (c, w) in pairs:\n                score += 1\n        scores.append(score)\n    i = scores.index(max(scores))\n    return choices[i]",
     "hints": [
-      "In the first case your spell picks oar, which stands next to skiff. Two words for one thing seldom stand side by side. They turn up beside the same other words.",
-      "Make mine a set with { }. Then, in place of mine.count(c), count the words w in mine for which (c, w) is in pairs."
+      "In the first case your spell picks oar, which stands next to skiff. But two words for one thing seldom stand side by side. They turn up beside the same other words.",
+      "Make `mine` a set by writing `{ }` in place of `[ ]`. Then replace `mine.count(c)`. Count the words `w` in `mine` for which `(c, w)` is in `pairs`."
     ],
     "known": [
       [[[["row", "skiff", "home"], ["skiff", "oar"], ["row", "punt", "home"]], "skiff", ["oar", "punt"]], "punt"],
@@ -78,7 +112,7 @@
       [[[["my", "hut", "warm"], ["my", "cot", "warm"], ["hut", "cot"], ["red", "ox", "pulls"], ["big", "ox"]], "hut", ["ox", "cot"]], "cot"]
     ],
     "skill": "Word vectors",
-    "insight": "Word vectors rest on this: words that keep the same company end up with similar vectors, even if they never appear together. Raw shared counts favour busy words, so real methods reweight them or learn short dense vectors, as word2vec does. Those still give each word one vector, blending bank by the river with bank of gold, while BERT and today’s LLMs recompute it for every use from its context.",
-    "victory": "Both villages’ words for the boat sit side by side in Sage’s book, and the Lost Dialect can be sung again. A small red mark goes beside bank: one page, two meanings."
+    "insight": "Word vectors rest on this idea. A word vector is a list of numbers that stands for a word. Words that keep the same company get similar vectors, even if they never appear together. Raw shared counts favor busy words. So real methods adjust the counts, or learn short vectors, as word2vec does. Those still give each word just one vector. It blends the bank of a river with a bank full of gold. BERT and today’s large language models make a new vector for every use, based on the words around it.",
+    "victory": "Both villages’ words for the boat sit side by side in Sage’s book. The Lost Dialect can be sung again. A small red mark goes beside bank: one page, two meanings."
   }
 }

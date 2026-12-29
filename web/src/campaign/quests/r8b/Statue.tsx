@@ -106,7 +106,7 @@ export const statue: Replay = {
     if (refused >= 0) {
       const left = 4 - gaps(courses(got)[refused]);
       const zeros = gaps(got);
-      return 'Block ' + (refused + 1) + ' still has ' + left + ' weights that are not 0, so the engine runs the whole row dense'
+      return 'Block ' + (refused + 1) + ' still has ' + left + ' weights that are not 0. So the engine skips nothing and works through the whole row'
         + (zeros >= count / 2 ? ', although ' + zeros + ' of your ' + count + ' weights are 0.' : '.');
     }
     const wrong = courses(wanted).findIndex((course, b) => course.some((weight, j) => !close(weight, got[b * 4 + j])));

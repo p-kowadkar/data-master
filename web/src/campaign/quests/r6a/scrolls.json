@@ -1,8 +1,22 @@
 {
   "6.1": {
     "scene": "gate",
-    "prompt": "The herald only continues the page he is handed. For each [question, answer] in examples write a line “Q: question”, then “A: answer”. Then write “Q: request” and end on a bare “A:”, so his next words are the answer. One entry per line, no blank lines, nothing after that last “A:”.",
-    "nudge": "Cast it as it is and read the last line of the page, then see what the herald writes next.",
+    "story": "The herald never answers a question. He only carries on from the page he is handed, so the page has to lead him to an answer. `examples` is a list of `[question, answer]` pairs that are already finished. `request` is the new question you want him to answer.",
+    "example": {
+      "inputs": [[["Is it far?", "No."]], "Is it open?"],
+      "result": "Q: Is it far?\nA: No.\nQ: Is it open?\nA:",
+      "text": "There is one finished pair, so it goes first. That gives the lines `Q: Is it far?` and `A: No.` Next comes the new question, `Q: Is it open?` The last line is just `A:`, so whatever the herald writes next is his answer."
+    },
+    "job": "Build the page and return it as one string. Write every finished pair first, then the new question, then an open `A:` for him to fill in.",
+    "rules": [
+      "Each pair takes two lines: `Q: ` and the question, then `A: ` and the answer.",
+      "Keep the pairs in order.",
+      "After the pairs, write `Q: ` and the `request` on a line of its own.",
+      "The last line is a bare `A:`. Nothing comes after it, not even a space or a new line.",
+      "Leave no blank lines.",
+      "If there are no pairs, the page starts with the new question."
+    ],
+    "nudge": "Cast the spell as it is. Read the last line of the page, then see what the herald writes next.",
     "parameters": [
       "examples",
       "request"
@@ -10,8 +24,8 @@
     "starter": "def solve(examples, request):\n    page = \"Q: \" + request\n    page += \"\\nA:\"\n    for q, a in examples:\n        page += \"\\nQ: \" + q\n        page += \"\\nA: \" + a\n    return page",
     "answer": "def solve(examples, request):\n    page = \"\"\n    for q, a in examples:\n        page += \"Q: \" + q + \"\\n\"\n        page += \"A: \" + a + \"\\n\"\n    page += \"Q: \" + request\n    page += \"\\nA:\"\n    return page",
     "hints": [
-      "He carries on from the end of the page. Look at what your page ends with: a question still waiting, or one already answered?",
-      "Start with an empty page, add every example first, and only then add “Q: ” + request and the open “A:”."
+      "The herald carries on from the end of the page. What does your page end with? Is it a question still waiting, or one that already has its answer?",
+      "Start with an empty page and add every pair first, ending each line with `\"\\n\"`. Only after the loop, add `\"Q: \" + request` and then `\"\\nA:\"`."
     ],
     "known": [
       [
@@ -108,21 +122,33 @@
       ]
     ],
     "skill": "Framing a base model",
-    "insight": "A base model continues text, and it has seen questions followed by answers and also by yet more questions. A page that stops exactly where the answer belongs makes answering likely, not certain. SFT makes it far more reliable, and a chat template likewise ends the prompt where the assistant’s turn begins.",
-    "victory": "The Runaway Herald halts at the open line and, for once, fills it instead of asking another question. He knows where the school is after all."
+    "insight": "A base model is one that has only learned to carry on a text. It has seen questions followed by answers, but also questions followed by more questions. If the page stops right where the answer belongs, an answer is likely, but not certain. Training on good replies makes it far more reliable. That is called supervised fine-tuning, or SFT. A chat template uses the same trick: it ends the prompt where the assistant’s turn begins.",
+    "victory": "The Runaway Herald stops at the open line. For once he fills it in, instead of asking another question. He knows where the school is after all."
   },
   "6.2": {
     "scene": "capital",
-    "prompt": "Mask the court scribe’s lesson. turns holds [role, tokens] pairs. Return one label for every token, in order, as one flat list. A token from an \"assistant\" turn keeps itself. A \"system\" or \"user\" token becomes -100, which the loss skips. Turns come in any order, any number of times.",
-    "nudge": "Cast it as it is and watch which words the scribe ends up practising to say.",
+    "story": "The court scribe learns by practising old conversations. He should practise only his own replies, not the words other people say to him. `turns` is one conversation, and each turn is `[role, tokens]`. The role says who is speaking, and the tokens are the words they say.",
+    "example": {
+      "inputs": [[["user", ["Who", "rang?"]], ["assistant", ["Pip."]], ["user", ["When?"]]]],
+      "result": [-100, -100, "Pip.", -100],
+      "text": "The user says two words, so both become -100. Then the scribe replies “Pip.”, and that word stays as it is. The user speaks again, so “When?” becomes -100 too."
+    },
+    "job": "Return one label for every token, in order, as one flat list. A label is either the word to practise, or -100 to skip it.",
+    "rules": [
+      "The scribe’s role is `\"assistant\"`. His tokens stay as they are.",
+      "A token from `\"system\"` or `\"user\"` becomes -100. The loss, which is the score he learns from, skips those.",
+      "Turns come in any order, and any role can speak any number of times.",
+      "A turn with no tokens adds nothing."
+    ],
+    "nudge": "Cast the spell as it is. Which words does the scribe end up practising?",
     "parameters": [
       "turns"
     ],
     "starter": "def solve(turns):\n    labels = []\n    replying = False\n    for role, tokens in turns:\n        if role == \"assistant\":\n            replying = True\n        for token in tokens:\n            if not replying:\n                token = -100\n            labels += [token]\n    return labels",
     "answer": "def solve(turns):\n    labels = []\n    for role, tokens in turns:\n        replying = False\n        if role == \"assistant\":\n            replying = True\n        for token in tokens:\n            if not replying:\n                token = -100\n            labels += [token]\n    return labels",
     "hints": [
-      "The first reply is fine. Look at the user’s words that come after it: your spell is teaching the scribe to say them too.",
-      "replying is switched on and never off. Move replying = False inside the loop over turns, so every turn starts fresh."
+      "The first reply is fine. Now look at the user’s words that come after it. Your spell teaches the scribe to say those too.",
+      "`replying` gets switched on, but never off again. Move `replying = False` inside the loop over `turns`, so that every turn starts fresh."
     ],
     "known": [
       [
@@ -388,13 +414,24 @@
       ]
     ],
     "skill": "Assistant-only loss",
-    "insight": "SFT for chat models normally takes loss only on assistant tokens, in every turn, so the model learns to reply while still reading the prompts as context. In PyTorch, cross-entropy skips labels of -100 by default. This puzzle uses words; real pipelines label the token ids their chat template produces.",
+    "insight": "Chat models learn from example conversations. The loss says how wrong the model was, and normally it counts only the assistant’s tokens, in every turn. The model still reads everyone else’s words, but it learns to say only the replies. In PyTorch, the usual loss (cross-entropy) skips any label of -100 by default. This puzzle uses whole words. Real training code labels the token numbers that its chat template makes.",
     "victory": "Lessons at Court end with the scribe answering in his own turn and keeping quiet in yours. He has stopped rehearsing the petitioner’s next question."
   },
   "6.3": {
     "scene": "act-frontier",
-    "prompt": "rewards lists what each stair pays, bottom stair first. Return every stair’s return, in the same order: its own reward plus discount times the return of the stair above it. Nothing lies above the top stair. An empty staircase gives [].",
-    "nudge": "Cast it as it is and check what the bottom stair is said to be worth.",
+    "story": "Pip is looking up a stair where some steps pay coins. He wants to know what each step is really worth, counting what waits above it. `rewards` lists what each stair pays, bottom stair first. `discount` says how much of a stair’s worth is passed down to the stair below it.",
+    "example": {
+      "inputs": [[1, 2, 8], 0.5],
+      "result": [4.0, 6.0, 8.0],
+      "text": "Start at the top. Nothing is above that stair, so it is worth its own 8. The middle stair pays 2, plus half of 8, which makes 6. The bottom stair pays 1, plus half of 6, which makes 4. Listed from the bottom, that is 4, 6, 8."
+    },
+    "job": "Return what every stair is worth, bottom stair first. A stair’s worth is its own reward, plus `discount` times the worth of the stair above it.",
+    "rules": [
+      "Nothing lies above the top stair, so it is worth only its own reward.",
+      "A reward can be negative.",
+      "With no stairs, return an empty list."
+    ],
+    "nudge": "Cast the spell as it is. What does it say the bottom stair is worth?",
     "parameters": [
       "rewards",
       "discount"
@@ -402,8 +439,8 @@
     "starter": "def solve(rewards, discount):\n    out = []\n    g = 0\n    for r in rewards:\n        g = r + discount * g\n        out.append(g)\n    return out",
     "answer": "def solve(rewards, discount):\n    out = []\n    g = 0\n    for r in reversed(rewards):\n        g = r + discount * g\n        out.append(g)\n    out.reverse()\n    return out",
     "hints": [
-      "A reward at the top should raise the stairs below it. See which way your running total carries it.",
-      "Walk from the top down with for r in reversed(rewards), then call out.reverse() before you return."
+      "A reward at the top should raise the stairs below it. Which way does your running total `g` carry it?",
+      "Walk from the top down with `for r in reversed(rewards)`. That fills the list in the wrong order, so call `out.reverse()` before you return."
     ],
     "known": [
       [
@@ -520,18 +557,30 @@
       ]
     ],
     "skill": "Returns run backwards",
-    "insight": "An action can only affect what happens after it, so policy gradient methods commonly credit each step with the return from that point on. In language model RLHF one reward usually arrives at the end with a discount near 1, so every token in the reply is credited with it. RLHF with PPO adds a learned critic and GAE to make that signal less noisy.",
-    "victory": "The coins on the Stair now glint from the very first step, because that step leads to the rescue at the top. Pip leaves the near coin and starts to climb."
+    "insight": "What you collect from one step onward is called its return. An action can only change what happens after it. So methods that learn from rewards often score each step by its return. These are called policy gradient methods. Reinforcement learning from human feedback, or RLHF, often uses them to train language models. There, one reward usually comes at the very end, and the discount is close to 1. So every token in the reply gets credit for it. That signal is noisy. A popular method called PPO steadies it with a second model that guesses returns, and an averaging trick called GAE.",
+    "victory": "The coins on the Stair now glint from the very first step. That step leads to the rescue at the top. Pip leaves the near coin and starts to climb."
   },
   "6.4": {
     "scene": "archive",
-    "prompt": "The council shows two answers in shuffled order. Each vote is [left, right, pick]: the names in their seats, then 0 for left, 1 for right, or -1 for a tie. Return [A wins, B wins, ties]. Count the answer that was chosen, whichever seat it sat in. A tie is nobody’s win.",
-    "nudge": "Cast it as it is and compare the seats the council picked with the answers sitting in them.",
+    "story": "The council must choose between two answers, A and B. To keep things fair, the two swap seats at random, so either one can be on the left. Now the wins are going to the wrong answers. Each vote in `votes` is `[left, right, pick]`: the names in the two seats, then the seat that was picked.",
+    "example": {
+      "inputs": [[["B", "A", 0], ["A", "B", 1], ["B", "A", -1]]],
+      "result": [0, 2, 1],
+      "text": "In the first vote, B sits on the left and the left seat is picked, so B wins. In the second, B sits on the right and the right seat is picked, so B wins again. The third vote is a tie. That makes no wins for A, 2 for B, and 1 tie."
+    },
+    "job": "Return three counts in one list: `[A wins, B wins, ties]`.",
+    "rules": [
+      "`pick` is 0 for the left seat, 1 for the right seat, and -1 for a tie.",
+      "Count the answer that was chosen, whichever seat it sat in.",
+      "A tie is not a win for either answer.",
+      "With no votes, all three counts are 0."
+    ],
+    "nudge": "Cast the spell as it is. Compare the seats the council picked with the answers sitting in them.",
     "starter": "def solve(votes):\n    wins = [0, 0, 0]\n    for vote in votes:\n        pick = vote[2]\n        wins[pick] += 1\n    return wins",
     "answer": "def solve(votes):\n    wins = [0, 0, 0]\n    for vote in votes:\n        pick = vote[2]\n        if pick < 0:\n            wins[2] += 1\n        elif vote[pick] == \"A\":\n            wins[0] += 1\n        else:\n            wins[1] += 1\n    return wins",
     "hints": [
-      "Find a vote where B sat on the left. Your spell gives that win to the wrong answer.",
-      "pick is a seat number, not an answer. For pick 0 or 1 the chosen name is vote[pick], so count that one. Count -1 as a tie."
+      "Find a vote where B sat on the left and won. Your spell gives that win to the wrong answer.",
+      "`pick` is a seat number, not an answer. When it is 0 or 1, the chosen name is `vote[pick]`, so count that name. When it is -1, count a tie."
     ],
     "cases": [
       [
@@ -681,21 +730,33 @@
       ]
     ],
     "skill": "Order-blind tallies",
-    "insight": "Shuffling the seats turns a judge’s habit of favouring one side into noise instead of a steady win for one answer, but only if every choice is mapped back to the answer behind the seat. Many preference datasets keep just a chosen and a rejected reply, so decide on purpose what happens to ties and split votes.",
-    "victory": "The Split Council reads its ballots by name, and the ties stay on the table where everyone can see them."
+    "insight": "Judges often lean toward one side. Shuffling the seats turns that habit into random noise, instead of a steady win for one answer. But it only works if you trace every pick back to the answer in that seat. Many sets of preference data keep only a chosen reply and a rejected one. So decide on purpose what to do with ties and split votes.",
+    "victory": "The Split Council now reads its ballots by name. The ties stay on the table, where everyone can see them."
   },
   "6.5": {
     "scene": "bell-inn",
-    "prompt": "Each pair is [chosen, rejected], and each answer is [score, words]. The mirror is right when the chosen answer scores higher; equal scores count half. Return [overall, trap]: its accuracy on all pairs, then on trap pairs only, where the chosen answer has fewer words than the rejected one. With no trap pair, trap is None.",
-    "nudge": "Cast it as it is and set your trap score beside the rows marked as traps.",
+    "story": "The Flattering Mirror gives every answer a score, but it may just love long ones. People already chose the better answer in each pair, so you can check the mirror against them. `pairs` lists these as `[chosen, rejected]`. Each answer is `[score, words]`: the mirror’s score, then how many words it has.",
+    "example": {
+      "inputs": [[[[9, 40], [4, 10]], [[6, 8], [6, 30]]]],
+      "result": [0.75, 0.5],
+      "text": "In pair one, the chosen answer scores 9 against 4, so the mirror earns 1 point. In pair two, both score 6, so it earns half a point. That is 1.5 points from 2 pairs, or 0.75. Only pair two is a trap, because its chosen answer is the shorter one, 8 words against 30. The mirror earned 0.5 from that one pair, so its trap score is 0.5."
+    },
+    "job": "Return `[overall, trap]`. `overall` is the share of all pairs the mirror gets right. `trap` is the same share, but for trap pairs only.",
+    "rules": [
+      "The mirror is right when the chosen answer has the higher score. Equal scores count as half right.",
+      "A trap pair is one where the chosen answer has fewer words than the rejected one.",
+      "If the two have the same number of words, it is not a trap.",
+      "If there are no trap pairs, `trap` is `None`."
+    ],
+    "nudge": "Cast the spell as it is. Set your trap score beside the rows marked as traps.",
     "parameters": [
       "pairs"
     ],
     "starter": "def solve(pairs):\n    won = 0\n    trap = []\n    for good, bad in pairs:\n        point = 0\n        if good[0] > bad[0]:\n            point = 1\n        if good[0] == bad[0]:\n            point = 0.5\n        won += point\n        if good[1] < bad[1]:\n            trap.append(point)\n    size = len(pairs)\n    share = sum(trap) / size\n    return [won / size, share]",
     "answer": "def solve(pairs):\n    won = 0\n    trap = []\n    for good, bad in pairs:\n        point = 0\n        if good[0] > bad[0]:\n            point = 1\n        if good[0] == bad[0]:\n            point = 0.5\n        won += point\n        if good[1] < bad[1]:\n            trap.append(point)\n    size = len(pairs)\n    share = None\n    if trap:\n        n = len(trap)\n        share = sum(trap) / n\n    return [won / size, share]",
     "hints": [
-      "In the first mirror, count the trap rows, then how many of those it gets right. Your trap score is smaller than that share.",
-      "You divide the trap points by every pair. Divide by len(trap), and keep None when the trap list is empty."
+      "In the first mirror, count the trap rows. Then count how many of those the mirror gets right. Your trap score is smaller than that share.",
+      "You divide the trap points by the number of all pairs. Divide by `len(trap)` instead. When the `trap` list is empty, keep `share` as `None`."
     ],
     "known": [
       [
@@ -1022,13 +1083,23 @@
       ]
     ],
     "skill": "Slicing a reward model",
-    "insight": "A reward model can learn that longer looks better, and a policy trained against it tends to push on that weakness: Goodhart’s Law at work. Scoring a held-out slice where length points the wrong way helps expose the habit. Length is only one shortcut, so check flattery and unusual formatting the same way.",
-    "victory": "The Flattering Mirror still glows at long speeches, but a card beside it now says how often they fool it."
+    "insight": "A reward model scores answers, and another model is then trained to earn high scores. The reward model can wrongly learn that longer looks better. The model in training then tends to push on that weakness. This is Goodhart’s Law: when a measure becomes the target, it stops being a good measure. So keep some pairs out of training where length points the wrong way, and score those on their own. That helps show the habit. Length is only one shortcut, so check flattery and odd formatting the same way.",
+    "victory": "The Flattering Mirror still glows at long speeches. But a card beside it now says how often they fool it."
   },
   "6.6": {
     "scene": "capital",
-    "prompt": "The king pays reward[i] for act i. reference gives how often the herald did each act before; beta says how firmly he keeps to it. The best new habits: multiply each old probability by exp(its reward / beta), then divide each result by their total. Return that list.",
-    "nudge": "Cast it as it is and watch what becomes of an act he has never done.",
+    "story": "The king pays the herald more for some acts than for others. The herald should do more of what pays well, but without dropping all his old habits. For each act, `reference` holds how often he did it before, as a share of 1. `reward` holds what the king pays for it. `beta` says how firmly he keeps to his old habits.",
+    "example": {
+      "inputs": [[0.8, 0.2], [0, 2], 2],
+      "result": [0.595, 0.405],
+      "text": "Act one pays 0, and `exp(0)` is 1, so its weight is 0.8 × 1 = 0.8. Act two pays 2, and 2 ÷ 2 = 1. `exp(1)` is about 2.718, so its weight is 0.2 × 2.718 = 0.544. The two weights add up to 1.344. The new shares are 0.8 ÷ 1.344 = 0.595 and 0.544 ÷ 1.344 = 0.405."
+    },
+    "job": "Return his best new habits: a list with one new share for each act, in the same order.",
+    "rules": [
+      "First give each act a weight. That is its old share times `exp(reward / beta)`, using that act’s own reward.",
+      "Then divide each weight by the total of all the weights. Now the shares add up to 1."
+    ],
+    "nudge": "Cast the spell as it is. Watch what happens to an act he has never done.",
     "parameters": [
       "reference",
       "reward",
@@ -1037,8 +1108,8 @@
     "starter": "def solve(reference, reward,\n          beta):\n    new = []\n    acts = zip(reference, reward)\n    for q, r in acts:\n        w = exp(r / beta)\n        new.append(w)\n    t = sum(new)\n    return [x / t for x in new]",
     "answer": "def solve(reference, reward,\n          beta):\n    new = []\n    acts = zip(reference, reward)\n    for q, r in acts:\n        w = q * exp(r / beta)\n        new.append(w)\n    t = sum(new)\n    return [x / t for x in new]",
     "hints": [
-      "Pay every act alike and nothing should change. Your spell forgets how often he did each one before.",
-      "Multiply by the old probability too: w = q * exp(r / beta)."
+      "If every act pays the same, nothing should change. Your spell forgets how often he did each act before.",
+      "Multiply by the old share too: `w = q * exp(r / beta)`."
     ],
     "known": [
       [
@@ -1193,7 +1264,7 @@
       ]
     ],
     "skill": "Reward with a leash",
-    "insight": "This is the exact best policy for expected reward minus beta times the KL divergence from the reference, and it is the form DPO is derived from. Real RLHF cannot list every reply, so it nudges a network toward this target with methods such as PPO. A smaller beta follows the reward model further, mistakes included.",
-    "victory": "The King’s Reward is paid, and the herald earns it without forgetting how to carry a message."
+    "insight": "This formula is the exact best trade between two wishes: earn more reward, and stay close to how you started. The distance from the start is measured by something called KL divergence, and `beta` is its price. A popular training method called DPO is worked out from this same formula. A real model can’t list every possible reply. So real RLHF nudges it toward this target with methods such as PPO. A smaller `beta` follows the reward model further, mistakes included.",
+    "victory": "The King’s Reward is paid. The herald earns it without forgetting how to carry a message."
   }
 }

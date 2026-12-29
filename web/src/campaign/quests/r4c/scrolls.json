@@ -1,44 +1,89 @@
 {
   "4.6": {
     "scene": "forge-pixel",
-    "prompt": "The Glassblower reshapes each traveler’s token on its own. Each unit is [w, b, v]. For a token x, a unit gives v * max(0, w * x + b), and that token’s glass is the sum over all units. Return one number per token, in order. No token may touch another’s glass. An empty line gives [].",
-    "nudge": "Cast it as it is, then watch which glasses move when the Glassblower taps just one token.",
+    "story": "The Glassblower makes one glass for each traveler’s token. But the travelers say their glasses change when somebody else steps up. `tokens` lists the tokens, and each one is a number. `units` lists the tools he uses, and each unit is three numbers, `[w, b, v]`.",
+    "example": {
+      "inputs": [[2, 1], [[3, -4, 1], [1, 0, 2]]],
+      "result": [6, 2],
+      "text": "Start with token 2. Unit one has 3 × 2 − 4 = 2, and gives 1 × 2 = 2. Unit two has 1 × 2 + 0 = 2, and gives 2 × 2 = 4. The glass is 2 + 4 = 6. Now take token 1. Unit one has 3 × 1 − 4 = −1, which counts as 0. Unit two has 1 × 1 + 0 = 1, and gives 2 × 1 = 2. The glass is 0 + 2 = 2."
+    },
+    "job": "For each token, add up what all the units give for it. Return one number per token, in order.",
+    "rules": [
+      "For a token `x`, a unit gives `v * max(0, w * x + b)`. The `max` turns anything below 0 into 0.",
+      "No token may touch another token’s glass.",
+      "With no tokens, return `[]`."
+    ],
+    "nudge": "Cast the spell as it is. Then watch which glasses move when the Glassblower taps just one token.",
     "parameters": ["tokens", "units"],
     "starter": "def solve(tokens, units):\n    out = []\n    glass = 0\n    for x in tokens:\n        for w, b, v in units:\n            hot = max(0, w*x + b)\n            glass += v * hot\n        out.append(glass)\n    return out",
     "answer": "def solve(tokens, units):\n    out = []\n    for x in tokens:\n        glass = 0\n        for w, b, v in units:\n            hot = max(0, w*x + b)\n            glass += v * hot\n        out.append(glass)\n    return out",
-    "hints": ["Compare the later glasses with their rings. A later token’s glass still holds what was poured for the tokens before it.", "glass = 0 runs only once. Move that line inside for x in tokens, so every token starts with an empty glass."],
+    "hints": [
+      "Compare the later glasses with their rings. A later glass still holds what was poured for the tokens before it.",
+      "`glass = 0` runs only once. Move that line inside `for x in tokens`, so every token starts with an empty glass."
+    ],
     "known": [[[[1, 4, 2], [[1, -1, 2]]], [0, 6, 2]], [[[2, -3], [[1, 0, 1], [-1, 0, 1]]], [2, 3]], [[[3], [[1, 0, 2], [1, -2, 1]]], [7]]],
     "cases": [[[[5, 0, 5], [[1, 0, 1], [1, -4, -2]]], [3, 0, 3]], [[[4, -4, 1], [[1, 0, 1], [-1, 0, -1]]], [4, -4, 1]], [[[-2, -2], [[-1, -1, 3], [1, 5, 0.5]]], [4.5, 4.5]], [[[], [[1, 0, 1]]], []]],
     "skill": "Position-wise feed-forward",
-    "insight": "A transformer’s feed-forward network runs the same weights on every token separately, and attention is where tokens share information. Real ones work on long vectors, widening them before narrowing back, and in the classic design they hold about two thirds of each block’s weights.",
-    "victory": "The Glassblower holds each glass to the light. Not one carries a trace of its neighbor, and he waves the convoy on."
+    "insight": "A language model is built from blocks, and each block has two main parts. In the attention part, tokens share information. In the feed-forward part, the same weights run on every token separately, as they do here. Real ones work on long lists of numbers. They make each list wider, then narrow it back. In the classic design, the feed-forward part holds about two thirds of each block’s weights.",
+    "victory": "The Glassblower holds each glass to the light. Not one carries a trace of its neighbor. He waves the convoy on."
   },
   "4.7": {
     "scene": "forge",
-    "prompt": "In the Relay Forge, each relay reads a copy of the signal x, scaled so its root mean square is 1. It multiplies that copy by its weights, entry by entry, and adds the result to the signal it received. Run the relays in order and return the signal, unscaled. It never becomes all zeros, so add no epsilon.",
-    "nudge": "Cast it as it is and watch the silent relay, which ought to pass the signal through untouched.",
+    "story": "A message has to cross the Relay Forge, and each relay adds a note to it. The message itself should ride through safely. `x` is the signal, a list of numbers. `relays` lists the relays in order. Each relay is a list of weights, one for each number in the signal.",
+    "example": {
+      "inputs": [[2, 14], [[5, -5]]],
+      "result": [3.0, 7.0],
+      "text": "First, find the scale. The squares are 4 and 196, their average is 100, and √100 = 10. So the scaled copy is 0.2 and 1.4. The relay’s weights turn it into 5 × 0.2 = 1 and −5 × 1.4 = −7. Add those to the signal. 2 + 1 = 3, and 14 − 7 = 7."
+    },
+    "job": "Pass the signal through the relays in order. Return the signal that comes out, without scaling it.",
+    "rules": [
+      "Each relay reads a scaled copy of the signal: every number divided by the signal’s root mean square.",
+      "For the root mean square, square every number, take the average, then take the square root.",
+      "The relay multiplies the copy by its weights, place by place. It adds the result to the signal it received.",
+      "The signal never becomes all zeros. So don’t add an epsilon, a tiny number used to avoid dividing by 0.",
+      "With no relays, return `x` unchanged."
+    ],
+    "nudge": "Cast the spell as it is. Watch the silent relay, whose weights are all 0. It should pass the signal through untouched.",
     "parameters": ["x", "relays"],
     "starter": "def solve(x, relays):\n    for w in relays:\n        sq = sum(v*v for v in x)\n        rms = sqrt(sq / len(x))\n        x = [v / rms for v in x]\n        x = [v + g * v for v, g\n             in zip(x, w)]\n    return x",
     "answer": "def solve(x, relays):\n    for w in relays:\n        sq = sum(v*v for v in x)\n        rms = sqrt(sq / len(x))\n        copy = [v/rms for v in x]\n        x = [v + g * c for v, g, c\n             in zip(x, w, copy)]\n    return x",
-    "hints": ["A silent relay adds nothing, yet your signal comes out a different size. Something replaces x before anything is added.", "Keep the scaled copy under its own name, copy = [v/rms for v in x]. Then add g * c from the copy onto each v still in x."],
+    "hints": [
+      "A silent relay adds nothing, yet your signal comes out a different size. Something replaces `x` before anything is added.",
+      "Keep the scaled copy under its own name: `copy = [v / rms for v in x]`. Then add `g * c` from the copy onto each `v` still in `x`."
+    ],
     "known": [[[[6, -6], [[0, 0]]], [6, -6]], [[[7, 1], [[5, 10]]], [14, 3]], [[[1, -1], [[2, 4]]], [3, -5]]],
     "cases": [[[[1, 7], [[5, 5], [0, 0]]], [2, 14]], [[[1, -1], [[6, -2], [5, 10]]], [14, 3]], [[[4, 4, 4, 4], [[0, 1, -2, 4]]], [4, 5, 2, 8]], [[[3, -3], [[-9, -9], [3, 3]]], [-9, 9]], [[[2, -2], []], [2, -2]]],
     "skill": "Pre-norm residual block",
-    "insight": "This is the pre-norm pattern most current language models use: each sublayer reads a normalized copy and adds its result back to the stream itself, which leaves a direct path for the signal and its gradient. Here a relay only rescales the copy. A real one runs attention or a feed-forward network, and its norm has learned gains and a tiny epsilon.",
+    "insight": "Most language models today use this pattern, and it is called pre-norm. Each part of the model reads a scaled copy of the signal. Then it adds its result back to the signal itself. That leaves a direct path from start to end. The gradient, which flows backward during training, gets a direct path too. Here a relay only rescales the copy. A real one runs attention or a feed-forward network on it. Real scaling also has multipliers that it learns, and a tiny epsilon.",
     "victory": "The relays wake one by one. The first message rides straight through the Relay Forge, with each new note added on top."
   },
   "4.8": {
     "scene": "capital",
-    "prompt": "The Last Transmission answers each position with a weighted average: weight times value, summed, divided by the sum of those same weights. An \"encoder\" position reads every position. A \"decoder\" position reads itself and earlier ones, and nothing later may sway it. Weights are above 0. Return one number per position.",
-    "nudge": "Cast it as it is, then see which positions move when a later message is rewritten.",
+    "story": "The Last Transmission is a row of messages. Something from the future is leaking into the past. `values` holds one number per position, and `weights` says how much each one counts. Every position answers with an average of what it may read. `kind` is either `\"encoder\"` or `\"decoder\"`, and it decides who may read what.",
+    "example": {
+      "inputs": [[1, 3, 4], [8, 4, 2], "decoder"],
+      "result": [8.0, 5.0, 3.5],
+      "text": "This is a decoder. Position 0 reads only itself, so it answers 8. Position 1 reads two messages, and 1 × 8 + 3 × 4 = 20. Their weights add up to 4, so it answers 20 ÷ 4 = 5. Position 2 reads all three, and 8 + 12 + 4 × 2 = 28. The weights add up to 8, so it answers 28 ÷ 8 = 3.5."
+    },
+    "job": "Work out a weighted average for each position, using only what it may read. Return one number per position.",
+    "rules": [
+      "For a weighted average, multiply each weight by its value and add. Then divide by the sum of those same weights.",
+      "An `\"encoder\"` position reads every position.",
+      "A `\"decoder\"` position reads itself and earlier ones. Nothing later may change its answer.",
+      "Every weight is above 0."
+    ],
+    "nudge": "Cast the spell as it is. Then see which positions move when a later message is rewritten.",
     "parameters": ["weights", "values", "kind"],
     "starter": "def solve(weights, values, kind):\n    total = sum(weights)\n    out = []\n    for i in range(len(values)):\n        end = len(values)\n        if kind == \"decoder\":\n            end = i + 1\n        mix = 0\n        for j in range(end):\n            w = weights[j]\n            mix += w * values[j]\n        out.append(mix / total)\n    return out",
     "answer": "def solve(weights, values, kind):\n    out = []\n    for i in range(len(values)):\n        end = len(values)\n        if kind == \"decoder\":\n            end = i + 1\n        mix = 0\n        for j in range(end):\n            w = weights[j]\n            mix += w * values[j]\n        seen = sum(weights[:end])\n        out.append(mix / seen)\n    return out",
-    "hints": ["Early decoder answers come out shrunken. The future values are sealed off, but the future weights still sit in what you divide by.", "total was added up over every weight before the seal. After the inner loop, set seen = sum(weights[:end]) and divide mix by seen."],
+    "hints": [
+      "The early decoder answers come out shrunken. The future values are sealed off. But the future weights are still in the number you divide by.",
+      "`total` adds up every weight, before the seal. After the inner loop, write `seen = sum(weights[:end])`. Then divide `mix` by `seen`."
+    ],
     "known": [[[[1, 1, 2], [4, 8, 6], "decoder"], [4, 6, 6]], [[[1, 3], [2, 10], "encoder"], [8, 8]], [[[1, 3], [2, 10], "decoder"], [2, 8]]],
     "cases": [[[[1, 4], [10, 5], "decoder"], [10, 6]], [[[2, 1, 1], [1, 5, 9], "encoder"], [4, 4, 4]], [[[1, 2, 1], [-3, 3, 100], "decoder"], [-3, 1, 25.75]], [[[2, 6, 8], [5, 1, 9], "decoder"], [5, 2, 5.5]], [[[5], [-2], "encoder"], [-2]]],
     "skill": "Causal masking",
-    "insight": "Real attention scores every pair of positions, not one weight per message as here. A decoder sets future scores to minus infinity before the softmax, so they drop out of the total too, while masking after the softmax without renormalizing leaves a trace of them behind. Encoders such as BERT keep the full view on purpose, to read a whole text rather than write one.",
-    "victory": "The Last Transmission leaves the tower sealed against tomorrow, while the full-view dispatch still reads every line it should."
+    "insight": "Hiding the future is called causal masking. Real attention scores every pair of positions, instead of one weight per message as here. A decoder is a model that writes text. It sets future scores to minus infinity before the softmax, so they drop out of the total too. If you hide them after the softmax and don’t rescale, they still leave a trace. Encoders such as BERT keep the full view on purpose. Their job is to read a whole text, not to write one.",
+    "victory": "The Last Transmission leaves the tower sealed against tomorrow. The full-view dispatch still reads every line it should."
   }
 }

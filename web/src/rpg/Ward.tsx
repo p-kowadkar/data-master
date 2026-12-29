@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Stone, Training } from './magic';
 import { Icon } from './Scene';
 
-function Gems({ values }: { values: number[] }) {
+export function Gems({ values }: { values: number[] }) {
   return <span className="gems">{values.map((value, i) =>
     <i key={i} role="img" aria-label={value > 0.5 ? 'Lit' : 'Dark'} title={Math.round(100 * value) + '% brightness'}
       className={value > 0.5 ? 'lit' : ''} />)}</span>;
@@ -73,8 +73,8 @@ export function Ward({ busy, train, onWin, onMiss, step, advance }: {
   const inspect = report && <button className="text-btn" ref={door} onClick={() => setInside(true)}>Inside the ward</button>;
 
   if (row) return <>
-    <p role="status" ref={line} tabIndex={-1}>{wrong ? 'Spikes! I pulled you back. Try matching gems.' :
-      step === 0 ? <><strong>4/4 on new stones!</strong> Use your trained ward to scan the bridge. Step on a safe stone to get closer.</> :
+    <p role="status" ref={line} tabIndex={-1}>{wrong ? 'Spikes! I pulled you back. Look for two gems that match.' :
+      step === 0 ? <><strong>4/4 on new stones!</strong> The ward got them all right, and it had never seen them before. Now scan the bridge and step on a safe stone.</> :
       step === 1 ? 'Good footing. Two more rows to reach the general!' : 'One last step! Strike his armor from the safe stone.'}</p>
     <div className="bridge">
       <span>Row {step + 1} / 3</span>
@@ -92,10 +92,11 @@ export function Ward({ busy, train, onWin, onMiss, step, advance }: {
   return <>
     <p role="status" ref={line}>{trials ?
       <><strong>{correct}/4 with {trained} hidden {trained === 1 ? 'neuron' : 'neurons'}.</strong> {trained === 0
-        ? 'Adding the gem signals gave a tie every time. Add hidden neurons. Each can learn a pattern, like “both gems are lit”.'
-        : 'One neuron learned that two lit gems are safe. It missed two dark gems. Add another neuron, then retrain.'}</> :
-      <>Traptrix mined the bridge! Train my ward, a <strong>neural network</strong>, on these four stones.
-        It learns from mistakes. Can it spot the traps on four new stones?</>}
+        ? 'On its own, the ward just adds up the two gems, and that can’t tell safe from trap. A hidden neuron is a little helper that watches for one pattern, like “both gems are lit”. Add some.'
+        : 'Your one helper learned that two lit gems are safe. It missed that two dark gems are safe too. Add another helper, then train again.'}</> :
+      <>Traptrix hid traps on the bridge! Look at the four stones below. Two gems the same means safe. One lit and one dark means a trap.<br />
+        Nobody will tell my ward that rule. It is a <strong>neural network</strong>: it guesses, sees its mistakes, and adjusts itself until it guesses better.
+        Train it on these stones, and we’ll test it on four new ones.</>}
     </p>
     <div className="samples">
       {trials ? trials.map(({ gems, actual, trap }, i) =>

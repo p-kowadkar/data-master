@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { SpellEditor } from '../rpg/Dialogue';
+import { SpellEditor, coded } from '../rpg/Dialogue';
 import { useMagic } from '../rpg/magic';
 import type { WorkshopCheck } from '../rpg/magic';
 import type { chime } from '../rpg/music';
@@ -90,9 +90,23 @@ export default function Repair({ id, scroll, draft, onDraft, help, closeHelp, ca
     <replay.View cases={cases} checks={checks} painted={painted} selected={replay.showcase ?? 0} />
   </div>;
   return <>
-    <p>{scroll.prompt}</p>
+    <div className="brief">
+      <p>{coded(scroll.story)}</p>
+      <div className="brief-example">
+        <h3>Example</h3>
+        <pre>{scroll.parameters.map((name, i) => name + ' = ' + pythonValue(scroll.example.inputs[i])).join('\n')}</pre>
+        <p>{coded(scroll.example.text)}</p>
+        <pre className="brief-result">{'return ' + pythonValue(scroll.example.result)}</pre>
+      </div>
+      <h3>Your job</h3>
+      <p>{coded(scroll.job)}</p>
+      {scroll.rules && <>
+        <h3>Rules</h3>
+        <ul>{scroll.rules.map(rule => <li key={rule}>{coded(rule)}</li>)}</ul>
+      </>}
+    </div>
     {carried && !checks && <p className="insight">Your Workshop spell is on the scroll. This encounter may ask more of it.</p>}
-    <div role="status">{help > 0 && (help === 3 ? <pre className="answer">{scroll.answer}</pre> : <p className="insight">{scroll.hints[help - 1]}</p>)}</div>
+    <div role="status">{help > 0 && (help === 3 ? <pre className="answer">{scroll.answer}</pre> : <p className="insight">{coded(scroll.hints[help - 1])}</p>)}</div>
     <SpellEditor quest={{ id, starter: scroll.starter }} busy={busy} limit={3600}
       inputs={scroll.parameters.map((name, i) => name + ' = ' + pythonValue(inputs[i])).join('\n')}
       cast={attempt} draft={draft ?? scroll.starter} onDraft={onDraft} />
@@ -100,7 +114,7 @@ export default function Repair({ id, scroll, draft, onDraft, help, closeHelp, ca
       <p role="status" ref={line} style={busy ? { minHeight: held } : undefined}>{busy ? 'Casting…' : error || (check && checks ? <>
         {checks.some(entry => !entry.error) && <><strong>{checks.filter(entry => entry.ok).length}/{checks.length} {replay.score}</strong>{' '}</>}
         {check.error ? explainError(check.error) : replay.explain(selected, cases, checks, painted)}
-      </> : scroll.nudge)}</p>
+      </> : coded(scroll.nudge))}</p>
       <replay.View cases={cases} checks={checks} painted={painted} selected={selected} select={select} />
     </div>
   </>;

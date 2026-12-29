@@ -1,14 +1,25 @@
 {
   "1.1": {
     "scene": "gate",
-    "prompt": "One dock in the fog may be the quay. Docks count from 0, and calls[i] is dock i’s call, two numbers. You hold two receivers: aim, [x, y], and aim turned a quarter counterclockwise, [−y, x]. A receiver reads a call by dot product: multiply matching places, then add. wanted is the quay’s [aim reading, turned reading]. A wrong dock can match one. Return the first dock i that matches both, else -1.",
-    "nudge": "Cast it as it is, then check both readings of the dock it opens against the quay’s.",
+    "story": "Fog hides the harbor, and one of the docks is the real quay. Each dock sends out a call made of two numbers, and `calls` lists them. You hold two receivers. The first is `aim`, written `[x, y]`. The second is `aim` turned a quarter turn, which makes it `[−y, x]`.",
+    "example": {
+      "inputs": [[2, 1], [[2, 3], [3, 1]], [7, -1]],
+      "result": 1,
+      "text": "The receivers are [2, 1] and [−1, 2]. To read a call, multiply matching places and add. Dock 0 reads 2×2 + 1×3 = 7, then −1×2 + 2×3 = 4. We wanted 7 and −1, so no. Dock 1 reads 2×3 + 1×1 = 7, then −1×3 + 2×1 = −1. Both match."
+    },
+    "job": "`wanted` holds the quay’s two readings: first from `aim`, then from the turned receiver. Return the number of the first dock that matches both.",
+    "rules": [
+      "Docks count from 0.",
+      "A wrong dock can match one reading. Both must match.",
+      "If no dock matches, return -1."
+    ],
+    "nudge": "Cast the spell as it is. Check both readings of the dock it picks against the quay’s.",
     "parameters": ["aim", "calls", "wanted"],
     "starter": "def solve(aim, calls, wanted):\n    for i, c in enumerate(calls):\n        heard = 0\n        for a, b in zip(aim, c):\n            heard += abs(a * b)\n        if heard == wanted[0]:\n            return i\n    return -1",
     "answer": "def solve(aim, calls, wanted):\n    x, y = aim\n    for i, c in enumerate(calls):\n        u, v = c\n        one = x * u + y * v\n        two = -y * u + x * v\n        if [one, two] == wanted:\n            return i\n    return -1",
     "hints": [
-      "In the first water, dock 0 reads 7 on your aim, yet it is not the quay: the turned receiver hears 4 there, not −1. Your spell has no second receiver, and abs throws away which way each pair pushes.",
-      "The turned receiver is [-y, x]. For each call take both dot products with their signs, and return i only when both readings equal wanted."
+      "In the first water, dock 0 reads 7 on `aim`, but it is not the quay. The turned receiver hears 4 there, not −1. Your spell has no second receiver. Its `abs` also throws away the minus signs.",
+      "The turned receiver is `[-y, x]`. For each call, work out both readings and keep their signs. Return `i` only when both readings equal `wanted`."
     ],
     "known": [
       [[[2, 1], [[2, 3], [3, 1]], [7, -1]], 1],
@@ -25,8 +36,8 @@
       [[[1, 0], [[-1, 2], [1, 3], [2, 2], [1, 2]], [1, 2]], 3]
     ],
     "skill": "Dot product",
-    "insight": "Each reading is one dot product, so two receivers form a 2 by 2 matrix and hearing a dock is a matrix multiply, where every output entry is a dot product. Turning the aim keeps its length and sets it at right angles, giving two independent directions: one reading alone fits a whole line of signals, and two pin down one. Attention scores are the same sum, a query row against a key column.",
-    "victory": "The two lines cross on one dock, and the Vector Gate swings open for the real quay. The false docks go on calling to nobody."
+    "insight": "Multiplying matching places and adding is called a dot product. It tells you how much two lists of numbers point the same way. One reading leaves many calls possible, and two readings at right angles leave just one. Stack your receivers in a grid and you have a matrix. Language models use the same sum to decide which words to look at.",
+    "victory": "The two readings cross on one dock, and the Vector Gate swings open for the real quay. The false docks go on calling to nobody."
   },
   "1.2": {
     "scene": "coast",
@@ -35,13 +46,24 @@
       "grad",
       "rate"
     ],
-    "prompt": "The lake floor is hidden. boat is [east, north]. grad is the gradient, one slope for east and one for north: how fast the floor rises per step that way. So grad points uphill. Take one step down: each coordinate moves against its own slope, by rate times that slope. A zero slope means no move. Return the new [east, north].",
-    "nudge": "Cast it as it is and watch whether your boat heads straight away from the uphill arrow.",
+    "story": "Your boat wants to reach the deepest spot in the lake. But the water hides the floor, so you only know the slope right under the boat. `boat` is `[east, north]`. `grad` has two slopes: how fast the floor rises toward the east, and toward the north.",
+    "example": {
+      "inputs": [[5, 5], [4, 0], 0.5],
+      "result": [3.0, 5.0],
+      "text": "The floor rises by 4 toward the east, so downhill is west. `rate` is 0.5, so move 0.5 × 4 = 2 steps west. East goes from 5 to 3. Toward the north the floor is flat, so north stays at 5."
+    },
+    "job": "Move the boat one step downhill, both east and north. Return the new `[east, north]`.",
+    "rules": [
+      "Always move against the slope.",
+      "The size of each move is `rate` times that slope. Steeper ground means a bigger move.",
+      "If a slope is 0, don’t move that way."
+    ],
+    "nudge": "Cast the spell as it is. Does your boat head straight away from the uphill arrow?",
     "starter": "def solve(boat, grad, rate):\n    out = []\n    for p, g in zip(boat, grad):\n        if g > 0:\n            p -= rate\n        else:\n            p += rate\n        out.append(p)\n    return out",
     "answer": "def solve(boat, grad, rate):\n    out = []\n    for p, g in zip(boat, grad):\n        p -= rate * g\n        out.append(p)\n    return out",
     "hints": [
-      "Look at grad [4, 0.5]. East is far steeper than north, yet your boat takes the same step both ways. With grad [0, −6] it even moves east, where the floor is level.",
-      "Each slope already holds both its direction and its steepness. Swap the whole if and else for p -= rate * g."
+      "Look at the lake where `grad` is [4, 0.5]. East is much steeper than north, but your boat moves the same distance both ways. With [0, −6], it even moves east, where the floor is flat.",
+      "Each slope already tells you which way to go and how far. You don’t need the `if` and `else` at all. Replace them with `p -= rate * g`."
     ],
     "known": [
       [
@@ -184,8 +206,8 @@
       ]
     ],
     "skill": "Gradient step",
-    "insight": "This is one step of gradient descent, the move behind neural network training: each weight goes against its own slope, scaled by the learning rate. The slopes only describe the ground right where you stand, so a rate set too high can overshoot and land higher than before. Optimizers such as Adam also reshape each step using a history of past slopes.",
-    "victory": "The paper boat slides the steep way down the Sloping Lake, and Nia marks the inlet on her map."
+    "insight": "This is gradient descent, and it is how neural networks learn. The gradient is the list of slopes, and `rate` is the learning rate. Every number in the network takes a small step against its own slope. A slope only describes the ground right under you. So if the rate is too big, you can jump past the bottom and land higher.",
+    "victory": "The paper boat slides down the steep way across the Sloping Lake. Nia marks the inlet on her map."
   },
   "1.3": {
     "scene": "act-isles",
@@ -194,13 +216,22 @@
       "hit",
       "false_ring"
     ],
-    "prompt": "The siren rings. Is a boat truly in distress? base is the share of all boats in distress. hit is the chance it rings for a boat in distress, false_ring the chance it rings for a safe one. Return the share of rings that come from distress, from 0 to 1. If it can never ring here, return None.",
-    "nudge": "Cast it as it is: one siren watches all three waters, so see whether your answer changes with the number of boats in trouble.",
+    "story": "The siren rings, but it can be wrong. Is a boat really in trouble? `base` is the share of all boats that are in trouble. `hit` is how often the siren rings for a boat in trouble. `false_ring` is how often it rings for a safe boat.",
+    "example": {
+      "inputs": [0.1, 0.8, 0.1],
+      "result": 0.471,
+      "text": "Picture 100 boats. 10 are in trouble, and the siren rings for 8 of them. The other 90 are safe, but it still rings for 9 of those. That makes 17 rings, and only 8 are real. 8 ÷ 17 is about 0.471."
+    },
+    "job": "Return the share of all rings that come from boats in trouble, as a number from 0 to 1.",
+    "rules": [
+      "If the siren can never ring, return `None`."
+    ],
+    "nudge": "Cast the spell as it is. The same siren watches all three waters. Does your answer change when more boats are in trouble?",
     "starter": "def solve(base, hit, false_ring):\n    rings = hit + false_ring\n    if rings == 0:\n        return None\n    return hit / rings",
     "answer": "def solve(base, hit, false_ring):\n    real = base * hit\n    safe = 1 - base\n    wrong = safe * false_ring\n    if real + wrong == 0:\n        return None\n    return real / (real + wrong)",
     "hints": [
-      "The first three waters share one siren but hold very different numbers of boats in distress. Your spell never looks at base, so it says 0.889 for all three.",
-      "Weigh each rate by the boats it applies to: real = base * hit and wrong = (1 - base) * false_ring. Then divide real by real + wrong."
+      "The first three waters use the same siren, but very different numbers of boats are in trouble. Your spell says 0.889 for all of them, because it never looks at `base`.",
+      "First find the real rings: `real = base * hit`. Then the false ones: `wrong = (1 - base) * false_ring`. The answer is `real` divided by `real + wrong`."
     ],
     "known": [
       [
@@ -295,7 +326,7 @@
       ]
     ],
     "skill": "Base rates",
-    "insight": "This is Bayes’ rule with base as the prior, so the same alarm means very different things at different base rates: an accurate-sounding fraud or disease screen can raise mostly false alarms when what it hunts is rare. Here the three rates are handed to you exactly. Real systems have to estimate them, and they can drift when the world changes.",
+    "insight": "This is called Bayes’ rule. How common the trouble was before the ring is called the base rate. When trouble is rare, even a good alarm rings mostly for nothing. The same thing happens with tests for fraud or rare diseases. Here you were given exact rates, but real systems have to estimate them.",
     "victory": "The Siren’s Coin lands true side up. Nia knows what a ring is worth on each water, and sends the rescue boat where it helps."
   }
 }

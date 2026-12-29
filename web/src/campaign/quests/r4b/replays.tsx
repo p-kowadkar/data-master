@@ -210,7 +210,7 @@ export default {
       const { width, dots, truth } = wide(cases[index]);
       const [sent, needed] = apart(num(checks[index].value), Number(cases[index][1]));
       const told = 'At width ' + width + ', the dot products ' + nums(dots) + ' are divided by ' + say(Math.sqrt(width))
-        + ', giving a beam split ' + split(truth) + ' and a reading of ' + needed + '.';
+        + '. The beam splits ' + split(truth) + ', and the reading is ' + needed + '.';
       if (checks[index].ok) return told + ' Yours matches.';
       const shares = beam({ cases, checks, painted }, index);
       return told + ' Yours reads ' + sent + (shares ? ', with a beam split ' + split(shares) + '.'

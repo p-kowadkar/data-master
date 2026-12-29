@@ -6,13 +6,25 @@
       "levers",
       "log"
     ],
-    "prompt": "A reply got lost, so a request came again. Each call is [id, tool, target]. A retry keeps its request’s id, and log lists ids already carried out. levers maps each tool on offer to its own list of targets. Refuse a call if its tool is not on offer or its target is not on that tool’s list. Send no id twice. A refused id is not used up: a corrected call may use it. Return the ids to send, in order.",
-    "nudge": "Cast it as it is. Check which levers move, how often, and toward what.",
+    "story": "A reply from the signal box got lost, so the same request came again. Did the lever already move? Each call in `calls` is `[id, tool, target]`. A retry keeps the id of its request. `levers` maps each tool on offer to its own list of targets. `log` lists the ids that were already carried out.",
+    "example": {
+      "inputs": [[[5, "signal", "East"], [6, "signal", "North"], [6, "points", "North"], [6, "points", "North"]], {"signal": ["East", "West"], "points": ["North"]}, [5]],
+      "result": [6],
+      "text": "Id 5 is in the log, so that lever already moved. Skip it. The first call with id 6 asks the signal for North, which is not on its list. Refuse it. Points are the moving rails at a junction. The next call with id 6 asks them for North, and that is allowed. Send it. The last call is a retry of the one we just sent, so skip it."
+    },
+    "job": "Decide which calls to send. Return their ids, in order.",
+    "rules": [
+      "Refuse a call if its tool is not in `levers`.",
+      "Also refuse it if its target is not on that tool’s own list.",
+      "Send no id twice. An id in `log` counts as sent.",
+      "A refused id is not used up. A corrected call may use it."
+    ],
+    "nudge": "Cast the spell as it is. Check which levers move, how often, and toward what.",
     "starter": "def solve(calls, levers, log):\n    send = []\n    for call in calls:\n        rid, tool, target = call\n        if rid in log:\n            continue\n        if tool in levers:\n            send.append(rid)\n    return send",
     "answer": "def solve(calls, levers, log):\n    send = []\n    for call in calls:\n        rid, tool, target = call\n        if rid in log + send:\n            continue\n        ok = levers.get(tool, [])\n        if target in ok:\n            send.append(rid)\n    return send",
     "hints": [
-      "A retry went out a second time, and signal was sent to North, which is on another tool’s list. Look at what your spell checks before it sends.",
-      "Skip an id that is in log or already in send. Then send only when target is in levers.get(tool, []), which is empty for a tool you never offered."
+      "A retry went out a second time. And the signal was sent to North, which is on another tool’s list. What does your spell check before it sends?",
+      "Skip an id that is in `log` or already in `send`. Then send only when `target` is in `levers.get(tool, [])`. That list is empty for a tool you never offered."
     ],
     "known": [
       [
@@ -421,22 +433,34 @@
       ]
     ],
     "skill": "Act once, on a valid target",
-    "insight": "The model only writes the request. Your code is what throws the lever, so your code checks that the tool exists and that its arguments make sense. A reply that never came back does not show that nothing happened. A model gets a fresh call id each time it asks, so give the request an id of its own, keep it on every retry, and read your log before acting. An outside service may be stricter than this box, and want a new id once the call is corrected.",
-    "victory": "Every request moves its lever once. The retry finds its own id in the log, and the points that were already set stay where they are."
+    "insight": "The model only writes the request. Your code is what pulls the lever. So your code must check that the tool exists and that the target makes sense. If a reply never came back, that does not show that nothing happened. A model gets a fresh call id each time it asks. So give the request an id of its own, and keep it on every retry. Read your log before you act. An outside service may be stricter than this box, and want a new id for a corrected call.",
+    "victory": "Every request moves its lever once. The retry finds its own id in the log. The points that were already set stay where they are."
   },
   "9.4": {
     "first": "9.4a",
     "scene": "gate",
-    "prompt": "Apprentice, the signal box can send several calls at once. Each call is [name, needs], and needs lists the calls whose results it uses. Put each call in the first round after everything it needs has come back, keeping the listed order inside a round. Return a list of rounds, each a list of names. Needs never loop.",
-    "nudge": "Cast it as it is and watch for a call that leaves before the result it needs is back.",
+    "story": "Apprentice, the signal box can send several calls at once. But some calls use the result of another one, so they have to wait. Each call in `calls` is `[name, needs]`. `needs` lists the calls whose results it uses.",
+    "example": {
+      "inputs": [[["train", []], ["seat", ["train"]], ["fare", ["train"]], ["book", ["seat"]]]],
+      "result": [["train"], ["seat", "fare"], ["book"]],
+      "text": "Only train needs nothing, so it goes out alone in round one. Seat and fare both need train, and it is back now. They go out together in round two. Book needs seat, so it waits for round three."
+    },
+    "job": "Send the calls in rounds, as early as you can. Return a list of rounds, each a list of names.",
+    "rules": [
+      "Put each call in the first round after everything it needs has come back.",
+      "Results come back when their round ends. So a call can’t share a round with one it needs.",
+      "Inside a round, keep the order from `calls`.",
+      "Needs never go in a circle."
+    ],
+    "nudge": "Cast the spell as it is. Watch for a call that leaves before the result it needs is back.",
     "parameters": [
       "calls"
     ],
     "starter": "def solve(calls):\n    back = []\n    rounds = []\n    while len(back) < len(calls):\n        turn = []\n        for name, needs in calls:\n            ok = name not in back\n            for n in needs:\n                if n not in back:\n                    ok = False\n            if ok:\n                turn.append(name)\n                back.append(name)\n        rounds.append(turn)\n    return rounds",
     "answer": "def solve(calls):\n    back = []\n    rounds = []\n    while len(back) < len(calls):\n        turn = []\n        for name, needs in calls:\n            ok = name not in back\n            for n in needs:\n                if n not in back:\n                    ok = False\n            if ok:\n                turn.append(name)\n        back += turn\n        rounds.append(turn)\n    return rounds",
     "hints": [
-      "A call went out in the same round as one it needs. Look at the moment your spell counts a call as back.",
-      "A result comes back only when its whole round ends. Delete back.append(name) and put back += turn just before rounds.append(turn)."
+      "A call went out in the same round as one it needs. At what moment does your spell count a call as back?",
+      "A result comes back only when its whole round ends. Delete `back.append(name)`. Then put `back += turn` just before `rounds.append(turn)`."
     ],
     "known": [
       [
@@ -733,7 +757,7 @@
       ]
     ],
     "skill": "Dependent tool calls",
-    "insight": "A model only asks for tool calls. Your code runs them, and it can run them side by side only when none needs another’s result. This box is handed the needs; in a real tool loop the model often asks for the next call only after reading the last result.",
+    "insight": "A model only asks for tool calls. Your code runs them. It can run them side by side only when none needs another’s result. This box is handed the list of needs. In a real system, the model often asks for the next call only after it reads the last result.",
     "victory": "The signal box falls into rhythm: read, then throw the points. The night train rolls through a junction that is ready for it."
   },
   "9.5": {
@@ -743,13 +767,24 @@
       "runs",
       "names"
     ],
-    "prompt": "Travelers name one train in different words. ticket is [station, day, seat] in a traveler’s words. names maps those words, stations and days alike, to the timetable’s; a word not in names stays as it is. Each train in runs is [station, day, count], with seats 1 to count. If any one train matches station and day and has the seat, return [station, day, seat] in the timetable’s words, else None.",
-    "nudge": "Cast it as it is, then compare the two travelers who asked for Monday’s train in different words.",
+    "story": "Travelers name one train in different words. One asks for Monday, but the timetable says Mon. `ticket` is `[station, day, seat]` in the traveler’s words. `names` maps those words, stations and days alike, to the timetable’s words. Each train in `runs` is `[station, day, count]`, with seats 1 to `count`.",
+    "example": {
+      "inputs": [["the Cairn", "Friday", 5], [["Saltmere", "Fri", 2], ["Highcairn", "Fri", 6]], {"the Cairn": "Highcairn", "Friday": "Fri"}],
+      "result": ["Highcairn", "Fri", 5],
+      "text": "In the timetable’s words, the Cairn is Highcairn and Friday is Fri. The first train runs on Fri, but it goes to Saltmere. The second goes to Highcairn on Fri, with seats 1 to 6. Seat 5 is one of them, so this ticket is good."
+    },
+    "job": "Check whether a real train fits the ticket. If one does, return `[station, day, seat]` in the timetable’s words.",
+    "rules": [
+      "A word that is not in `names` stays as it is.",
+      "One and the same train must match the station, match the day and have the seat.",
+      "If no train does, return `None`."
+    ],
+    "nudge": "Cast the spell as it is. Then compare the two travelers who asked for Monday’s train in different words.",
     "starter": "def solve(ticket, runs, names):\n    to, day, seat = ticket\n    to = names.get(to, to)\n    to_ok = False\n    day_ok = False\n    seat_ok = False\n    for stop, date, n in runs:\n        if stop == to:\n            to_ok = True\n        if date == day:\n            day_ok = True\n        if 1 <= seat <= n:\n            seat_ok = True\n    if (to_ok and day_ok\n            and seat_ok):\n        return [to, day, seat]\n    return None",
     "answer": "def solve(ticket, runs, names):\n    to, day, seat = ticket\n    to = names.get(to, to)\n    day = names.get(day, day)\n    for stop, date, n in runs:\n        if stop != to:\n            continue\n        if date != day:\n            continue\n        if 1 <= seat <= n:\n            return [to, day, seat]\n    return None",
     "hints": [
-      "Two things go wrong. One traveler’s day is never translated, and your three flags can each be set by a different run.",
-      "Translate day with names.get(day, day), as you do for to. Then ask all three of the same run and return the ticket there. After the loop, return None."
+      "Two things go wrong. The traveler’s day is never translated. And your three flags can each be set by a different train.",
+      "Translate the day with `day = names.get(day, day)`, as you do for `to`. Then check all three on the same train, and return the ticket right there. After the loop, return `None`."
     ],
     "known": [
       [
@@ -1178,8 +1213,8 @@
       ]
     ],
     "skill": "Valid is not true",
-    "insight": "Schema-constrained output can hold a model to required fields, types and allowed values, while plain JSON mode only promises text that parses, and neither promise covers a reply that gets cut off. A ticket can meet every one of those rules and still name a journey that does not exist, so turn the words into your own and check the fields together against your own data before you act. A real model is often told the allowed names in its schema, and this small table stands in for that.",
-    "victory": "Both ways of asking come out as the same ticket, and the Ticket Inspector clips only the ones with a seat waiting behind them. Nobody is left on the platform for a train that was never coming."
+    "insight": "Models often send their answers as JSON, a common way to write data as text. Plain JSON mode only promises text that a program can read. A schema is stricter, and can fix the fields, their types and the allowed values. Neither promise covers a reply that gets cut off. And a ticket can follow every rule and still name a journey that doesn’t exist. So turn the words into your own. Then check the fields together against your own data before you act. A real model is often told the allowed names in its schema, and `names` stands in for that here.",
+    "victory": "Both ways of asking come out as the same ticket. The Ticket Inspector clips only the ones with a seat waiting behind them. Nobody is left on the platform for a train that was never coming."
   },
   "9.6": {
     "scene": "bell-inn",
@@ -1187,13 +1222,26 @@
       "guest",
       "remarks"
     ],
-    "prompt": "Our guest keeps changing things. remarks lists [who, topic, value] in order; use only those where who is guest. A new value replaces that topic’s old one. A value of None means forget that topic; if it was never given, nothing changes. [who, None, None] means forget all they have said so far. Return a dictionary, by topic, of what the inn may still use about guest. A forgotten topic has no entry.",
-    "nudge": "Cast it as it is and see what is still written after a guest asks you to forget.",
+    "story": "A guest at the inn keeps changing things. First they correct an old remark, then they ask the inn to forget one. `remarks` lists everything that was said, in order. Each one is `[who, topic, value]`. `guest` is the person we want to know about.",
+    "example": {
+      "inputs": ["Nia", [["Nia", "meal", "fish"], ["Nia", "bed", "loft"], ["Pip", "meal", "soup"], ["Nia", "meal", "eel"], ["Nia", "bed", null]]],
+      "result": {"meal": "eel"},
+      "text": "Nia gives a meal and a bed. The soup is Pip’s, so skip it. Then Nia changes her meal from fish to eel. Last, she asks the inn to forget her bed. Only the meal is left, and it is eel."
+    },
+    "job": "Return a dictionary of what the inn may still use about `guest`. The keys are topics, and each one holds its latest value.",
+    "rules": [
+      "Use only the remarks where `who` is `guest`.",
+      "A new value replaces that topic’s old one.",
+      "A value of `None` means forget that topic. If it was never given, nothing changes.",
+      "`[who, None, None]` means forget everything they have said so far.",
+      "A forgotten topic has no entry at all."
+    ],
+    "nudge": "Cast the spell as it is. What is still written after a guest asks you to forget?",
     "starter": "def solve(guest, remarks):\n    book = {}\n    for remark in remarks:\n        who, topic, value = remark\n        if who != guest:\n            continue\n        book[topic] = value\n    return book",
     "answer": "def solve(guest, remarks):\n    book = {}\n    for remark in remarks:\n        who, topic, value = remark\n        if who != guest:\n            continue\n        if topic is None:\n            book = {}\n        elif value is None:\n            book.pop(topic, None)\n        else:\n            book[topic] = value\n    return book",
     "hints": [
-      "Your book writes down the request to forget as if it were news. Treat the two kinds of forgetting apart from an ordinary remark.",
-      "If topic is None, start an empty book. Else if value is None, remove the entry with book.pop(topic, None). Otherwise write it."
+      "Your book writes down the request to forget as if it were news. There are two kinds of forgetting. Handle both of them apart from an ordinary remark.",
+      "If `topic is None`, start an empty book with `book = {}`. Else, if `value is None`, remove the entry with `book.pop(topic, None)`. Otherwise write it down."
     ],
     "known": [
       [
@@ -1482,7 +1530,7 @@
       ]
     ],
     "skill": "Correcting and forgetting",
-    "insight": "Facts about a person can be kept as key-value pairs, so a correction replaces one key and leaves the rest alone. Forgetting has to remove the entry, not write a blank over it, and forgetting everything has to empty the book.",
-    "victory": "The inn’s book holds what each guest still wants kept, and nothing else. The Guest Who Moved can sleep: no boat will be sent to an address they asked us to forget."
+    "insight": "You can keep facts about a person as pairs, with a key and a value. Here the key is the topic. A correction replaces one value and leaves the rest alone. Forgetting has to remove the whole entry, not write a blank over it. And forgetting everything has to empty the book.",
+    "victory": "The inn’s book holds what each guest still wants kept, and nothing else. The Guest Who Moved can sleep. No boat will be sent to an address they asked us to forget."
   }
 }

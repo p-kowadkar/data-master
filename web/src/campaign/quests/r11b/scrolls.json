@@ -1,13 +1,26 @@
 {
   "11.4": {
     "scene": "capital",
-    "prompt": "The dispatch chain broke. The clerk marks every report with how sure it is. Each band is [n, hit, p]: n reports marked p sure, hit of them right. Return the calibration error: the size of each band’s gap between p and its share right, weighted by its share of all reports. An empty band adds nothing.",
-    "nudge": "Cast it as it is and compare your error with the gaps you can see in the links.",
+    "story": "The dispatch chain broke, because nobody knows how far to trust the clerk. He marks every report with how sure he is. `bands` groups the reports by that mark, and each band is `[n, hit, p]`. It holds `n` reports marked `p` sure, and `hit` of them were right. A `p` of 0.9 means 90% sure.",
+    "example": {
+      "inputs": [[[10, 6, 0.9], [30, 24, 0.7]]],
+      "result": 0.15,
+      "text": "In the first band, 6 of 10 were right, which is 0.6. The clerk said 0.9, so the gap is 0.3. In the second, 24 of 30 were right, which is 0.8. He said 0.7, so the gap is 0.1. The first band holds 10 of all 40 reports, or 0.25. The second holds 0.75. So the error is 0.3 × 0.25 + 0.1 × 0.75 = 0.15."
+    },
+    "job": "Return the calibration error. It says how far the clerk’s sureness is from how often he is right.",
+    "rules": [
+      "A band’s share right is `hit` ÷ `n`.",
+      "Its gap is the distance between `p` and its share right. A distance is never below 0.",
+      "Weight each gap by the band’s share of all reports, then add them up.",
+      "An empty band adds nothing.",
+      "There is always at least one report."
+    ],
+    "nudge": "Cast the spell as it is. Compare your error with the gaps you can see in the links.",
     "starter": "def solve(bands):\n    total = 0\n    right = 0\n    said = 0\n    for n, hit, p in bands:\n        total += n\n        right += hit\n        said += n * p\n    miss = abs(right - said)\n    return miss / total",
     "answer": "def solve(bands):\n    total = 0\n    gap = 0\n    for n, hit, p in bands:\n        total += n\n        gap += abs(hit - n * p)\n    return gap / total",
     "hints": [
-      "Look at each link, then at your total: bands can miss badly while your spell reports almost nothing. What becomes of one that is too sure beside one that is not sure enough?",
-      "Start gap = 0 and, inside the loop, add gap += abs(hit - n * p), before anything can cancel. Then return gap / total."
+      "Look at each link, then at your total. Bands can miss badly while your spell reports almost nothing. What happens when one band is too sure and another is not sure enough?",
+      "Start with `gap = 0`. Inside the loop, write `gap += abs(hit - n * p)`, before anything can cancel. Then return `gap / total`."
     ],
     "known": [
       [[[[10, 6, 0.9], [10, 8, 0.5]]], 0.3],
@@ -23,19 +36,31 @@
       [[[[10, 9, 0.6], [20, 12, 0.5], [20, 12, 0.9]]], 0.22]
     ],
     "skill": "Calibration error",
-    "insight": "Expected calibration error compares stated confidence with how often the model is right, band by band, so overconfidence in one range cannot hide underconfidence in another. Real runs have to sort the answers into bands themselves. A low score does not make a model useful: saying 70% about everything and being right 70% of the time scores zero.",
-    "victory": "Every link of the Broken Chain now shows how far it really strayed, and the clerk stops swearing to what he only half knows. The dispatch runs again."
+    "insight": "This score is called expected calibration error. It compares how sure a model says it is with how often it is right, band by band. So being too sure in one band can’t hide being too unsure in another. In real work, you have to sort the answers into bands yourself. A low error does not make a model useful. Say 70% about everything, be right 70% of the time, and your error is zero.",
+    "victory": "Every link of the Broken Chain now shows how far it really strayed. The clerk stops swearing to what he only half knows. The dispatch runs again."
   },
   "11.5a": {
     "scene": "archive",
-    "prompt": "The council’s writing engine hides a seal: after each word it favors the words in after[word]. A wax blot, None, hides a word. Return [green, total]. total counts the links that can still be checked, each from a word to the very next one, and green counts those whose later word is on the earlier word’s list. The first word follows nothing, and a pair that repeats counts every time.",
-    "nudge": "Cast it as it is and watch what your spell makes of the words on each side of a blot.",
+    "story": "The council’s writing engine hides a seal in its letters. After each word, it favors certain words to come next, and `after[word]` lists them. `words` is one letter, word by word. A wax blot hides some of the words, and a hidden word is written as `None`.",
+    "example": {
+      "inputs": [["the", "bell", null, "the", "tide"], {"the": ["bell"], "bell": ["rings"], "tide": ["the"]}],
+      "result": [1, 2],
+      "text": "Go link by link. From “the” to “bell” can be checked, and “bell” is on the list for “the”. That one is green. The next two links touch the blot, so skip them. From “the” to “tide” can be checked, but “tide” is not on the list. So 1 link is green out of 2."
+    },
+    "job": "Return `[green, total]`. `total` counts the links that can still be checked. `green` counts those whose later word is on the earlier word’s list.",
+    "rules": [
+      "A link goes from a word to the very next one.",
+      "A link that touches a blot can’t be checked.",
+      "The first word follows nothing, so no link leads to it.",
+      "A pair that repeats counts every time."
+    ],
+    "nudge": "Cast the spell as it is. Watch what it makes of the words on each side of a blot.",
     "parameters": ["words", "after"],
     "starter": "def solve(words, after):\n    clear = [w for w in words\n             if w]\n    green = 0\n    for i in range(1, len(clear)):\n        last = clear[i - 1]\n        word = clear[i]\n        if word in after[last]:\n            green += 1\n    return [green, len(clear) - 1]",
     "answer": "def solve(words, after):\n    green = 0\n    total = 0\n    for i in range(1, len(words)):\n        last = words[i - 1]\n        word = words[i]\n        if last and word:\n            total += 1\n            favored = after[last]\n            if word in favored:\n                green += 1\n    return [green, total]",
     "hints": [
-      "In the first letter your spell checks “the gate”, but those two never touched. “gate” was drawn from the list of the word under the blot, and nobody can read which list that was.",
-      "Walk words itself, not a cleaned copy. Only when words[i - 1] and words[i] are both words, add 1 to total, then 1 to green if words[i] is in after[words[i - 1]]."
+      "In the first letter, your spell checks “the gate”, but those two never touched. “gate” was drawn from the list of the word under the blot. Nobody can read which list that was.",
+      "Walk through `words` itself, not a cleaned copy. Only when `words[i - 1]` and `words[i]` are both words, add 1 to `total`. Then add 1 to `green` if `words[i]` is in `after[words[i - 1]]`."
     ],
     "known": [
       [[["keep", "the", null, "gate", "shut"], {"keep": ["the"], "the": ["gate"], "gate": ["shut"], "shut": ["keep"]}], [2, 2]],
@@ -51,20 +76,32 @@
       [[[null, "tide", null], {"tide": ["tide"]}], [0, 0]]
     ],
     "skill": "Reading a watermark",
-    "insight": "The best-known green-list watermark draws each list from a secret key and the text just before, so a detector holding the key can rebuild every list without the model. When a list depends on one word, as here, an unreadable word takes two links with it, its own and the next, and joining its neighbors would judge a pair nobody wrote. In practice the lists hold tokens and the model is only nudged toward green.",
-    "victory": "Link by link the hidden seal shows itself in the council’s own letters, and no blot smuggles in a false one. The Forger of Seals stops smiling, then holds up one short scrap and swears it proves everything."
+    "insight": "A hidden seal like this is called a watermark, and the favored words are the green list. The best-known kind makes each list from a secret key and the text just before. So a detector with the key can rebuild every list without the model. Here a list depends on one word, so an unreadable word takes two links with it. If you joined its neighbors, you would judge a pair nobody wrote. In practice the lists hold tokens, which are words or pieces of words. The model is only nudged toward green.",
+    "victory": "Link by link, the hidden seal shows itself in the council’s own letters. No blot smuggles in a false one. The Forger of Seals stops smiling. Then the Forger holds up one short scrap and swears it proves everything."
   },
   "11.5": {
     "first": "11.5a",
     "foe": {"name": "The Forger of Seals", "art": "forger", "fallen": "forger-fallen"},
     "scene": "archive",
-    "prompt": "The Forger of Seals swears these letters carry our seal. Unsealed writing makes each word green with chance gamma. Of total words, chance expects gamma × total to be green, with spread sqrt(total × gamma × (1 − gamma)). Return True only if green is more than 4 spreads above that chance count, else False.",
-    "nudge": "Cast it as it is and watch your verdict as the same share of green stretches over longer letters.",
+    "story": "The Forger of Seals swears that these letters carry our seal. Sealed writing leans toward green words, but some words come out green by luck. `green` is how many words in a letter are green, out of `total`. `gamma` is the chance that a word is green when there is no seal.",
+    "example": {
+      "inputs": [12, 16, 0.5],
+      "result": false,
+      "text": "Chance expects 0.5 × 16 = 8 green words. The spread is the square root of 16 × 0.5 × 0.5 = 4, so it is 2. Four spreads make 8. The letter has 12 green words, which is only 4 above 8. That is not more than 8, so return `False`."
+    },
+    "job": "Return `True` only if `green` is more than 4 spreads above the chance count. Otherwise return `False`.",
+    "rules": [
+      "The chance count is `gamma` × `total`. It is how many green words to expect from luck.",
+      "The spread is sqrt(`total` × `gamma` × (1 − `gamma`)). It says how far luck usually strays from that count.",
+      "Exactly 4 spreads above is not enough.",
+      "`total` is always above 0, and `gamma` lies between 0 and 1."
+    ],
+    "nudge": "Cast the spell as it is. Watch your verdict as the same share of green stretches over longer letters.",
     "starter": "def solve(green, total, gamma):\n    share = green / total\n    return share > gamma + 0.2",
     "answer": "def solve(green, total, gamma):\n    gap = green - gamma * total\n    vary = gamma * (1 - gamma)\n    spread = sqrt(total * vary)\n    return gap > 4 * spread",
     "hints": [
-      "Your spell treats a scrap and a long letter alike when their share of green matches. A few words can land mostly green by luck, while hundreds rarely stray far from chance.",
-      "Compare counts: gap = green - gamma * total, and spread = sqrt(total * gamma * (1 - gamma)). Return gap > 4 * spread."
+      "Your spell treats a scrap and a long letter alike when their share of green matches. A few words can land mostly green by luck. Hundreds of words rarely stray far from chance.",
+      "Compare counts, not shares. Write `gap = green - gamma * total` and `spread = sqrt(total * gamma * (1 - gamma))`. Then return `gap > 4 * spread`."
     ],
     "known": [
       [[7, 8, 0.5], false],
@@ -84,7 +121,7 @@
       [[58, 80, 0.5], true]
     ],
     "skill": "Weighing a watermark",
-    "insight": "The same share of green words can be luck in a short note and strong evidence in a long one, so watermark detectors score how far the count sits from chance. A low score does not prove a human wrote the text, since another model, or a short passage that was reworded, may show no mark. A cut of 4 spreads is strict: only about 3 long unmarked texts in 100,000 would cross it.",
-    "victory": "The Wax Seal holds: long letters give up their proof, short scraps prove little, and the Forger of Seals is left clutching wax that marks no one."
+    "insight": "A high share of green words can be luck in a short note. In a long one, the same share is strong evidence. So watermark detectors score how far the count sits from chance. A low score does not prove that a person wrote the text. Another model may leave no mark at all, and a short passage that was reworded may show none. A cut of 4 spreads is strict. Only about 3 long unmarked texts in 100,000 would cross it.",
+    "victory": "The Wax Seal holds. Long letters give up their proof, and short scraps prove little. The Forger of Seals is left clutching wax that marks no one."
   }
 }

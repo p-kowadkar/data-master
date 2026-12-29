@@ -102,6 +102,13 @@
 .quest-clear p + p { margin-top: 8px; }
 .quest-clear .region-exit { color: #ffdc83; }
 .atlas-expedition pre.answer { margin: 10px 0; }
+.brief h3 { margin: 12px 0 3px; font: 400 22px/1 var(--pixel); color: #ffdc83; }
+.brief ul { margin: 0; padding-left: 20px; }
+.brief li { margin: 3px 0; }
+.brief-example { margin: 12px 0; padding: 10px 14px 12px; border-left: 4px solid #6af1d6; border-radius: 4px; background: #101a38; }
+.brief-example h3 { margin-top: 0; color: #6af1d6; }
+.brief-example pre { margin: 6px 0; font-size: 14.5px; white-space: pre-wrap; overflow-wrap: anywhere; color: #cfe0ff; }
+.brief-example .brief-result { margin-bottom: 0; color: #8df5d1; }
 .repair-outcome { margin-top: 14px; scroll-margin: 16px; }
 .repair-won { display: grid; grid-template-columns: minmax(200px, 340px) 1fr; gap: 6px 22px; align-items: start; scroll-margin: 16px; }
 /* On a phone the news and the way on come before the drawing. A wide screen keeps the drawing on their left. */

@@ -1,14 +1,26 @@
 {
   "2.1": {
     "scene": "village",
-    "prompt": "The oracle kept several frost rules. calls[r] is rule r’s call for each night (1 means cover); frost marks the nights it froze. The rules learned from the first studied nights. A missed frost costs miss, a wasted cover costs waste. Return r for the rule cheapest on the nights they never studied. Ties go to the earlier rule.",
-    "nudge": "Cast it as it is and watch which rule your spell trusts, and how that rule fares past the dashed line.",
+    "story": "The oracle has several rules for when to cover up against frost. `calls` has one row per rule, with a 1 for each night that rule says to cover. `frost` has a 1 for each night it really froze. The rules learned from the first `studied` nights, so they may simply remember those. A missed frost costs `miss`, and covering for nothing costs `waste`.",
+    "example": {
+      "inputs": [[[1, 0, 1, 1], [0, 1, 1, 0]], [1, 0, 1, 0], 2, 5, 2],
+      "result": 1,
+      "text": "The rules studied nights 0 and 1, so only nights 2 and 3 count. Night 2 froze, and both rules said to cover. Night 3 did not freeze. Rule 0 covered anyway, which costs 2. Rule 1 did not, so it costs 0. Rule 1 is the cheapest."
+    },
+    "job": "Add up what each rule costs on the nights it never studied. Return the number of the cheapest rule.",
+    "rules": [
+      "Rules and nights count from 0.",
+      "A night with frost but no cover costs `miss`.",
+      "A night with cover but no frost costs `waste`.",
+      "On a tie, take the earlier rule."
+    ],
+    "nudge": "Cast the spell as it is. Which rule does it trust, and how does that rule do past the dashed line?",
     "parameters": ["calls", "frost", "studied", "miss", "waste"],
     "starter": "def solve(calls, frost, studied,\n          miss, waste):\n    end = len(frost)\n    nights = range(end)\n    paid = []\n    for rule in calls:\n        cost = 0\n        for i in nights:\n            came = frost[i]\n            said = rule[i]\n            if came and not said:\n                cost += miss\n            if said and not came:\n                cost += waste\n        paid.append(cost)\n    best = min(paid)\n    return paid.index(best)",
     "answer": "def solve(calls, frost, studied,\n          miss, waste):\n    end = len(frost)\n    nights = range(studied, end)\n    paid = []\n    for rule in calls:\n        cost = 0\n        for i in nights:\n            came = frost[i]\n            said = rule[i]\n            if came and not said:\n                cost += miss\n            if said and not came:\n                cost += waste\n        paid.append(cost)\n    best = min(paid)\n    return paid.index(best)",
     "hints": [
-      "The rule you trust can look cheap because of nights it had already seen. Check which nights your loop adds up.",
-      "Score only the unseen nights. Change the nights line to range(studied, end)."
+      "The rule your spell trusts can look cheap because of nights it had already seen. Check which nights your loop adds up.",
+      "Score only the nights the rules never studied. Change the `nights` line to `nights = range(studied, end)`."
     ],
     "known": [
       [[[[1, 0, 1, 0, 0, 1, 0], [1, 1, 0, 0, 1, 0, 1], [1, 1, 1, 1, 1, 1, 1]], [1, 0, 1, 0, 1, 0, 0], 4, 5, 2], 1],
@@ -23,19 +35,33 @@
       [[[[1, 0, 1, 1, 1, 1], [1, 0, 0, 0, 0, 0], [1, 1, 1, 1, 0, 0], [1, 0, 0, 0, 0, 0]], [1, 0, 1, 0, 0, 0], 2, 10, 1], 2]
     ],
     "skill": "Judging on unseen data",
-    "insight": "A model can memorize its examples, score perfectly on them and still fail on the next one, so compare candidates on data they did not learn from. The score that picked the winner then flatters it a little, so keep other data aside for the final number.",
-    "victory": "The Frost Oracle’s perfect memory stops counting as proof. The valley trusts a rule tried on nights it never studied, and the first village digs its doors out of the snow."
+    "insight": "A model can memorize its examples. Then it scores perfectly on them and still fails on the next one. So compare models on data they did not learn from. There is one more catch. The score that picked the winner makes it look a little better than it really is. So keep some other data aside for the final number.",
+    "victory": "The Frost Oracle’s perfect memory no longer counts as proof. The valley trusts a rule that was tried on nights it never studied. The first village digs its doors out of the snow."
   },
   "2.2": {
     "scene": "bell-inn",
-    "prompt": "The fourth apprentice makes her own drill. She hides the notes at the positions in hidden, and guesses[j] is her guess for the note at hidden[j]. Any guess but that note, even \"?\", is a miss. Return [puzzle, answers, loss]. puzzle is notes with \"?\" at each hidden position. answers are the notes she hid, in hidden’s order. loss is misses divided by the number hidden, or 0 if none are.",
-    "nudge": "Cast it as it is and compare the answer key, and her loss, with the record above them.",
+    "story": "The fourth apprentice makes her own music drill. `notes` is a tune, one note after another. She hides the notes at the positions in `hidden`, then tries to guess them. `guesses` holds her guesses, in the same order as `hidden`.",
+    "example": {
+      "inputs": [["C", "E", "G", "A"], [2, 0], ["G", "E"]],
+      "result": [["?", "E", "?", "A"], ["G", "C"], 0.5],
+      "text": "Position 2 holds G and position 0 holds C. So the puzzle is ?, E, ?, A, and the answers are G, C. Her first guess is G, which is right. Her second guess is E, but the note was C. That is 1 miss out of 2, so the loss is 0.5."
+    },
+    "job": "Return `[puzzle, answers, loss]`. That is the tune with its gaps, the notes she hid, and her share of misses.",
+    "rules": [
+      "Positions count from 0.",
+      "`puzzle` is `notes` with `\"?\"` at each hidden position.",
+      "`answers` holds the notes she hid, in the same order as `hidden`.",
+      "Any guess other than the hidden note is a miss, even `\"?\"`.",
+      "`loss` is the number of misses divided by the number of hidden notes.",
+      "If nothing is hidden, `loss` is 0."
+    ],
+    "nudge": "Cast the spell as it is. Compare the answer key, and her loss, with the record above them.",
     "parameters": ["notes", "hidden", "guesses"],
     "starter": "def solve(notes, hidden,\n          guesses):\n    puzzle = notes\n    for i in hidden:\n        puzzle[i] = \"?\"\n    answers = []\n    for i in hidden:\n        answers.append(notes[i])\n    wrong = 0\n    for j in range(len(guesses)):\n        guess = guesses[j]\n        if guess != notes[j]:\n            wrong += 1\n    total = max(1, len(hidden))\n    loss = wrong / total\n    return [puzzle, answers, loss]",
     "answer": "def solve(notes, hidden,\n          guesses):\n    puzzle = notes.copy()\n    for i in hidden:\n        puzzle[i] = \"?\"\n    answers = []\n    for i in hidden:\n        answers.append(notes[i])\n    wrong = 0\n    for j in range(len(guesses)):\n        guess = guesses[j]\n        if guess != answers[j]:\n            wrong += 1\n    total = max(1, len(hidden))\n    loss = wrong / total\n    return [puzzle, answers, loss]",
     "hints": [
-      "The answer key comes out as question marks, and her guesses are checked against the wrong notes. Look at what puzzle = notes really makes, then at which note each guess was for.",
-      "Write puzzle = notes.copy(). Then compare guesses[j] with answers[j], the note that guess was made for."
+      "The answer key comes out as question marks. Her guesses are also checked against the wrong notes. Look at what `puzzle = notes` really makes. Then ask which note each guess was for.",
+      "`puzzle = notes` gives one list two names, so hiding a note hides it in both. Make a real copy with `puzzle = notes.copy()`. Then compare each guess with `answers[j]`, the note that guess was for."
     ],
     "known": [
       [[["E", "G", "C", "F"], [1, 3], ["G", "A"]], [["E", "?", "C", "?"], ["G", "F"], 0.5]],
@@ -51,19 +77,30 @@
       [[["B", "A", "B", "C"], [2, 3], ["B", "B"]], [["B", "A", "?", "?"], ["B", "C"], 0.5]]
     ],
     "skill": "Self-supervised targets",
-    "insight": "Self-supervised learning cuts its targets out of raw data and then trains on them with an ordinary supervised loss, here the share of wrong guesses. So language models can train on huge amounts of text without human labels. The targets must survive the hiding: in tensor code, a missing clone() can turn the answer key into mask tokens, and the model is then rewarded for predicting the mask.",
-    "victory": "The last of the Four Apprentices needs no teacher now. She hides a note, guesses it, and checks herself against a key she made from the record."
+    "insight": "This is called self-supervised learning. The model gets its questions and answers by hiding parts of raw data. Then it trains with an ordinary loss, a number that says how wrong it is. Here that was the share of wrong guesses. So language models can learn from huge amounts of text without people labeling it. But the answers must survive the hiding. In PyTorch, forgetting `clone()` can turn the answer key into blanks. Then the model is rewarded for guessing the blank.",
+    "victory": "The last of the Four Apprentices needs no teacher now. She hides a note and guesses it. Then she checks herself against a key she made from the record."
   },
   "2.3": {
     "scene": "gate",
-    "prompt": "Nia grew one tree per resample of the harvest, and each guessed the snow depth at one farm. truth is the real depth. Return [bias_squared, variance]. bias_squared is the gap between the average guess and truth, squared. variance is the average squared gap between each guess and the average guess (divide by the count).",
-    "nudge": "Cast it as it is and watch the farm where every tree guesses the same depth.",
+    "story": "Nia grew several trees that guess how deep the snow is. Each one learned from a different random draw of the same harvest records. All of them guessed the depth at one farm, and `guesses` lists what they said. `truth` is the real depth there. Do the trees all lean the same way, or do they just shake?",
+    "example": {
+      "inputs": [[2, 6], 5],
+      "result": [1.0, 4.0],
+      "text": "The average guess is (2 + 6) ÷ 2 = 4. That is 1 away from the real depth, 5. 1 × 1 = 1, so `bias_squared` is 1. Now compare each guess with the average. Both are 2 away, and 2 × 2 = 4. The average of 4 and 4 is 4, so `variance` is 4."
+    },
+    "job": "Return `[bias_squared, variance]`. The first says how far off the trees are as a group. The second says how much they disagree with each other.",
+    "rules": [
+      "`bias_squared` is the gap between the average guess and `truth`, squared.",
+      "`variance` is the average squared gap between each guess and the average guess.",
+      "For that average, divide by the number of guesses."
+    ],
+    "nudge": "Cast the spell as it is. Watch the farm where every tree guesses the same depth.",
     "parameters": ["guesses", "truth"],
     "starter": "def solve(guesses, truth):\n    n = len(guesses)\n    mean = sum(guesses) / n\n    bias_sq = (mean - truth) ** 2\n    total = 0\n    for g in guesses:\n        total += (g - truth) ** 2\n    return [bias_sq, total / n]",
     "answer": "def solve(guesses, truth):\n    n = len(guesses)\n    mean = sum(guesses) / n\n    bias_sq = (mean - truth) ** 2\n    total = 0\n    for g in guesses:\n        total += (g - mean) ** 2\n    return [bias_sq, total / n]",
     "hints": [
-      "As first cast, the spell reports a variance of 9 for trees that all guess 5, which don’t wobble at all. Check what each guess is compared with.",
-      "Variance is the spread around the average guess, not around truth. Inside the loop, use (g - mean) ** 2."
+      "At one farm every tree guesses 5, so they don’t wobble at all. But your spell says their variance is 9. What is each guess compared with?",
+      "Variance is the spread around the average guess, not around `truth`. Inside the loop, write `total += (g - mean) ** 2`."
     ],
     "known": [
       [[[7, 10, 7], 8], [0.0, 2.0]],
@@ -78,19 +115,32 @@
       [[[20, 23, 20, 24], 20], [3.0625, 3.1875]]
     ],
     "skill": "Bias and variance",
-    "insight": "Bias and variance call for different cures: averaging many trees grown on resamples mainly lowers variance and does little for bias, which is the core of bagging and random forests. Life is messier than this farm: you rarely know the true depth, and noisy readings add an error no model removes.",
-    "victory": "The Shape of Snow comes clear: leaning and shivering are two different troubles. Nia measures each on its own and prunes the tree that chased every flake."
+    "insight": "Bias means leaning the same way every time. Variance means wobbling from one tree to the next. They need different cures. Averaging many trees, each grown on its own random draw, mostly lowers variance. It does little for bias. This is the main idea of bagging and random forests. Real life is messier than this farm. You rarely know the true depth, and noisy readings add an error that no model can remove.",
+    "victory": "The Shape of Snow comes clear. Leaning and shivering are two different troubles. Nia measures each on its own, and prunes the tree that chased every flake."
   },
   "2.4a": {
     "scene": "bell-road",
-    "prompt": "The witch trims weights two ways, each with one Adam step: take rate × gradient / size off a weight. sizes[i] is how big weight i’s gradients have been running, the same for both ways. l2: add a pull toward zero, lam × w, to the gradient, then take Adam’s step. decay (AdamW): first take rate × lam × w off w, then take Adam’s step on the gradient alone. Return [l2, decay], the new weights each way.",
-    "nudge": "Cast it as it is and compare how far each way moves a weight with a big number in sizes.",
+    "story": "The Hedge Witch trims `weights`, the numbers a model has learned. Trimming pulls each weight toward 0, and `lam` says how hard. She does it while the model learns, so each weight also takes a step. `grads` holds the gradients, the slopes that steer those steps. `sizes` says how big each weight’s gradients have been lately. `rate` sets the step size. She knows two ways to trim, `l2` and `decay`, and they are not the same.",
+    "example": {
+      "inputs": [[8], [2], [4], 0.5, 0.5],
+      "result": [[7.25], [5.75]],
+      "text": "For `l2`, the pull is 0.5 × 8 = 4. With the gradient 2, that makes 6. The step is 0.5 × 6 ÷ 4 = 0.75, so 8 becomes 7.25. For `decay`, first trim 0.5 × 0.5 × 8 = 2, which leaves 6. The step is 0.5 × 2 ÷ 4 = 0.25, so 6 becomes 5.75."
+    },
+    "job": "Trim every weight both ways, with one step each. Return `[l2, decay]`, two lists of new weights.",
+    "rules": [
+      "Both ways use a step called Adam. It takes `rate` × gradient ÷ size off a weight.",
+      "The size is that weight’s own number in `sizes`. It is the same for both ways.",
+      "For `l2`, first add `lam` × weight to the gradient. Then take Adam’s step with that total.",
+      "For `decay`, first take `rate` × `lam` × weight off the weight. Then take Adam’s step with the plain gradient.",
+      "Both ways start from the same old weight."
+    ],
+    "nudge": "Cast the spell as it is. Find a weight with a big number in `sizes`. How far does each way move it?",
     "parameters": ["weights", "grads", "sizes", "rate", "lam"],
     "starter": "def solve(weights, grads, sizes,\n          rate, lam):\n    l2 = []\n    decay = []\n    rows = zip(\n        weights, grads, sizes)\n    for w, g, s in rows:\n        both = g + lam * w\n        new = w - rate * both\n        l2.append(new)\n        decay.append(new)\n    return [l2, decay]",
     "answer": "def solve(weights, grads, sizes,\n          rate, lam):\n    l2 = []\n    decay = []\n    rows = zip(\n        weights, grads, sizes)\n    for w, g, s in rows:\n        both = g + lam * w\n        step = rate * both / s\n        l2.append(w - step)\n        kept = w - rate * lam * w\n        step = rate * g / s\n        decay.append(kept - step)\n    return [l2, decay]",
     "hints": [
-      "In the first hedge both gradients are zero, yet the two ways disagree on weight 1, whose entry in sizes is 4: Adam divides the l2 pull by 4 but never touches the decay. Your spell never reads sizes.",
-      "l2 divides the gradient and the pull together: w - rate * (g + lam * w) / s. decay divides only the gradient: w - rate * lam * w - rate * g / s."
+      "In the first hedge both gradients are 0, so only the trimming moves anything. The second weight has size 4. Adam divides its `l2` pull by 4, but never touches the `decay` trim. Your spell never reads `sizes`.",
+      "For `l2`, divide the gradient and the pull together: `w - rate * (g + lam * w) / s`. For `decay`, divide only the gradient: `w - rate * lam * w - rate * g / s`."
     ],
     "known": [
       [[[8, 8], [0, 0], [1, 4], 0.5, 0.5], [[6.0, 7.5], [6.0, 6.0]]],
@@ -105,20 +155,32 @@
       [[[100, -1], [-20, 8], [10, 4], 0.5, 0.1], [[100.5, -1.9875], [96.0, -1.95]]]
     ],
     "skill": "L2 penalty versus weight decay",
-    "insight": "Under plain SGD an L2 penalty and weight decay are the same update. Under Adam the penalty passes through the divisor, so a weight with a large sqrt(v) is regularized less, while AdamW shrinks every weight by the same share, which is why it became standard for training transformers. Real Adam also averages past gradients, and an L2 penalty gets into those averages too.",
-    "victory": "The witch lowers her shears: now every weight pays the same share, however loud its history. Still the oracle keeps training, round after round."
+    "insight": "The first way is called an L2 penalty, and the second is called weight decay. With plain gradient descent, both give the same result. Adam is a training method that divides each step by the size of recent gradients. So it shrinks the penalty too, and weights with big gradients get trimmed less. AdamW trims every weight by the same share. That is why it became standard for transformers, the networks behind today’s chatbots. Real Adam also averages past gradients, and an L2 penalty gets into those averages too.",
+    "victory": "The witch lowers her shears. Now every weight pays the same share, however loud its history. Still the oracle keeps training, round after round."
   },
   "2.4": {
     "first": "2.4a",
     "scene": "bell-road",
-    "prompt": "The oracle trains round by round, and losses holds each round’s validation loss, counting from round 0. Save a copy of the weights when a round strictly beats every earlier one. Stop once patience rounds in a row fail to. Later rounds never run. Return the number of the round whose copy you hold.",
-    "nudge": "Cast it as it is and see which round’s weights end up in the witch’s jar.",
+    "story": "The oracle trains in rounds. After each one it is tested on examples it did not train on. The result is its validation loss, where lower is better, and `losses` lists one per round. Train too long and the oracle starts to memorize, so the loss climbs again. The witch keeps a copy of the best weights in a jar. She stops after `patience` rounds in a row with no new best.",
+    "example": {
+      "inputs": [[5, 3, 4, 4, 1], 2],
+      "result": 1,
+      "text": "Round 0 has loss 5, so save it. Round 1 has 3, which is lower, so save that instead. Rounds 2 and 3 both have 4, which is no better. That makes two in a row, so stop. Round 4 never runs. The jar holds round 1."
+    },
+    "job": "Return the number of the round whose copy is in the jar at the end.",
+    "rules": [
+      "Rounds count from 0, and round 0 is always saved.",
+      "After that, save a copy only when the loss is lower than every earlier one. A tie is not lower.",
+      "Stop once `patience` rounds in a row fail to do that.",
+      "Rounds after the stop never run."
+    ],
+    "nudge": "Cast the spell as it is. See which round’s weights end up in the witch’s jar.",
     "parameters": ["losses", "patience"],
     "starter": "def solve(losses, patience):\n    low = losses[0]\n    kept = wait = 0\n    n = len(losses)\n    for i in range(1, n):\n        kept = i\n        if losses[i] < low:\n            low = losses[i]\n            wait = 0\n        else:\n            wait += 1\n        if wait == patience:\n            break\n    return kept",
     "answer": "def solve(losses, patience):\n    low = losses[0]\n    kept = wait = 0\n    n = len(losses)\n    for i in range(1, n):\n        if losses[i] < low:\n            low = losses[i]\n            kept = i\n            wait = 0\n        else:\n            wait += 1\n        if wait == patience:\n            break\n    return kept",
     "hints": [
-      "Your jar always holds the last round that ran, even after the loss climbed. Look at when your spell sets kept.",
-      "kept = i saves over your copy every round. Move that line inside if losses[i] < low, next to low = losses[i]."
+      "Your jar always holds the last round that ran, even after the loss climbed. Look at when your spell sets `kept`.",
+      "`kept = i` replaces your copy in every round. Move that line inside `if losses[i] < low`, next to `low = losses[i]`."
     ],
     "known": [
       [[[8, 4, 6, 9], 2], 1],
@@ -134,7 +196,7 @@
       [[[9, 6, 7, 8, 7, 5], 4], 5]
     ],
     "skill": "Early stopping",
-    "insight": "Stopping early holds back overfitting, but you get the best round only if you saved it: Keras EarlyStopping, for one, keeps the last weights unless you set restore_best_weights=True. Validation loss is noisy, which is why patience waits, and a score used to pick a round still needs a final check on fresh data.",
-    "victory": "The Hedge Witch puts down her shears and hands you the best jar, not the newest one. The oracle stops memorizing every last snowflake."
+    "insight": "This is called early stopping. It holds back overfitting, which is when a model memorizes its training examples. But you only get the best round if you saved it. The Keras library has a tool for this called EarlyStopping. It keeps the last weights unless you set `restore_best_weights=True`. Validation loss also jumps around by chance, which is why patience waits. And a score that picked the round still needs a final check on fresh data.",
+    "victory": "The Hedge Witch puts down her shears. She hands you the best jar, not the newest one. The oracle stops memorizing every last snowflake."
   }
 }

@@ -83,7 +83,7 @@ export const siren: Replay = {
       return check.ok ? truth + ' Your spell says so too.' : truth + ' Your spell sent back ' + printed(check) + '.';
     }
     const truth = 'Of 10,000 boats, ' + tally(boats.real) + ' rings come from boats in distress and ' + tally(boats.wrong)
-      + ' from safe ones, so the share that is real is ' + say(wanted) + '.';
+      + ' from safe ones. So the share that is real is ' + say(wanted) + '.';
     if (none) return truth + ' Your spell sent back None, but this siren does ring here.';
     const wrongKind = problem(check, value => !Number.isNaN(num(value)), 'a share from 0 to 1, or None');
     if (wrongKind) return wrongKind;

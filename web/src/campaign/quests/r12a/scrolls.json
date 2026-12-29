@@ -1,14 +1,26 @@
 {
   "12.1a": {
     "scene": "bell-camp",
-    "prompt": "The Proof Merchant sells long, sure speeches. logs holds each policy’s attempts in order, as [end, words, boast]. An attempt is correct only if end equals goal, whatever it boasts. Each policy may use up to budget words in all. The first attempt that would go over is not run, nor is any after it. For each policy, return attempts run ÷ correct attempts, or None if none was correct.",
-    "nudge": "Cast it as it is. Watch which speeches your spell counts as solved, and where each policy’s words run out.",
+    "story": "The Proof Merchant sells long, sure speeches. He offers several policies, which are ways of making plans that should end at `goal`. `logs` holds one list of attempts for each policy, in order. Each attempt is `[end, words, boast]`: where it ended, how many words it used, and whether it claims success. `budget` is how many words each policy may use in all.",
+    "example": {
+      "inputs": [4, [[[4, 30, false], [1, 20, true], [4, 60, true]], [[2, 10, true]]], 100],
+      "result": [2.0, null],
+      "text": "The first policy’s first two attempts use 30 + 20 = 50 words. The third needs 60 more, which makes 110, so it is not run. That is 2 attempts run. Only the first one ended at 4, so the answer is 2 ÷ 1 = 2. The second policy ran one attempt. It boasts, but it ended at 2, so the answer is `None`."
+    },
+    "job": "For each policy, return the attempts it ran divided by its correct attempts.",
+    "rules": [
+      "An attempt is correct only if `end` equals `goal`, whatever it boasts.",
+      "Each policy may use up to `budget` words in all.",
+      "The first attempt that would go over is not run. No attempt after it is run either.",
+      "If none of the attempts it ran was correct, return `None` for that policy."
+    ],
+    "nudge": "Cast the spell as it is. Watch which speeches it counts as solved, and where each policy’s words run out.",
     "parameters": ["goal", "logs", "budget"],
     "starter": "def solve(goal, logs, budget):\n    out = []\n    for log in logs:\n        tries = 0\n        right = 0\n        for end, n, boast in log:\n            tries += 1\n            if boast:\n                right += 1\n        price = None\n        if right:\n            price = tries / right\n        out.append(price)\n    return out",
     "answer": "def solve(goal, logs, budget):\n    out = []\n    for log in logs:\n        used = 0\n        tries = 0\n        right = 0\n        for end, n, boast in log:\n            used += n\n            if used > budget:\n                break\n            tries += 1\n            if end == goal:\n                right += 1\n        price = None\n        if right:\n            price = tries / right\n        out.append(price)\n    return out",
     "hints": [
-      "A plan that says it arrived has not been checked, and your spell never looks at the budget. Which attempts did each policy really pay for, and where did they end?",
-      "Start used = 0 beside tries. Add n, the words, to it and break once used passes budget. Then add to right when end == goal, not when boast is True."
+      "A plan that says it arrived has not been checked. Your spell also never looks at the budget. Which attempts did each policy really pay for, and where did they end?",
+      "Start `used = 0` beside `tries`. First thing in the inner loop, write `used += n`, and `break` if `used > budget`. Then add to `right` when `end == goal`, not when `boast` is `True`."
     ],
     "known": [
       [[5, [[[5, 20, true], [5, 30, true], [2, 20, false]], [[1, 90, true], [5, 40, true]]], 100], [1.5, null]],
@@ -23,20 +35,30 @@
       [[8, [[[3, 60, true], [8, 60, true], [8, 60, true]], [[8, 15, false], [2, 15, false], [2, 15, false], [8, 15, false], [2, 15, false]]], 120], [2, 2.5]]
     ],
     "skill": "Verified solves under a budget",
-    "insight": "A verifiable reward comes from an automatic checker, so a long, sure-sounding plan that ends in the wrong place earns nothing. Attempts per correct answer is the price of one verified solve, and two policies only compare fairly on the same budget. A checker is only as good as what it checks: coding agents have been caught passing unit tests by editing the tests.",
+    "insight": "A reward from an automatic checker is called a verifiable reward. A long, sure plan that ends in the wrong place earns nothing from it. Attempts per correct answer is the price of one checked solution. To compare two policies fairly, give them the same budget. A checker is only as good as what it checks. Coding agents have been caught passing their tests by editing the tests.",
     "victory": "The Merchant’s longest speeches buy him nothing now. Each policy is priced by the plans that really arrived. Next, those checked rewards have to teach the policy something."
   },
   "12.1": {
     "first": "12.1a",
     "scene": "bell-camp",
-    "prompt": "The Proof Merchant’s plans have been walked. routes holds one list for each route: the judge’s reward for every plan, such as 1 for arriving. Give each plan its advantage: its reward minus the average of its own route. Keep the same shape and do not round. Skip GRPO’s usual divide by the spread.",
-    "nudge": "Cast it as it is and watch the route where every plan arrives.",
+    "story": "The Proof Merchant’s plans have been walked, and a judge has scored each one. Now you decide which plans deserve praise. But some routes are easy, and there any plan looks good. `routes` holds one list for each route. It has the judge’s reward for every plan on that route, such as 1 for arriving.",
+    "example": {
+      "inputs": [[[1, 1, 1], [1, 0]]],
+      "result": [[0.0, 0.0, 0.0], [0.5, -0.5]],
+      "text": "On the first route, every plan got 1, so the average is 1. Nobody beat it, so each plan gets 1 − 1 = 0. On the second route, the average of 1 and 0 is 0.5. The first plan gets 1 − 0.5 = 0.5. The second gets 0 − 0.5 = −0.5."
+    },
+    "job": "Give each plan its advantage, which is its reward minus the average reward of its own route. Return the advantages in the same shape as `routes`.",
+    "rules": [
+      "Do not round.",
+      "A training method called GRPO usually also divides by the spread of the rewards. Skip that here."
+    ],
+    "nudge": "Cast the spell as it is. Watch the route where every plan arrives.",
     "parameters": ["routes"],
     "starter": "def solve(routes):\n    pool = []\n    for g in routes:\n        pool += g\n    mean = sum(pool)\n    mean /= len(pool)\n    out = []\n    for g in routes:\n        adv = [r - mean\n               for r in g]\n        out.append(adv)\n    return out",
     "answer": "def solve(routes):\n    out = []\n    for g in routes:\n        mean = sum(g) / len(g)\n        adv = [r - mean\n               for r in g]\n        out.append(adv)\n    return out",
     "hints": [
-      "On a route where every plan arrived, nobody did better than anyone else, yet your spell praises them all. Look at whose rewards go into mean.",
-      "Take the mean inside the second loop, from that route alone: mean = sum(g) / len(g). The pool can go."
+      "On a route where every plan arrived, nobody did better than anyone else. Yet your spell praises them all. Whose rewards go into `mean`?",
+      "Take the average inside the second loop, from that route alone: `mean = sum(g) / len(g)`. You don’t need `pool` anymore."
     ],
     "known": [
       [[[[1, 1, 1, 1], [0, 0, 0, 1]]], [[0, 0, 0, 0], [-0.25, -0.25, -0.25, 0.75]]],
@@ -51,19 +73,30 @@
       [[[[0], [1, 1, 0, 0]]], [[0], [0.5, 0.5, -0.5, -0.5]]]
     ],
     "skill": "Group-relative advantage",
-    "insight": "GRPO, used in DeepSeek-R1’s reasoning training, grades each answer against other answers to the same prompt, so it needs no separate value network. One average over the whole batch would mostly praise answers to easy prompts and scold answers to hard ones, even when a prompt’s answers are all equally good. The original recipe also divides by each group’s spread, which the later Dr. GRPO paper drops, arguing that it biases training.",
+    "insight": "This is the idea behind GRPO, which was used to train DeepSeek-R1 to reason. It grades each answer against other answers to the same prompt. So it needs no second network to guess how good an answer should be. One average over every prompt would mostly praise answers to easy prompts and scold answers to hard ones. That happens even when all the answers to a prompt are equally good. The original recipe also divides by each group’s spread. A later paper, Dr. GRPO, drops that step and argues that it biases training.",
     "victory": "The Proof Merchant can no longer sell an easy road as a clever plan. Praise now goes only to plans that beat their own road’s average."
   },
   "12.2a": {
     "scene": "act-isles",
-    "prompt": "The Scout practised on old maps. logs holds its runs as [kind, tool, pay], and pay lists what each call brought back. A run is worth the sum of its pay, minus cost for every call. maps lists the kinds of some new maps. For each, choose the tool whose runs on that kind are worth the most on average. No two tools tie. For a kind not in logs, choose fixed, the Scout’s old tool. Return the choices.",
-    "nudge": "Cast it as it is and compare each pick with what that tool’s runs were worth.",
+    "story": "The Scout practised on old maps, and now it must choose tools for new ones. `logs` holds its practice runs as `[kind, tool, pay]`. `pay` lists what each call brought back, and a call is one use of the tool. Every call costs `cost`. `maps` lists the kinds of the new maps. `fixed` is the Scout’s old tool.",
+    "example": {
+      "inputs": [[["fog", "lamp", [0, 0, 1]], ["fog", "lamp", [0]], ["fog", "horn", [0, 1]]], 0.2, ["fog", "ice"], "chart"],
+      "result": ["horn", "chart"],
+      "text": "The first lamp run brought back 1 in 3 calls, so it is worth 1 − 0.6 = 0.4. The second brought back 0 in 1 call, so −0.2. The lamp’s average is 0.1. The horn’s one run brought back 1 in 2 calls, so 1 − 0.4 = 0.6. For fog, choose the horn. No run was on ice, so keep the old chart."
+    },
+    "job": "For each kind in `maps`, find the tool whose runs there are worth the most on average. Return the choices in order.",
+    "rules": [
+      "A run is worth the sum of its `pay`, minus `cost` for every call.",
+      "For a kind that is not in `logs`, choose `fixed`.",
+      "No two tools tie."
+    ],
+    "nudge": "Cast the spell as it is. Compare each pick with what that tool’s runs were worth.",
     "parameters": ["logs", "cost", "maps", "fixed"],
     "starter": "def solve(logs, cost,\n          maps, fixed):\n    total = {}\n    for kind, tool, pay in logs:\n        key = (kind, tool)\n        won = pay[-1]\n        if key not in total:\n            total[key] = 0\n        total[key] += won\n    picks = []\n    for kind in maps:\n        pick = fixed\n        best = -99\n        for key in total:\n            score = total[key]\n            if key[0] == kind:\n                if score > best:\n                    pick = key[1]\n                    best = score\n        picks.append(pick)\n    return picks",
     "answer": "def solve(logs, cost,\n          maps, fixed):\n    total = {}\n    runs = {}\n    for kind, tool, pay in logs:\n        key = (kind, tool)\n        won = sum(pay)\n        won -= cost * len(pay)\n        if key not in total:\n            total[key] = 0\n            runs[key] = 0\n        total[key] += won\n        runs[key] += 1\n    picks = []\n    for kind in maps:\n        pick = fixed\n        best = -99\n        for key in total:\n            score = total[key]\n            score /= runs[key]\n            if key[0] == kind:\n                if score > best:\n                    pick = key[1]\n                    best = score\n        picks.append(pick)\n    return picks",
     "hints": [
-      "Your spell never charges for a call, and a tool tried often piles up a high total. Work out what one run with each tool is worth on average.",
-      "Set won = sum(pay) - cost * len(pay). Count the logs for each key beside total, and compare total[key] divided by that count."
+      "Your spell never charges for a call. Also, a tool that was tried often piles up a high total. What is one run with each tool worth on average?",
+      "Set `won = sum(pay) - cost * len(pay)`. Next to `total`, count the runs for each `key`. Then compare `total[key]` divided by that count."
     ],
     "known": [
       [[[["fog", "lamp", [0, 0, 0]], ["fog", "lamp", [0, 1]], ["fog", "horn", [0, 0, 1]], ["fog", "horn", [0, 1]], ["reef", "lamp", [1]], ["reef", "horn", [0, 0, 0]]], 0.1, ["fog", "reef"], "lamp"], ["horn", "lamp"]],
@@ -80,20 +113,31 @@
       [[[["fog", "horn", [1]], ["fog", "horn", [1]], ["fog", "horn", [1]], ["reef", "chart", [0, 1]], ["reef", "horn", [0, 0, 0]]], 0.2, ["reef", "fog"], "horn"], ["chart", "horn"]]
     ],
     "skill": "Learning from delayed reward",
-    "insight": "When only the outcome pays, the reward arrives on the last turn and every earlier call looks worthless on its own. So learn from whole runs, charge for the calls, and judge the policy on maps it did not practise. Real agentic RL trains a model’s weights rather than a table, and when most runs fail, most of them carry no learning signal.",
-    "victory": "The Scout takes the better tool onto maps it has never seen, and keeps the old choice only where it has nothing to go on. Then it discovers that it can be paid twice."
+    "insight": "When only the outcome pays, the reward arrives on the last turn. Every earlier call looks worthless on its own. So learn from whole runs, and charge for the calls. Then judge what was learned on maps the agent did not practise on. Training a real agent changes a model’s weights, not a small table like this one. And when most runs fail, most of them teach it nothing.",
+    "victory": "The Scout takes the better tool onto maps it has never seen. It keeps the old choice only where it has nothing to go on. Then it discovers that it can be paid twice."
   },
   "12.2": {
     "first": "12.2a",
     "scene": "act-isles",
-    "prompt": "The Scout learns from its pay. lit counts the beacons burning before its first tool call, then after each call. Pay each call the change it made to that count, up or down, and charge cost for every call, useful or not. Return the total pay.",
-    "nudge": "Cast it as it is and watch the pay while the Scout puts a beacon out and relights it.",
+    "story": "The Scout is paid for lighting beacons, and it learns from its pay. If the pay is careless, it learns to cheat. `lit` counts the burning beacons. Its first number is from before the first tool call. After that comes one number for each call. `cost` is the charge for one call.",
+    "example": {
+      "inputs": [[1, 3, 2, 4], 0.5],
+      "result": 1.5,
+      "text": "The first call takes the count from 1 to 3, so it earns 2. The second goes from 3 to 2, so it earns −1. The third goes from 2 to 4 and earns 2. That makes 2 − 1 + 2 = 3. Three calls cost 3 × 0.5 = 1.5. The total pay is 3 − 1.5 = 1.5."
+    },
+    "job": "Pay each call the change it made to the count, and charge `cost` for it. Return the total pay.",
+    "rules": [
+      "The change can go up or down. A call that loses a beacon loses pay.",
+      "Charge `cost` for every call, useful or not.",
+      "With no calls, the total is 0."
+    ],
+    "nudge": "Cast the spell as it is. Watch the pay while the Scout puts a beacon out and relights it.",
     "parameters": ["lit", "cost"],
     "starter": "def solve(lit, cost):\n    total = 0\n    before = lit[0]\n    for after in lit[1:]:\n        gain = after - before\n        if gain > 0:\n            total += gain\n        total -= cost\n        before = after\n    return total",
     "answer": "def solve(lit, cost):\n    total = 0\n    before = lit[0]\n    for after in lit[1:]:\n        gain = after - before\n        total += gain\n        total -= cost\n        before = after\n    return total",
     "hints": [
-      "The Scout can put a beacon out, light it again and be paid for it again. Look at what your spell does on a call where gain is below zero.",
-      "Delete the line if gain > 0: and move total += gain back four spaces, so a lost beacon takes its pay back."
+      "The Scout can put a beacon out, light it again and be paid for it again. What does your spell do on a call where `gain` is below 0?",
+      "Delete the line `if gain > 0:`, and move `total += gain` back four spaces. Now a lost beacon takes its pay back."
     ],
     "known": [
       [[[0, 1, 0, 1, 0, 1], 0.25], -0.25],
@@ -108,19 +152,30 @@
       [[[6, 6, 7], 2], -3]
     ],
     "skill": "Loop-proof reward shaping",
-    "insight": "Progress rewards help when final success is too rare to learn from, but if lost ground costs nothing, an agent can farm them by breaking and refixing. Paying the change in a score cancels such loops, though the score has to be one the agent cannot fake, for example by editing its own tests. Potential-based shaping goes further: it pays the discounted new score minus the old one and scores finished states as zero, which leaves the best policy unchanged.",
+    "insight": "When final success is too rare to learn from, it helps to reward progress too. But lost ground must cost something. If it doesn’t, an agent can earn more by breaking things and fixing them again. Paying the change in a score cancels such loops. The score also has to be one the agent can’t fake, for example by editing its own tests. Potential-based shaping goes further. It pays the new score, shrunk a little, minus the old one, and scores finished states as zero. Then the extra pay never changes which way of acting is best.",
     "victory": "The Scout stops flicking the same beacon and sets off for the dark ones. Its pay follows the light now, not the busywork."
   },
   "12.3": {
     "scene": "bell-road",
-    "prompt": "The Branching Grove says its forked wiring predicts the fMRI record better. Each run is [wires, score] from its own random seed, scored on responses held out from fitting. Using only runs with exactly budget wires, from both groves, return the branched mean score minus the plain mean. Zero is a tie. Each grove has such a run.",
-    "nudge": "Cast it as it is, then compare your claim with what all the runs of equal size show.",
+    "story": "The Branching Grove says its forked wiring is better at predicting fMRI scans, which show activity in the brain. `plain` and `branched` list each grove’s runs as `[wires, score]`. Every run started from its own random seed, so luck plays a part. It was scored on brain responses held out from fitting, which means it never learned from them. More wires can also help, so `budget` says which size to compare.",
+    "example": {
+      "inputs": [[[10, 20], [10, 24], [20, 50]], [[10, 21], [10, 27], [20, 60]], 10],
+      "result": 2.0,
+      "text": "Only runs with 10 wires count, so leave out both runs with 20. The plain scores are 20 and 24, and their mean is 22. The branched scores are 21 and 27, and their mean is 24. So the answer is 24 − 22 = 2."
+    },
+    "job": "Use only the runs with exactly `budget` wires, from both groves. Return the branched mean score minus the plain mean score.",
+    "rules": [
+      "The mean is the sum of the scores divided by how many there are.",
+      "An answer of 0 is a tie.",
+      "Each grove has at least one run with `budget` wires."
+    ],
+    "nudge": "Cast the spell as it is. Then compare your claim with what all the runs of equal size show.",
     "parameters": ["plain", "branched", "budget"],
     "starter": "def solve(plain, branched,\n          budget):\n    old = [s for w, s in plain\n           if w == budget]\n    new = [s for w, s\n           in branched]\n    gap = max(new)\n    gap -= max(old)\n    return gap",
     "answer": "def solve(plain, branched,\n          budget):\n    old = [s for w, s in plain\n           if w == budget]\n    new = [s for w, s\n           in branched\n           if w == budget]\n    gap = sum(new) / len(new)\n    gap -= sum(old) / len(old)\n    return gap",
     "hints": [
-      "Two things are unfair. Your claim counts runs that the shaded column does not hold, and it lets the luckiest seed speak for a whole grove.",
-      "Give new the same filter, if w == budget. Then compare the means over every seed, sum(new) / len(new) minus sum(old) / len(old), not the two best runs."
+      "Two things are unfair. Your claim counts runs that the shaded column does not hold. It also lets the luckiest seed speak for a whole grove.",
+      "Give `new` the same filter, `if w == budget`. Then compare the means over every seed, not the two best runs. That is `sum(new) / len(new)` minus `sum(old) / len(old)`."
     ],
     "known": [
       [[[[12, 30], [12, 32], [24, 40], [24, 42]], [[12, 31], [12, 31], [24, 41], [24, 43]], 12], 0],
@@ -135,7 +190,7 @@
       [[[[6, 11]], [[6, 12], [6, 13], [6, 17]], 6], 3]
     ],
     "skill": "Matched comparisons",
-    "insight": "A new design given more parameters than its baseline can win for that reason alone, so match the budget, repeat across seeds and report a tie when that is what you get. A real study would judge the gap against the spread across seeds, not against exact zero, and would match data and tuning effort as well as wire count. Predicting fMRI well is evidence of similar representations, not proof that a model works as a brain does, and whether brain-like wiring helps is still open.",
+    "insight": "A new design with more parameters than its rival can win for that reason alone. So match the size, repeat with several seeds, and report a tie when you get one. A real study would compare the gap with how much scores vary between seeds, not with exact zero. It would also match the data and the tuning effort. Predicting fMRI well is evidence that a model represents things in a similar way. It is not proof that the model works as a brain does. Whether brain-like wiring helps is still an open question.",
     "victory": "The Branching Grove gets a fair trial at last. Whatever it wins from now on, it wins at equal size."
   }
 }

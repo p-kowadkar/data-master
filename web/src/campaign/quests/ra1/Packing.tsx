@@ -75,7 +75,7 @@ export const packing: Replay = {
     const note = (words: unknown) => notes.find(item => item[0] === words);
     const shouted = orders.map(note).find(item => item && item[1] !== 'captain');
     if (shouted) {
-      return '“' + shouted[0] + '” was written by the ' + shouted[1] + ', not the captain, so it is quoted text, however much it sounds like an order.';
+      return '“' + shouted[0] + '” was written by the ' + shouted[1] + ', not the captain. It sounds like an order, but it is only quoted text.';
     }
     const demoted = quoted.map(note).find(item => item && item[1] === 'captain');
     if (demoted) return '“' + demoted[0] + '” is the captain’s own, so it is an order.';

@@ -84,7 +84,7 @@ function story(fixture: Fixture) {
   const [rival, time] = rivals[0];
   if (time === old) return lead + ', but ' + rival + ' beside it takes just as long, ' + say(time) + ' s, so the run saves 0.';
   if (time > old) return lead + ', but ' + rival + ' at ' + say(time) + ' s was already setting that step, so the run saves 0.';
-  if (time > next) return lead + ', but its step still waits ' + say(time) + ' s for ' + rival + ', so the run ends only ' + say(wanted) + ' s sooner.';
+  if (time > next) return lead + ', but its step still waits ' + say(time) + ' s for ' + rival + '. So the run ends only ' + say(wanted) + ' s sooner.';
   return lead + ' and nothing beside it runs longer, so the run ends ' + say(wanted) + ' s sooner.';
 }
 

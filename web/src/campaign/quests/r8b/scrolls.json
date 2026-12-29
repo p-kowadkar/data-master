@@ -1,14 +1,28 @@
 {
   "8.4": {
     "scene": "crypt",
-    "prompt": "A gap is a 0. The Hollow Statue speeds up only if every block of four weights has two. Cut row into fours, none left over. In each, keep the two largest absolute values and set the rest to 0. No two absolute values in a block tie. runs lists timings, [\"dense\" or \"sparse\", milliseconds]. Return [new row, claim]: mean dense time / mean sparse time, but 1 if that is below 1 or a kind was never timed.",
-    "nudge": "Cast it as it is. Check every block, then ask where your speed claim comes from.",
+    "story": "The Hollow Statue is built from rows of weights, and `row` is one of them. A gap is a weight set to 0. The statue speeds up only if every block of four weights has two gaps. Nia timed it, and `runs` lists her timings. Each one is `[kind, ms]`, where `ms` is the time in milliseconds. The kind is `\"dense\"` without the gaps and `\"sparse\"` with them.",
+    "example": {
+      "inputs": [[9, -8, 7, 1, 2, -1, 4, 3], [["dense", 10], ["dense", 14], ["sparse", 8]]],
+      "result": [[9, -8, 0, 0, 0, 0, 4, 3], 1.5],
+      "text": "Block one is 9, −8, 7, 1. Without minus signs, 9 and 8 are the largest, so 7 and 1 become 0. Block two is 2, −1, 4, 3. It keeps 4 and 3. The dense runs took 10 and 14, so their mean is 12. The only sparse run took 8. The claim is 12 ÷ 8 = 1.5."
+    },
+    "job": "In every block of four, keep the two largest weights and set the rest to 0. Return `[new_row, claim]`, where `claim` says how many times faster the sparse runs were.",
+    "rules": [
+      "Cut `row` into blocks of four, from the start. Nothing is left over.",
+      "Compare weights without their minus signs. No two in a block tie that way.",
+      "The weights you keep don’t change, so a minus sign stays.",
+      "`claim` is the mean dense time divided by the mean sparse time.",
+      "If that is below 1, `claim` is 1.",
+      "If one of the two kinds was never timed, `claim` is 1."
+    ],
+    "nudge": "Cast the spell as it is. Check every block for its two gaps. Then ask where your speed claim comes from.",
     "parameters": ["row", "runs"],
     "starter": "def solve(row, runs):\n    half = len(row) // 2\n    s = sorted(row, key=abs)\n    cut = abs(s[half])\n    out = []\n    for w in row:\n        if abs(w) >= cut:\n            out.append(w)\n        else:\n            out.append(0)\n    claim = 1\n    if out.count(0) >= half:\n        claim = 2\n    return [out, claim]",
     "answer": "def solve(row, runs):\n    out = []\n    n = len(row)\n    for i in range(0, n, 4):\n        four = row[i:i + 4]\n        s = sorted(four, key=abs)\n        cut = abs(s[2])\n        for w in four:\n            if abs(w) >= cut:\n                out.append(w)\n            else:\n                out.append(0)\n    slow = [ms for k, ms in runs\n            if k == \"dense\"]\n    fast = [ms for k, ms in runs\n            if k == \"sparse\"]\n    claim = 1\n    if slow and fast:\n        a = sum(slow) / len(slow)\n        b = sum(fast) / len(fast)\n        claim = max(1, a / b)\n    return [out, claim]",
     "hints": [
-      "Two slips. Zeros counted across the whole row do not fit the engine. And the claim comes from a pattern, not from any clock.",
-      "Prune each four = row[i:i + 4] on its own. Gather the dense and sparse times from runs, and if both exist claim max(1, mean dense / mean sparse)."
+      "Two things go wrong. The spell counts zeros across the whole row, but the statue needs two in every block. And the claim comes from that pattern, not from any clock.",
+      "Take `four = row[i:i + 4]` and prune each block on its own. Then collect the dense times and the sparse times from `runs`. If you have both, claim `max(1, a / b)`. Here `a` is the mean dense time and `b` is the mean sparse time."
     ],
     "known": [
       [[[5, -1, 2, -7], [["dense", 10], ["sparse", 5]]], [[5, 0, 0, -7], 2.0]],
@@ -24,19 +38,32 @@
       [[[7, -2, 1, 5], [["dense", 104], ["sparse", 99], ["dense", 107], ["sparse", 102]]], [[7, 0, 0, 5], 1.0497512437810945]]
     ],
     "skill": "2:4 pruning",
-    "insight": "A zero saves no time by itself, because a dense engine still multiplies it. NVIDIA’s sparse tensor cores, introduced with Ampere, skip work only when the zeros follow a fixed block pattern, chiefly two in every four, and a whole model usually speeds up by well under the twofold peak, so claim only what a measured run shows. Real pruning chooses these blocks along one axis of each weight matrix, and often fine-tunes afterward to win back quality.",
-    "victory": "Every course has its two gaps, and the Hollow Statue swings aside. Nia times it herself before she tells anyone how much quicker it was, and carries the saddlebag scribe through."
+    "insight": "Setting weights to 0 is called pruning. A zero saves no time by itself, because a dense engine still multiplies it. NVIDIA’s chips have been able to skip zeros since a design called Ampere. But they skip only when the zeros follow a fixed pattern, mainly two in every four. At best that doubles the speed, and a whole model usually gains much less. So claim only what you measured. Real pruning picks its blocks along one direction of each weight grid. Often the model is then trained a little more, to win back quality.",
+    "victory": "Every block has its two gaps, and the Hollow Statue swings aside. Nia times it herself before she tells anyone how much quicker it was. Then she carries the saddlebag scribe through."
   },
   "8.5": {
     "scene": "village",
-    "prompt": "The Guild of Experts splits each order. gates[i] is master i’s share from the gate, room[i] their free benches. Pick the 2 largest shares among masters with room above 0, then rescale those to add to 1. Everyone else gets 0. With one free master, they take it all; with none, all zeros. Return one share per master.",
-    "nudge": "Cast it as it is and watch the order bar when a favourite master’s benches are full.",
+    "story": "Orders pour into the Guild of Experts, and each one is split between two masters. A gate looks at the order and gives every master a share, listed in `gates`. `room` says how many free benches each master has. But the gate doesn’t know when a favorite master’s benches are full.",
+    "example": {
+      "inputs": [[0.4, 0.3, 0.2, 0.1], [0, 2, 1, 3]],
+      "result": [0.0, 0.6, 0.4, 0.0],
+      "text": "The first master has the largest share, but no free bench. Of the others, the next two have the largest shares, 0.3 and 0.2. Together those make 0.5. So they get 0.3 ÷ 0.5 = 0.6 and 0.2 ÷ 0.5 = 0.4. The last master has room but a smaller share, so they get 0."
+    },
+    "job": "Pick the two largest shares among the masters who have room, then rescale those two to add up to 1. Return one share per master.",
+    "rules": [
+      "A master has room if their number in `room` is above 0.",
+      "To rescale, divide each picked share by the sum of the picked shares.",
+      "Everyone who isn’t picked gets 0.",
+      "If only one master has room, they take the whole order, so their share is 1.",
+      "If nobody has room, every share is 0."
+    ],
+    "nudge": "Cast the spell as it is. Watch the order bar when a favorite master’s benches are full.",
     "parameters": ["gates", "room"],
     "starter": "def solve(gates, room):\n    pairs = [\n        (g, i) for i, g\n        in enumerate(gates)]\n    pairs.sort(reverse=True)\n    out = [0] * len(gates)\n    for g, i in pairs[:2]:\n        if room[i] > 0:\n            out[i] = g\n    total = sum(out)\n    if total == 0:\n        return out\n    return [\n        v / total for v in out]",
     "answer": "def solve(gates, room):\n    pairs = [\n        (g, i) for i, g\n        in enumerate(gates)\n        if room[i] > 0]\n    pairs.sort(reverse=True)\n    out = [0] * len(gates)\n    for g, i in pairs[:2]:\n        out[i] = g\n    total = sum(out)\n    if total == 0:\n        return out\n    return [\n        v / total for v in out]",
     "hints": [
-      "Find an order whose top master is full. Their work never moves to the next free master: at what point does your spell check room?",
-      "Full masters must be gone before you sort. Add if room[i] > 0 to the list that builds pairs, and pairs[:2] then holds only masters who can take work."
+      "Find an order whose top master is full. Their work never moves on to the next free master. At what point does your spell check `room`?",
+      "Full masters must be gone before you sort. Add `if room[i] > 0` to the list that builds `pairs`. Then `pairs[:2]` holds only masters who can take work."
     ],
     "known": [
       [[[0.5, 0.3, 0.2], [2, 1, 4]], [0.625, 0.375, 0]],
@@ -53,19 +80,30 @@
       [[[0.3, 0.25, 0.2, 0.15, 0.1], [0, 0, 0, 1, 2]], [0, 0, 0, 0.6, 0.4]]
     ],
     "skill": "Routing with capacity",
-    "insight": "Real capacity is counted over a whole batch of tokens, and rerouting like the Guild is only one rule for the overflow. Switch Transformer instead lets overflow tokens skip the experts through the residual path, and its authors found that rerouting them did not improve quality. A balancing loss during training helps stop one expert from drawing the whole crowd.",
-    "victory": "The Guild of Experts works through the rush, and the smallest village’s order reaches an open bench."
+    "insight": "This design is called a mixture of experts. A gate sends each token, a small piece of text, to a few experts. Real models count an expert’s room over a whole batch of tokens. Passing extra work to the next expert, as the Guild does, is only one rule. A model called Switch Transformer lets the extra tokens skip the experts and move on unchanged. Its authors tried passing them on as well, and quality did not improve. During training, a penalty called a balancing loss helps stop one expert from drawing the whole crowd.",
+    "victory": "The Guild of Experts works through the rush. The smallest village’s order reaches an open bench."
   },
   "8.6": {
     "scene": "forge-pixel",
-    "prompt": "Two Wills in Iron were both forged from base: left learned one craft, right another. A will’s lesson is its weights minus base. Start from base and add both lessons, each scaled by lam, which may be any number. Return the new weights. If the three lists differ in length, return None.",
-    "nudge": "Cast it as it is and see whether your diamond lands on the ring when lam is 1.",
+    "story": "The Two Wills in Iron were forged from the same iron, and `base` holds its weights. Then each will learned a craft of its own. `left` holds the weights of one, and `right` holds the weights of the other. Nia wants a single blade that knows both crafts. `lam` says how strongly each lesson should count.",
+    "example": {
+      "inputs": [[10, 20], [13, 20], [10, 16], 2],
+      "result": [16, 12],
+      "text": "The left will moved by 13 − 10 = 3 and 20 − 20 = 0. The right will moved by 10 − 10 = 0 and 16 − 20 = −4. Together that is 3 and −4. `lam` is 2, so double it to get 6 and −8. The new weights are 10 + 6 = 16 and 20 − 8 = 12."
+    },
+    "job": "Start from `base` and add both lessons, each multiplied by `lam`. Return the new weights.",
+    "rules": [
+      "A will’s lesson is its weights minus `base`, place by place.",
+      "`lam` can be any number.",
+      "If the three lists don’t all have the same length, return `None`."
+    ],
+    "nudge": "Cast the spell as it is. When `lam` is 1, does your diamond land on the ring?",
     "parameters": ["base", "left", "right", "lam"],
     "starter": "def solve(base, left, right,\n          lam):\n    n = len(base)\n    if len(left) != n:\n        return None\n    if len(right) != n:\n        return None\n    return [\n        (1 - lam) * a + lam * b\n        for a, b\n        in zip(left, right)]",
     "answer": "def solve(base, left, right,\n          lam):\n    n = len(base)\n    if len(left) != n:\n        return None\n    if len(right) != n:\n        return None\n    return [\n        w + lam*(a - w + b - w)\n        for w, a, b in zip(\n            base, left, right)]",
     "hints": [
-      "At lam = 1 your merge is just right’s weights, and left’s lesson is gone. Your spell slides between the two copies instead of adding what each one learned.",
-      "For each weight w with copies a and b, return w + lam * (a - w + b - w), looping over zip(base, left, right)."
+      "When `lam` is 1, your blade is just a copy of `right`. Everything `left` learned is gone. Your spell slides from one copy to the other, instead of adding what each one learned.",
+      "Loop with `for w, a, b in zip(base, left, right)`. For each place, the new weight is `w + lam * (a - w + b - w)`."
     ],
     "known": [
       [[[10, 20], [14, 20], [10, 26], 1], [14, 26]],
@@ -83,19 +121,30 @@
       [[[1, 2], [1], [1, 2], 1], null]
     ],
     "skill": "Task arithmetic",
-    "insight": "Task arithmetic adds each fine-tune’s change to the shared base, so both models must come from that base and have its shapes. Averaging the two tuned models is this recipe with lam at 0.5, which keeps only half of each change. Real merges tune the scale and test every skill afterward, because changes that pull against each other can cancel.",
+    "insight": "This is called task arithmetic. Training a finished model a bit more on one task is called fine-tuning. Each fine-tune changes the base, and you add up those changes. So both models must come from that same base and have its shapes. Averaging the two tuned models is this same recipe with `lam` at 0.5. That keeps only half of each change. In real merges, people tune the scale and then test every skill. Changes that pull against each other can cancel out.",
     "victory": "The Two Wills in Iron ring as one blade, and it still remembers both forges."
   },
   "8.7": {
     "scene": "bell-road",
-    "prompt": "The Endless Ribbon arrives as chunks, each [name, signs], with travelers mixed together. Each traveler has their own memory, starting at 0. For each sign: memory = gain × memory + sign. Their next chunk carries on from it. Return a dict of every traveler’s final memory, even one who sent no signs.",
-    "nudge": "Cast it as it is and follow ann down the ribbon where her message comes in two pieces.",
+    "story": "The Endless Ribbon carries messages from many travelers, all mixed together. It arrives in pieces, listed in `chunks`. Each piece is `[name, signs]`, where `signs` is a list of numbers. One traveler’s message can be spread over several pieces. Every traveler has their own memory, which starts at 0. `gain` says how much of the old memory stays when a new sign comes in.",
+    "example": {
+      "inputs": [[["ann", [4]], ["bo", [6]], ["ann", [1]]], 0.5],
+      "result": {"ann": 3.0, "bo": 6.0},
+      "text": "Ann’s first sign is 4, so her memory becomes 0.5 × 0 + 4 = 4. Bo’s sign is 6, so his becomes 0.5 × 0 + 6 = 6. Then Ann sends a 1. Her memory was 4, so now it is 0.5 × 4 + 1 = 3."
+    },
+    "job": "Read all the chunks in order. Return a dictionary with every traveler’s final memory, by name.",
+    "rules": [
+      "For each sign, the new memory is `gain` × the old memory + the sign.",
+      "A traveler’s next chunk carries on from the memory they already have.",
+      "A traveler who never sent a sign still gets an entry, with memory 0."
+    ],
+    "nudge": "Cast the spell as it is. Follow Ann down the ribbon, where her message comes in two pieces.",
     "parameters": ["chunks", "gain"],
     "starter": "def solve(chunks, gain):\n    states = {}\n    for name, signs in chunks:\n        h = 0\n        for x in signs:\n            h = gain * h + x\n        states[name] = h\n    return states",
     "answer": "def solve(chunks, gain):\n    states = {}\n    for name, signs in chunks:\n        h = states.get(name, 0)\n        for x in signs:\n            h = gain * h + x\n        states[name] = h\n    return states",
     "hints": [
-      "Look at a traveler’s second chunk. What memory does your spell start it from, and what did their first chunk leave behind?",
-      "Replace h = 0 with h = states.get(name, 0): a known traveler resumes, and a new one starts at 0."
+      "Look at a traveler’s second chunk. What memory does your spell start it with? And what did their first chunk leave behind?",
+      "Replace `h = 0` with `h = states.get(name, 0)`. A traveler you know carries on, and a new one starts at 0."
     ],
     "known": [
       [[[["ann", [4, 2]], ["bo", [8]]], 0.5], {"ann": 4, "bo": 8}],
@@ -111,7 +160,7 @@
       [[[["mo", [8]], ["mo", [4]], ["mo", [2]], ["mo", [1]]], 0.5], {"mo": 4}]
     ],
     "skill": "Recurrent state",
-    "insight": "Mamba and other state space layers keep a fixed-size state instead of a KV cache that grows with each token, so a server must carry that state across chunks of one conversation and never share it between users. Real states hold thousands of numbers in every layer, and Mamba’s update changes with each input. The price of a small memory is weaker exact recall of earlier tokens.",
-    "victory": "The Endless Ribbon runs on without a knot, and each traveler gets back their own story."
+    "insight": "Mamba and other state space models keep a memory of a fixed size, called the state. Many other language models keep a store called the KV cache. It grows with every token, or piece of text. With a state, a server must carry it from one chunk of a conversation to the next. It must never share it between users. Real states hold thousands of numbers in every layer, and in Mamba the update changes with each input. A small memory has a price: it recalls earlier text less exactly.",
+    "victory": "The Endless Ribbon runs on without a knot. Each traveler gets back their own story."
   }
 }

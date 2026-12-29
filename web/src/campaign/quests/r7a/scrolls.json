@@ -1,14 +1,28 @@
 {
   "7.1": {
     "scene": "coast",
-    "prompt": "The Dice Keeper picks warnings by roll. probs holds their chances, in no order, with no ties. From the likeliest down, keep warnings until their total is at least top_p. Divide each kept chance by that total and lay them end to end in that order, from 0 to 1. Each roll, from 0 to below 1, picks the warning it lands on. On the line between two, take the later. Return each pick’s position in probs.",
-    "nudge": "Cast it as it is, then set your picks beside the ones needed.",
+    "story": "The Dice Keeper rolls a die to pick which warning to send. Some warnings are so unlikely that they should come off the die first. `probs` holds each warning’s chance, in no special order. `top_p` is how much of the total chance to keep. `rolls` lists his throws, and each is a number from 0 up to just below 1.",
+    "example": {
+      "inputs": [[0.05, 0.6, 0.15, 0.2], 0.7, [0.5, 0.9]],
+      "result": [1, 3],
+      "text": "The likeliest warning has 0.6, at position 1. That is below 0.7, so add the next likeliest, 0.2 at position 3. The total is now 0.8, which is enough. Divide both by 0.8, and they become 0.75 and 0.25. On the line, position 1 covers 0 to 0.75, and position 3 covers 0.75 to 1. So the roll 0.5 picks 1, and the roll 0.9 picks 3."
+    },
+    "job": "Trim the die, then see where each roll lands. For each roll, return the picked warning’s position in `probs`.",
+    "rules": [
+      "Go from the likeliest warning down. Keep warnings until their total is at least `top_p`.",
+      "Divide each kept chance by that total, so together they make 1.",
+      "Lay the kept warnings end to end on a line from 0 to 1, likeliest first. Each roll picks the warning it lands on.",
+      "If a roll lands exactly where two warnings meet, take the later one on the line.",
+      "No two chances are the same.",
+      "Positions in `probs` count from 0."
+    ],
+    "nudge": "Cast the spell as it is. Then set your picks beside the ones needed.",
     "parameters": ["probs", "top_p", "rolls"],
     "starter": "def solve(probs, top_p, rolls):\n    pairs = [[p, i] for i, p\n             in enumerate(probs)]\n    kept = []\n    mass = 0\n    for p, i in pairs:\n        if mass + p > top_p:\n            break\n        kept.append([p, i])\n        mass += p\n    picks = []\n    for roll in rolls:\n        for p, i in kept:\n            roll -= p\n            if roll < 0:\n                picks.append(i)\n                break\n    return picks",
     "answer": "def solve(probs, top_p, rolls):\n    pairs = [[p, i] for i, p\n             in enumerate(probs)]\n    pairs.sort(reverse=True)\n    kept = []\n    mass = 0\n    for p, i in pairs:\n        kept.append([p, i])\n        mass += p\n        if mass >= top_p:\n            break\n    picks = []\n    for roll in rolls:\n        roll *= mass\n        for p, i in kept:\n            roll -= p\n            if roll < 0:\n                picks.append(i)\n                break\n    return picks",
     "hints": [
-      "Three slips, all about who is on the die. In what order do the warnings get their turn? Does the one that carries the total to top_p stay? And once some are cut, where does a roll near 1 land?",
-      "Sort pairs with reverse=True. Append each pair first, then break if mass >= top_p. For each roll, start from roll * mass, so the rolls spread over the kept chances only."
+      "There are three mistakes, all about who is on the die. In what order do the warnings get their turn? Does the one that brings the total up to `top_p` stay? And once some are cut, where does a roll near 1 land?",
+      "Call `pairs.sort(reverse=True)`. Append each pair and add its chance first, then break if `mass >= top_p`. Start each roll with `roll *= mass`, so the rolls spread over the kept chances only."
     ],
     "known": [
       [[[0.2, 0.5, 0.3], 0.75, [0.1, 0.55, 0.7, 0.95]], [1, 1, 2, 2]],
@@ -25,19 +39,33 @@
       [[[0.12, 0.08, 0.8], 0.6, [0.3, 0.97]], [2, 2]]
     ],
     "skill": "Top-p sampling",
-    "insight": "Top-p keeps the fewest likeliest tokens that reach the target, then rescales them before the draw, so the same setting keeps one token or many as the odds change. When only the top token is left, the draw is greedy. A real decoder usually applies temperature first and makes its own rolls with a random generator; give that a seed and the same rolls come again.",
-    "victory": "The Dice Keeper rolls again, and every face left on his die is a warning worth sending. Not one throw falls off the edge."
+    "insight": "This is called top-p sampling. It keeps the smallest group of likeliest tokens that reaches the target, then rescales them before the draw. So the same setting can keep one token or many, as the odds change. When only the top token is left, there is no chance involved, and the draw is called greedy. Real systems usually adjust the odds first, with a setting called temperature. They also make their own rolls with a random number generator. Give that a seed, and the same rolls come again.",
+    "victory": "The Dice Keeper rolls again. Every face left on his die is a warning worth sending. Not one throw falls off the edge."
   },
   "7.2": {
     "scene": "gate",
-    "prompt": "The Brass Lock writes a word per step. scores[i] rates step i’s words, with no ties. grammar[state] maps allowed words to next states. From \"start\", write each step’s best allowed word, until none is allowed or steps end. A finished order ends at \"done\"; its second word is a gate. open_gates lists the open ones. Return [words, verdict]: \"unfinished\", else \"closed\" if the gate is shut, else \"send\".",
-    "nudge": "Cast it as it is. Watch for a word the lock refuses, and for an order that only sounds fine.",
+    "story": "The Brass Lock writes harbor orders, one word per step. It must only write words that are allowed, and an order must never go to a shut gate. `scores[i]` rates the words the model could write at step `i`. `grammar` holds the rules. For each state, `grammar[state]` maps every allowed word to the state that comes next. `open_gates` lists the gates that are open.",
+    "example": {
+      "inputs": [{"start": {"open": "gate", "shut": "gate"}, "gate": {"north": "done", "east": "done"}, "done": {}}, [{"open": 4, "shut": 1, "hmm": 6}, {"north": 2, "east": 5}], ["north"]],
+      "result": [["open", "east"], "closed"],
+      "text": "In the state `\"start\"`, only “open” and “shut” are allowed. “hmm” has the top score, but it is not allowed. So write “open”, which beats “shut” by 4 to 1. That leads to the state `\"gate\"`, where “east” beats “north” by 5 to 2. Now the state is `\"done\"`, so the order is finished. Its gate is “east”, which is not open, so the verdict is `\"closed\"`."
+    },
+    "job": "Write the order word by word, then return `[words, verdict]`.",
+    "rules": [
+      "Begin in the state `\"start\"`.",
+      "At each step, write the allowed word with the best score. Then move to the state it leads to.",
+      "Stop when no word is allowed, or when the steps run out.",
+      "A finished order ends in the state `\"done\"`. If the order ends anywhere else, the verdict is `\"unfinished\"`.",
+      "The second word of a finished order is its gate. If that gate is not in `open_gates`, the verdict is `\"closed\"`. Otherwise it is `\"send\"`.",
+      "No two words in the same step have the same score."
+    ],
+    "nudge": "Cast the spell as it is. Watch for a word the lock refuses, and for an order that only sounds fine.",
     "parameters": ["grammar", "scores", "open_gates"],
     "starter": "def solve(grammar, scores,\n          open_gates):\n    state = \"start\"\n    order = []\n    for step in scores:\n        legal = grammar[state]\n        pick = max(step,\n                   key=step.get)\n        if pick not in legal:\n            break\n        order.append(pick)\n        state = legal[pick]\n    if grammar[state]:\n        return [order,\n                \"unfinished\"]\n    return [order, \"send\"]",
     "answer": "def solve(grammar, scores,\n          open_gates):\n    state = \"start\"\n    order = []\n    for step in scores:\n        legal = grammar[state]\n        if not legal:\n            break\n        pick = max(legal,\n                   key=step.get)\n        order.append(pick)\n        state = legal[pick]\n    if state != \"done\":\n        return [order,\n                \"unfinished\"]\n    if order[1] not in open_gates:\n        return [order, \"closed\"]\n    return [order, \"send\"]",
     "hints": [
-      "Three slips. The lock jams when the model’s top word is not allowed. Then ask what really counts as finished, and whether anyone looked at the gate.",
-      "Break only when legal is empty, and pick with max(legal, key=step.get). After the loop, test state != \"done\" first, then order[1] not in open_gates."
+      "There are three mistakes. First, the lock jams when the model’s top word is not allowed. Then ask what really counts as finished. And did anyone look at the gate?",
+      "Break only when `legal` is empty, and pick with `max(legal, key=step.get)`. After the loop, test `state != \"done\"` first. Then test `order[1] not in open_gates`."
     ],
     "known": [
       [[{"start": {"open": "gate", "shut": "gate"}, "gate": {"north": "done", "east": "done"}, "done": {}}, [{"open": 2, "shut": 3, "hmm": 6}, {"north": 4, "east": 1, "hmm": 2}], ["north"]], [["shut", "north"], "send"]],
@@ -54,19 +82,30 @@
       [[{"start": {"sail": "port", "march": "road"}, "port": {"north": "done", "south": "done"}, "road": {"mill": "done", "inn": "done"}, "done": {}}, [{"sail": 1, "march": 4, "fly": 9, "swim": 6}, {"mill": 2, "inn": 3, "north": 8, "south": 1}], ["inn"]], [["march", "inn"], "send"]]
     ],
     "skill": "Constrained decoding",
-    "insight": "Masking illegal tokens before the pick means the model cannot write one, so you never reject and retry over a bad token. It guarantees shape only: a well-formed order can still name a closed gate, and output cut off early can be incomplete, so check both afterwards. Real grammars have to work on subword tokens, which tools such as Outlines precompile into masks.",
-    "victory": "The Brass Lock turns with a clean click, word after word. When it names a shut gate, the harbor guard holds the order back instead of marching into a wall."
+    "insight": "This is called constrained decoding. Words that are not allowed are hidden before the pick, so the model can’t write one. You never have to throw a reply away over a bad token and try again. But this only promises the right shape. A neat order can still name a closed gate, and a reply that is cut off early can be incomplete. So check both afterwards. Real models write in pieces of words. Tools such as Outlines work out ahead of time which pieces are allowed.",
+    "victory": "The Brass Lock turns with a clean click, word after word. When it names a shut gate, the harbor guard holds the order back. Nobody marches into a wall."
   },
   "7.3a": {
     "scene": "act-city",
-    "prompt": "The Devourer hoards old work. prefix is the words a caller sends now. A word’s value is the sum of weight[w] from the first word up to it. cache[caller] is [words, values] from their last call. A new caller is not in cache and reuses 0. Old values hold only while prefix matches the old words, from the first word on. Reuse those and work out the rest. Return [number reused, all values for prefix].",
-    "nudge": "Cast it as it is and set your values beside the ones a fresh pass would make.",
+    "story": "The Memory Devourer hoards old work, and some of it has gone bad. `prefix` is the list of words that `caller` sends now. `weight` gives each word a number. A word’s value adds up those numbers, from the first word up to it. `cache[caller]` is `[words, values]` from that caller’s last call. Reusing those old values saves work, but only when they are still true.",
+    "example": {
+      "inputs": ["Ash", ["ring", "the", "bell"], {"Ash": [["ring", "a", "bell"], [2, 3, 7]]}, {"ring": 2, "a": 1, "the": 3, "bell": 4}],
+      "result": [1, [2, 5, 9]],
+      "text": "Last time Ash sent “ring a bell”, and now it is “ring the bell”. The first word is the same, so reuse its value, 2. The second word changed, so work out everything from there on. “the” adds 3, which makes 5. “bell” adds 4, which makes 9. One value was reused."
+    },
+    "job": "Reuse the old values that still hold, and work out the rest. Return `[number reused, all values for prefix]`.",
+    "rules": [
+      "Old values hold only while `prefix` matches the old words, counting from the first word on.",
+      "A new caller is not in `cache`, and reuses 0.",
+      "The old words can run longer or shorter than `prefix`."
+    ],
+    "nudge": "Cast the spell as it is. Set your values beside the ones a fresh pass would make.",
     "parameters": ["caller", "prefix", "cache", "weight"],
     "starter": "def solve(caller, prefix,\n          cache, weight):\n    old, saved = cache.get(\n        caller, [[], []])\n    n = 0\n    for a, b in zip(old, prefix):\n        if a == b:\n            n += 1\n    values = saved[:n]\n    total = 0\n    for word in prefix[n:]:\n        total += weight[word]\n        values.append(total)\n    return [n, values]",
     "answer": "def solve(caller, prefix,\n          cache, weight):\n    old, saved = cache.get(\n        caller, [[], []])\n    n = 0\n    for a, b in zip(old, prefix):\n        if a != b:\n            break\n        n += 1\n    values = saved[:n]\n    total = values[-1] if n else 0\n    for word in prefix[n:]:\n        total += weight[word]\n        values.append(total)\n    return [n, values]",
     "hints": [
-      "Two slips. A changed word spoils every value after it, even where later words match. And new values carry on from the last one you kept.",
-      "Put if a != b: break before n += 1. Then start total at values[-1] if n else 0, not at 0."
+      "There are two mistakes. A changed word spoils every value after it, even where later words match. And new values must carry on from the last one you kept.",
+      "Put `if a != b: break` before `n += 1`. Then start `total` at `values[-1] if n else 0`, not at 0."
     ],
     "known": [
       [["Nia", ["you", "keep", "bells", "who", "rang"], {"Nia": [["you", "keep", "bells"], [1, 0.5, 2.5]]}, {"you": 1, "keep": -0.5, "bells": 2, "who": 0.5, "rang": -1}], [3, [1, 0.5, 2.5, 3, 2]]],
@@ -83,21 +122,33 @@
       [["Dov", ["a", "red", "flag", "at", "the", "quay"], {"Dov": [["a", "red", "sail", "at", "the", "quay"], [0.5, 2.5, 4.0, 4.5, 4.0, 5.0]]}, {"at": 0.5, "the": -0.5, "a": 0.5, "red": 2, "flag": -1, "sail": 1.5, "quay": 1}], [2, [0.5, 2.5, 1.5, 2, 1.5, 2.5]]]
     ],
     "skill": "KV cache reuse",
-    "insight": "A model keeps the keys and values of earlier tokens, so each new token only has to make its own query and attend over what is stored. Past the first layer they depend on every token before them, so one changed word spoils all that follow: a timestamp at the top of a system prompt can wipe out a cache hit. Reuse must give the same answer as starting over. Many servers match whole blocks and share a prefix across users, so who may share is a policy choice.",
-    "victory": "The Memory Devourer gags on the stale values and spits out the good ones. Every value matches a fresh reading, but his belly is still full."
+    "insight": "For every token it has read, a model stores two sets of numbers, called keys and values. That store is the KV cache. Thanks to it, only the new token needs work, and it can look back at what is stored. A model works in layers. After the first layer, the stored numbers depend on every token that came before. So one changed word spoils all that follow. Even a timestamp at the top of a prompt can make the cache useless. Reuse must always give the same answer as starting over. Many servers match whole blocks of tokens, and share them between users. So someone has to decide who may share.",
+    "victory": "The Memory Devourer gags on the stale values and spits out the good ones. Every value matches a fresh reading. But his belly is still full."
   },
   "7.3": {
     "first": "7.3a",
     "scene": "act-city",
     "foe": {"name": "The Memory Devourer", "art": "memory-devourer", "fallen": "memory-devourer-fallen"},
-    "prompt": "The Devourer’s belly holds limit pages of size tokens each. Every caller takes whole pages of its own, even a nearly empty last one. held lists [caller, tokens], least recently used first. A newcomer needs need tokens. Drop callers from the front, only until the newcomer fits. Return the kept names, in order.",
-    "nudge": "Cast it as it is and watch for pages spilling below the dashed line.",
+    "story": "The Memory Devourer’s belly is full, and a newcomer needs room. It holds `limit` pages, and each page has space for `size` tokens. `held` lists the callers inside as `[caller, tokens]`. The one who was used longest ago comes first. The newcomer needs space for `need` tokens.",
+    "example": {
+      "inputs": [[["Nia", 6], ["Pip", 3]], 2, 3, 4],
+      "result": ["Pip"],
+      "text": "A page holds 4 tokens. Nia has 6 tokens, so she fills 2 pages. Pip has 3 and the newcomer has 2, so they take 1 page each. That makes 4 pages, but there are only 3. Drop Nia, who is at the front, and 2 pages are in use. Now the newcomer fits, so Pip stays."
+    },
+    "job": "Drop callers until the newcomer fits. Return the names you keep, in order.",
+    "rules": [
+      "Every caller takes whole pages of its own, and so does the newcomer. A nearly empty last page still counts as a whole page.",
+      "Drop callers from the front of the list, and only until the newcomer fits.",
+      "If the newcomer already fits, drop nobody.",
+      "Don’t put the newcomer in the list you return."
+    ],
+    "nudge": "Cast the spell as it is. Watch for pages spilling below the dashed line.",
     "parameters": ["held", "need", "limit", "size"],
     "starter": "def solve(held, need,\n          limit, size):\n    used = need\n    for name, toks in held:\n        used += toks\n    kept = []\n    for name, toks in held:\n        if used > limit * size:\n            used -= toks\n        else:\n            kept.append(name)\n    return kept",
     "answer": "def solve(held, need,\n          limit, size):\n    used = ceil(need / size)\n    for name, toks in held:\n        used += ceil(toks / size)\n    kept = []\n    for name, toks in held:\n        if used > limit:\n            used -= ceil(\n                toks / size)\n        else:\n            kept.append(name)\n    return kept",
     "hints": [
-      "Your token sum fits, yet the belly bursts. A caller with 5 tokens and pages of 4 fills two whole pages.",
-      "Count pages, not tokens: use ceil(toks / size) for every caller and for need, and compare the sum with limit."
+      "Your sum of tokens fits, yet the belly bursts. A caller with 5 tokens and pages of 4 fills two whole pages.",
+      "Count pages, not tokens. `ceil` rounds up, so use `ceil(toks / size)` for every caller and `ceil(need / size)` for the newcomer. Compare the sum with `limit`."
     ],
     "known": [
       [[[["Nia", 5], ["Pip", 3]], 4, 4, 4], ["Nia", "Pip"]],
@@ -114,19 +165,33 @@
       [[[["Ash", 3], ["Bea", 9], ["Cy", 3]], 5, 9, 2], ["Cy"]]
     ],
     "skill": "KV cache paging",
-    "insight": "Each cached token stores a key and a value for every layer and key-value head, so this memory fills fast. vLLM’s PagedAttention hands it out in fixed blocks, so a sequence wastes at most part of its last block not a long reserved stretch, and requests with the same prefix can share blocks. Dropping the least recently used is one simple policy; a server can also pause a request and recompute it later.",
-    "victory": "The Memory Devourer coughs up his last page and shrinks to a size the coast can afford. Every caller’s lantern sits on its own shelf, and the newest warning finds room."
+    "insight": "For each token, the KV cache stores a key and a value in every layer. It does that for each key-value head, which is one of several readers inside a layer. So this memory fills up fast. A popular server called vLLM has a method named PagedAttention, which hands memory out in fixed blocks. So a request wastes at most part of its last block, not a long stretch set aside early. Requests that start with the same words can share blocks. Dropping whoever was used longest ago is one simple rule. A server can also pause a request, and work its cache out again later.",
+    "victory": "The Memory Devourer coughs up his last page and shrinks to a size the coast can afford. Every caller’s lantern sits on its own shelf. The newest warning finds room."
   },
   "7.4": {
     "scene": "capital",
-    "prompt": "The hall holds one tile at a time, [scores, values]. kept is [peak, total, blend] for tiles already gone. peak is their top score. total adds up exp(score - peak). blend adds up exp(score - peak) * its value. Both are measured from that peak. After each new tile, all three must cover every score so far, old and new. Return blend / total after each. Scores can be near 1000; exp(1000) is too big.",
-    "nudge": "Cast it as it is. Each reading is blend / total: follow it tile by tile as the peak changes.",
+    "story": "A very long warning must pass through the Tiled Hall, which has room for one tile at a time. `tiles` lists them, and each tile is `[scores, values]`. You want the average of all values so far, where a higher score counts for more. Old tiles are gone, so `kept` sums them up in three numbers: `[peak, total, blend]`.",
+    "example": {
+      "inputs": [[1, 1, 4], [[[2], [10]]]],
+      "result": [8.386],
+      "text": "At first the peak is 1, `total` is 1 and `blend` is 4. The tile has one score, 2, with the value 10. So the peak rises to 2. Seen from there, everything old shrinks by `exp(1 - 2)`, which is about 0.368. The old numbers become 0.368 and 1.472. The new score sits at the peak, and `exp(0)` is 1. So it adds 1 to `total`, and 1 × 10 to `blend`. The reading is 11.472 ÷ 1.368 = 8.386."
+    },
+    "job": "Take in the tiles one by one. Return the reading `blend / total` after each tile, as a list.",
+    "rules": [
+      "`peak` is the top score so far.",
+      "`total` adds up `exp(score - peak)` for every score so far.",
+      "`blend` adds up `exp(score - peak)` times that score’s own value.",
+      "`total` and `blend` are both measured from `peak`.",
+      "After each tile, all three must cover every score so far, old and new.",
+      "Scores can be near 1000, and `exp(1000)` is too big to compute."
+    ],
+    "nudge": "Cast the spell as it is. Each reading is `blend / total`. Follow it tile by tile as the peak changes.",
     "parameters": ["kept", "tiles"],
     "starter": "def solve(kept, tiles):\n    peak, total, blend = kept\n    readings = []\n    for scores, values in tiles:\n        peak = max(scores)\n        for s, v in zip(\n                scores, values):\n            w = exp(s - peak)\n            total += w\n            blend += w * v\n        readings.append(\n            blend / total)\n    return readings",
     "answer": "def solve(kept, tiles):\n    peak, total, blend = kept\n    readings = []\n    for scores, values in tiles:\n        top = max([peak] + scores)\n        total *= exp(peak - top)\n        blend *= exp(peak - top)\n        peak = top\n        for s, v in zip(\n                scores, values):\n            w = exp(s - peak)\n            total += w\n            blend += w * v\n        readings.append(\n            blend / total)\n    return readings",
     "hints": [
-      "Two slips. A tile with only low scores should not pull the peak down. And when the peak does rise, the old total and blend are still measured against the old one.",
-      "For each tile, set top = max([peak] + scores). Multiply total and blend by exp(peak - top), then move peak to top, all before you add the tile."
+      "There are two mistakes. A tile with only low scores should not pull the peak down. And when the peak does rise, the old `total` and `blend` are still measured from the old one.",
+      "For each tile, set `top = max([peak] + scores)`. Multiply `total` and `blend` by `exp(peak - top)`, then set `peak = top`. Do all of this before you add the tile."
     ],
     "known": [
       [[[2, 1.5, 30], [[[3, 1], [40, 10]], [[2, 4], [20, 60]]]], [31.052128169393917, 46.68541699761051]],
@@ -143,7 +208,7 @@
       [[[0, 1, 6], [[[1000, 999], [4, 8]]]], [5.075765685479981]]
     ],
     "skill": "Online softmax",
-    "insight": "FlashAttention carries a running max and sum like this for every query, one tile of keys at a time in fast on-chip memory, so the full N by N score matrix is never written to the GPU’s slower main memory. It is the same math and the work still grows with N squared; the gain is far less memory traffic. Real kernels carry vectors, not single numbers.",
+    "insight": "A model looks back at earlier words with a weighted average like this one. The usual way writes down a score for every pair of words, and that grid gets huge. FlashAttention keeps a running peak and running sums instead, one tile at a time, in small fast memory. So the full grid never goes to the graphics chip’s slower main memory. It is the same math, and twice the words still means four times the work. The gain is far less moving of data. Real versions carry whole lists of numbers, not single ones.",
     "victory": "The Tiled Hall lights one floor tile at a time, and the reading on its wall never loses a thing. A warning far too long for the room now passes through it."
   }
 }

@@ -1,14 +1,25 @@
 {
   "12.4": {
     "scene": "act-isles",
-    "prompt": "The island keeps no clock. spikes lists [tick, spark] pairs in tick order, and the neuron wakes only for those. Its charge starts at 0 and is multiplied by keep on every tick, silent ones too. Then that tick’s spark is added. At limit or more it fires and drops to 0. Return the ticks where it fires.",
-    "nudge": "Cast it as it is and watch where your pennants go up after a long silence.",
+    "story": "The Clockless Island keeps no clock, and its neuron sleeps until a spark wakes it. `spikes` lists the sparks as `[tick, spark]`, in tick order. A tick is one moment in time, and `spark` is how much charge arrives then. The charge leaks away, and `keep` is the share that stays after one tick. When the charge reaches `limit`, the neuron fires.",
+    "example": {
+      "inputs": [[[1, 4], [3, 4], [4, 4]], 0.5, 6],
+      "result": [4],
+      "text": "At tick 1 the charge is 4. Tick 2 halves it to 2, and tick 3 halves it again to 1. Then the spark at tick 3 makes it 1 + 4 = 5. That is below 6. Tick 4 halves it to 2.5, and its spark makes 6.5. That is at least 6, so the neuron fires at tick 4."
+    },
+    "job": "Return a list of the ticks where the neuron fires.",
+    "rules": [
+      "The charge starts at 0.",
+      "On every tick the charge is multiplied by `keep`, even on silent ticks. Then that tick’s spark is added.",
+      "At `limit` or more, the neuron fires and the charge drops to 0."
+    ],
+    "nudge": "Cast the spell as it is. Watch where your pennants go up after a long silence.",
     "parameters": ["spikes", "keep", "limit"],
     "starter": "def solve(spikes, keep, limit):\n    charge = 0\n    fired = []\n    for tick, spark in spikes:\n        charge *= keep\n        charge += spark\n        if charge >= limit:\n            fired.append(tick)\n            charge = 0\n    return fired",
     "answer": "def solve(spikes, keep, limit):\n    charge = 0\n    last = 0\n    fired = []\n    for tick, spark in spikes:\n        gap = tick - last\n        charge *= keep ** gap\n        charge += spark\n        last = tick\n        if charge >= limit:\n            fired.append(tick)\n            charge = 0\n    return fired",
     "hints": [
-      "With sparks on back-to-back ticks you agree with the true neuron. After a long silence your charge is still too high. How many times did it leak?",
-      "Keep the last spark’s tick in last, starting at 0. Use charge *= keep ** (tick - last), then set last = tick."
+      "With sparks on back-to-back ticks, you agree with the true neuron. After a long silence, your charge is still too high. How many times did it leak?",
+      "Keep the last spark’s tick in `last`, starting at 0. Use `charge *= keep ** (tick - last)`, where `**` means “to the power of”. Then set `last = tick`."
     ],
     "known": [
       [[[[1, 3], [2, 3], [3, 3], [4, 3], [5, 3]], 0.5, 5], [3]],
@@ -25,19 +36,30 @@
       [[[[1, 8], [11, 8], [13, 5]], 0.8, 10], [13]]
     ],
     "skill": "Event-driven simulation",
-    "insight": "A skipped tick still leaks, so an event-driven simulation is faithful only if it accounts for the silence. Fewer updates is an event count, not an energy reading: memory traffic, idle power and the cost of each event matter too, and only measuring a real chip settles it. Chips such as Intel’s Loihi still step neurons through timesteps and use events for the spikes between them.",
-    "victory": "The Clockless Island needs no clock at all now. The neuron wakes for each spark, counts the silence it slept through, and fires just when a clocked keeper would."
+    "insight": "Working only when something arrives is called event-driven simulation. A tick you skip still leaks, so you have to account for the silence. Doing fewer updates is not the same as using less energy. Moving data, idle power and the cost of each event matter too. Only measuring a real chip settles it. Chips such as Intel’s Loihi still step their neurons through time. They use events for the spikes between them.",
+    "victory": "The Clockless Island needs no clock at all now. The neuron wakes for each spark and counts the silence it slept through. It fires just when a clocked keeper would."
   },
   "12.5": {
     "scene": "coast",
-    "prompt": "The Long Race runs a heat at each length. races holds [length, runners], each runner [name, gb, ms, accuracy]. A runner qualifies with gb at most room and accuracy at least bar. Return one name per heat, in order: the qualifier with the lowest ms, the first listed if tied, or None if nobody qualifies.",
-    "nudge": "Cast it as it is and see who gets your flag in each heat.",
+    "story": "The Long Race runs one heat at each text length. The harbor master wants a winner for every heat. `races` holds the heats as `[length, runners]`. Each runner is `[name, gb, ms, accuracy]`. `gb` is the memory it needs, and `ms` is its delay for each token. `room` is the memory you have. `bar` is the lowest accuracy you accept.",
+    "example": {
+      "inputs": [[[1, [["attn", 2, 5, 90], ["ssm", 1, 8, 90]]], [50, [["attn", 30, 4, 90], ["ssm", 1, 8, 88]]]], 10, 80],
+      "result": ["attn", "ssm"],
+      "text": "At length 1, both runners fit in 10 and are accurate enough. The one called “attn” takes 5 and “ssm” takes 8, so “attn” wins. At length 50, “attn” needs 30, which is more than 10. It can’t run, however fast it is. “ssm” needs only 1 and has accuracy 88, so it wins."
+    },
+    "job": "For each heat, find the qualifier with the lowest `ms`. Return one name per heat, in order.",
+    "rules": [
+      "A runner qualifies when `gb` is at most `room` and `accuracy` is at least `bar`.",
+      "If the lowest `ms` is tied, take the first one listed.",
+      "If nobody qualifies in a heat, put `None` there."
+    ],
+    "nudge": "Cast the spell as it is. See who gets your flag in each heat.",
     "parameters": ["races", "room", "bar"],
     "starter": "def solve(races, room, bar):\n    winner = None\n    best = 1e9\n    far = races[-1][1]\n    for name, gb, ms, acc in far:\n        fits = gb <= room\n        if fits and acc >= bar:\n            if ms < best:\n                winner = name\n                best = ms\n    picks = []\n    for race in races:\n        picks.append(winner)\n    return picks",
     "answer": "def solve(races, room, bar):\n    picks = []\n    for length, race in races:\n        pick = None\n        best = 1e9\n        for r in race:\n            name, gb, ms, acc = r\n            fits = gb <= room\n            good = acc >= bar\n            if fits and good:\n                if ms < best:\n                    pick = name\n                    best = ms\n        picks.append(pick)\n    return picks",
     "hints": [
       "Your spell names the same runner in every heat. Which heat did it actually watch?",
-      "Search inside the loop: write for length, race in races:, reset winner and best there, check that race, then append its winner."
+      "Search inside the loop. Write `for length, race in races:`, and reset `winner` and `best` there. Check the runners in that `race`, then append its winner."
     ],
     "known": [
       [[[[1, [["attn", 2, 5, 92], ["ssm", 1, 9, 90]]], [64, [["attn", 40, 30, 90], ["ssm", 1, 9, 88]]]], 16, 85], ["attn", "ssm"]],
@@ -53,19 +75,30 @@
       [[[[1, [["attn", 2, 5, 90], ["ssm", 1, 9, 86]]], [32, [["attn", 20, 9, 90], ["ssm", 1, 8, 70]]], [128, [["attn", 80, 30, 90], ["ssm", 1, 8, 70], ["hybrid", 12, 14, 86]]]], 16, 85], ["attn", null, "hybrid"]]
     ],
     "skill": "Choosing by workload",
-    "insight": "Attention keeps a cache that grows with length, while a state space model carries a fixed-size state, so the best choice can change as streams get longer. A fixed state has to compress the past: pure SSMs have tended to trail on exact recall, and how far hybrids and newer designs close that gap is still open. These numbers are invented, so measure quality, memory and delay on your own lengths and tasks.",
-    "victory": "No single runner rules the Long Race. Each marker gets its own champion or an honest blank, and the harbor master writes the length beside each one."
+    "insight": "Most language models look back at earlier text with attention, called “attn” here. It keeps a store of notes that grows with the text. A state space model, or “ssm”, carries a memory of fixed size. So the best choice can change as texts get longer. A fixed memory has to squeeze the past, and pure SSMs have tended to trail at exact recall. Hybrids mix the two. How far they and newer designs close that gap is still open. These numbers are made up, so measure quality, memory and delay on your own lengths and tasks.",
+    "victory": "No single runner rules the Long Race. Each marker gets its own champion or an honest blank. The harbor master writes the length beside each one."
   },
   "12.6a": {
     "scene": "archive",
-    "prompt": "The Knowledge Thief takes any weight left unguarded. grads holds one gradient list for each old drill example. A weight’s importance is the average of its squared gradients. Each weight moves from old toward target by the gap divided by (1 + lam * importance). Return the new weights.",
-    "nudge": "Cast it as it is and watch the weights whose old examples push opposite ways.",
+    "story": "The Knowledge Thief takes any weight left unguarded. Weights are the numbers a model has learned, and `old` holds the ones that know the old drill. `target` is where a new law wants them to be. `grads` has one list for each old drill example. It says how hard, and which way, that example pulls on each weight. Those pulls are called gradients. `lam` sets how strong the guard is.",
+    "example": {
+      "inputs": [[[3, 1], [-3, 1]], [0, 0], [10, 10], 1],
+      "result": [1.0, 5.0],
+      "text": "The first weight has gradients 3 and −3. Squared, they are 9 and 9, so its importance is 9. Its gap is 10, and 10 ÷ (1 + 1 × 9) = 1. So it moves from 0 to 1. The second weight has gradients 1 and 1, so its importance is 1. Its gap is also 10, and 10 ÷ (1 + 1 × 1) = 5. So it moves to 5."
+    },
+    "job": "Move each weight from `old` toward `target`, with a shorter move for an important weight. Return the new weights.",
+    "rules": [
+      "A weight’s importance is the average of its squared gradients.",
+      "The gap is `target` − `old` for that weight.",
+      "Each weight moves by its gap divided by (1 + `lam` × importance)."
+    ],
+    "nudge": "Cast the spell as it is. Watch the weights whose old examples push opposite ways.",
     "parameters": ["grads", "old", "target", "lam"],
     "starter": "def solve(grads, old,\n          target, lam):\n    new = []\n    for i in range(len(old)):\n        total = 0\n        for g in grads:\n            total += g[i]\n        mean = total / len(grads)\n        fisher = mean ** 2\n        gap = target[i] - old[i]\n        gap /= 1 + lam * fisher\n        new.append(old[i] + gap)\n    return new",
     "answer": "def solve(grads, old,\n          target, lam):\n    n = len(grads)\n    new = []\n    for i in range(len(old)):\n        total = 0\n        for g in grads:\n            total += g[i] ** 2\n        fisher = total / n\n        gap = target[i] - old[i]\n        gap /= 1 + lam * fisher\n        new.append(old[i] + gap)\n    return new",
     "hints": [
-      "Look at a weight whose arrows point opposite ways and cancel out. Your spell calls it unimportant and lets it run all the way to the new target.",
-      "Square each gradient before adding it: total += g[i] ** 2. Then fisher = total / len(grads), with no squaring afterwards."
+      "Look at a weight whose arrows point opposite ways and cancel out. Your spell calls it unimportant. It lets that weight run all the way to the new target.",
+      "Square each gradient before adding it: `total += g[i] ** 2`. Then write `fisher = total / len(grads)`, with no squaring afterwards."
     ],
     "known": [
       [[[[2, 0], [-2, 0]], [1, 1], [6, 6], 1], [2.0, 6.0]],
@@ -81,21 +114,32 @@
       [[[[7], [-1], [1], [-7]], [0], [52], 1], [2.0]]
     ],
     "skill": "Elastic weight consolidation",
-    "insight": "Near the old solution, gradients from different examples can cancel in the average even when each one is strong, so squaring a batch average can leave important weights unguarded. Elastic weight consolidation squares each example’s gradient first. This puzzle solves the pull exactly for a simple new loss, while real training takes gradient steps and only slows forgetting.",
+    "insight": "Near the old solution, gradients from different examples can cancel out in the average. Each one may still be strong. So squaring the average can leave important weights unguarded. A method called elastic weight consolidation squares each example’s gradient first. This puzzle jumps straight to the exact answer for one simple new task. Real training gets there in many small steps, and the method only slows forgetting.",
     "victory": "The Thief hauls at the old drill’s weights and they barely budge. He lets go, scowling, and creeps off toward the memory shelves."
   },
   "12.6": {
     "first": "12.6a",
     "scene": "archive",
     "foe": {"name": "The Knowledge Thief", "art": "knowledge-thief", "fallen": "knowledge-thief-fallen"},
-    "prompt": "The Thief slips erased pages back in. old_tasks maps IDs to versions. batches lists parcels in order, each [new, forget]: new maps IDs to versions, forget lists IDs. A later version replaces an earlier one, but an ID in drills keeps its first, from old_tasks or a parcel. An ID in any forget list must be left out of the result, even a drill, even if it comes back later. Return the final dictionary.",
-    "nudge": "Cast it as it is and watch the rescue drill, and anything the Thief sends a second time.",
+    "story": "The Knowledge Thief slips erased pages back in. `old_tasks` is the memory you start with, and it maps IDs to versions. `batches` lists parcels in the order they arrive, each as `[new, forget]`. `new` maps IDs to versions, and `forget` lists IDs to erase. `drills` lists the IDs of rescue drills, which a later version must not replace.",
+    "example": {
+      "inputs": [{"fire": "v1", "map": "v1"}, [[{"fire": "v2", "map": "v2"}, ["guest"]], [{"guest": "Bo"}, []]], ["fire"]],
+      "result": {"fire": "v1", "map": "v2"},
+      "text": "The first parcel has new versions of “fire” and “map”. “fire” is a drill, so it keeps v1. “map” is not, so it becomes v2. The same parcel says to forget “guest”. The second parcel tries to bring “guest” in, but it was on a forget list. So it stays out."
+    },
+    "job": "Take in all the parcels. Return the final dictionary of IDs and versions.",
+    "rules": [
+      "A later version replaces an earlier one, unless the ID is in `drills`.",
+      "An ID in `drills` keeps its first version, whether that came from `old_tasks` or from a parcel.",
+      "An ID in any `forget` list must be left out of the result. This is true even for a drill, and even if the ID comes back later."
+    ],
+    "nudge": "Cast the spell as it is. Watch the rescue drill, and anything the Thief sends a second time.",
     "parameters": ["old_tasks", "batches", "drills"],
     "starter": "def solve(old_tasks, batches,\n          drills):\n    memory = dict(old_tasks)\n    for new, forget in batches:\n        for key in new:\n            memory[key] = new[key]\n        for key in forget:\n            memory.pop(key, None)\n    return memory",
     "answer": "def solve(old_tasks, batches,\n          drills):\n    memory = dict(old_tasks)\n    gone = set()\n    for new, forget in batches:\n        gone.update(forget)\n        for key in new:\n            if key in memory:\n                if key in drills:\n                    continue\n            memory[key] = new[key]\n        for key in gone:\n            memory.pop(key, None)\n    return memory",
     "hints": [
-      "Two things go wrong. A later parcel can write over a rescue drill you already hold, and it can bring back an ID that an earlier parcel asked you to erase.",
-      "Skip a key that is both in drills and already in memory. Keep gone = set(), add each parcel’s list with gone.update(forget), and pop every key in gone after each merge."
+      "Two things go wrong. A later parcel can write over a rescue drill you already hold. It can also bring back an ID that an earlier parcel asked you to erase.",
+      "Skip a `key` that is both in `drills` and already in `memory`. Start with `gone = set()`, and add each parcel’s list with `gone.update(forget)`. After each parcel, pop every key in `gone`."
     ],
     "known": [
       [[{"flood": "law 1", "ford": "rope drill"}, [[{"dock": "law 2"}, ["flood"]], [{"flood": "law 1"}, []]], ["ford"]], {"ford": "rope drill", "dock": "law 2"}],
@@ -111,7 +155,7 @@
       [[{"name": "Rook", "fire": "drill"}, [[{"dock": "v1"}, []], [{"dock": "v2", "fire": "run"}, ["name"]]], ["fire"]], {"fire": "drill", "dock": "v2"}]
     ],
     "skill": "Protected drills, honored deletions",
-    "insight": "Catastrophic forgetting is new learning writing over old, so something has to guard what must not change: a penalty on weights, replayed examples, isolated parameters, or here a memory kept outside the weights. Later parcels can bring an erased record back, so the erase list has to outlive each update. A memory outside the weights sidesteps forgetting and lets you drop an ID, but it does not update the model’s own skills.",
-    "victory": "The rescue drill stands exactly as it was taught, the new laws sit beside it, and the erased page stays out however many times the Thief sends it. He drops his sack and flees."
+    "insight": "When new learning writes over old learning, it is called catastrophic forgetting. Something has to guard what must not change. That can be a penalty for moving weights, old examples shown again, or separate parameters. Here it is a memory kept outside the weights. Later parcels can bring an erased record back, so the erase list has to outlive each update. A memory like this avoids forgetting and lets you drop an ID. But it does not update the model’s own skills.",
+    "victory": "The rescue drill stands exactly as it was taught, and the new laws sit beside it. The erased page stays out, however many times the Thief sends it. He drops his sack and flees."
   }
 }

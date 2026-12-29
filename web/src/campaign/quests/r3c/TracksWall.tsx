@@ -95,8 +95,8 @@ export const tracks: Replay = {
     const laid = pad ? 'With pad ' + pad + ' the ' + wall.length + '-tile wall becomes ' + row.length + ' tiles'
       : 'With no padding the wall stays ' + many(row.length, 'tile');
     const truth = wanted.length
-      ? laid + ', so a ' + stencil.length
-        + '-tile stencil at stride ' + stride + ' stops ' + many(wanted.length, 'time') + ' and scores ' + listed(wanted) + '.'
+      ? laid + '. A ' + stencil.length
+        + '-tile stencil at stride ' + stride + ' stops ' + many(wanted.length, 'time') + '. It scores ' + listed(wanted) + '.'
       : 'The stencil is ' + stencil.length + ' tiles and the padded wall only ' + row.length + ', so there is no stop and the list is empty.';
     if (check.ok) return truth + ' Your spell did just that.';
     const sent = check.value as unknown[];

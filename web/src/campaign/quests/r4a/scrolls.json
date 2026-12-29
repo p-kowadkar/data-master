@@ -1,17 +1,29 @@
 {
   "4.1": {
     "scene": "coast",
-    "prompt": "The toll charges one coin per piece. From the front of text, cut off the longest piece in vocab that fits there, note its number, and carry on with what is left. Never go back. Return the numbers in order, [] for empty text, or None if at any step nothing fits.",
-    "nudge": "Cast it as it is and watch where your cuts fall in each passphrase.",
+    "story": "The Word Toll charges one coin for every piece of your passphrase. So you want big pieces, not lots of crumbs. `text` is the passphrase. `vocab` lists the pieces the toll keeper knows, and gives each one a number.",
+    "example": {
+      "inputs": ["bellboy", {"be": 1, "bell": 2, "boy": 3}],
+      "result": [2, 3],
+      "text": "At the front, both “be” and “bell” fit. “bell” is longer, so cut it off and note its number, 2. That leaves “boy”. It fits, so note 3. Nothing is left, so you are done."
+    },
+    "job": "Cut the longest piece in `vocab` that fits at the front of `text`. Keep going with what is left, and return the numbers of the pieces in order.",
+    "rules": [
+      "Never go back to change an earlier cut.",
+      "A space counts like any other letter.",
+      "If `text` is empty, return `[]`.",
+      "If nothing in `vocab` fits at some step, return `None`."
+    ],
+    "nudge": "Cast the spell as it is. Watch where it cuts each passphrase.",
     "starter": "def solve(text, vocab):\n    ids = []\n    while text:\n        fits = [p for p in vocab\n          if text.startswith(p)]\n        if not fits:\n            return None\n        piece = fits[0]\n        ids.append(vocab[piece])\n        text = text[len(piece):]\n    return ids",
     "answer": "def solve(text, vocab):\n    ids = []\n    while text:\n        fits = [p for p in vocab\n          if text.startswith(p)]\n        if not fits:\n            return None\n        piece = max(fits, key=len)\n        ids.append(vocab[piece])\n        text = text[len(piece):]\n    return ids",
     "hints": [
-      "Look at “aba”. Both “a” and “ab” fit at the front, and your spell took whichever the vocabulary listed first.",
-      "Take the longest of the pieces that fit: change piece = fits[0] to piece = max(fits, key=len)."
+      "Look at “aba”. Both “a” and “ab” fit at the front. Your spell takes whichever one `vocab` lists first.",
+      "Take the longest of the pieces that fit. Change `piece = fits[0]` to `piece = max(fits, key=len)`."
     ],
     "skill": "Longest-match tokenization",
-    "insight": "BERT’s WordPiece also takes the longest match, inside each word, and marks a word it cannot finish as [UNK]. Most GPT-style models use BPE instead, which replays its learned merges in order and can cut the same text differently. Byte-level BPE starts from all 256 byte values, so it never has to give up.",
-    "victory": "The toll keeper checks every cut, takes one coin for each and lifts the bar. The Word Toll is paid.",
+    "insight": "Language models cut text into pieces called tokens, and each token has a number. BERT, a model that reads text, also takes the longest match, inside each word. If it can’t finish a word, it marks that word as unknown. Most GPT-style models use a method called BPE instead. BPE joins small pieces in an order it learned, so it can cut the same text differently. One common kind starts from bytes, the small units that all text is stored in. It knows all 256 of them, so it never has to give up.",
+    "victory": "The toll keeper checks every cut and takes one coin for each. Then the bar goes up. The Word Toll is paid.",
     "cases": [
       [
         [
@@ -103,17 +115,30 @@
   },
   "4.2": {
     "scene": "act-archive",
-    "prompt": "Each boat left an echo in the archive, an arrow of two numbers. Return the index of the echo in candidates whose direction is closest to query, by cosine similarity. Loudness, meaning length, must not count. On a tie the first index wins. No arrow is all zeros.",
-    "nudge": "Cast it as it is and watch what happens when a wrong echo is louder.",
+    "story": "Each boat left an echo in the archive. An echo is an arrow, written as two numbers. You hold the arrow `query`, and you want the boat that points the same way. `candidates` lists the echoes on the shelves. Some arrows are longer, but that only makes them louder.",
+    "example": {
+      "inputs": [[1, 0], [[3, 4], [2, 0]]],
+      "result": 1,
+      "text": "The query’s length is 1. Echo 0 gives 1×3 + 0×4 = 3, and its length is √(9 + 16) = 5. Its score is 3 ÷ (1 × 5) = 0.6. Echo 1 gives 1×2 + 0×0 = 2, and its length is 2. Its score is 2 ÷ (1 × 2) = 1. Echo 1 wins."
+    },
+    "job": "Return the position of the echo whose direction is closest to `query`. Compare them with cosine similarity, a score for direction only.",
+    "rules": [
+      "To get the score, multiply matching numbers and add. Then divide by the two arrows’ lengths multiplied together.",
+      "An arrow’s length is the square root of its squared numbers added up.",
+      "How loud an echo is, meaning its length, must not count.",
+      "Positions count from 0. On a tie, the first one wins.",
+      "No arrow is all zeros."
+    ],
+    "nudge": "Cast the spell as it is. Watch what happens when a wrong echo is louder.",
     "starter": "def solve(query, candidates):\n    size = sqrt(sum(\n        q * q for q in query))\n    near = []\n    for echo in candidates:\n        dot = sum(a * b for a, b\n            in zip(query, echo))\n        cos = dot / size\n        near.append(cos)\n    best = max(near)\n    return near.index(best)",
     "answer": "def solve(query, candidates):\n    size = sqrt(sum(\n        q * q for q in query))\n    near = []\n    for echo in candidates:\n        dot = sum(a * b for a, b\n            in zip(query, echo))\n        loud = sqrt(sum(\n            b * b for b in echo))\n        cos = dot / (size * loud)\n        near.append(cos)\n    best = max(near)\n    return near.index(best)",
     "hints": [
-      "A loud echo can still win. Dividing by size changes no ranking, because it is the query’s length, the same for every echo.",
-      "Inside the loop, measure the echo’s own length, loud = sqrt(sum(b * b for b in echo)), and use cos = dot / (size * loud)."
+      "A loud echo can still win. Your spell divides by `size`, the length of `query`. That number is the same for every echo, so it never changes who wins.",
+      "Measure each echo’s own length inside the loop: `loud = sqrt(sum(b * b for b in echo))`. Then use `cos = dot / (size * loud)`."
     ],
     "skill": "Cosine similarity",
-    "insight": "Cosine similarity compares direction only, so many search systems scale every embedding to length 1 once and then use a plain dot product, which ranks the same way. Length is not always noise, so use the measure your embedding model was trained for. Unlike the one-row-per-token table at a model’s input, a search embedding stands for a whole text and holds hundreds of numbers or more.",
-    "victory": "The right boat answers from the shelves of the Echo Archive. The loud ones can shout all night and it will not matter.",
+    "insight": "Search systems turn each text into a list of numbers called an embedding. It stands for the whole text and holds hundreds of numbers or more. Don’t mix it up with the table at a model’s input, which has one row per token. Cosine similarity compares only the direction of two embeddings. Many systems scale every embedding to length 1 once. After that, a plain dot product ranks them the same way. Length is not always noise, though. Use the measure your embedding model was trained for.",
+    "victory": "The right boat answers from the shelves of the Echo Archive. The loud ones can shout all night, and it will not matter.",
     "cases": [
       [
         [
@@ -266,17 +291,27 @@
       "listener",
       "slope"
     ],
-    "prompt": "The marchers all chant at once, and nearer voices should count for more. listener is the listener’s place in line, counting from 0. Return one score per place: its score minus slope times the number of steps between that place and the listener, whether ahead or behind.",
-    "nudge": "Cast it as it is and watch which marchers lose the most.",
+    "story": "In the Backward Procession, all the marchers chant at once. Nearer voices should count for more. `scores` holds one score for each place in line. `listener` is the place where the listener stands, counting from 0. `slope` is how much a voice loses with every step away.",
+    "example": {
+      "inputs": [[9, 6, 9, 9], 1, 2],
+      "result": [7, 6, 7, 5],
+      "text": "The listener stands at place 1. Place 0 is 1 step away, so it loses 2 × 1 = 2, and 9 becomes 7. Place 1 is 0 steps away, so 6 stays 6. Place 2 is 1 step away, so 9 becomes 7. Place 3 is 2 steps away. It loses 2 × 2 = 4, and 9 becomes 5."
+    },
+    "job": "From each score, subtract `slope` times the number of steps between that place and the listener. Return the new scores, one per place.",
+    "rules": [
+      "Steps ahead of the listener and steps behind count the same.",
+      "A new score can be below 0."
+    ],
+    "nudge": "Cast the spell as it is. Watch which marchers lose the most.",
     "starter": "def solve(scores,\n          listener, slope):\n    out = []\n    for i in range(len(scores)):\n        gap = i\n        s = scores[i] - slope*gap\n        out.append(s)\n    return out",
     "answer": "def solve(scores,\n          listener, slope):\n    out = []\n    for i in range(len(scores)):\n        gap = abs(i - listener)\n        s = scores[i] - slope*gap\n        out.append(s)\n    return out",
     "hints": [
-      "Try the case where the listener stands at the back. The fade runs the wrong way, and the nearest voices lose the most.",
-      "gap should be the steps between place i and the listener, never negative: gap = abs(i - listener)."
+      "Try the line where the listener stands at the back. The fade runs the wrong way there. The nearest voices lose the most.",
+      "`gap` should be the number of steps between place `i` and the listener. It is never negative. Write `gap = abs(i - listener)`."
     ],
     "skill": "Distance penalty",
-    "insight": "This is the idea behind ALiBi: subtract a penalty that grows with distance from each attention score, so nothing is added to the word vectors. Real ALiBi gives every head its own fixed slope, and in decoder models a causal mask hides the places ahead. Most current open LLMs use RoPE instead, which rotates queries and keys by their positions.",
-    "victory": "The Backward Procession falls into step. The voices beside the listener ring clear, and the far ones fade, whether they march ahead or behind.",
+    "insight": "Language models use attention scores to decide which words to listen to. A method called ALiBi lowers each score by a penalty that grows with distance, as you did here. So it adds nothing to the word vectors, the lists of numbers that stand for words. Real attention has several parts, called heads, and ALiBi gives each head its own fixed slope. Models that write text also hide every place ahead. Most open language models today use RoPE instead. It rotates queries and keys, the two lists that attention compares, by their positions.",
+    "victory": "The Backward Procession falls into step. The voices beside the listener ring clear. The far ones fade, whether they march ahead or behind.",
     "known": [
       [
         [

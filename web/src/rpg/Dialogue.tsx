@@ -3,6 +3,9 @@ import type { KeyboardEvent, ReactNode, Ref } from 'react';
 import type { Reading } from './magic';
 import { Icon } from './Scene';
 
+/** Words in backticks are code. */
+export const coded = (text: string) => text.split('`').map((part, i) => i % 2 ? <code key={i}>{part}</code> : part);
+
 export function SpellEditor({ quest, busy, cast, reading, draft, onDraft, inputs, limit = inputs ? 420 : 300 }: {
   quest: { id: string; starter: string; setup?: string }; busy: boolean; cast: (code: string) => void;
   reading?: Reading; draft?: string; onDraft?: (source: string) => void; inputs?: string; limit?: number;

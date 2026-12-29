@@ -94,8 +94,8 @@ export const slips: Replay = {
       return places.map(at => '1/' + (61 + at)).join(' + ') + ' = '
         + places.reduce((total, at) => total + 1 / (61 + at), 0).toFixed(5);
     };
-    const told = 'By rank, ' + wanted[0] + ' earns ' + shares(wanted[0]) + ' and ' + wanted[1] + ' earns '
-      + shares(wanted[1]) + ', the two best totals.';
+    const told = 'By rank, ' + wanted[0] + ' earns ' + shares(wanted[0]) + '. Next, ' + wanted[1] + ' earns '
+      + shares(wanted[1]) + '. Those are the two best totals.';
     if (check.ok) return told + ' Your shortlist matches.';
     const names = [...byWords, ...bySense].map(([name]) => name);
     const stray = sent.findIndex(name => typeof name !== 'string' || !names.includes(name));

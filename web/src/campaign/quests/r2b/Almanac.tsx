@@ -117,7 +117,7 @@ export const almanac: Replay = {
         if (seen > day) return start + 'its features were written on day ' + seen + ', after its forecast on day ' + day + '.';
         if (name === 'train') {
           return start + (held.includes(farm) ? farmName(farm) + ' is held out, so the oracle would be graded on a farm it studied.'
-            : 'day ' + day + ' is not before day ' + cutoff + ', so it trains on what had not happened yet.');
+            : 'day ' + day + ' is not before day ' + cutoff + '. It would train on what had not happened yet.');
         }
         return start + (held.includes(farm) ? 'day ' + day + ' is before day ' + cutoff + '.' : farmName(farm) + ' is not held out.');
       }

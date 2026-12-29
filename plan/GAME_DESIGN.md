@@ -82,8 +82,8 @@ The game becomes a walkable low-poly world. Scenes are already separate from que
 
 | Step | Work | Then |
 | --- | --- | --- |
-| 1 | This page | |
-| 2 | Simple English and the four-part quest, across the whole game | |
+| 1 | This page | Done |
+| 2 | Simple English and the four-part quest, across the whole game | Done |
 | 3 | The full lesson loop in Emberfall, on the 2D stage | Playtest |
 | 4 | Emberfall in 3D | Playtest |
 | 5 | Every other region: lesson loop, then its 3D set | |

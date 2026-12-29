@@ -1,14 +1,27 @@
 {
   "2.5": {
     "scene": "archive",
-    "prompt": "Clean the oracle’s almanac. Each row is [farm, day, seen]: a forecast for farm went out on day, from features written down on day seen. Drop any row where seen is later than day. train takes rows with day before cutoff and a farm not in test_farms. test takes rows with day at cutoff or later and a farm in test_farms. Drop all the rest. Return [train, test], two lists of row indexes in order.",
-    "nudge": "Cast it as it is and watch where every row lands, before the cutoff and after it.",
+    "story": "Some pages in the oracle’s almanac know things from the future. Each row is `[farm, day, seen]`. A forecast for `farm` went out on `day`, based on facts written down on day `seen`. Split the rows into pages to learn from and pages to test on, with no peeking. `cutoff` is the day the test period starts, and `test_farms` lists the farms kept for testing.",
+    "example": {
+      "inputs": [[["elm", 3, 3], ["fir", 8, 7], ["elm", 8, 8], ["fir", 2, 4]], 5, ["fir"]],
+      "result": [[0], [1]],
+      "text": "Row 0 is elm on day 3. That is before day 5 and elm is not a test farm, so it goes to `train`. Row 1 is fir on day 8, a test farm after the cutoff, so it goes to `test`. Row 2 is elm on day 8, which fits neither. Row 3 went out on day 2 with facts from day 4, so drop it."
+    },
+    "job": "Return `[train, test]`, two lists of row numbers in order.",
+    "rules": [
+      "Rows count from 0.",
+      "Drop any row where `seen` is later than `day`.",
+      "`train` takes rows with `day` before `cutoff` and a farm that is not in `test_farms`.",
+      "`test` takes rows with `day` at `cutoff` or later and a farm that is in `test_farms`.",
+      "Drop every other row."
+    ],
+    "nudge": "Cast the spell as it is. Watch where every row lands, before the cutoff and after it.",
     "parameters": ["rows", "cutoff", "test_farms"],
     "starter": "def solve(rows, cutoff,\n          test_farms):\n    train = []\n    test = []\n    for i in range(len(rows)):\n        farm, day, seen = rows[i]\n        held = farm in test_farms\n        late = day >= cutoff\n        if held and late:\n            test.append(i)\n        else:\n            train.append(i)\n    return [train, test]",
     "answer": "def solve(rows, cutoff,\n          test_farms):\n    train = []\n    test = []\n    for i in range(len(rows)):\n        farm, day, seen = rows[i]\n        if seen > day:\n            continue\n        held = farm in test_farms\n        late = day >= cutoff\n        if held and late:\n            test.append(i)\n        if not held and not late:\n            train.append(i)\n    return [train, test]",
     "hints": [
-      "Your else sends every other row to training: a held-out farm’s old pages, and other farms’ pages from the cutoff on. And seen is never read.",
-      "Skip a row when seen > day. Then add it to test only if held and late, and to train only if not held and not late."
+      "Your `else` sends every other row to training. That includes a test farm’s old pages, and the other farms’ pages from the cutoff on. Your spell also never reads `seen`.",
+      "First skip a row when `seen > day`, using `continue`. Then add it to `test` only if `held and late`. Add it to `train` only if `not held and not late`."
     ],
     "known": [
       [[[["ash", 5, 5], ["ash", 7, 5], ["oak", 2, 2], ["oak", 7, 5]], 6, ["oak"]], [[0], [3]]],
@@ -23,16 +36,32 @@
       [[[["a", 1, 1], ["b", 8, 8], ["c", 8, 9], ["d", 2, 1], ["b", 1, 1], ["d", 9, 9], ["c", 2, 2]], 6, ["b", "d"]], [[0, 6], [1, 5]]]
     ],
     "skill": "Leak-free splits",
-    "insight": "Leakage is a common reason a model shines in testing and fails in use: it learned from after the forecast moment, from the very farm, patient or user it is graded on, or from a feature that did not exist yet. Split by time and by group to match how the model will be used, drop what fits neither side, and score the test rows once, at the end.",
-    "victory": "Tomorrow’s Almanac loses its pages from the future. What is left can only say what was known then, and for the first time the oracle admits it is not sure."
+    "insight": "Leakage is when a model learns from something it could not know in real use. It is a common reason a model shines in testing and then fails. Maybe it saw data from after the forecast. Maybe it saw the very farm, patient or user it is graded on. Or it used a fact that did not exist yet. So split by time and by group, the way the model will really be used. Drop what fits neither side. Score the test rows once, at the end.",
+    "victory": "Tomorrow’s Almanac loses its pages from the future. What is left can only say what was known then. For the first time, the oracle admits it is not sure."
   },
   "2.6": {
     "scene": "village",
-    "prompt": "Last winter’s records: risk is each home’s score and frost is 1 where it froze. A bar blankets every home at or above it, and fits if you have that many blankets. Return the fitting risk score that reaches the most frosted homes (even if that is none), the highest if tied. If no score fits, return None.",
-    "nudge": "Cast it as it is and see which frosted homes are left out in the cold.",
-    "hints": ["Frost is rare here, so a bar that warms almost nobody still agrees with frost on most homes. Look at what score counts.", "Count only the homes that get a blanket and did freeze: change w == f to w and f."],
+    "story": "Frost is coming, and there are only `blankets` blankets for the whole village. Every home has a risk score. You pick one score as the bar, and every home at or above it gets a blanket. Last winter’s records can help you choose. `risk` holds each home’s score, and `frost` has a 1 for each home that froze.",
+    "example": {
+      "inputs": [[0.9, 0.6, 0.4, 0.2], [0, 0, 1, 0], 3],
+      "result": 0.4,
+      "text": "Try each score as the bar. At 0.2 all four homes need a blanket, but we have only 3. At 0.4 three homes get one, and one of them froze. At 0.6 and at 0.9, no home that gets a blanket froze. So 0.4 is best."
+    },
+    "job": "Return the bar that reaches the most homes that froze, without running out of blankets.",
+    "rules": [
+      "The bar must be one of the scores in `risk`.",
+      "A bar fits only if there are enough blankets for every home at or above it.",
+      "Among the bars that fit, take the one that reaches the most frosted homes, even if that is none.",
+      "On a tie, take the highest bar.",
+      "If no bar fits, return `None`."
+    ],
+    "nudge": "Cast the spell as it is. See which frosted homes are left out in the cold.",
+    "hints": [
+      "Frost is rare here. So a bar that warms almost nobody still agrees with `frost` on most homes. Look at what `score` counts.",
+      "Count only the homes that got a blanket and really froze. Change `w == f` to `w and f`."
+    ],
     "skill": "Choosing a threshold",
-    "insight": "When the event is rare, accuracy mostly rewards staying quiet. If each alert costs something, a team can pick the threshold on validation data by how many real events it catches within its alert budget, then check it on fresh data. The usual 0.5 only suits well calibrated probabilities when both mistakes cost the same, and any bar that fit last winter still needs watching.",
+    "insight": "Counting how often you are right is called accuracy. When the event is rare, accuracy mostly rewards staying quiet. If each alert costs something, decide first how many you can afford. Then pick the bar that catches the most real events within that limit. Pick it on validation data, which is data kept aside for choices, then check it on fresh data. Many people just use 0.5. That only fits when the scores are true chances and both mistakes cost the same. And a bar that worked last winter still needs watching.",
     "victory": "The Last Blanket goes to a door the quiet rule would have passed by. When the frost comes, that family is already warm.",
     "parameters": ["risk", "frost", "blankets"],
     "known": [
@@ -54,12 +83,27 @@
   },
   "2.7": {
     "scene": "bell-road",
-    "prompt": "The jury guesses how sweet each tree is, starting at 0. Jurors speak in turn, each putting every tree on side 0 or side 1. For each side, a juror averages sugar minus guess there and adds rate times that to those guesses. Return the final guesses in tree order. Each juror uses both sides.",
-    "nudge": "Cast it as it is and follow the guesses as each juror takes a turn.",
-    "hints": ["One juror alone does well. Watch what the second does: it argues for the whole sweetness again, though the jury already said most of it. Look at miss.", "Make miss what is left over: miss = [y - g for y, g in zip(sugar, guess)]."],
+    "story": "A jury is guessing how sweet each tree in the orchard is. `sugar` holds the real sweetness, and every guess starts at 0. The jurors speak one at a time. Each one sorts the trees into two groups, side 0 and side 1. `splits` has one list per juror, giving the side of each tree. `rate` says how much of each juror’s advice to take.",
+    "example": {
+      "inputs": [[6, 2, 8], [[0, 0, 1], [0, 1, 1]], 0.5],
+      "result": [4.0, 3.0, 5.0],
+      "text": "Juror one puts 6 and 2 together, and they average 4. The last tree is alone with 8. `rate` is 0.5, so add half: the guesses are 2, 2 and 4. Still missing are 4, 0 and 4. Juror two has the first tree alone, so it gains half of 4. The other two average 2, so each gains 1. The guesses end at 4, 3 and 5."
+    },
+    "job": "Let every juror speak in turn. Return the final guesses, in tree order.",
+    "rules": [
+      "Each juror looks at what is still missing: `sugar` minus the guess so far.",
+      "For each side, average what is missing over the trees on that side.",
+      "Then add `rate` × that average to every guess on that side.",
+      "Each juror uses both sides."
+    ],
+    "nudge": "Cast the spell as it is. Follow the guesses as each juror takes a turn.",
+    "hints": [
+      "One juror alone does well. Now watch the second one. It argues for the whole sweetness again, though the jury has already said most of it. Look at `miss`.",
+      "Make `miss` what is left over after the guesses so far. Write `miss = [y - g for y, g in zip(sugar, guess)]`."
+    ],
     "skill": "Gradient boosting",
-    "insight": "Each new juror fits what the jury still gets wrong, which is the core of gradient boosting with squared error. Libraries such as XGBoost and LightGBM also learn where to split, grow deeper trees and add regularization, and they remain strong choices for tables of data. Here the splits were handed to you.",
-    "victory": "The Orchard Jury reaches its verdict. No juror had to judge the whole orchard, only what the others had still missed.",
+    "insight": "Each new juror works on what the jury still gets wrong. When errors are measured by their squares, that is the core of gradient boosting. XGBoost and LightGBM are popular libraries for it. They also learn where to split, grow deeper trees, and add limits against memorizing. They are still a strong choice for data in tables. Here, the splits were handed to you.",
+    "victory": "The Orchard Jury reaches its verdict. No juror had to judge the whole orchard. Each one judged only what the others had still missed.",
     "parameters": ["sugar", "splits", "rate"],
     "known": [
       [[[8, 6, 2, 4], [[0, 0, 1, 1]], 1], [7.0, 7.0, 3.0, 3.0]],
@@ -79,11 +123,26 @@
   },
   "2.8a": {
     "scene": "gate",
-    "prompt": "Snow has whitened every coat, so judge by stride. The lists in lamb and trails say where prints fell, in order, equally many in each. A stride is the gap from one print to the next. Return the index of the trail whose strides differ least from the lamb’s, by summed squared differences. First wins a tie.",
-    "nudge": "Cast it as it is and see whose prints your spell follows.",
-    "hints": ["Your spell prefers a trail that walked over the same ground. Where a print fell says where the animal was, not how it walks.", "For each i from 1, compare lamb[i] - lamb[i - 1] with t[i] - t[i - 1], square the difference and add it up."],
+    "story": "Snow has whitened every coat, so you can’t tell the lamb by its wool. Look at how it walks instead. `lamb` lists where the lamb’s prints fell, in order. `trails` holds several trails, written the same way. A stride is the gap from one print to the next.",
+    "example": {
+      "inputs": [[0, 2, 3], [[0, 1, 3], [10, 12, 13]]],
+      "result": 1,
+      "text": "The lamb’s strides are 2 and 1. Trail 0 has strides 1 and 2. Each is off by 1, so its total is 1 + 1 = 2. Trail 1 has strides 2 and 1, just like the lamb. Its total is 0, so trail 1 wins."
+    },
+    "job": "Return the number of the trail whose strides are closest to the lamb’s.",
+    "rules": [
+      "Trails count from 0.",
+      "Every trail has as many prints as `lamb`.",
+      "For each pair of matching strides, square the difference. Add those squares up for each trail.",
+      "The lowest total wins. On a tie, take the first trail."
+    ],
+    "nudge": "Cast the spell as it is. Whose prints does it follow?",
+    "hints": [
+      "Your spell prefers a trail that walked over the same ground. But where a print fell only says where the animal was. It doesn’t say how the animal walks.",
+      "Compare strides, not places. For each `i` from 1 up, take `lamb[i] - lamb[i - 1]` and `t[i] - t[i - 1]`. Square the difference between them and add it to `cost`."
+    ],
     "skill": "Choosing a representation",
-    "insight": "What you measure decides what looks alike. Positions change with where the walk happened, while strides stay the same, so they carry the gait. Many modern systems learn their representations instead of hand building them, but the aim is the same: keep what identifies a thing and drop what does not.",
+    "insight": "What you measure decides what looks alike. Places change with where the walk happened. Strides stay the same, so they show the walk itself. The form you put your data in is called its representation. Many modern systems learn their own, instead of having people build it by hand. The aim is the same: keep what identifies a thing, and drop what does not.",
     "victory": "The Wolf in Wool cannot borrow a lamb’s stride, and the true trail stands out in the snow. Then the Eternal Winter raises a gale, and the lamb wanders on.",
     "parameters": ["lamb", "trails"],
     "known": [
@@ -106,11 +165,27 @@
     "scene": "gate",
     "first": "2.8a",
     "foe": {"name": "The Eternal Winter", "art": "winter", "fallen": "winter-fallen"},
-    "prompt": "The lamb has wandered on. Now lamb and every trail are counts of [hops, lopes], and walking farther only makes them bigger. Return the index of the trail whose direction is most like the lamb’s: the highest cosine similarity. Neither lamb nor any trail is all zeros.",
-    "nudge": "Cast it as it is and compare where the arrows point with how long they are.",
-    "hints": ["Your spell keeps choosing a long trail. A bigger count makes a bigger dot product, even when the arrow points elsewhere.", "Divide each dot product by the trail’s own length, sqrt(sum(b * b for b in t)), before comparing."],
+    "story": "The lamb has wandered on, and now you only have counts. `lamb` is `[hops, lopes]`, where a lope is a long, easy stride. Each trail in `trails` is written the same way. Walking farther only makes the counts bigger. So think of each pair as an arrow, and look at where it points, not how long it is.",
+    "example": {
+      "inputs": [[3, 4], [[12, 5], [6, 8]]],
+      "result": 1,
+      "text": "The lamb’s arrow has length √(9 + 16) = 5. Trail 0 has length √(144 + 25) = 13. Multiply matching counts and add: 3×12 + 4×5 = 56. Its score is 56 ÷ (5 × 13), about 0.862. Trail 1 has length 10, and 3×6 + 4×8 = 50. Its score is 50 ÷ (5 × 10) = 1, so it wins."
+    },
+    "job": "Return the number of the trail whose direction is most like the lamb’s. That is the trail with the highest cosine similarity.",
+    "rules": [
+      "Trails count from 0.",
+      "The dot product means multiplying matching counts, then adding.",
+      "The length of an arrow is the square root of its squared counts added up.",
+      "Cosine similarity is the dot product divided by both lengths.",
+      "`lamb` is never all zeros, and neither is any trail."
+    ],
+    "nudge": "Cast the spell as it is. Compare where the arrows point with how long they are.",
+    "hints": [
+      "Your spell keeps choosing a long trail. Bigger counts make a bigger dot product, even when the arrow points somewhere else.",
+      "Divide each `dot` by the trail’s own length, `sqrt(sum(b * b for b in t))`. The lamb’s length is the same for every trail, so you can leave it out."
+    ],
     "skill": "Cosine similarity",
-    "insight": "Vector search often compares directions, with cosine similarity or with the dot product of vectors scaled to length 1, which ranks them the same way. A raw dot product also rewards length. Use it only when length carries meaning, as some embedding models intend.",
+    "insight": "AI systems often turn texts and pictures into arrows made of many numbers, called vectors. To search, they compare directions. Some use cosine similarity. Others scale every vector to length 1 and use the dot product, which ranks them the same way. A raw dot product also rewards length. Use it only when length means something, as it does for some models that make these vectors.",
     "victory": "The lamb steps out from behind the Wolf in Wool, small and very loud. The Eternal Winter cracks along her trail, and water runs beneath the snow.",
     "parameters": ["lamb", "trails"],
     "known": [

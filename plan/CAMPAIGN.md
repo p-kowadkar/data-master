@@ -20,7 +20,7 @@ Play [Bellwood Road](BELLWOOD_ROAD.md) before the first region. The courier, Nia
 
 ### 0 · The Launchpad
 
-**Story path** · 0.1 → 0.3 → 0.5. At the ruined launch house, Nia can see the caravan's tracks only in the reflection of a copper plate. Restore the plate to make the first travel map.
+**Story path** · 0.1 → 0.3 → 0.5. The caravan’s tracks have vanished from the road. Nia can only see them in the reflection of an old copper plate at the ruined launch house. Fix the plate, and it becomes your first travel map.
 
 [Source volume](../volumes/Part0_Prerequisites_Tooling.md)
 
@@ -33,11 +33,11 @@ Play [Bellwood Road](BELLWOOD_ROAD.md) before the first region. The courier, Nia
 | 0.5 Experiment Tooling | The Twice-Lost Wagon | Record inputs, random seed and tool versions before a storm. Replay Nia’s route. | The supplied deterministic simulator reproduces the trace. A changed input produces a visible difference. |
 | 0.6 Environment & Hardware | The Last Packhorse | Count the four loads that training always carries, then fit the largest batch beside them. | The batch fills the pack without going over. A pack too small for the four loads gets a batch of 0. |
 
-**Exit and return** · The launch house projects the river crossing. At the harbor, reconstruct a failed crossing with a changed seed and one missing input. A backward tile reveals a second reflection and the first scrap of Sage’s page.
+**Exit and return** · The copper plate shines on the wall and shows the way across the river. At the harbor, reconstruct a failed crossing with a changed seed and one missing input. A backward tile reveals a second reflection and the first scrap of Sage’s page.
 
 ### 1 · Mathematical Isles
 
-**Story path** · 1.1 → 1.2 → 1.5. The ferryman points through the fog. “I can hear my dock. Trouble is, I can hear two of it.” Give Nia a compass and win passage.
+**Story path** · 1.1 → 1.2 → 1.5. Fog covers the harbor. “I can hear my dock,” says the ferryman. “Trouble is, I can hear two of it.” Find the real one, and the ferryman will take Nia across.
 
 [Source volume](../volumes/Part1_Mathematical_Foundations.md)
 
@@ -50,11 +50,11 @@ Play [Bellwood Road](BELLWOOD_ROAD.md) before the first region. The courier, Nia
 | 1.5 Optimization | The Tide Eater | Adjust a runaway tide winch with repeated slope readings. Choose the step size. | Reach the marked depth without bouncing past it on a second surface. Record the failing large step. |
 | 1.6 Numerics & Floating Point | A Thousand Suns | The brightest lamps overwhelm the dial. Shift every score before calculating the light shares. | Return finite normalized weights on extreme inputs and preserve ordinary ratios. |
 
-**Exit and return** · The real quay holds still and becomes a fast-travel stop. In the vault, replace the tide winch with a model update and judge the learning rate from a trace.
+**Exit and return** · The false docks fade, and the real one holds still. In the vault, replace the tide winch with a model update and judge the learning rate from a trace.
 
 ### 2 · Machine Learning Lands
 
-**Story path** · 2.1 → 2.5 → 2.6 → 2.8. A frost oracle has predicted every past winter perfectly. The villages it advised are all snowed in. Rescue the valley before **The Eternal Winter**.
+**Story path** · 2.1 → 2.5 → 2.6 → 2.8. A frost oracle has guessed every past winter perfectly. But the villages that trusted it are buried in snow. Find out why it fails, and free the valley from **The Eternal Winter**.
 
 [Source volume](../volumes/Part2_Machine_Learning_Foundations.md)
 
@@ -69,11 +69,11 @@ Play [Bellwood Road](BELLWOOD_ROAD.md) before the first region. The courier, Nia
 | 2.7 Classical Models | The Orchard Jury | Let jurors speak in turn, each correcting what the jury still gets wrong about every tree. | Match the final guesses on new orchards, with other jurors and other learning rates. |
 | 2.8 Representations & Embeddings | The Wolf in Wool | Represent tracks by gait and stride. Find a missing lamb among snow-covered wolves. | Recover the lamb from a changed description when coat color no longer helps. |
 
-**Exit and return** · Winter breaks. It takes detecting the date shift, refitting on permitted data and passing the future-season loss bound. A sheep trail opens the pack market. Revisit the same false-alarm tradeoff when city bells begin ringing at night.
+**Exit and return** · The snow melts, and the villages dig themselves out. It takes detecting the date shift, refitting on permitted data and passing the future-season loss bound. A sheep trail opens the pack market. Revisit the same false-alarm tradeoff when city bells begin ringing at night.
 
 ### 3 · Neural Territories
 
-**Story path** · 3.1 → 3.2 → 3.3 → 3.7 → 3.8. Traptrix has left you his cracked visor. Inside it is the ward you trained at the bridge. Learn how it works before **The Vanishing Giant** reaches the village.
+**Story path** · 3.1 → 3.2 → 3.3 → 3.7 → 3.8. Traptrix left you his cracked visor. Inside it is the ward you trained at the bridge. Learn how it works before **The Vanishing Giant** reaches the village.
 
 [Source volume](../volumes/Part3_Deep_Learning_Foundations.md)
 
@@ -91,7 +91,7 @@ Play [Bellwood Road](BELLWOOD_ROAD.md) before the first region. The courier, Nia
 | 3.10 Sequence Models (Pre-Transformer) | The Night Watch | Pass a changing state down a row of sentries. Decide when to reset the memory. | Recall an early signal after a delay without carrying a previous traveler into the next sequence. |
 | 3.11 Word Embeddings | The Lost Dialect | Compare the neighbors of words in two villages’ songs to find which ones mean the same. | Choose the word that shares the most neighbors on unseen songs, counting each neighbor once. |
 
-**Exit and return** · The giant kneels and becomes a staircase. Its last step bears the same seal as Sage’s notebook. Take the working ward to the next island and diagnose a new failure with the visor hidden.
+**Exit and return** · The giant kneels, and its back becomes a staircase. Its last step bears the same seal as Sage’s notebook. Take the working ward to the next island and diagnose a new failure with the visor hidden.
 
 ## Act II · The drowned archive
 
@@ -99,7 +99,7 @@ The silver bell was made to save voices during a flood. A second bell beneath th
 
 ### 4 · Transformer Empire
 
-**Story path** · 4.1 → 4.2 → 4.3 → 4.4 → 4.7 → 4.8 → 4.9. A watchman asks you to aim a lamp before he will trust the rest of the convoy to you.
+**Story path** · 4.1 → 4.2 → 4.3 → 4.4 → 4.7 → 4.8 → 4.9. A sealed letter has to cross the empire, and a night convoy will carry it. But the watchman won’t trust you with the convoy yet. First, he says, show me you can aim a lamp.
 
 [Source volume](../volumes/Part4_Transformer_Architecture.md)
 
@@ -116,11 +116,11 @@ The silver bell was made to save voices during a flood. A second bell beneath th
 | 4.10 Parameters & Memory Accounting | The Weight of a Word | Load a checkpoint on a ferry with shared crates and limited space. | Count shared weights once. Budget parameter bytes separately from runtime storage. |
 | 4.11 Context Window | The Missing First Line | Reserve response space, drop the oldest lines and keep the first line that names the recipient. | Keep the only passage naming the recipient and fit the actual token budget. |
 
-**Exit and return** · The sealed letter reaches the capital. The address now reads “To whoever rings second.” A patrol tests 4.4 again. Keep 4.5 as a discovery inside that lesson.
+**Exit and return** · The sealed letter reaches the capital, and its blank address fills in: “To whoever rings second”. A patrol tests 4.4 again. Keep 4.5 as a discovery inside that lesson.
 
 ### 5 · Language Modeling Reach
 
-**Story path** · 5.1 → 5.2 → 5.7 → 5.8. The capital’s mechanical scribes are copying whatever makes the bell louder. Train a pocket scribe to finish damaged dispatches and catch a forged score.
+**Story path** · 5.1 → 5.2 → 5.7 → 5.8. The capital’s mechanical scribes copy whatever makes the bell louder, true or not. Train a small scribe of your own. It will finish damaged letters and catch a score that somebody faked.
 
 [Source volume](../volumes/Part5_Language_Modeling_Pretraining.md)
 
@@ -135,11 +135,11 @@ The silver bell was made to save voices during a flood. A second bell beneath th
 | 5.7 Training Stability | The Ink Flood | Trace a diverging loss to a damaged batch or unstable step and recover a checkpoint. | Finish within the retry allowance with finite loss and a complete recovery log. |
 | 5.8 Base-Model Evaluation | The Blind Examiner | Audit the champion’s perplexity claim using compatible texts, tokenization and loss units. | Compute the reference score and reject an incomparable or contaminated contest. |
 
-**Exit and return** · A repaired press prints Nia’s missing family seal. Trade a clean copy for passage to the palace, then audit a different scribe whose vocabulary has changed.
+**Exit and return** · The repaired press prints a seal that Nia knows, because it belongs to her family. Trade a clean copy for passage to the palace, then audit a different scribe whose vocabulary has changed.
 
 ### 6 · Alignment Frontier
 
-**Story path** · 6.1 → 6.2 → 6.3 → 6.4 → 6.5 → 6.12. A herald earns a coin for every alarm acknowledged. The city is full of receipts and nobody is fighting the fires. Rewrite the charter and confront **The False Prophet**.
+**Story path** · 6.1 → 6.2 → 6.3 → 6.4 → 6.5 → 6.12. A herald earns a coin each time someone answers an alarm. Now the city is full of receipts, and nobody is putting out the fires. Rewrite the herald’s orders and face **The False Prophet**.
 
 [Source volume](../volumes/Part6_Post_Training.md)
 
@@ -158,7 +158,7 @@ The silver bell was made to save voices during a flood. A second bell beneath th
 | 6.11 LLM-as-a-Judge | The Judge’s Twin | Blind a judge to names and swap answer order. Compare with adjudicated outcomes. | Detect a systematic bias and refer tied or uncertain cases for review. |
 | 6.12 Alignment Concepts | The False Prophet | Replace applause as the city objective. Ground the herald’s claims in actual dispatch records. | Rescue verified households, decline unsupported calls and expose one failure of the old objective. |
 
-**Exit and return** · The court opens its records. A receipt proves someone is charging the city to forget. Later reuse the objective when a messenger wins by delivering the same parcel twice.
+**Exit and return** · The court opens its records, and one receipt shows that someone is paying the city to forget. Later reuse the objective when a messenger wins by delivering the same parcel twice.
 
 ## Act III · The city of borrowed voices
 
@@ -166,7 +166,7 @@ The palace kept only what fit in its archives. A guild sold everyone the same sh
 
 ### 7 · Inference and Serving Coast
 
-**Story path** · 7.1 → 7.2 → 7.3 → 7.5 → 7.9. Hundreds of village bells ring at once. Get the first warning out quickly without letting **The Memory Devourer** swallow the queue.
+**Story path** · 7.1 → 7.2 → 7.3 → 7.5 → 7.9. Hundreds of village bells are ringing at once. Each one needs an answer, and fast. Get the first warning out before **The Memory Devourer** swallows the whole line.
 
 [Source volume](../volumes/Part7_Inference_Decoding_Serving.md)
 
@@ -182,11 +182,11 @@ The palace kept only what fit in its archives. A guild sold everyone the same sh
 | 7.8 Long-Context Inference | The Distant Clause | Move the crucial clause among long distractors. Choose full context or selective reading. | Answer with the correct clause across positions and report any miss under budget. |
 | 7.9 Latency vs Throughput | The Midnight Rush | Trade batch size against first response time while serving a festival crowd. | Meet both the stated tail-latency limit and requests-per-minute goal on the replay. |
 
-**Exit and return** · A working queue lights the harbor one household at a time. Come back during a festival when the same average wait hides a much worse tail.
+**Exit and return** · The line moves again, and the harbor lights up one house at a time. Come back during a festival when the same average wait hides a much worse tail.
 
 ### 8 · Efficiency Expanse
 
-**Story path** · 8.1 → 8.2 → 8.3. Nia needs a scribe that fits in a saddlebag. Carry it across the pass without sacrificing the words of the smallest village.
+**Story path** · 8.1 → 8.2 → 8.3. Nia needs a scribe small enough for a saddlebag. Shrink it and carry it over the pass. But don’t lose the words of the smallest village on the way.
 
 [Source volume](../volumes/Part8_Efficiency_Compression.md)
 
@@ -200,11 +200,11 @@ The palace kept only what fit in its archives. A guild sold everyone the same sh
 | 8.6 Model Merging | Two Wills in Iron | Add what each tuned model learned back onto the base they share. | Keep both lessons at any scale, or safely decline an incompatible merge. |
 | 8.7 Efficient Architectures (SSMs & Mamba) | The Endless Ribbon | Carry forward a compact recurrent state across a long stream of signs. | Match a reference recurrence across chunk boundaries and reset between unrelated travelers. |
 
-**Exit and return** · The portable scribe becomes a Workshop companion. A later shipment brings two contradictory adapters. Recover the original before trying a new combination.
+**Exit and return** · The little scribe rides home in Nia’s saddlebag, and every village can still read its own words. A later shipment brings two contradictory adapters. Recover the original before trying a new combination.
 
 ### 9 · Knowledge Retrieval Basin
 
-**Story path** · 9.1 → 9.2 → 9.3 → 9.4 → 9.5 → 9.6. Give the apprentice access to a railway library. A request for a “night train” arrives beside two maps with different dates.
+**Story path** · 9.1 → 9.2 → 9.3 → 9.4 → 9.5 → 9.6. Your apprentice may now use a railway library. A traveler asks for a “night train”, but there are two maps with different dates. Teach the apprentice to find the right one.
 
 [Source volume](../volumes/Part9_Retrieval_Tools_Knowledge.md)
 
@@ -217,11 +217,11 @@ The palace kept only what fit in its archives. A guild sold everyone the same sh
 | 9.5 Structured Output | The Ticket Inspector | Translate a request into a typed ticket. Check route, seat and date combinations. | Reject a well-formed but impossible journey. Accept two valid traveler phrasings. |
 | 9.6 Memory Systems | The Guest Who Moved | Remember an approved destination, correct it, then honor a forgetting request. | Use the latest permitted value, keep guests separate and remove it from subsequent retrieval on deletion. |
 
-**Exit and return** · The railway reconnects the library, coast and inn. The apprentice now searches, cites, acts and remembers. A passenger asks to erase one true fact before the trial. Honor the request.
+**Exit and return** · The trains run again between the library, the coast and the inn. The apprentice now searches, cites, acts and remembers. A passenger asks to erase one true fact before the trial. Honor the request.
 
 ### 10 · Multimodal Expanse
 
-**Story path** · 10.1 → 10.2 → 10.3 → 10.4. A choir of painted birds has lost every sound except a single note. Track down **The Silent Collapse** using pictures, songs or accessible descriptions of the same evidence.
+**Story path** · 10.1 → 10.2 → 10.3 → 10.4. A choir of painted birds has lost its songs. Every bird now sings the same single note. Use pictures, sounds and written descriptions to track down **The Silent Collapse**.
 
 [Source volume](../volumes/Part10_Multimodal.md)
 
@@ -237,7 +237,7 @@ The palace kept only what fit in its archives. A guild sold everyone the same sh
 | 10.8 Any-to-Any / Unified Multimodal Models | The Many-Tongued Gate | Combine a map, a spoken destination and a text constraint into one direction. | Respect all compatible inputs and surface a contradiction rather than guessing. |
 | 10.9 JEPA & World Models | The Dreaming Bird | Grade the bird’s dreams against a slower self that trails the quick one. | Match the slow weight after every night. It keeps most of itself, and only the rest comes from the quick self. |
 
-**Exit and return** · The birds remember their distinct calls. One repeats a private phrase from the letter. Revisit the aviary with a missing modality and track what the evidence still supports.
+**Exit and return** · Every bird remembers its own song, and one of them sings a line from the sealed letter. Revisit the aviary with a missing modality and track what the evidence still supports.
 
 ## Act IV · The second bell
 
@@ -245,7 +245,7 @@ The city prepares to strike the bell one last time. Nia’s brother Arin is aliv
 
 ### 11 · Evaluation Province
 
-**Story path** · 11.1 → 11.4 → 11.5. Test two accounts of the flood. Each witness gets a fair chance, including the one whose story changes your own verdict.
+**Story path** · 11.1 → 11.4 → 11.5. Two people tell different stories about the flood. Test them both, and give each one a fair chance. That includes the one who might prove you wrong.
 
 [Source volume](../volumes/Part11_Eval_Safety.md)
 
@@ -257,11 +257,11 @@ The city prepares to strike the bell one last time. Nia’s brother Arin is aliv
 | 11.4 Reliability | The Broken Chain | Measure how far a clerk’s stated confidence strays from how often each band of reports is right. | Weigh each band’s gap by its share of all reports, so too sure and not sure enough cannot cancel. |
 | 11.5 Provenance | The Wax Seal | Count a watermark’s green words around the wax blots, then weigh a count against chance. | Judge only the links that can still be checked. Declare a seal only more than four spreads above chance. |
 
-**Exit and return** · The hearing can now be replayed with evidence attached. The apprentice earns independent checking. A correction dated after the hearing opens a voluntary appeal.
+**Exit and return** · The hearing ends with all its evidence on record, so anyone can check it later. The apprentice earns independent checking. A correction dated after the hearing opens a voluntary appeal.
 
 ### A · Agent Kingdoms
 
-**Story path** · A.1 → A.2 → A.3 → A.4 → A.8 → A.9. Reunite Arin and Nia aboard the last ferry. The party’s roles become an actual dispatch system. See the [NYC workshop plan](MASTER_PLAN.md#agent-kingdoms-and-the-workshop) for framework variants.
+**Story path** · A.1 → A.2 → A.3 → A.4 → A.8 → A.9. Nia’s brother Arin is waiting, and the last ferry is about to leave. Your party has to work as a team to reach him. Give everyone a clear job and get them all aboard.
 
 [Source volume](../volumes/AppendixA_Agent_Layer.md)
 
@@ -278,11 +278,11 @@ The city prepares to strike the bell one last time. Nia’s brother Arin is aliv
 | A.9 Agent Evaluation | The Thousand Voices | Test the Voices’ boasts: how often a dispatch passes on every run, then which crew is worth its cost. | Count only dispatches with no failed run. Rank crews by accuracy / (1 + lambda × cost). |
 | A.10 Harness Engineering | The Dry Dock | Gate the dock’s orders with a board of allowed actions and a confidence bar for each tier. | Launch the cheapest proposal that is on the board and meets its bar, or hand off to a person. |
 
-**Exit and return** · The ferry brings the witnesses home. The apprentice can lead a crew. A bottle on the pier contains the opposite warning. Replaying yesterday’s solution fails. Keep the eight-tick and seven-tick rule sets separate.
+**Exit and return** · The ferry brings everyone home, and Nia finally hugs her brother. The apprentice can lead a crew. A bottle on the pier contains the opposite warning. Replaying yesterday’s solution fails. Keep the eight-tick and seven-tick rule sets separate.
 
 ### 12 · Frontier Isles
 
-**Story path** · 12.6 → 12.8. Sage remembers why the page is missing. It gives its owner the right to erase dissent. Decide what to keep, what to correct and how to let a future apprentice challenge you. The research islands reward reproducible findings, including negative ones.
+**Story path** · 12.6 → 12.8. Sage remembers why the page is missing. Whoever holds it can erase anyone who disagrees. Decide what to keep, what to correct, and how a future apprentice can challenge you.
 
 [Source volume](../volumes/Part12_Frontier_Open_Problems.md)
 
@@ -297,7 +297,7 @@ The city prepares to strike the bell one last time. Nia’s brother Arin is aliv
 | 12.7 Multi-Agent Systems & Emergence | The Market of Echoes | Change what a simulated crowd can observe and replay repeated trials. | Distinguish independent evidence from copied votes and report variation across seeds. |
 | 12.8 The Meta-Skill: Tracking a Field That Moves Faster Than You | Tomorrow’s Errata | Recheck a volatile claim when a new edition lands. Reopen the affected experiment. | Record the revision, reproduce or qualify the result and keep the older mission replayable. |
 
-**Exit and return** · The missing page becomes an empty page in the player's own book. Open [Become the Sage](MASTER_PLAN.md#the-final-expedition--become-the-sage). One last lesser demon turns up at the inn carrying a correction. The familiar spell still works, but firing it destroys the only copy for that attempt. Let the player rewind, hear the demon out, check the evidence and teach a new apprentice what to do. The final reward is a playable quest someone else can solve.
+**Exit and return** · The missing page becomes an empty page in your own book. Open [Become the Sage](MASTER_PLAN.md#the-final-expedition--become-the-sage). One last lesser demon turns up at the inn carrying a correction. The familiar spell still works, but firing it destroys the only copy for that attempt. Let the player rewind, hear the demon out, check the evidence and teach a new apprentice what to do. The final reward is a playable quest someone else can solve.
 
 ## Completion and replay
 

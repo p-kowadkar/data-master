@@ -9,7 +9,14 @@ import type { Replay } from './replay';
 export type Repair = {
   /** The repair that has to be won before this one, which makes a fight of several phases. */
   first?: string;
-  prompt: string;
+  /** Who needs help and what is going wrong. */
+  story: string;
+  /** One small case worked by hand. The tests run it through the answer. */
+  example: { inputs: unknown[]; result: unknown; text: string };
+  /** What the spell must return. */
+  job: string;
+  /** Edge cases, one to a line. */
+  rules?: string[];
   nudge: string;
   starter: string;
   answer: string;

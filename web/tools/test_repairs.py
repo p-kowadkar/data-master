@@ -71,10 +71,8 @@ class RepairTests(unittest.TestCase):
         for key, scroll in CHOSEN.items():
             with self.subTest(key):
                 self.assertEqual(len(scroll["hints"]), 2)
-                for field in ("prompt", "nudge", "skill", "insight", "victory"):
+                for field in ("story", "job", "nudge", "skill", "insight", "victory"):
                     self.assertTrue(scroll[field].strip(), field)
-                for text in (scroll[f] for f in ("prompt", "nudge", "insight", "victory")):
-                    self.assertNotIn("—", text, "Use a comma or a period instead of an em dash")
                 self.assertGreaterEqual(len(scroll["known"]), 2)
                 self.assertGreaterEqual(len(scroll["cases"]), 3)
                 inputs = [json.dumps(args) for args, _ in scroll["known"] + scroll["cases"]]

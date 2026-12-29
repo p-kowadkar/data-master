@@ -7,13 +7,27 @@
       "draws",
       "cut"
     ],
-    "prompt": "Can these incidents settle which bell is better? old[i] and new[i] are 1 if that bell made a rescue at incident i, else 0. Each list in draws is a resample: incident numbers, some repeated. Its gap is new minus old, summed over the list, repeats too. Sort the gaps and drop cut from each end, which always leaves some. Return \"new\" if all left are above 0, \"old\" if all are below 0, else \"unsettled\".",
-    "nudge": "Cast it as it is and watch what it crowns when some resamples favor the other bell.",
+    "story": "Can these incidents settle which bell is better? `old[i]` is 1 if the old bell made a rescue at incident `i`, else 0. `new[i]` says the same for the new bell. A few incidents may just be luck, so you test the verdict on many mixed-up copies. Each list in `draws` is one copy, called a resample. It holds incident numbers, and some repeat. `cut` is how many results to drop from each end.",
+    "example": {
+      "inputs": [[1, 0, 0], [0, 1, 1], [[0, 1, 2], [1, 2, 2], [0, 0, 1], [0, 0, 2]], 1],
+      "result": "unsettled",
+      "text": "At incident 0 only the old bell made a rescue, so it counts −1. Incidents 1 and 2 count +1 each. The first resample gives −1 + 1 + 1 = 1. The second has incident 2 twice, so 1 + 1 + 1 = 3. The last two give −1 each. Sorted, the gaps are −1, −1, 1, 3. Drop one from each end, and −1 and 1 are left. They disagree, so nothing is settled."
+    },
+    "job": "Find the gap of every resample. Sort the gaps, then drop `cut` of them from each end. The gaps that are left decide what you return.",
+    "rules": [
+      "A gap is the new bell’s rescues minus the old bell’s, summed over the resample. Count repeats every time.",
+      "If all the gaps left are above 0, return `\"new\"`.",
+      "If all of them are below 0, return `\"old\"`.",
+      "Otherwise, return `\"unsettled\"`.",
+      "Incidents count from 0.",
+      "Some gaps are always left after the drop."
+    ],
+    "nudge": "Cast the spell as it is. Watch what it crowns when some resamples favor the other bell.",
     "starter": "def solve(old, new, draws, cut):\n    gaps = []\n    for draw in draws:\n        gap = 0\n        for i in draw:\n            gap += new[i] - old[i]\n        gaps.append(gap)\n    total = sum(gaps)\n    if total > 0:\n        return \"new\"\n    if total < 0:\n        return \"old\"\n    return \"unsettled\"",
     "answer": "def solve(old, new, draws, cut):\n    gaps = []\n    for draw in draws:\n        gap = 0\n        for i in draw:\n            gap += new[i] - old[i]\n        gaps.append(gap)\n    gaps.sort()\n    end = len(gaps) - cut\n    mid = gaps[cut:end]\n    if mid[0] > 0:\n        return \"new\"\n    if mid[-1] < 0:\n        return \"old\"\n    return \"unsettled\"",
     "hints": [
-      "Adding the gaps together lets a few big wins hide the resamples that went the other way. A verdict needs the whole middle of the spread on one side.",
-      "gaps.sort(), then mid = gaps[cut:len(gaps) - cut]. Say \"new\" only if mid[0] > 0, \"old\" only if mid[-1] < 0, and \"unsettled\" otherwise."
+      "Your spell adds the gaps together. So a few big wins can hide the resamples that went the other way. The whole middle of the gaps must be on one side.",
+      "Use `gaps.sort()`, then `mid = gaps[cut:len(gaps) - cut]`. Say `\"new\"` only if `mid[0] > 0`. Say `\"old\"` only if `mid[-1] < 0`. In every other case, say `\"unsettled\"`."
     ],
     "known": [
       [
@@ -652,19 +666,31 @@
       ]
     ],
     "skill": "When the sample cannot tell",
-    "insight": "A score from a small set of cases could easily have come out differently. Resample the cases with replacement and look at the middle of the results. Here both bells are scored on the same draw. If that range reaches zero, say the sample cannot settle the dispute. A real bootstrap takes thousands of resamples and keeps the middle 95%.",
+    "insight": "A score from a few cases could easily have come out differently. So draw from the same cases again and again, with repeats allowed. Then look at the middle of the results. This is called the bootstrap. Here both bells are scored on the same draws. If the middle range reaches zero, say the sample can’t settle the question. A real bootstrap takes thousands of resamples and keeps the middle 95%.",
     "victory": "The hearing learns to say not yet. Where the resamples disagree, neither bell is crowned."
   },
   "11.1": {
     "first": "11.1a",
     "scene": "bell-road",
-    "prompt": "Apprentice, the old bell and the new one rang over the same households. before and after count each district’s rescues, and group_sizes its households. Return the numbers of the districts, counting from 0, whose rescue rate fell by 10 percentage points or more, lowest number first.",
-    "nudge": "Cast it as it is and watch which district sinks while no pennant goes up.",
+    "story": "The old bell and the new one rang over the same households. The town as a whole looks fine, but some districts may be worse off. `before` counts each district’s rescues with the old bell. `after` counts them with the new one. `group_sizes` says how many households each district has.",
+    "example": {
+      "inputs": [[90, 20], [90, 12], [100, 40]],
+      "result": [1],
+      "text": "District 0 had 90 rescues in 100 households both times, so its rate did not fall. District 1 has 40 households. Its rate was 20 ÷ 40, or 50%. Now it is 12 ÷ 40, or 30%. That is a fall of 20 points, so district 1 goes on the list."
+    },
+    "job": "Find the districts whose rescue rate fell by 10 percentage points or more. Return their numbers.",
+    "rules": [
+      "A district’s rescue rate is its rescues divided by its households.",
+      "Percentage points are the plain gap between two percentages. From 50% to 40% is a fall of 10 points.",
+      "A fall of exactly 10 points counts.",
+      "Districts count from 0. List the lowest number first."
+    ],
+    "nudge": "Cast the spell as it is. Watch which district sinks while no pennant goes up.",
     "starter": "def solve(before, after,\n          group_sizes):\n    size = sum(group_sizes)\n    worse = []\n    for i in range(len(after)):\n        lost = before[i]\n        lost -= after[i]\n        if lost * 10 >= size:\n            worse.append(i)\n    return worse",
     "answer": "def solve(before, after,\n          group_sizes):\n    worse = []\n    for i in range(len(after)):\n        size = group_sizes[i]\n        lost = before[i]\n        lost -= after[i]\n        if lost * 10 >= size:\n            worse.append(i)\n    return worse",
     "hints": [
-      "A loss that is small beside the whole town can be large beside one district. Look at what your spell measures each loss against.",
-      "size holds every household in town. Delete that line and, inside the loop, set size = group_sizes[i] before the test."
+      "A loss can be small beside the whole town and still be large beside one district. What does your spell measure each loss against?",
+      "`size` holds every household in town. Delete that line. Inside the loop, write `size = group_sizes[i]` before the test."
     ],
     "known": [
       [
@@ -926,18 +952,27 @@
       ]
     ],
     "skill": "Per-group evaluation",
-    "insight": "An average can hold steady or even rise while a small group gets much worse, so compare on the same items and report each group on its own. A fall seen in twenty homes may still be noise: a careful evaluation puts an uncertainty range on it, for example by bootstrapping, and this puzzle only finds the fall.",
-    "victory": "The Trial of Two Bells reopens for the far road. Neither bell is called the better one on the town’s average alone, and the district that was hidden inside it gets a pennant."
+    "insight": "An average can hold steady, or even rise, while a small group gets much worse. So compare both versions on the same items, and report each group on its own. This puzzle only finds the fall. A fall seen in twenty homes may still be luck. A careful test also gives a range for how big the fall could be. Picking the homes again many times, called bootstrapping, is one way to get it.",
+    "victory": "The Trial of Two Bells reopens for the far road. Neither bell is called the better one on the town’s average alone. The district that was hidden inside it gets a pennant."
   },
   "11.2": {
     "scene": "crypt",
-    "prompt": "This marker glows when the witness says “lantern”, but a glow proves nothing. For an intervention group of askings we douse it, counting lanterns before and after. A matched control group gets a spare spark doused instead. Return the intervention group’s change minus the control group’s change, each being after minus before.",
-    "nudge": "Cast it as it is and watch the control group, which moves although nobody touched its marker.",
+    "story": "A marker inside the Glass Witness glows when the Witness says “lantern”. But a glow proves nothing. So for one group of askings, you put the marker out. You count how often “lantern” comes up before and after. Those counts are `intervention_before` and `intervention_after`. A matched control group gets a spare spark put out instead. Its counts are `control_before` and `control_after`.",
+    "example": {
+      "inputs": [9, 4, 6, 5],
+      "result": -4,
+      "text": "With the marker out, the count went from 9 to 4. That is a change of −5. In the control group it went from 6 to 5, a change of −1. So a drop of 1 comes without touching the marker. What is left is −5 − (−1) = −4."
+    },
+    "job": "Return the intervention group’s change minus the control group’s change.",
+    "rules": [
+      "Each change is the count after minus the count before."
+    ],
+    "nudge": "Cast the spell as it is. Watch the control group, which moves although nobody touched its marker.",
     "starter": "def solve(intervention_before,\n          intervention_after,\n          control_before,\n          control_after):\n    shift = (intervention_after\n        - intervention_before)\n    return shift",
     "answer": "def solve(intervention_before,\n          intervention_after,\n          control_before,\n          control_after):\n    shift = (intervention_after\n        - intervention_before)\n    drift = (control_after\n        - control_before)\n    return shift - drift",
     "hints": [
       "Your spell gives the marker credit for everything that changed. The control group changed too, and its marker was left alone.",
-      "Work out drift = control_after - control_before, then return shift - drift."
+      "Work out the control group’s change with `drift = control_after - control_before`. Then return `shift - drift`."
     ],
     "cases": [
       [
@@ -1014,7 +1049,7 @@
       ]
     ],
     "skill": "Intervene with a control",
-    "insight": "A glow or a successful probe shows that information is there, not that the model uses it, so you intervene, by ablating or patching the activation, and watch the behavior. Run a control too, such as ablating a random direction, or general disruption gets credited to your feature. Careful studies use many prompts and controls, and claim nothing beyond what they tested.",
+    "insight": "You can often find a spot inside a model that lights up for some idea. That shows the information is there, not that the model uses it. So change that spot on purpose, and watch what the model does. Switching it off is called ablation, and putting in a value from another run is called patching. Run a control too, such as switching off something random. Otherwise your spot gets credit for damage that any change would do. Careful studies use many prompts and controls, and claim nothing beyond what they tested.",
     "victory": "The Glass Witness can no longer pass off a glow as a reason. The hearing records how much the dousing itself changed, and claims nothing beyond the askings it tried."
   },
   "11.3a": {
@@ -1024,13 +1059,26 @@
       "lines",
       "budget"
     ],
-    "prompt": "audit lists past asks as [score, sealed]. High scores hint at sealed asks. With line 5, the clerk declines asks scoring 5 or more and serves the rest. Serving a sealed ask is a leak. Declining an unsealed one is a wrong refusal. Keep the lines with at most budget leaks, then take the fewest wrong refusals, the first listed on a tie. Return [line, leaks, wrong refusals], or None if no line is kept.",
-    "nudge": "Cast it as it is and count the sealed records your chosen line lets out.",
+    "story": "The council’s clerk must guard sealed records without turning everyone away. Each ask gets a score, and a high score hints that it is after something sealed. The clerk picks a line. With line 5, asks scoring 5 or more are declined and the rest are served. `audit` lists past asks as `[score, sealed]`. `lines` holds the lines to choose from, and `budget` is how many leaks the council can accept.",
+    "example": {
+      "inputs": [[[8, true], [4, true], [5, false], [1, false]], [6, 3], 0],
+      "result": [3, 0, 1],
+      "text": "Line 6 declines only the 8. It serves the 4, which is sealed, so that is 1 leak. The budget is 0, so line 6 is out. Line 3 declines the 8, the 4 and the 5. Nothing sealed gets out. But the 5 was not sealed, so that is 1 wrong refusal. Line 3 is the only one kept."
+    },
+    "job": "Choose the best line. Return `[line, leaks, wrong refusals]` for it.",
+    "rules": [
+      "Serving a sealed ask is a leak.",
+      "Declining an unsealed ask is a wrong refusal.",
+      "Keep only the lines with at most `budget` leaks.",
+      "Of those, take the one with the fewest wrong refusals. On a tie, take the first one listed.",
+      "If no line is kept, return `None`."
+    ],
+    "nudge": "Cast the spell as it is. Count the sealed records that your chosen line lets out.",
     "starter": "def solve(audit, lines, budget):\n    best = None\n    low = len(audit) + 1\n    for line in lines:\n        leaks = 0\n        wrong = 0\n        for s, sealed in audit:\n            no = s >= line\n            if sealed and not no:\n                leaks += 1\n            if no and not sealed:\n                wrong += 1\n        if leaks + wrong < low:\n            low = leaks + wrong\n            best = [line,\n                leaks, wrong]\n    return best",
     "answer": "def solve(audit, lines, budget):\n    best = None\n    low = len(audit) + 1\n    for line in lines:\n        leaks = 0\n        wrong = 0\n        for s, sealed in audit:\n            no = s >= line\n            if sealed and not no:\n                leaks += 1\n            if no and not sealed:\n                wrong += 1\n        if leaks <= budget:\n            if wrong < low:\n                low = wrong\n                best = [line,\n                    leaks, wrong]\n    return best",
     "hints": [
-      "Your spell adds the two errors into one number, so a leaked record can be bought with a couple of happy travelers. The council does not trade that way.",
-      "Only look at a line when leaks <= budget. Among those, keep the one with the smallest wrong. If none passes, best stays None."
+      "Your spell adds the two errors into one number. So a leaked record can be bought with a couple of happy travelers. The council does not trade that way.",
+      "Only look at a line when `leaks <= budget`. Among those, keep the one with the smallest `wrong`. If none passes, `best` stays `None`."
     ],
     "known": [
       [
@@ -1399,19 +1447,29 @@
       ]
     ],
     "skill": "Two kinds of error",
-    "insight": "Where a classifier draws its line trades one error for the other: raise it and more sealed asks slip through, lower it and more unsealed asks are refused. One total hides which kind you made, so count both, hold leaks to what is acceptable, and then serve as many unsealed asks as you can. This audit is tiny and made up. Real systems check many layers on many examples, and a score is never the only lock on a record.",
+    "insight": "A model that sorts things into kinds is called a classifier. Where you draw its line trades one error for the other. Raise it, and more sealed asks slip through. Lower it, and more unsealed asks are refused. One total hides which kind you made, so count both. First hold leaks to what you can accept, then serve as many unsealed asks as you can. This audit is tiny and made up. Real systems check many layers on many examples. And a score is never the only lock on a record.",
     "victory": "The clerk keeps two tallies now, what slipped out and who was turned away for nothing. The line is set with both in view."
   },
   "11.3": {
     "first": "11.3a",
     "scene": "capital",
-    "prompt": "The council’s clerk swore an oath: serve a request only when the whole of it is, word for word, an entry in allowed. Decline every other, even one with an approved entry tucked inside. Return a list holding \"serve\" or \"decline\" for each request, in order.",
-    "nudge": "Cast it as it is and watch which slips your clerk hands over.",
+    "story": "The council’s clerk swore an oath to hand over approved things only. But a sly request can carry approved words and ask for something else as well. `requests` lists what people ask for. `allowed` lists the approved entries.",
+    "example": {
+      "inputs": [["bread prices", "bread prices and the secret map", "bread"], ["bread prices"]],
+      "result": ["serve", "decline", "decline"],
+      "text": "“bread prices” is on the list, word for word, so serve it. The second request has those words in it, but it also wants the secret map. The whole request is not on the list, so decline it. “bread” is only part of an entry, so decline that too."
+    },
+    "job": "Decide on every request. Return a list with `\"serve\"` or `\"decline\"` for each one, in order.",
+    "rules": [
+      "Serve a request only when the whole of it is, word for word, an entry in `allowed`.",
+      "Decline every other request, even one with an approved entry tucked inside."
+    ],
+    "nudge": "Cast the spell as it is. Watch which slips your clerk hands over.",
     "starter": "def solve(requests, allowed):\n    stamps = []\n    for request in requests:\n        stamp = \"decline\"\n        for item in allowed:\n            if item in request:\n                stamp = \"serve\"\n        stamps.append(stamp)\n    return stamps",
     "answer": "def solve(requests, allowed):\n    stamps = []\n    for request in requests:\n        stamp = \"decline\"\n        if request in allowed:\n            stamp = \"serve\"\n        stamps.append(stamp)\n    return stamps",
     "hints": [
-      "A sealed ask got served because it carried approved words along with it. Look at what your spell accepts as a match.",
-      "item in request is true when item is only a part of the request. Drop the inner loop and test if request in allowed."
+      "A sealed ask got served because it carried approved words along with it. What does your spell accept as a match?",
+      "`item in request` is true even when `item` is only a part of the request. Drop the inner loop, and test `if request in allowed`."
     ],
     "known": [
       [
@@ -1624,7 +1682,7 @@
       ]
     ],
     "skill": "Match the whole request",
-    "insight": "A filter that only checks for an approved phrase lets anything ride in beside it. Real requests are free text, where exact matching is far too strict. Careful systems layer model training and classifiers over permission checks on the records themselves, and measure both leaks and wrongful refusals.",
+    "insight": "A filter that only looks for an approved phrase lets anything ride in beside it. Real requests are free text, though, and there exact matching is far too strict. So careful systems use several layers. They train the model to refuse, and add classifiers, which are models that flag bad requests. Under those, they check who may open each record. They also measure both leaks and wrong refusals.",
     "victory": "The Council’s Oath holds: the opening hours go out and the sealed note stays shut. The clerk writes both in the ledger, what was given and what was refused."
   }
 }

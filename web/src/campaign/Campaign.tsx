@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Dialogue } from '../rpg/Dialogue';
+import { Dialogue, coded } from '../rpg/Dialogue';
 import { Icon } from '../rpg/Scene';
 import { chime } from '../rpg/music';
 import Repair from './Repair';
@@ -62,8 +62,8 @@ function keepReport(commission: Record<string, string>) {
     version: 2,
     quest: 'Become the Sage',
     rules: phases('capstone').map(id => {
-      const { skill, prompt, known, cases } = repairs.get(id)!;
-      return { decision: skill, rule: prompt, spell: commission[id], casesPassed: known.length + cases.length };
+      const { skill, job, rules, known, cases } = repairs.get(id)!;
+      return { decision: skill, rule: [job, ...(rules ?? [])].join(' ').split('`').join(''), spell: commission[id], casesPassed: known.length + cases.length };
     }),
   };
   const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
@@ -92,11 +92,11 @@ const relicStories: Record<string, string> = {
 };
 
 // The plan's prose is also the game's. Leave out what it says to its own authors.
-const told = (text: string) => text.replace(/ See the \[.*?\]\(.*?\)[^.]*\./, '').replace(/the player['’]s own/, 'your own');
+const told = (text: string) => text.replace(/ See the \[.*?\]\(.*?\)[^.]*\./, '');
 // Encounters that are not lessons open with their own words, not their region's.
 const openings: Record<string, string> = {
-  capstone: 'A boat is back from past the edge of the charts with a claim nobody can agree on, and a lesser demon is at the door with a correction. Sage says the next page is yours to write. Teach your apprentice three rules, one at a time.',
-  'ferry-return': 'A bottle washed up with a different warning, so yesterday’s sailing order will not do. Read today’s harbor before you send the ferry out again.',
+  capstone: 'A boat is back from beyond the edge of the map, with a story nobody can agree on. A lesser demon waits at the door and says the story is wrong. Sage says the next page is yours to write. Teach your apprentice three rules, one at a time.',
+  'ferry-return': 'A bottle has washed up with a new warning, so yesterday’s plan won’t work. Look at the harbor as it is today before you send the ferry out again.',
 };
 
 function patrolName(id: string) {
@@ -331,7 +331,7 @@ export default function Campaign({ requested, workshopVerified, onBack, onLibrar
 
   const reportButton = phases('capstone').every(id => save.commission[id]) &&
     <button className="text-btn" onClick={() => keepReport(save.commission)}>Save the apprentice’s report</button>;
-  const lessonLearned = repair && <p className="insight"><strong>{repair.skill}</strong> · {repair.insight}</p>;
+  const lessonLearned = repair && <p className="insight"><strong>{repair.skill}</strong> · {coded(repair.insight)}</p>;
   const patrolDue = duePatrols(save.patrols, Date.now()).filter(id => id !== patrol?.id)[0];
   const patrolRecord = patrol && save.patrols[patrol.id];
   const comesBack = !patrol ? '' : patrol.assisted ? 'You had help this time, so this one comes back tomorrow.'

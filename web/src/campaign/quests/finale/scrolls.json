@@ -1,8 +1,19 @@
 {
   "capstone-1": {
     "scene": "bell-inn",
-    "prompt": "The boat’s claim starts an argument: the notes disagree. Each is [day, kind, pier]. Return the pier from the \"original\" with the latest day. Ignore every \"copy\" (old news under a new date) and any original whose day is None. With no dated original, return \"unsure\".",
-    "nudge": "Cast it as it is and watch which note your apprentice ends up believing.",
+    "story": "The boat’s claim starts an argument at the inn, because the notes disagree. Your apprentice has to decide which pier to believe. `notes` lists them as `[day, kind, pier]`, and the kind is `\"original\"` or `\"copy\"`. A copy is old news under a new date.",
+    "example": {
+      "inputs": [[[3, "original", "East"], [7, "copy", "West"], [null, "original", "North"], [1, "original", "West"]]],
+      "result": "East",
+      "text": "The day 7 note is a copy, so ignore it. The North note is an original, but it has no day, so ignore that too. That leaves two originals, from day 3 and day 1. Day 3 is later, and it says East."
+    },
+    "job": "Return the pier from the original note with the latest day.",
+    "rules": [
+      "Ignore every `\"copy\"`, whatever its day.",
+      "Ignore any original whose day is `None`.",
+      "If there is no original with a day, return `\"unsure\"`."
+    ],
+    "nudge": "Cast the spell as it is. Watch which note your apprentice ends up believing.",
     "parameters": [
       "notes"
     ],
@@ -10,7 +21,7 @@
     "answer": "def solve(notes):\n    pier = \"unsure\"\n    latest = 0\n    for day, kind, place in notes:\n        if kind != \"original\":\n            continue\n        if day and day > latest:\n            latest = day\n            pier = place\n    return pier",
     "hints": [
       "A newer date on a copy does not make its news any newer. Then look at what your spell names when nothing should count.",
-      "Start with pier = \"unsure\", and skip any note whose kind is not \"original\" before you compare days."
+      "Start with `pier = \"unsure\"`. Inside the loop, skip any note with `kind != \"original\"` before you compare days."
     ],
     "known": [
       [
@@ -173,14 +184,25 @@
       ]
     ],
     "skill": "Evidence you can trace",
-    "insight": "A retrieval system that ranks by date or counts matching pages can be fooled, because a repost gets a new timestamp and ten copies are still one source. Trace a claim to its original and say so when you can’t. This puzzle labels the originals for you; real pipelines have to work them out, and a newer source is not always right.",
-    "victory": "Your apprentice sets the echoes aside and trusts the newest note it can trace. Where there is none, it says so, and Sage writes that down as the first rule in the new book."
+    "insight": "Many AI systems look up pages before they answer. Ranking those pages by date, or counting how many agree, can fool the system. A repost gets a new date, and ten copies are still one source. So trace a claim to its original, and say so when you can’t. This puzzle labels the originals for you. Real systems have to work them out, and a newer source is not always right.",
+    "victory": "Your apprentice sets the echoes aside and trusts the newest note it can trace. Where there is none, it says so. Sage writes that down as the first rule in the new book."
   },
   "capstone-2": {
     "scene": "bell-inn",
     "first": "capstone-1",
-    "prompt": "The ferry office goes quiet. A timeout means no reply came, not that nothing was written. book maps each ticket id the office holds to a passenger. timed_out lists [id, passenger] orders, some twice. One passenger may hold two ids, for two trips. Send only ids the office lacks, once each. Return them as a list, in timed_out order.",
-    "nudge": "Cast it as it is and count the tickets, especially for anyone who travels twice.",
+    "story": "You sent ticket orders to the ferry office, and it went quiet. Some orders hit a timeout, which means no reply came. The office may still have written them down. `book` maps each ticket id the office holds to a passenger. `timed_out` lists the orders with no reply, as `[id, passenger]`.",
+    "example": {
+      "inputs": [{"A1": "Nia"}, [["B2", "Nia"], ["A1", "Nia"], ["B2", "Nia"]]],
+      "result": ["B2"],
+      "text": "The office does not have B2, so send it. It already has A1, so leave that one alone. Then B2 comes up again, but you have just sent it. Nia ends up with two tickets, A1 and B2, because she is making two trips."
+    },
+    "job": "Work out which orders to send again. Return their ids as a list, in `timed_out` order.",
+    "rules": [
+      "Send only ids that the office lacks.",
+      "Some orders are listed twice. Send each id once.",
+      "One passenger may hold two ids, for two trips."
+    ],
+    "nudge": "Cast the spell as it is. Count the tickets, especially for anyone who travels twice.",
     "parameters": [
       "book",
       "timed_out"
@@ -189,7 +211,7 @@
     "answer": "def solve(book, timed_out):\n    sent = []\n    for key, name in timed_out:\n        if key not in book:\n            book[key] = name\n            sent.append(key)\n    return sent",
     "hints": [
       "Someone with an old ticket never gets their new one. Look at what your spell asks the office before it sends.",
-      "The office knows an order by its id, not by a name. Test key not in book."
+      "The office knows an order by its id, not by a name. Replace the test on names with `if key not in book`."
     ],
     "known": [
       [
@@ -378,14 +400,27 @@
       ]
     ],
     "skill": "Idempotent retries",
-    "insight": "A timeout says the reply did not arrive, not that the work did not happen, so a blind retry can book, charge or send twice. Give each intended action one id and check it before repeating. In real systems the server has to make that check and write in one step, or two retries racing each other can both get through.",
-    "victory": "The office finds one ticket for every journey and not one more. Your apprentice has learned to ask before it repeats itself, and Sage turns to a clean page for the last rule."
+    "insight": "A timeout says the reply did not arrive. It does not say the work did not happen. So if you blindly try again, you can book, charge or send twice. Give each action one id, and check it before you repeat. An action that is safe to repeat is called idempotent. In real systems, the server has to check the id and write in one step. Otherwise two retries racing each other can both get through.",
+    "victory": "The office finds one ticket for every journey and not one more. Your apprentice has learned to ask before it repeats itself. Sage turns to a clean page for the last rule."
   },
   "capstone": {
     "scene": "bell-inn",
     "first": "capstone-2",
-    "prompt": "A lesser demon knocks with a correction. history lists the Library’s versions, oldest first. checks lists [kind, who, passed]. Add text as the newest version only if a \"test\" and a \"review\" both passed, each by someone other than author. Never erase or change an old version. Return the history.",
-    "nudge": "Cast it as it is, then look at who signed each check and what became of the old page.",
+    "story": "A lesser demon knocks with a correction for the Library. `text` is the new wording, and `author` is who wrote it. `history` lists the Library’s versions, oldest first. `checks` lists who checked the correction, as `[kind, who, passed]`. Can the Library trust it?",
+    "example": {
+      "inputs": [["Bell at six"], "Pip", "Bell at nine", [["test", "Pip", true], ["test", "Arin", true], ["review", "Nia", true]]],
+      "result": ["Bell at six", "Bell at nine"],
+      "text": "Pip wrote this correction, so his own test does not count. Arin’s test passed, and so did Nia’s review. That gives one test and one review, both by someone other than Pip. So the new version goes on the end, and the old one stays."
+    },
+    "job": "Add `text` as the newest version, but only if it passed its checks. Return the history.",
+    "rules": [
+      "It needs a `\"test\"` that passed and a `\"review\"` that passed.",
+      "Each of those two must be by someone other than `author`.",
+      "One good test and one good review are enough, whatever the other checks say.",
+      "Without both, return the history as it was.",
+      "Never erase or change an old version."
+    ],
+    "nudge": "Cast the spell as it is. Then look at who signed each check, and what became of the old page.",
     "parameters": [
       "history",
       "author",
@@ -395,8 +430,8 @@
     "starter": "def solve(history, author,\n          text, checks):\n    passed = []\n    for kind, who, ok in checks:\n        if ok:\n            passed.append(kind)\n    tested = \"test\" in passed\n    reviewed = \"review\" in passed\n    if tested and reviewed:\n        history[-1] = text\n    return history",
     "answer": "def solve(history, author,\n          text, checks):\n    passed = []\n    for kind, who, ok in checks:\n        if ok and who != author:\n            passed.append(kind)\n    tested = \"test\" in passed\n    reviewed = \"review\" in passed\n    if tested and reviewed:\n        history.append(text)\n    return history",
     "hints": [
-      "Two things go wrong: the demon gets to vouch for itself, and an old line vanishes. Watch who signs each check, and what happens to the last version.",
-      "Count a check only when ok and who != author, and use history.append(text) instead of history[-1] = text."
+      "Two things go wrong. The demon gets to vouch for itself, and an old line vanishes. Watch who signs each check, and what happens to the last version.",
+      "Count a check only when `ok and who != author`. Then use `history.append(text)` instead of `history[-1] = text`."
     ],
     "known": [
       [
@@ -701,7 +736,7 @@
       ]
     ],
     "skill": "Checked and versioned changes",
-    "insight": "An author that tests or reviews its own change tends to repeat its own blind spot, so keep the checker apart from the author, and keep old versions so a bad change can be traced and undone. Real pipelines add permissions and records of sources. Two agents built on the same model can still share a mistake, so independence is a matter of degree.",
+    "insight": "If you test or review your own change, you tend to miss the same things again. So keep the checker apart from the author. Keep old versions too, so you can trace a bad change and undo it. Real systems also control who may change what, and record where facts came from. Two agents built on the same model can still share a mistake. So being independent is a matter of degree.",
     "victory": "The demon’s word now waits for someone else’s proof, and every old page stays on the shelf. Sage closes the notebook and slides it across the table to you.",
     "foe": {
       "name": "The Corrector",
@@ -711,8 +746,22 @@
   },
   "ferry-return": {
     "scene": "coast",
-    "prompt": "Yesterday’s crew, today’s harbor. plans maps each name to its ticks at North, East, West. Scouts leave together. Once all are back, one warned pier (0 North, 1 East, 2 West), unknown which, proves stale and is scouted again, same ticks. Checking costs 1 tick. Return the name of the plan sure to finish by deadline, or \"hold\". At most one is.",
-    "nudge": "Cast it as it is and follow the slowest way today’s crossing can go.",
+    "story": "Yesterday’s crew is back, but today’s harbor is different. Three scouts leave together for North, East and West. `plans` maps each plan’s name to its trip times for those piers, in ticks. `warned` lists the piers with a warning, by number: 0 is North, 1 is East and 2 is West. `deadline` is the last tick the crew may finish on.",
+    "example": {
+      "inputs": [{"ABC": [2, 4, 3], "CAB": [3, 3, 3]}, [0, 1], 7],
+      "result": "CAB",
+      "text": "With plan ABC, the slowest first trip takes 4 ticks, and checking adds 1. That makes 5. If North has to be scouted again, that takes 2, so they finish at 7. But if it is East, that takes 4, so they finish at 9. That is too late. With plan CAB, every first trip takes 3, and checking adds 1. That makes 4. Either second trip takes 3, so they always finish at 7."
+    },
+    "job": "Return the name of the plan that is sure to finish by `deadline`.",
+    "rules": [
+      "The scouts travel at the same time, so the first round lasts as long as its slowest trip.",
+      "Once all are back, the report from one warned pier proves out of date. That pier is scouted again, and the trip takes the same ticks as before.",
+      "Checking the reports costs 1 tick in total.",
+      "Nobody knows which warned pier it will be. The plan must be in time for any of them.",
+      "Finishing exactly on `deadline` is in time.",
+      "At most one plan is sure to finish. If none is, return `\"hold\"`."
+    ],
+    "nudge": "Cast the spell as it is. Follow the slowest way today’s crossing can go.",
     "parameters": [
       "plans",
       "warned",
@@ -721,8 +770,8 @@
     "starter": "def solve(plans, warned,\n          deadline):\n    for name in plans:\n        ticks = plans[name]\n        again = ticks[warned[0]]\n        end = max(ticks) + 1\n        end += again\n        if end <= 8:\n            return name\n    return \"hold\"",
     "answer": "def solve(plans, warned,\n          deadline):\n    for name in plans:\n        ticks = plans[name]\n        slow = [ticks[p]\n                for p in warned]\n        end = max(ticks) + 1\n        end += max(slow)\n        if end <= deadline:\n            return name\n    return \"hold\"",
     "hints": [
-      "Your spell still lives in yesterday. Check which warned pier it plans a second trip for, and which deadline it compares against.",
-      "Take the slowest second trip with max([ticks[p] for p in warned]), and compare end with deadline, not 8."
+      "Your spell still lives in yesterday. Which warned pier does it plan a second trip for? And which deadline does it compare against?",
+      "Take the slowest second trip with `max([ticks[p] for p in warned])`. Then compare `end` with `deadline`, not with 8."
     ],
     "known": [
       [
@@ -1009,7 +1058,7 @@
       ]
     ],
     "skill": "Replanning from current facts",
-    "insight": "A plan is only as good as the facts it was built on, and a reused one can quietly outlive them. Budget for the slowest retry you might have to make, not the one you happened to see last time. This harbor allows one retry with known durations; real calls have uncertain ones, so teams also set timeouts and fallbacks.",
+    "insight": "A plan is only as good as the facts it was built on. When you reuse one, those facts may have quietly changed. Leave time for the slowest retry you might need, not the one you happened to see last time. This harbor allows one retry, and you know how long it takes. With real calls, you can’t be sure how long they take. So teams also set timeouts, which limit the wait, and keep a fallback ready.",
     "victory": "The ferry makes its second crossing on today’s warning, with every report checked. This time the crew read the harbor before trusting yesterday."
   }
 }

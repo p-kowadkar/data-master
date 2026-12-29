@@ -1,12 +1,27 @@
 {
   "10.4a": {
     "scene": "archive",
-    "prompt": "Before the witness speaks, make it point. Each patch is [red, blue, crack], three amounts where 0 means none. Red shows a bird and blue shows sky. asked lists the columns a question is about, so [0, 2] asks for a cracked bird. A patch fits when every asked column is above 0. Return the number of the one patch that fits, counted from 0, \"ask\" if several fit, or \"decline\" if none does.",
-    "nudge": "Cast it as it is and see where it points when nothing in the painting fits.",
+    "story": "The Painted Witness answers questions about a painting. Before it speaks, it must point at something that is really there. `patches` lists the painting’s squares, each as `[red, blue, crack]`. These are amounts, and 0 means none. Red shows a bird, and blue shows sky. `asked` lists the columns a question is about, so `[0, 2]` asks for a cracked bird.",
+    "example": {
+      "inputs": [[[1, 0, 0], [0, 1, 0], [0, 1, 1]], [0, 2]],
+      "result": "decline",
+      "text": "The question is about columns 0 and 2, so it wants a cracked bird. Patch 0 is a bird, but it has no crack. Patch 1 is plain sky. Patch 2 is cracked, but it is sky. No patch has both, so decline. If patch 0 had a crack too, the answer would be 0."
+    },
+    "job": "Find the patches that fit the question. If exactly one fits, return its number.",
+    "rules": [
+      "A patch fits when every asked column is above 0.",
+      "Patches count from 0.",
+      "If several patches fit, return `\"ask\"`.",
+      "If no patch fits, return `\"decline\"`."
+    ],
+    "nudge": "Cast the spell as it is. See where it points when nothing in the painting fits.",
     "parameters": ["patches", "asked"],
     "starter": "def solve(patches, asked):\n    scores = []\n    for p in patches:\n        score = 0\n        for k in asked:\n            score += p[k]\n        scores.append(score)\n    top = max(scores)\n    return scores.index(top)",
     "answer": "def solve(patches, asked):\n    found = []\n    for i in range(len(patches)):\n        p = patches[i]\n        if all(p[k] > 0\n               for k in asked):\n            found.append(i)\n    if len(found) == 1:\n        return found[0]\n    if found:\n        return \"ask\"\n    return \"decline\"",
-    "hints": ["Your witness always points somewhere, even at a bird that is not cracked. First collect every patch that truly fits, then count them.", "Keep a list of each i where all(p[k] > 0 for k in asked). One entry: return it. Several: return \"ask\". None: return \"decline\"."],
+    "hints": [
+      "Your spell always points somewhere, even at a bird that is not cracked. First collect every patch that truly fits. Then count them.",
+      "Loop with `for i, p in enumerate(patches)`. Keep each `i` where `all(p[k] > 0 for k in asked)`. If you kept one, return it. If you kept several, return `\"ask\"`. If you kept none, return `\"decline\"`."
+    ],
     "known": [
       [[[[1, 0, 0], [1, 0, 1], [0, 1, 0]], [0, 2]], 1],
       [[[[1, 0, 0], [1, 0, 1], [0, 1, 0]], [0]], "ask"],
@@ -24,18 +39,32 @@
       [[[[0, 1, 0], [1, 0, 0], [0, 1, 1]], [1, 2]], 2]
     ],
     "skill": "Point, ask or decline",
-    "insight": "The language model meets a picture only as visual tokens made from its patches, so an answer about it should rest on patches that are really there. Name the patch, ask which is meant when two fit, and decline when none does. This puzzle reads clean labels. A real model reads soft features and replies in free text, so check what it claims against the picture.",
+    "insight": "A language model never sees the picture itself. It gets visual tokens, which are lists of numbers made from the picture’s patches. So an answer about the picture should rest on patches that are really there. Name the patch, ask which one is meant when two fit, and decline when none does. This puzzle reads clean labels. A real model reads fuzzy signals and answers in free text. So check what it says against the picture.",
     "victory": "The Painted Witness names one wing, asks about twins, and admits what was never painted. Now give it words to read."
   },
   "10.4": {
     "first": "10.4a",
     "scene": "archive",
-    "prompt": "Two painted birds look alike, and only one wing is cracked. Turn the painting into tokens for the witness: every patch, even a blank or repeated one, becomes its own token, where token[j] is the sum of weights[j][k] × patch[k] over k. Return the patch tokens in patch order, followed by the question’s tokens.",
-    "nudge": "Cast it as it is and count the tokens the witness reads against the patches in the painting.",
+    "story": "Two painted birds look alike, and only one has a cracked wing. The Painted Witness can’t read paint. It reads tokens, which are short lists of numbers. `patches` lists the painting’s squares, each as `[red, blue, crack]`. `weights` is a grid of numbers that turns a patch into a token. `question` holds the question, already written as tokens.",
+    "example": {
+      "inputs": [[[1, 0, 0], [1, 0, 1]], [[2, 1, 0], [0, 0, 3]], [[5, 5]]],
+      "result": [[2, 0], [2, 3], [5, 5]],
+      "text": "Each row of `weights` makes one number of the token. For patch 0, the first row gives 2×1 + 1×0 + 0×0 = 2. The second row gives 0×1 + 0×0 + 3×0 = 0. So its token is [2, 0]. Patch 1 has a crack, so its second row gives 3 and its token is [2, 3]. The question’s token goes last."
+    },
+    "job": "Turn every patch into a token of its own. Return the patch tokens in patch order, followed by the question’s tokens.",
+    "rules": [
+      "Number `j` of a token is the sum of `weights[j][k]` × `patch[k]` over every `k`.",
+      "A blank patch still gets its own token.",
+      "A repeated patch gets its own token each time."
+    ],
+    "nudge": "Cast the spell as it is. Count the tokens the witness reads, then count the patches in the painting.",
     "parameters": ["patches", "weights", "question"],
     "starter": "def solve(patches, weights,\n          question):\n    n = len(patches)\n    blur = [\n        sum(c) / n\n        for c in zip(*patches)]\n    token = [\n        sum(w * x for w, x\n            in zip(row, blur))\n        for row in weights]\n    return [token] + question",
     "answer": "def solve(patches, weights,\n          question):\n    tokens = []\n    for p in patches:\n        token = [\n            sum(w * x for w, x\n                in zip(row, p))\n            for row in weights]\n        tokens.append(token)\n    return tokens + question",
-    "hints": ["The witness reads a single token for the whole painting, so the two birds melt into one. Where does your spell average the patches together?", "Drop blur. Loop for p in patches, build one token from each p the way your spell builds one from blur, collect them in a list, and return that list + question."],
+    "hints": [
+      "The witness reads a single token for the whole painting, so the two birds melt into one. Where does your spell average the patches together?",
+      "Remove `blur`, and loop with `for p in patches`. Build a token from each `p`, the way your spell builds one from `blur`. Collect them in a list called `tokens`, then return `tokens + question`."
+    ],
     "known": [
       [[[[1, 0, 0]], [[1, -1, 0], [0, 0, 2]], [[3, 4]]], [[1, 0], [3, 4]]],
       [[[[1, 0, 0], [1, 0, 1]], [[1, -1, 0], [0, 0, 2]], [[3, 4]]], [[1, 0], [1, 2], [3, 4]]],
@@ -49,17 +78,31 @@
       [[[[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[4, 0, -2], [0, 5, 1]], [[6, 6]]], [[4, 0], [0, 5], [-2, 1], [6, 6]]]
     ],
     "skill": "Patch tokens",
-    "insight": "In LLaVA-style models a small projector turns each patch feature from the vision encoder into a token in the language model’s own space, and those tokens take up context as words do: 576 of them for a 336-pixel image with 14-pixel patches. Flamingo instead compresses the image to a fixed few tokens that sit outside the text window. Real projectors are often a two-layer network rather than the single matrix used here.",
+    "insight": "In models like LLaVA, one network looks at the image. It turns each patch into a list of numbers. A small part called a projector turns each list into a token the language model can read. Those tokens take up reading space, just as words do. A 336-pixel image cut into 14-pixel patches needs 576 of them. Flamingo works differently. It squeezes the image into a small fixed number of tokens, kept outside the text. Real projectors are often a two-layer network, not the single grid used here.",
     "victory": "The Painted Witness points to the cracked wing and leaves its twin alone. High in the painted choir, one beak opens as if it might be heard."
   },
   "10.5": {
     "scene": "bell-camp",
-    "prompt": "Snow fell on the crest on nights 0 to t. Night i keeps only 1 − betas[i] of what survived until then, and left is what remains after night t. Each value is now sqrt(left) × crest + sqrt(1 − left) × noise. Given noisy and the painter’s guess at noise, return the crest. Later betas haven’t fallen yet.",
-    "nudge": "Cast it as it is and compare a crest after one night with a crest after two.",
+    "story": "Snow fell on a painted crest, night after night. The Snow Painter wants the crest back. `noisy` holds the crest’s values as they look after night `t`. `noise` is his guess at the snow on each value. Each night weakens the crest, and night `i` keeps only 1 − `betas[i]` of what survived until then.",
+    "example": {
+      "inputs": [[1, 0.5], [0.5, 1], [0.4, 0.4, 0.5], 1],
+      "result": [1.0, -0.5],
+      "text": "Snow fell on nights 0 and 1, and each night kept 0.6. So `left` is 0.6 × 0.6 = 0.36. Its square root is 0.6, and the square root of 1 − 0.36 is 0.8. For the first value, take away the snow: 1 − 0.8 × 0.5 = 0.6. Then 0.6 ÷ 0.6 = 1. For the second, 0.5 − 0.8 × 1 = −0.3. Then −0.3 ÷ 0.6 = −0.5."
+    },
+    "job": "Take the snow off every value in `noisy`. Return the crest as a list.",
+    "rules": [
+      "Snow fell on nights 0 to `t`. `left` is the share of the crest that remains after night `t`.",
+      "Each value in `noisy` is sqrt(`left`) × crest + sqrt(1 − `left`) × noise.",
+      "`betas` can also list nights after `t`. That snow hasn’t fallen yet."
+    ],
+    "nudge": "Cast the spell as it is. Compare a crest after one night with a crest after two.",
     "parameters": ["noisy", "noise", "betas", "t"],
     "starter": "def solve(noisy, noise,\n          betas, t):\n    left = 1 - betas[t]\n    keep = sqrt(left)\n    snow = sqrt(1 - left)\n    return [\n        (x - snow * e) / keep\n        for x, e\n        in zip(noisy, noise)]",
     "answer": "def solve(noisy, noise,\n          betas, t):\n    left = 1\n    for b in betas[:t + 1]:\n        left *= 1 - b\n    keep = sqrt(left)\n    snow = sqrt(1 - left)\n    return [\n        (x - snow * e) / keep\n        for x, e\n        in zip(noisy, noise)]",
-    "hints": ["One night of snow comes off cleanly, but more nights don’t. Look at how many entries of betas your spell reads to find left.", "Start with left = 1, then for b in betas[:t + 1]: shrink it with left *= 1 - b."],
+    "hints": [
+      "One night of snow comes off cleanly, but more nights don’t. How many entries of `betas` does your spell read to find `left`?",
+      "Every night so far takes its share. Start with `left = 1`. Then loop with `for b in betas[:t + 1]:`. Shrink it each time with `left *= 1 - b`."
+    ],
     "known": [
       [[[1.1, 0.2, -0.2], [0.5, 1, -1], [0.36, 0.2], 0], [1, -0.5, 0.5]],
       [[[1.1, -0.2, -0.25], [1, 0.5, -0.5], [0.6, 0.1], 1], [0.5, -1, 0.25]],
@@ -74,17 +117,31 @@
       [[[0.7], [0.5], [0.64, 0.5], 0], [0.5]]
     ],
     "skill": "The noise schedule",
-    "insight": "Both the jump from a clean image to a noisy step and this way back use alpha bar, the product of 1 − beta over every step so far, and reaching for one step’s alpha instead is an easy bug to write. A real DDPM sampler moves only part of the way toward this estimate, then asks the model again, step after step. Detail that appears this way is a plausible guess, not proof of what was there.",
+    "insight": "Many image generators are diffusion models. They learn to guess the noise in a picture, so it can be taken away. The share left after many steps is called alpha bar. It is the product of 1 − beta over every step so far. You need it to add noise in one jump, and also to come back. Using a single step’s share instead is an easy bug to write. DDPM, a well-known method, moves only part of the way toward this estimate. Then it asks the model again, step after step. Detail that appears this way is a plausible guess, not proof of what was there.",
     "victory": "The Snow Painter brushes off the last flake and the crest shows whole. Under it he writes in small letters: restored, not witnessed."
   },
   "10.6": {
     "scene": "coast",
-    "prompt": "The drowned song was heard in 30-second windows, back to back, silent ones included. Each entry is [at, word, sure], with at counted from its own window’s start. Return [time, word] pairs in the order sung, with time counted from the song’s start. Write \"?\" for any word where sure is False.",
-    "nudge": "Cast it as it is and watch where your words land under the song.",
+    "story": "A warning is hidden in the Drowned Song. The song was heard in windows of 30 seconds, one right after another. `windows` lists them in order, and each window lists its words as `[at, word, sure]`. `at` counts the seconds from the start of that word’s own window. `sure` says whether the word was heard clearly.",
+    "example": {
+      "inputs": [[[[5, "run", true]], [], [[10, "home", false]]]],
+      "result": [[5, "run"], [70, "?"]],
+      "text": "The first window starts at 0, so “run” stays at 5. The second window is silent, but it still lasts 30 seconds. So the third window starts at 60. Its word comes 10 seconds in, at 60 + 10 = 70. Nobody was sure of that word, so write “?”."
+    },
+    "job": "Return a `[time, word]` pair for every word, in the order sung. Count each `time` from the start of the song.",
+    "rules": [
+      "Every window lasts 30 seconds, even a silent one.",
+      "If `sure` is `False`, write `\"?\"` in place of the word.",
+      "If no words were sung, return an empty list."
+    ],
+    "nudge": "Cast the spell as it is. Watch where your words land under the song.",
     "parameters": ["windows"],
     "starter": "def solve(windows):\n    song = []\n    begin = 0\n    for part in windows:\n        for s, w, ok in part:\n            if not ok:\n                w = \"?\"\n            song.append(\n                [begin + s, w])\n        if song:\n            begin = song[-1][0]\n    return song",
     "answer": "def solve(windows):\n    song = []\n    begin = 0\n    for part in windows:\n        for s, w, ok in part:\n            if not ok:\n                w = \"?\"\n            song.append(\n                [begin + s, w])\n        begin += 30\n    return song",
-    "hints": ["The first window is right, and later words slide out of place. Look at what your spell takes as the start of the next window.", "A window lasts 30 seconds whatever was sung in it. Replace the two lines that set begin from the last word with begin += 30."],
+    "hints": [
+      "The first window is right, but later words slide out of place. What does your spell use as the start of the next window?",
+      "A window lasts 30 seconds, whatever was sung in it. Take out the two lines that set `begin` from the last word. Put `begin += 30` in their place."
+    ],
     "known": [
       [[[[[2, "the", true], [9, "water", true], [20, "climbs", false]]]], [[2, "the"], [9, "water"], [20, "?"]]],
       [[[[[4, "do", true], [12, "not", true]], [[6, "ring", true], [18, "twice", false]]]], [[4, "do"], [12, "not"], [36, "ring"], [48, "?"]]],
@@ -99,7 +156,7 @@
       [[[[], []]], []]
     ],
     "skill": "Chunk timestamps",
-    "insight": "A standard Whisper model hears audio in 30-second chunks, so a time inside a chunk counts from that chunk’s start, and the code around the model must add where the chunk begins. Pipelines for long recordings also overlap or shift their chunks so a word cut at a boundary is not lost, which this puzzle leaves out. Marking an unsure word is more honest than filling it with a likely phrase.",
+    "insight": "The standard Whisper model, which turns speech into text, hears sound in 30-second chunks. A time inside a chunk counts from the start of that chunk. So the code around the model must add the time where the chunk begins. Tools for long recordings also overlap or shift their chunks. That way, a word cut in half at the edge isn’t lost. This puzzle leaves that part out. When a word is unsure, marking it is more honest than filling in a likely phrase.",
     "victory": "The warning rises out of the Drowned Song, each word at its own second. Where a bell rang over one, the page says so and guesses nothing."
   }
 }

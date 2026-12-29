@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { lessons, regions } from '../campaign/content';
 import type { Lesson } from '../campaign/content';
+import { coded } from '../rpg/Dialogue';
 import { useMagic } from '../rpg/magic';
 import type { WorkshopCheck } from '../rpg/magic';
 import { findScroll, patrols, pythonValue } from './exercises';
@@ -113,7 +114,7 @@ function Workbench({ lesson, exercise, record, onRecord, onEncounter, onLibrary 
     <div className="bench-description">
       <p className="camp-topic">{lesson.topic}</p>
       <h2>{returning ? lesson.name + ' · Return patrol' : lesson.name}</h2>
-      <p>{exercise.task}</p>
+      <p>{coded(exercise.task)}</p>
       <div className="bench-example"><strong>Example</strong><pre>{inputText(exercise, example)}</pre>
         <p>Expected <code>{pythonValue(example[1])}</code></p>
       </div>

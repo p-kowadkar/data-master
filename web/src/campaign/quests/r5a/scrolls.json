@@ -1,8 +1,19 @@
 {
   "5.1": {
     "scene": "capital",
-    "prompt": "The scribe reads line left to right and must guess each next word. Return a list as long as line: at each slot, the word to guess after reading that far. A slot gets None when no word follows it, or the next word is pad. Padding only ever sits at the end.",
-    "nudge": "Cast it as it is and watch what the scribe is told to guess where the real words run out.",
+    "story": "A blindfolded scribe is learning to write by guessing. The scribe reads `line` from left to right, and must guess each next word. Short lines are filled up at the end with a blank marker called padding. `pad` is that marker, and nobody should have to guess it.",
+    "example": {
+      "inputs": [["wind", "is", "up", "_"], "_"],
+      "result": ["is", "up", null, null],
+      "text": "After “wind” the next word is “is”. After “is” it is “up”. After “up” comes “_”, which is only padding, so that slot gets `None`. Nothing at all follows the last slot, so it gets `None` too."
+    },
+    "job": "Return a list as long as `line`. At each slot, put the word to guess after reading that far.",
+    "rules": [
+      "If no word follows a slot, put `None` there.",
+      "If the next word is `pad`, put `None` there too.",
+      "Padding only ever sits at the end."
+    ],
+    "nudge": "Cast the spell as it is. Watch what the scribe is told to guess where the real words run out.",
     "parameters": [
       "line",
       "pad"
@@ -10,8 +21,8 @@
     "starter": "def solve(line, pad):\n    out = []\n    n = len(line)\n    for i in range(n - 1):\n        word = line[i + 1]\n        if line[i] == pad:\n            word = None\n        out.append(word)\n    out.append(None)\n    return out",
     "answer": "def solve(line, pad):\n    out = []\n    n = len(line)\n    for i in range(n - 1):\n        word = line[i + 1]\n        if word == pad:\n            word = None\n        out.append(word)\n    out.append(None)\n    return out",
     "hints": [
-      "After the last real word, the scribe is told to guess a blank piece of padding. Look at which word your if checks.",
-      "line[i] is the word the scribe reads. The padding to catch is the word it is asked to guess: test word == pad instead."
+      "After the last real word, the scribe is told to guess a blank piece of padding. Which word does your `if` check?",
+      "`line[i]` is the word the scribe reads. The padding to catch is in the word the scribe must guess. Test `word == pad` instead."
     ],
     "known": [
       [
@@ -179,13 +190,26 @@
       ]
     ],
     "skill": "Next-token targets",
-    "insight": "In next-token training each position is graded on the token after it, so the padding mask has to move with the targets, not the inputs. Hugging Face causal language models shift the labels for you and skip any set to -100, so shifting them yourself first is a classic bug.",
-    "victory": "The Scribe’s Blindfold sits straight. The scribe reads “bring the”, writes “lantern”, and asks for nothing from the blank end of the slip."
+    "insight": "Language models learn by guessing the next token. Each position is graded on the token after it, and that token is called the target. So when you skip padding, check the targets, not the inputs. Hugging Face, a popular AI library, has models that write text. In training, they move the targets one place for you, and skip any target set to -100. If you move the targets yourself first, they get moved twice. That is a classic bug.",
+    "victory": "The Scribe’s Blindfold sits straight. The scribe reads “bring the” and writes “lantern”. The blank end of the slip asks for nothing."
   },
   "5.2": {
     "scene": "archive",
-    "prompt": "The press is flooded with copies. Each page lists its words, none repeated. Two pages are copies when the words they share, divided by all the different words across both, reach limit. Drop a page that copies the sealed folio or a page already kept. Return the kept page numbers in order, counting from 0.",
-    "nudge": "Cast it as it is and watch which pages reach the training stack with most of the folio still on them.",
+    "story": "The press is flooded with copies. `pages` lists the pages, and each page is a list of words with no repeats. `folio` is a sealed page that will test the scribes later. No copy of it may slip through. `limit` says how much two pages must overlap to count as copies.",
+    "example": {
+      "inputs": [[["low", "tide", "now"], ["red", "sail", "east"], ["red", "sail", "west"]], ["low", "tide"], 0.5],
+      "result": [1],
+      "text": "Page 0 shares 2 words with the folio, and the two have 3 different words in all. 2 ÷ 3 is about 0.67, which is over 0.5, so drop it. Page 1 shares nothing with the folio, so keep it. Page 2 shares 2 words with page 1, and the two have 4 different words in all. 2 ÷ 4 = 0.5, which reaches the limit, so drop it too."
+    },
+    "job": "Go through the pages in order. Drop each page that copies the folio or a page you already kept. Return the numbers of the kept pages.",
+    "rules": [
+      "For the overlap, count the words two pages share. Divide by the number of different words across both.",
+      "Two pages are copies when their overlap is `limit` or more.",
+      "Compare only with the folio and the kept pages, not with dropped ones.",
+      "Page numbers count from 0, and stay in order.",
+      "With no pages, return `[]`."
+    ],
+    "nudge": "Cast the spell as it is. Watch which pages reach the training stack with most of the folio still on them.",
     "parameters": [
       "pages",
       "folio",
@@ -194,8 +218,8 @@
     "starter": "def solve(pages, folio, limit):\n    seen = [folio]\n    kept = []\n    for i in range(len(pages)):\n        page = pages[i]\n        copy = False\n        for old in seen:\n            if page == old:\n                copy = True\n        if not copy:\n            kept.append(i)\n            seen.append(page)\n    return kept",
     "answer": "def solve(pages, folio, limit):\n    seen = [folio]\n    kept = []\n    for i in range(len(pages)):\n        page = pages[i]\n        copy = False\n        for old in seen:\n            n = 0\n            for word in page:\n                if word in old:\n                    n += 1\n            both = page + old\n            total = len(both) - n\n            if n / total >= limit:\n                copy = True\n        if not copy:\n            kept.append(i)\n            seen.append(page)\n    return kept",
     "hints": [
-      "A retitled folio walked straight into the stack. Your spell only calls a page a copy when every word matches, in order, and it never reads limit.",
-      "For each old page, count the words of page that are also in old as n. The different words across both number len(page + old) - n. It is a copy when n divided by that is at least limit."
+      "A folio with a new title walked straight into the stack. Your spell only calls a page a copy when every word matches, in order. It never reads `limit`.",
+      "For each old page, count the words of `page` that are also in `old`, and call that `n`. The two have `len(page + old) - n` different words. It is a copy when `n` divided by that is at least `limit`."
     ],
     "known": [
       [
@@ -574,13 +598,23 @@
       ]
     ],
     "skill": "Near-duplicate removal",
-    "insight": "A new title or a few changed words defeats exact matching, so data pipelines also score overlap, among documents and against test sets. At web scale they compare short runs of text, use MinHash and bucketing to avoid checking every pair, and often keep one page from a whole chain of lookalikes. A test passage buried in a long page scores low on whole-page overlap, so it needs its own check.",
-    "victory": "The Flooded Press drains. The retitled folio goes into the log with its reason, and the sealed pages can still test a scribe who has never read them."
+    "insight": "A new title or a few changed words is enough to fool an exact match. So people who prepare training data also score overlap. They compare documents with each other, and with the test sets. The web is too big to check every pair. So they compare short runs of text. A shortcut called MinHash helps to put likely copies in the same bucket. From a whole chain of lookalikes, they often keep one page. A test passage buried in a long page still scores low on whole-page overlap. It needs its own check.",
+    "victory": "The Flooded Press drains. The retitled folio goes into the log, with its reason beside it. The sealed pages can still test a scribe who has never read them."
   },
   "5.3": {
     "scene": "coast",
-    "prompt": "The boat crews’ words keep vanishing. The press reads budget tokens in all, and percents gives each pile’s share of those tokens. The list sizes gives the tokens in one letter from each pile. Load as many whole letters from each pile as fit inside its share, and return the counts.",
-    "nudge": "Cast it as it is and compare the boat crews’ slice of the ink with the slice they were promised.",
+    "story": "The boat crews’ words keep vanishing from the press. The press reads `budget` tokens in all, taken from several piles of letters. `percents` gives each pile’s share of those tokens. `sizes` gives the number of tokens in one letter from each pile.",
+    "example": {
+      "inputs": [[10, 70], [40, 60], 1000],
+      "result": [40, 8],
+      "text": "The first pile gets 40% of 1000, which is 400 tokens. Its letters have 10 tokens each, so 400 ÷ 10 = 40 letters fit. The second pile gets 60%, which is 600 tokens. Its letters have 70 each, and 8 of them take 560. A ninth would make 630, which is too many. So load 8."
+    },
+    "job": "From each pile, load as many letters as fit inside its share of the tokens. Return how many letters you load from each pile, in order.",
+    "rules": [
+      "A pile’s share is `budget` × its percent ÷ 100, counted in tokens.",
+      "Load whole letters only. If not even one fits, the count is 0."
+    ],
+    "nudge": "Cast the spell as it is. Compare the boat crews’ slice of the ink with the slice they were promised.",
     "parameters": [
       "sizes",
       "percents",
@@ -589,8 +623,8 @@
     "starter": "def solve(sizes, percents,\n          budget):\n    total = sum(sizes)\n    mean = total / len(sizes)\n    letters = budget / mean\n    take = []\n    for p in percents:\n        n = letters * p / 100\n        take.append(int(n))\n    return take",
     "answer": "def solve(sizes, percents,\n          budget):\n    take = []\n    pairs = zip(sizes, percents)\n    for size, p in pairs:\n        room = budget * p / 100\n        n = int(room / size)\n        take.append(n)\n    return take",
     "hints": [
-      "The boat notes are short, so their slice of the tokens nearly vanishes. Your spell shares out letters, but the percents are shares of tokens.",
-      "Work pile by pile with zip(sizes, percents). A pile’s tokens are budget times its percent over 100, and its letters are int(tokens / size)."
+      "The boat notes are short, so their slice of the tokens nearly vanishes. Your spell shares out letters. But the percents are shares of tokens.",
+      "Work pile by pile with `zip(sizes, percents)`. A pile’s tokens are `room = budget * p / 100`. Its letters are `int(room / size)`."
     ],
     "known": [
       [
@@ -765,13 +799,24 @@
       ]
     ],
     "skill": "Token-weighted mixtures",
-    "insight": "A data mixture is usually counted in tokens, so a source of short texts needs many more texts to fill its share. Sampling documents by the same percentages quietly favors whoever writes long. Check each group on held-out text too, because a fair share does not promise a good score.",
+    "insight": "Training data is a mixture of sources, and the shares are usually counted in tokens. So a source of short texts needs many more texts to fill its share. If you pick documents by the same percentages instead, you quietly favor whoever writes long. Also check each group on held-out text, which means text the model never trained on. A fair share does not promise a good score.",
     "victory": "The Fisherman’s Vocabulary comes back off the press. The boat crews find their own words again, and the law scrolls wait their turn."
   },
   "5.4": {
     "scene": "act-city",
-    "prompt": "Two trial presses spent ink and scored the losses listed. No scribe can score below floor. The part above floor follows a power law in the ink: every doubling of the ink leaves the same fraction of it. Return the loss to expect at ask ink.",
-    "nudge": "Cast it as it is and watch where your curve goes compared with the floor.",
+    "story": "Ink is expensive, and Nia wants to know what a bigger print run would buy. Two trial presses have already run. `ink` holds how much ink each one spent, and `loss` holds its error score, where lower is better. No scribe can score below `floor`. `ask` is the amount of ink you must make a forecast for.",
+    "example": {
+      "inputs": [[1, 2], [5, 3], 1, 4],
+      "result": 2.0,
+      "text": "The floor is 1. With 1 ink the loss is 5, which is 4 above the floor. With 2 ink it is 3, which is 2 above the floor. So one doubling left half of the part above the floor. Going from 2 to 4 ink is one more doubling. Half of 2 is 1, so the forecast is 1 + 1 = 2."
+    },
+    "job": "Return the loss to expect with `ask` ink.",
+    "rules": [
+      "Look only at the part of the loss above `floor`. Every doubling of the ink leaves the same fraction of that part.",
+      "This is called a power law: the part above the floor changes with ink to a fixed power `k`. The two trials tell you `k`.",
+      "The pattern holds for any amount of ink, not only for whole doublings."
+    ],
+    "nudge": "Cast the spell as it is. Watch where your curve goes compared with the floor.",
     "parameters": [
       "ink",
       "loss",
@@ -781,8 +826,8 @@
     "starter": "def solve(ink, loss, floor, ask):\n    grow = ink[1] / ink[0]\n    drop = loss[1] / loss[0]\n    k = log(drop) / log(grow)\n    times = ask / ink[0]\n    return loss[0] * times ** k",
     "answer": "def solve(ink, loss, floor, ask):\n    grow = ink[1] / ink[0]\n    a = loss[0] - floor\n    b = loss[1] - floor\n    k = log(b / a) / log(grow)\n    times = ask / ink[0]\n    return floor + a * times ** k",
     "hints": [
-      "Your curve sinks toward zero, past a score no scribe can reach. Check which of your lines use floor.",
-      "Only the part above the floor shrinks. Subtract floor from both losses, fit and scale those two smaller numbers, then add floor back."
+      "Your curve sinks toward zero, past a score no scribe can reach. Check which of your lines use `floor`.",
+      "Only the part above the floor shrinks. Start with `a = loss[0] - floor` and `b = loss[1] - floor`. Use `b / a` to find `k`. Then add the floor back: `floor + a * times ** k`."
     ],
     "known": [
       [
@@ -924,7 +969,7 @@
       ]
     ],
     "skill": "Scaling curves",
-    "insight": "Chinchilla-style scaling fits add a floor for loss that no amount of compute removes, and the power laws cover only what sits above it. Real fits use many runs, have to estimate that floor, and treat model size and data separately. Far past the trials the curve is a forecast, so say so until a big run confirms it.",
+    "insight": "Curves like this are called scaling laws. The Chinchilla study made a well-known one, and it has a floor too. That floor is loss that no amount of computing removes. The power laws cover only what sits above it. Real curves are fitted to many runs, and the floor has to be estimated as well. They also treat the model’s size and the amount of data separately. Far past the trials, your curve is only a forecast. Say so until a big run confirms it.",
     "victory": "The Price of Ink is settled. Nia pins your forecast above the royal press and writes “not yet measured” beside it."
   }
 }
