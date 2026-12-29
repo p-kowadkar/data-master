@@ -9,3 +9,5 @@
 *.cs text eol=lf
 *.sh text eol=lf
 Evidence/*.mp4 filter=lfs diff=lfs merge=lfs -text
+Evidence/*.wav filter=lfs diff=lfs merge=lfs -text
+Evidence/M2-*.png filter=lfs diff=lfs merge=lfs -text

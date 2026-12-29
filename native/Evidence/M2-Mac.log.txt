@@ -1,0 +1,89 @@
+Mac M2 | Source ae6d67ffd89a850cf81b0c07d112211a9946ffa8
+UE 5.8.4 Development arm64 | selected test lines, engine paths shortened
+
+Trusted disposable Node probe | Pyodide 314.0.4
+cold_ms 753.35 asset_bytes 13522819
+count 3 elapsed_ms 0.88 rss 218325176
+count 2 elapsed_ms 0.27 rss 218325176
+count 4 elapsed_ms 0.33 rss 218357944
+
+Editor and headless regression
+Result: Succeeded
+Total execution time: 10.71 seconds
+[2026.12.29-15.07.00:989][954]LogAIAtlas: Display: ATLAS_EDGE_OK well low_eave missed_jump dodge recovery
+[2026.12.29-15.07.01:093][939]LogAIAtlas: Display: ATLAS_SPARK_OK swap focus cooldown repeat drops=1
+[2026.12.29-15.07.02:705][580]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=10 frames=0
+[2026.12.29-15.10.10:018][  0]LogAIAtlas: Display: M2_RESTORE_OK draft preset revision=1 count=4 backup=1
+
+BuildCookRun
+Engine/Source/ThirdParty/Apple/MetalShaderConverter/MetalShaderConverter.build.cs: warning: Referenced directory 'Engine/Source/ThirdParty/Apple/MetalShaderConverter/include/metal_irconverter_ext' does not exist.
+Compiling with Mac SDK 27.3, minimum Target OS version 14.00
+[18/21] Link [Apple] AIAtlas
+Result: Succeeded
+Total execution time: 26.28 seconds
+Build command time: 26.59 s
+LogInit: Display: Success - 0 error(s), 0 warning(s)
+Cook command time: 16.23 s
+Stage command time: 34.77 s
+Package command time: 2.71 s
+Archive command time: 0.33 s
+BuildCookRun time: 81.13 s
+BUILD SUCCESSFUL
+AutomationTool exiting with ExitCode=0 (Success)
+
+Packaged offscreen test and separate restore
+[2026.12.29-15.14.20:792][  0]LogCsvProfiler: Display: Metadata set : systemresolution.resx="1920"
+[2026.12.29-15.14.20:792][  0]LogCsvProfiler: Display: Metadata set : systemresolution.resy="1080"
+[2026.12.29-15.14.20:841][  0]LogCsvProfiler: Display: Metadata set : gpu="Apple M5 Pro"
+[2026.12.29-15.14.21:177][  0]LogLoad: LoadMap: /Game/Atlas/Maps/L_Emberfall?Name=Player
+[2026.12.29-15.14.21:205][  0]LogLoad: (Engine Initialization) Total time: 0.58 seconds
+[2026.12.29-15.14.22:416][249]LogAIAtlas: Display: M2_RESTORE_OK draft preset revision=1 count=4 backup=0
+[2026.12.29-15.14.22:465][250]LogExit: Exiting.
+[2026.12.29-15.14.06:196][  0]LogCsvProfiler: Display: Metadata set : systemresolution.resx="1920"
+[2026.12.29-15.14.06:196][  0]LogCsvProfiler: Display: Metadata set : systemresolution.resy="1080"
+[2026.12.29-15.14.06:249][  0]LogCsvProfiler: Display: Metadata set : gpu="Apple M5 Pro"
+[2026.12.29-15.14.06:840][  0]LogLoad: LoadMap: /Game/Atlas/Maps/L_Emberfall?Name=Player
+[2026.12.29-15.14.06:872][  0]LogLoad: (Engine Initialization) Total time: 0.88 seconds
+[2026.12.29-15.14.07:695][164]LogAIAtlas: Display: M2_PULSE practice index=0 pitch=0.820 sample=S_FestivalBell
+[2026.12.29-15.14.07:946][210]LogAIAtlas: Display: M2_PULSE practice index=1 pitch=0.895 sample=S_FestivalBell
+[2026.12.29-15.14.08:196][258]LogAIAtlas: Display: M2_PULSE practice index=2 pitch=0.970 sample=S_FestivalBell
+[2026.12.29-15.14.08:456][306]LogAIAtlas: Display: M2_PULSE practice index=0 pitch=0.820 sample=S_FestivalBell
+[2026.12.29-15.14.08:706][352]LogAIAtlas: Display: M2_PULSE practice index=1 pitch=0.895 sample=S_FestivalBell
+[2026.12.29-15.14.08:962][400]LogAIAtlas: Display: M2_PULSE practice index=2 pitch=0.970 sample=S_FestivalBell
+[2026.12.29-15.14.09:340][463]LogAIAtlas: Display: M2_PULSE practice index=0 pitch=0.820 sample=S_FestivalBell
+[2026.12.29-15.14.09:591][509]LogAIAtlas: Display: M2_PULSE practice index=1 pitch=0.895 sample=S_FestivalBell
+[2026.12.29-15.14.09:841][557]LogAIAtlas: Display: M2_PULSE practice index=2 pitch=0.970 sample=S_FestivalBell
+[2026.12.29-15.14.10:092][603]LogAIAtlas: Display: M2_LITERAL_OK input=3,2,4 pulses=3,3,3 equip=0
+[2026.12.29-15.14.10:097][604]LogAIAtlas: Display: M2_PULSE practice index=0 pitch=0.820 sample=S_FestivalBell
+[2026.12.29-15.14.10:502][681]LogAIAtlas: Display: M2_PULSE practice index=1 pitch=0.895 sample=S_FestivalBell
+[2026.12.29-15.14.10:624][703]LogAIAtlas: Display: M2_PULSE practice index=0 pitch=0.820 sample=S_FestivalBell
+[2026.12.29-15.14.10:875][750]LogAIAtlas: Display: M2_PULSE practice index=1 pitch=0.895 sample=S_FestivalBell
+[2026.12.29-15.14.11:126][797]LogAIAtlas: Display: M2_PULSE practice index=2 pitch=0.970 sample=S_FestivalBell
+[2026.12.29-15.14.11:381][845]LogAIAtlas: Display: M2_PULSE practice index=0 pitch=0.820 sample=S_FestivalBell
+[2026.12.29-15.14.11:631][893]LogAIAtlas: Display: M2_PULSE practice index=1 pitch=0.895 sample=S_FestivalBell
+[2026.12.29-15.14.11:887][940]LogAIAtlas: Display: M2_PULSE practice index=0 pitch=0.820 sample=S_FestivalBell
+[2026.12.29-15.14.12:137][988]LogAIAtlas: Display: M2_PULSE practice index=1 pitch=0.895 sample=S_FestivalBell
+[2026.12.29-15.14.12:388][ 34]LogAIAtlas: Display: M2_PULSE practice index=2 pitch=0.970 sample=S_FestivalBell
+[2026.12.29-15.14.12:639][ 81]LogAIAtlas: Display: M2_PULSE practice index=3 pitch=1.045 sample=S_FestivalBell
+[2026.12.29-15.14.12:890][129]LogAIAtlas: Display: M2_VARIABLE_OK input=3,2,4 pulses=3,2,4 step cancel equip revision=1
+[2026.12.29-15.14.13:261][184]LogAIAtlas: Display: BELLS_TECHNICAL stopped
+[2026.12.29-15.14.18:383][145]LogAIAtlas: Display: BELLS_TECHNICAL timeout
+[2026.12.29-15.14.18:383][145]LogAIAtlas: Display: M2_WATCH age=5.0048 world_dt=0.000000 unchanged=1
+[2026.12.29-15.14.18:383][145]LogAIAtlas: Display: M2_FAILURES_OK invalid cancel stale stopped timeout=5.005 paused mana=100
+[2026.12.29-15.14.18:509][169]LogAIAtlas: Display: M2_PULSE echo index=0 pitch=0.820 sample=S_FestivalBell
+[2026.12.29-15.14.18:761][217]LogAIAtlas: Display: M2_PULSE echo index=1 pitch=0.895 sample=S_FestivalBell
+[2026.12.29-15.14.19:013][265]LogAIAtlas: Display: M2_PULSE echo index=2 pitch=0.970 sample=S_FestivalBell
+[2026.12.29-15.14.19:264][313]LogAIAtlas: Display: M2_PULSE echo index=3 pitch=1.045 sample=S_FestivalBell
+[2026.12.29-15.14.19:527][364]LogAIAtlas: Display: M2_ECHO_OK pulses=4 mana=80 cooldown draft_safe
+[2026.12.29-15.14.19:880][395]LogAIAtlas: Display: M2_MIX channels=2 rate=48000 samples=884736
+[2026.12.29-15.14.20:230][462]LogAIAtlas: Display: M2_SPELL_OK
+[2026.12.29-15.14.20:286][463]LogExit: Exiting.
+SPELL_CHECKS_OK 20 practice pulses and 4 equipped pulses
+OFFLINE_AUDIO_OK 24 strikes, Echo intervals [0.245, 0.245, 0.255] seconds
+SAVE_RESTORE_OK
+[STREAM]
+codec_name=pcm_s16le
+sample_rate=48000
+channels=2
+duration=9.216000
+[/STREAM]
