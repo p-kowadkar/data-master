@@ -3,11 +3,13 @@
 #include "AIAtlasCharacter.h"
 #include "BellJournal.h"
 #include "StreetKit.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Components/PointLightComponent.h"
 
 namespace
 {
 const FName Islands[] = {"Well","Dock","Chimes","Prism","Arena","Vault"};
+const FName Bells[] = {"NoteA","NoteB","NoteC","NoteD","NoteE"};
 const FName Spans[] = {"WestSpan","EastSpan"};
 const TCHAR* Inlay[] = {TEXT("linen"),TEXT("vellum"),TEXT("sparkle"),TEXT("lilac"),TEXT("sun"),TEXT("linen")};
 constexpr auto Tube = TEXT("Cylinder");
@@ -129,8 +131,8 @@ void UTurningArchive::Build()
 		for (int Z : {-360,1180,1340}) Part(TEXT("bronze"),{4470,0,double(Z)},{48,908,24});
 		for (int S : {-1,1})
 		{
-			Part(TEXT("lapis"),{4570,S*226.,120},{90,196,1450});
-			Part(TEXT("vellum"),{4510,S*226.,120},{24,13,1450});
+			Part(TEXT("lapis"),{4570,S*226.,120},{90,94,1450});
+			Part(TEXT("vellum"),{4510,S*226.,120},{24,8,1450});
 		}
 		Bar(K,"Stars",TEXT("bronze"),R.RotateVector({4560,0,1370}),R.RotateVector({860,0,2645}),24);
 	}
@@ -228,18 +230,24 @@ void UTurningArchive::Build()
 		K.Part(Gem,D<0 ? TEXT("lilac") : TEXT("sparkle"),{0,0,0},{64,64,64},TEXT("Cube"),FRotator(45,0,35));
 	}
 	K.Part("Chimes",TEXT("bronze"),{280,0,221},{27,455,22});
-	for (int D=-1; D<=1; ++D)
+	for (FName G : Bells)
 	{
-		double Y = D*127.;
-		K.Part("Chimes",TEXT("vellum"),{280,Y,190},{7,7,58},Tube);
-		K.Part("Chimes",TEXT("bronze"),{280,Y,155},{77,77,82},Ball);
-		K.Part("Chimes",TEXT("vellum"),{280,Y,134},{85,85,39},Tube);
-		K.Part("Chimes",TEXT("bronze"),{280,Y,114},{101,101,13},Tube);
-		K.Part("Chimes",TEXT("sparkle"),{280,Y,95},{22,22,27},Ball);
-		K.Part("Prism",D<0 ? TEXT("sparkle") : TEXT("iris"),{246,Y,7},{170,119,14});
-		for (int I=0; I<5+D; ++I) K.Part("Prism",TEXT("linen"),{181.+I*25,Y,15},{7,72,2});
+		K.Group(G,{280,0,0},"Chimes");
+		K.Part(G,TEXT("vellum"),{0,0,190},{7,7,58},Tube);
+		K.Part(G,TEXT("bronze"),{0,0,155},{77,77,82},Ball);
+		K.Part(G,TEXT("vellum"),{0,0,134},{85,85,39},Tube);
+		K.Part(G,TEXT("bronze"),{0,0,114},{101,101,13},Tube);
+		K.Part(G,TEXT("sparkle"),{0,0,95},{22,22,27},Ball);
+		Clappers.Add(K.Box(G,{-19,0,129},{31,37,51}));
 	}
-	K.Box("Chimes",{280,0,105},{39,218,105},true);
+	for (int I=0; I<3; ++I)
+	{
+		const double X = 147.+I*115;
+		K.Part("Prism",I==0 ? TEXT("teal") : TEXT("iris"),{X,0,2},{109,264,4});
+		for (int J=0; J<4+I; ++J)
+			K.Part("Prism",TEXT("linen"),{X,(J-(3+I)*.5)*32,5},{54,9,2});
+	}
+	K.Box("Chimes",{280,0,105},{26,218,105},true)->SetCollisionResponseToChannel(ECC_Visibility,ECR_Ignore);
 	K.Part("Vault",TEXT("sapphire"),{260,0,42},{138,330,84});
 	K.Box("Vault",{260,0,53},{72,169,53},true);
 	Emblem(K,"Vault",Ward,{310,0,346},{0,0,1},142);
@@ -268,9 +276,9 @@ void UTurningArchive::Build()
 	Lamp(K,"Arena",{145,0,280},FLinearColor(1,.65,.26));
 	Lamp(K,"Dock",{200,0,390},FLinearColor(.39,.68,1));
 	K.Group("Seal",{0,436,0},"Arena");
-	for (int S : {-1,1}) K.Part("Seal",TEXT("bronze"),{S*117.,0,153},{26,44,306});
-	K.Part("Seal",TEXT("sapphire"),{0,0,147},{208,26,294});
-	Emblem(K,"Seal",Ring,{0,-18,150},{0,0,1},73);
+	for (int S : {-1,1}) K.Part("Seal",TEXT("bronze"),{0,S*117.,153},{44,26,306});
+	K.Part("Seal",TEXT("midnight"),{0,0,147},{26,208,294});
+	Emblem(K,"Seal",Ring,{-18,0,150},{0,0,1},73);
 	Node("Seal")->SetRelativeRotation(FRotator(0,90,0));
 	Animate(0);
 	UE_LOG(LogAIAtlas,Display,TEXT("M4_HALL pieces=%d batches=%d"),K.Pieces,K.Batches.Num());
@@ -306,10 +314,35 @@ void UTurningArchive::Animate(float Dt)
 	Node("Seal")->SetRelativeLocation({0,436,(S.Clears & Bit(Ring)) ? -358. : 0.});
 	Node("Crystal")->SetRelativeRotation(FRotator(0,S.Reduced ? 0 : Clock*35,0));
 	Node("Orrery")->SetRelativeRotation(FRotator(0,Bob*17,Bob*11));
+	const int N = Playback>0 && Desk==Loops ? ShowTrace.Input.Count : Next(Loops,S.Practice).Count;
+	if (N!=RowSize)
+	{
+		RowSize=N;
+		Touched=0;
+		for (int I=0; I<5; ++I)
+		{
+			auto* Bell = Node(Bells[I]);
+			Bell->SetVisibility(I<N,true);
+			Bell->SetRelativeLocation({280,(I-(N-1)*.5)*FMath::Min(125.,376./(N-1)),0});
+			Bell->SetRelativeScale3D(FVector(FMath::Min(1.,4./N)));
+			Clappers[I]->SetCollisionEnabled(I<N ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
+		}
+	}
+	const auto Here = Hero->GetActorLocation()-Center(Prism);
+	const int Plate = FMath::Abs(Here.Y)<135 && Here.X>=90 && Here.X<435 ? int((Here.X-90)/115) : -1;
+	if (Plate!=OnPlate && Plate>=0)
+	{
+		const bool Jump = Hero->GetCharacterMovement()->IsFalling();
+		Tell(FString::Printf(TEXT("Heat %d     /     %s    %s"),Plate+4,Jump ? TEXT("Jump") : TEXT("Walk"),
+			Jump==(Plate>0) ? TEXT("matched") : Plate ? TEXT("needs a jump") : TEXT("needs a walk")),2);
+		Sound(.85f+Plate*.18f);
+	}
+	OnPlate = Plate;
 	double Orb = 0, Y = 0, Z = 0;
+	int Active = -1;
 	if (Playback>0)
 	{
-		float Period = S.Reduced ? 1.2f : .62f;
+		float Period = Rotating ? .25f : S.Reduced ? 1.2f : .62f;
 		Playback = FMath::Max(0.f,Playback-Dt/Period);
 		const float Beat = ShowTrace.Emitted-Playback;
 		int I = FMath::FloorToInt(Beat);
@@ -321,7 +354,11 @@ void UTurningArchive::Animate(float Dt)
 				Sound(Voices[Desk]+.06f*(I%3));
 			}
 			double T = Beat-I;
-			if (Desk==Loops) Orb = S.Reduced ? I*TWO_PI/3 : T*TWO_PI;
+			if (Desk==Loops)
+			{
+				Active = I;
+				Orb = S.Reduced ? I*TWO_PI/N : T*TWO_PI;
+			}
 			else if (Desk==Ring)
 			{
 				Y = (I-(ShowTrace.Emitted-1)*.5)*51;
@@ -331,6 +368,30 @@ void UTurningArchive::Animate(float Dt)
 		}
 	}
 	else Node("Crystal")->SetRelativeLocation({252,0,153});
+	for (int I=0; I<RowSize; ++I)
+		Node(Bells[I])->SetRelativeLocation({280,(I-(RowSize-1)*.5)*FMath::Min(125.,376./(RowSize-1)),
+			(RowSize==5 ? 44. : 0.)+((I==Active || (Touched & (1<<I))) ? 22 : 0)});
 	Node("Bead")->SetRelativeLocation({230,174*FMath::Cos(Orb),190+105*FMath::Sin(Orb)});
 	Node("Eye")->SetRelativeLocation({184,Y,183+Bob*12+Z});
+}
+
+bool UTurningArchive::IsClapper(const FHitResult& Hit) const
+{
+	return Hit.GetComponent() && Clappers.ContainsByPredicate([&](const auto& Bell){return Bell.Get()==Hit.GetComponent();});
+}
+
+bool UTurningArchive::Strike(const FHitResult& Hit)
+{
+	if (!IsClapper(Hit)) return false;
+	for (int I=0; I<RowSize; ++I)
+	{
+		if (Clappers[I].Get()!=Hit.GetComponent()) continue;
+		if (Touched==(1<<RowSize)-1) Touched=0;
+		Touched |= 1<<I;
+		Sound(.78f+I*.19f);
+		Tell(Touched==(1<<RowSize)-1 ? TEXT("Sage    /    One chime for each bell. Try a changing row in the book.") :
+			FString::Printf(TEXT("Chime %d of %d    /    Touch each clapper with Spark."),FMath::CountBits(uint32(Touched)),RowSize));
+		return true;
+	}
+	return false;
 }

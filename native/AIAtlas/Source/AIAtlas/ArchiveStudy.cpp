@@ -163,7 +163,6 @@ void UTurningArchive::Resolve(const AtlasTrial::Report& R,bool Commit)
 		}
 		else
 		{
-			S.Practice = (S.Practice+1)%6;
 			Feedback = TEXT("Every row matched. Take the short bridge to the ring and edit your trial there.");
 		}
 		if (!Store()) Feedback += TEXT("   Session only.");
@@ -193,13 +192,20 @@ void UTurningArchive::Resolve(const AtlasTrial::Report& R,bool Commit)
 	do { S.Practice = (S.Practice+1)%6; }
 	while ((S.Remedy==Loops && Next(Loops,S.Practice).Count==S.MissCount) ||
 		(S.Remedy==Prism && Next(Prism,S.Practice).Limit==S.MissLimit));
-	Close();
+	Close(false);
 	if (!Travel(S.Remedy,true)) S = Before;
+	else if (Rotating)
+	{
+		ShowTrace=R;
+		LastSound=-1;
+		Playback=R.Emitted;
+	}
 }
 
 void UTurningArchive::Decide(bool Trap)
 {
-	if (Desk!=AtlasTrial::Ward || !Trained || Job) return;
+	if (Desk!=AtlasTrial::Ward || Job) return;
+	if (!Trained) { Feedback=TEXT("Train the ward first."); return; }
 	auto& S = State();
 	const int N = S.Reading;
 	const bool Match = Trap==AtlasTrial::Readings[N].Trap;
@@ -215,7 +221,12 @@ void UTurningArchive::Decide(bool Trap)
 void UTurningArchive::Replay(bool Ghost)
 {
 	using namespace AtlasTrial;
-	if (Job || Desk==Ward || (!Ghost && LastRun.Status==Outcome::Invalid)) return;
+	if (Job || Desk==Ward) return;
+	if (!Ghost && LastRun.Status==Outcome::Invalid)
+	{
+		Feedback=TEXT("Preview a runnable spell first, or choose Sage.");
+		return;
+	}
 	ShowTrace = LastRun;
 	if (Ghost)
 	{
@@ -235,7 +246,12 @@ void UTurningArchive::Replay(bool Ghost)
 
 void UTurningArchive::CarryEcho()
 {
-	if (Desk!=AtlasTrial::Loops || LastRun.Status!=AtlasTrial::Outcome::Pass || Job) return;
+	if (Desk!=AtlasTrial::Loops || Job) return;
+	if (LastRun.Status!=AtlasTrial::Outcome::Pass || !(State().Clears & AtlasTrial::Bit(Desk)))
+	{
+		Feedback = TEXT("Test this loop before equipping it.");
+		return;
+	}
 	auto* Workshop = Hero->GetController()->FindComponentByClass<UBellWorkshop>();
 	if (Workshop && Workshop->EquipFromArchive(Source()))
 		Feedback = Store() ? TEXT("Echo equipped. Your street draft is unchanged.") : TEXT("Echo equipped for this session.");

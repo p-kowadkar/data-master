@@ -211,7 +211,7 @@ void UTurningArchive::Open(int Room)
 	PC->bShowMouseCursor=true;
 }
 
-void UTurningArchive::Close()
+void UTurningArchive::Close(bool Save)
 {
 	if (!Sheet) return;
 	Cancel();
@@ -224,7 +224,7 @@ void UTurningArchive::Close()
 		PC->FlushPressedKeys();
 		PC->SetPause(false);
 	}
-	Store();
+	if (Save) Store();
 }
 
 #if !UE_BUILD_SHIPPING

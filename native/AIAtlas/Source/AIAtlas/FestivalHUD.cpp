@@ -23,7 +23,7 @@ void AFestivalHUD::DrawHUD()
 	const float CY = Canvas->SizeY * .5f;
 	const auto Aim = Hero->Target();
 	const bool bReady = (Hero->BellHit(Aim) && Hero->BellHit(Hero->RodTrace(Aim))) ||
-		(Street && Street->Targetable(Hero->RodTrace(Aim)));
+		(Street && Street->Targetable(Hero->RodTrace(Aim))) || (Hall && Hall->IsClapper(Hero->RodTrace(Aim)));
 	const FLinearColor Spark(.16f, 1, .91f);
 	const float Radius = (Hero->Focusing() ? 7 : 10) * Scale;
 	for (int I = 0; I < 4; ++I)

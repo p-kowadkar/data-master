@@ -1,5 +1,6 @@
 #include "AIAtlasCharacter.h"
 #include "EmberStreet.h"
+#include "TurningArchive.h"
 #include "AIAtlas.h"
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
@@ -75,6 +76,12 @@ void AAIAtlasCharacter::BeginFestival()
 void AAIAtlasCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
 {
 	Super::CalcCamera(DeltaTime, OutResult);
+	if (Hall && Hall->Inside())
+	{
+		OutResult.PostProcessSettings.bOverride_AutoExposureBias = true;
+		OutResult.PostProcessSettings.AutoExposureBias = -1.25f;
+		OutResult.PostProcessBlendWeight = 1;
+	}
 	if (bFirstPerson || !Controller) return;
 	// Converge the offset third-person camera on the shared trace, including under spring arm compression.
 	const FHitResult Aim = Target();
@@ -147,6 +154,7 @@ void AAIAtlasCharacter::CastSpark()
 	SparkDelay = .42f;
 	const FHitResult Hit = RodTrace(Target());
 	Impact = Hit.bBlockingHit ? Hit.ImpactPoint : Hit.TraceEnd;
+	if (Hall && Hall->Strike(Hit)) return;
 	if (StreetScene) StreetScene->Spark(Hit, BellHit(Hit));
 	if (!BellHit(Hit)) return;
 	if (Chime) UGameplayStatics::PlaySoundAtLocation(this, Chime, Impact, 0.8f, 1.f);
@@ -177,7 +185,7 @@ bool AAIAtlasCharacter::NearLadder() const
 void AAIAtlasCharacter::UpdateFestival(float Dt)
 {
 	SparkDelay = FMath::Max(0.f, SparkDelay - Dt);
-	FollowCamera->SetFieldOfView(FMath::FInterpTo(FollowCamera->FieldOfView, bFocus ? 70.f : 90.f, Dt, 14.f));
+	FollowCamera->SetFieldOfView(FMath::FInterpTo(FollowCamera->FieldOfView, bFocus ? 70.f : (Hall && Hall->Inside() && !bFirstPerson ? 100.f : 90.f), Dt, 14.f));
 	if (!Drops || LadderReady()) return;
 	const float Next = FMath::Min(1.f, DropProgress + Dt / 0.65f);
 	const float Fall = (Next*Next - DropProgress*DropProgress) * 450.f;

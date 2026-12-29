@@ -7,6 +7,7 @@
 #include "EmberStreet.h"
 #include "StreetStory.h"
 #include "Components/BoxComponent.h"
+#include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "UnrealClient.h"
 
@@ -118,14 +119,40 @@ void UAtlasRoute::ArchiveRun(int32 Mode)
 		Lift(Landing);
 		Face(0,-5);
 		Shot(TEXT("landing"));
+		if (bProfile)
+		{
+			Wait(1);
+			for (int I=1; I<=3; ++I)
+				Queue(FString::Printf(TEXT("landing %d"),I),[this]{ return Age>=2.f; });
+		}
 		if (Mode==7)
 		{
 			Go(Loops);
+			for (int I=0; I<3; ++I)
+			{
+				Queue(TEXT("clapper"),[=,this]
+				{
+					const auto To=H->Clappers[I]->GetComponentLocation()-Hero->GetActorLocation()-FVector(0,0,80);
+					PC->SetControlRotation(To.Rotation());
+					return true;
+				});
+				Wait(.15f);
+				Tap(EKeys::LeftMouseButton);
+				Wait(.4f);
+			}
+			Check(TEXT("three clappers no mastery"),[=]{return H->Touched==7 && !S->Clears;});
 			Book(Loops);
 			Submit({});
 			Check(TEXT("free count miss"),[=]{return H->LastRun.Status==Outcome::Length && !S->Remedy && !S->Clears;});
-			Leave();
+			Queue(TEXT("demonstrate"),[H]{ H->Replay(true);return true; });
+			Wait(2.1f);
+			Check(TEXT("ghost grants nothing"),[=]{return !S->Clears && H->Playback<=0 && H->LastSound==2;});
 			Go(Landing);
+			Go(Prism);
+			Walk(21247,1640,0);
+			Check(TEXT("first cool plate"),[=]{return H->OnPlate==0;});
+			Walk(21362,1640,0);
+			Check(TEXT("threshold plate no diagnosis"),[=]{return H->OnPlate==1 && !S->Remedy;});
 			Go(Prism);
 			Book(Prism);
 			Submit({});
@@ -171,6 +198,7 @@ void UAtlasRoute::ArchiveRun(int32 Mode)
 				Check(TEXT("preview stays local"),[=]{return H->LastRun.Status==Outcome::Length && !S->Remedy && H->Editing();});
 				Shot(TEXT("preview"));
 				Submit({});
+				Wait(1.44f);
 				Check(TEXT("quit during rotation"),[=]
 				{
 					return S->Here==Ring && S->Pending==Loops && S->From==Ring && S->Remedy==Loops &&
@@ -186,9 +214,18 @@ void UAtlasRoute::ArchiveRun(int32 Mode)
 					H->SimulateSaveFailure=false;
 					return !H->Job && S->Pending==-1 && H->Editing() && H->Problem && !S->Remedy;
 				});
+				Check(TEXT("uncommitted travel refused"),[=]
+				{
+					H->SimulateSaveFailure=true;
+					H->Resolve(AtlasTrial::Check(Ring,"for i in range(4):\n    print('jump')",0),true);
+					H->SimulateSaveFailure=false;
+					return !H->Moving && S->Here==Ring && S->Pending==-1 && !S->Remedy && S->Variant==0;
+				});
+				Wait(.3f);
+				Book(Ring);
 				Queue(TEXT("missing workshop"),[H]{ H->SimulateMissing=true; return true; });
 				Submit({});
-				Wait(1.45f);
+				Wait(2.6f);
 				At(Landing);
 				Check(TEXT("fallback keeps evidence"),[=]{ H->SimulateMissing=false; return S->Remedy==Loops && S->MissCount==3; });
 				Lift(Town);

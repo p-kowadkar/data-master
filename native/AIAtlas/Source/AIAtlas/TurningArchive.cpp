@@ -81,6 +81,8 @@ bool UTurningArchive::Travel(int To,bool Rotate)
 	if (Moving || Editing()) return false;
 	auto& S = State();
 	if (To && !Stage) Build();
+	if (To && Stage) Stage->SetActorHiddenInGame(false);
+	Playback = 0;
 	S.From = S.Here;
 	S.Pending = To;
 	// Never start a compulsory turn without a durable destination and the failed draft.
@@ -151,7 +153,11 @@ void UTurningArchive::Arrive()
 		if (auto* Cam = UGameplayStatics::GetPlayerCameraManager(this,0))
 			Cam->StartCameraFade(1,0,.25f,FLinearColor::Black);
 	Moving = Rotating = Hero->bInTransit = false;
-	if (Stage) Node("Dial")->SetRelativeRotation(FRotator::ZeroRotator);
+	if (Stage)
+	{
+		Stage->SetActorHiddenInGame(To==Town);
+		Node("Dial")->SetRelativeRotation(FRotator::ZeroRotator);
+	}
 	if (To!=Destination) Tell(TEXT("Path blocked. The lift found safe ground."));
 	else if (To==Landing) Tell(TEXT("Left   Loops      /      Ahead   Trial      /      Right   Prism"),7);
 	else if (To==S.Remedy && To) Tell(PreviousText(),8);
@@ -197,10 +203,12 @@ void UTurningArchive::Advance(float Dt)
 		Turn += Dt;
 		if (Rotating)
 		{
-			float T = FMath::SmoothStep(0.f,1.f,Turn/1.05f);
+			Animate(Dt);
+			const float Observe = .25f * ShowTrace.Emitted;
+			float T = FMath::SmoothStep(Observe,Observe+1.05f,Turn);
 			Node("Dial")->SetRelativeRotation(FRotator(0,(Destination==AtlasTrial::Loops ? -180 : 180)*T,0));
 		}
-		if (Turn>(Rotating ? 1.05f : .3f)) Arrive();
+		if (Turn>(Rotating ? .25f*ShowTrace.Emitted+1.05f : .3f)) Arrive();
 		return;
 	}
 	if (!Inside()) return;
@@ -218,10 +226,18 @@ void UTurningArchive::Advance(float Dt)
 
 FString UTurningArchive::Caption() const
 {
+	if (Moving && Rotating) return PreviousText();
 	if (Moving) return FString::Printf(TEXT("To   /   %s"),AtlasTrial::Names[Destination]);
 	if (Left>0) return Message;
 	if (Unsaved) return TEXT("Journal unavailable   /   Changes are temporary");
-	if (Inside() && State().Remedy && RoomAtPlayer()==State().Remedy) return PreviousText();
+	if (Inside())
+	{
+		const int At=RoomAtPlayer();
+		if (State().Remedy && At==State().Remedy) return PreviousText();
+		if (At==AtlasTrial::Loops) return TEXT("Spark each clapper    /    LMB or RT");
+		if (At==AtlasTrial::Prism) return TEXT("Cross the strip    /    Walk at 4, jump at 5 and 6");
+		if (At==AtlasTrial::Ring) return TEXT("Past the star    /    Ward bench");
+	}
 	return {};
 }
 

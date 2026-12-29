@@ -23,6 +23,8 @@ public:
 	void Start(AAIAtlasCharacter* Player,USoundWave* Bell);
 	void Advance(float Dt);
 	void Lift();
+	bool Strike(const FHitResult& Hit);
+	bool IsClapper(const FHitResult& Hit) const;
 	bool Interact();
 	bool Inside() const;
 	bool Editing() const { return Sheet.IsValid(); }
@@ -40,6 +42,8 @@ private:
 	UPROPERTY() TObjectPtr<AActor> Stage;
 	UPROPERTY() TMap<FName,TObjectPtr<USceneComponent>> Groups;
 	UPROPERTY() TArray<TObjectPtr<UBoxComponent>> Drawbridges;
+	UPROPERTY() TArray<TObjectPtr<UBoxComponent>> Clappers;
+	int RowSize = 0, Touched = 0, OnPlate = -1;
 	float Span[2]{};
 	float Clock = 0, Left = 0, Turn = 0, Playback = 0;
 	int Destination = -1, Desk = 0, LastSound = 0;
@@ -71,7 +75,7 @@ private:
 	FString& Source() const;
 	int FirstRow() const;
 	void Open(int Room);
-	void Close();
+	void Close(bool Save=true);
 	void Edit(FString Text);
 	void Run(bool Commit);
 	void Decide(bool Trap);
