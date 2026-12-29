@@ -1,0 +1,170 @@
+M3 | Mac Development | UE 5.8.4 | Xcode 27.3 | Metal offscreen 1920x1080 Medium
+fde4d0b8e32b3e14585bd48453dcd1dc3e1823f7
+Selected build lines and route markers. Fixed step 60 Hz except the separate variable-time profile.
+LogInit: Display: Success - 0 error(s), 0 warning(s)
+BuildCookRun time: 65.29 s
+BUILD SUCCESSFUL
+AutomationTool exiting with ExitCode=0 (Success)
+UBT retained the missing metal_irconverter_ext directory warning.
+M3_MODEL_OK orders=240 exact words, both decisions, idempotence, invalid saves
+
+1-first
+[2026.12.29-15.49.24:387][  0]LogAIAtlas: Display: M3_MARKET parts=541 batches=41
+[2026.12.29-15.49.24:388][  0]LogAIAtlas: Display: M3_KIT pieces=811 batches=125 groups=28
+[2026.12.29-15.49.24:565][ 47]LogAIAtlas: Display: M3_CHECK fresh street flags=0
+[2026.12.29-15.49.25:892][239]LogAIAtlas: Display: M3_CHECK left lesson flags=512
+[2026.12.29-15.49.26:858][399]LogAIAtlas: Display: M3_CHECK recap lights lamp flags=768
+[2026.12.29-15.49.28:456][605]LogAIAtlas: Display: M3_CHECK seller remembers flags=784
+[2026.12.29-15.49.29:478][782]LogAIAtlas: Display: M3_VANISH entrance=well
+[2026.12.29-15.49.29:843][847]LogAIAtlas: Display: M3_CHECK single loss flags=785
+[2026.12.29-15.49.30:464][896]LogAIAtlas: Display: M3_CHECK changed rune flags=1809
+[2026.12.29-15.49.30:573][916]LogAIAtlas: Display: M3_CHECK spoken clue flags=793
+[2026.12.29-15.49.30:611][923]LogAIAtlas: Display: M3_CHECK Archive threshold flags=2841
+[2026.12.29-15.49.30:720][943]LogAIAtlas: Display: M3_CHECK wisp joins flags=3033
+[2026.12.29-15.49.30:829][963]LogAIAtlas: Display: M3_CHECK wisp dismissed flags=2905
+[2026.12.29-15.49.30:939][983]LogAIAtlas: Display: M3_CHECK wisp returns flags=3033
+[2026.12.29-15.49.38:998][269]LogAIAtlas: Display: M3_CHECK end state flags=3033
+[2026.12.29-15.49.39:003][270]LogAIAtlas: Display: M3_STREET_OK mode=1 return=0 events=1 flags=3033 sequence=10
+[2026.12.29-15.49.39:009][271]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+1-return
+[2026.12.29-15.49.39:892][  0]LogAIAtlas: Display: M3_MARKET parts=541 batches=41
+[2026.12.29-15.49.39:893][  0]LogAIAtlas: Display: M3_KIT pieces=811 batches=125 groups=28
+[2026.12.29-15.49.40:055][ 47]LogAIAtlas: Display: M3_CHECK reloaded flags=3033
+[2026.12.29-15.49.40:321][179]LogAIAtlas: Display: M3_CHECK seller remembers flags=3033
+[2026.12.29-15.49.42:891][489]LogAIAtlas: Display: M3_CHECK single loss flags=3033
+[2026.12.29-15.49.42:928][496]LogAIAtlas: Display: M3_CHECK Archive threshold flags=3033
+[2026.12.29-15.49.42:934][497]LogAIAtlas: Display: M3_CHECK end state flags=3033
+[2026.12.29-15.49.42:939][498]LogAIAtlas: Display: M3_STREET_OK mode=1 return=1 events=0 flags=3033 sequence=10
+[2026.12.29-15.49.42:945][499]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+2-first
+[2026.12.29-15.49.43:857][  0]LogAIAtlas: Display: M3_MARKET parts=541 batches=41
+[2026.12.29-15.49.43:858][  0]LogAIAtlas: Display: M3_KIT pieces=811 batches=125 groups=28
+[2026.12.29-15.49.44:032][ 47]LogAIAtlas: Display: M3_CHECK fresh street flags=0
+[2026.12.29-15.49.45:306][285]LogAIAtlas: Display: M3_VANISH entrance=drain
+[2026.12.29-15.49.46:491][499]LogAIAtlas: Display: M3_CHECK sluice approach flags=1
+[2026.12.29-15.49.46:529][506]LogAIAtlas: Display: M3_CHECK sluice open flags=5
+[2026.12.29-15.49.50:134][102]LogAIAtlas: Display: M3_CHECK single loss flags=5
+[2026.12.29-15.49.50:174][109]LogAIAtlas: Display: M3_CHECK Archive threshold flags=2053
+[2026.12.29-15.49.50:288][129]LogAIAtlas: Display: M3_CHECK wisp joins flags=2245
+[2026.12.29-15.49.50:402][149]LogAIAtlas: Display: M3_CHECK wisp dismissed flags=2117
+[2026.12.29-15.49.50:516][169]LogAIAtlas: Display: M3_CHECK wisp returns flags=2245
+[2026.12.29-15.49.53:387][596]LogAIAtlas: Display: M3_CHECK seller remembers flags=2277
+[2026.12.29-15.49.53:957][695]LogAIAtlas: Display: M3_CHECK end state flags=2277
+[2026.12.29-15.49.53:962][696]LogAIAtlas: Display: M3_STREET_OK mode=2 return=0 events=1 flags=2277 sequence=7
+[2026.12.29-15.49.53:968][697]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+2-return
+[2026.12.29-15.49.54:868][  0]LogAIAtlas: Display: M3_MARKET parts=541 batches=41
+[2026.12.29-15.49.54:869][  0]LogAIAtlas: Display: M3_KIT pieces=811 batches=125 groups=28
+[2026.12.29-15.49.55:036][ 47]LogAIAtlas: Display: M3_CHECK reloaded flags=2277
+[2026.12.29-15.49.55:309][179]LogAIAtlas: Display: M3_CHECK seller remembers flags=2277
+[2026.12.29-15.49.57:873][489]LogAIAtlas: Display: M3_CHECK single loss flags=2277
+[2026.12.29-15.49.57:912][496]LogAIAtlas: Display: M3_CHECK Archive threshold flags=2277
+[2026.12.29-15.49.57:917][497]LogAIAtlas: Display: M3_CHECK end state flags=2277
+[2026.12.29-15.49.57:922][498]LogAIAtlas: Display: M3_STREET_OK mode=2 return=1 events=0 flags=2277 sequence=7
+[2026.12.29-15.49.57:928][499]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+3-first
+[2026.12.29-15.49.58:801][  0]LogAIAtlas: Display: M3_MARKET parts=541 batches=41
+[2026.12.29-15.49.58:802][  0]LogAIAtlas: Display: M3_KIT pieces=811 batches=125 groups=28
+[2026.12.29-15.49.58:962][ 47]LogAIAtlas: Display: M3_CHECK fresh street flags=0
+[2026.12.29-15.50.00:691][365]LogAIAtlas: Display: M3_VANISH entrance=roof
+[2026.12.29-15.50.01:953][591]LogAIAtlas: Display: M3_CHECK roof approach flags=513
+[2026.12.29-15.50.02:280][653]LogAIAtlas: Display: M3_CHECK tower decoy flags=515
+[2026.12.29-15.50.05:766][234]LogAIAtlas: Display: M3_CHECK single loss flags=515
+[2026.12.29-15.50.05:804][241]LogAIAtlas: Display: M3_CHECK Archive threshold flags=2563
+[2026.12.29-15.50.05:914][261]LogAIAtlas: Display: M3_CHECK wisp joins flags=2755
+[2026.12.29-15.50.06:023][281]LogAIAtlas: Display: M3_CHECK wisp dismissed flags=2627
+[2026.12.29-15.50.06:133][301]LogAIAtlas: Display: M3_CHECK wisp returns flags=2755
+[2026.12.29-15.50.07:921][579]LogAIAtlas: Display: M3_CHECK seller remembers flags=2771
+[2026.12.29-15.50.08:488][678]LogAIAtlas: Display: M3_CHECK end state flags=2771
+[2026.12.29-15.50.08:494][679]LogAIAtlas: Display: M3_STREET_OK mode=3 return=0 events=1 flags=2771 sequence=8
+[2026.12.29-15.50.08:499][680]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+3-return
+[2026.12.29-15.50.09:386][  0]LogAIAtlas: Display: M3_MARKET parts=541 batches=41
+[2026.12.29-15.50.09:387][  0]LogAIAtlas: Display: M3_KIT pieces=811 batches=125 groups=28
+[2026.12.29-15.50.09:556][ 47]LogAIAtlas: Display: M3_CHECK reloaded flags=2771
+[2026.12.29-15.50.09:836][179]LogAIAtlas: Display: M3_CHECK seller remembers flags=2771
+[2026.12.29-15.50.12:413][489]LogAIAtlas: Display: M3_CHECK single loss flags=2771
+[2026.12.29-15.50.12:452][496]LogAIAtlas: Display: M3_CHECK Archive threshold flags=2771
+[2026.12.29-15.50.12:458][497]LogAIAtlas: Display: M3_CHECK end state flags=2771
+[2026.12.29-15.50.12:463][498]LogAIAtlas: Display: M3_STREET_OK mode=3 return=1 events=0 flags=2771 sequence=8
+[2026.12.29-15.50.12:468][499]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+Battery before 98% and after 96%. Swap used 3264.69 MiB at both checks.
+1-first.log   well   events=1 flags=3033 save=10
+1-return.log   well   events=0 flags=3033 save=10
+2-first.log   drain   events=1 flags=2277 save=7
+2-return.log   drain   events=0 flags=2277 save=7
+3-first.log   roof   events=1 flags=2771 save=8
+3-return.log   roof   events=0 flags=2771 save=8
+profile.log   well   events=1 flags=3033 save=10
+| Counter | Frames | Seconds | FPS | Game p50 ms | GPU p50 ms | Frame p95 ms | Max ms | >100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Market 1 | 347 | 2.00 | 173.5 | 1.00 | 5.68 | 6.04 | 6.57 | 0 |
+| Market 2 | 347 | 2.00 | 173.5 | 0.97 | 5.68 | 6.06 | 6.57 | 0 |
+| Market 3 | 347 | 2.00 | 173.5 | 1.00 | 5.68 | 6.12 | 7.09 | 0 |
+| Combined | 1041 | 6.00 | 173.5 | 0.99 | 5.68 | 6.10 | 7.09 | 0 |
+Hitch at settle frame 237 took 604.0885 ms
+M3_RETURN_OK
+
+First diagnostic before camera and offscreen input fixes. Other jobs were running. All intervals above 100 ms follow.
+| Counter | Frames | Seconds | FPS | Game p50 ms | GPU p50 ms | Frame p95 ms | Max ms | >100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Market 1 | 347 | 2.00 | 173.1 | 1.04 | 5.69 | 6.35 | 6.66 | 0 |
+| Market 2 | 347 | 2.00 | 173.1 | 1.04 | 5.69 | 6.37 | 6.87 | 0 |
+| Market 3 | 346 | 2.00 | 172.7 | 1.05 | 5.71 | 6.01 | 6.81 | 0 |
+| Combined | 1040 | 6.01 | 173.0 | 1.04 | 5.70 | 6.26 | 6.87 | 0 |
+Hitch at settle frame 221 took 556.0662 ms
+Hitch at walk -1030,-950 frame 5451 took 137.3877 ms
+Hitch at walk -1030,-950 frame 5453 took 306.0915 ms
+Hitch at walk -1030,-950 frame 5602 took 409.8028 ms
+Hitch at walk -1030,0 frame 5728 took 183.9639 ms
+Hitch at walk -1030,0 frame 5729 took 657.0446 ms
+Hitch at walk -1030,0 frame 5731 took 202.8055 ms
+Hitch at walk -1030,0 frame 5739 took 322.6852 ms
+Hitch at walk -1030,0 frame 5743 took 222.2992 ms
+Hitch at walk -421,314 frame 5744 took 682.9884 ms
+Hitch at walk -421,314 frame 5746 took 472.1257 ms
+Hitch at walk -421,314 frame 5747 took 398.9581 ms
+Hitch at walk -421,314 frame 5748 took 323.7634 ms
+Hitch at walk -421,314 frame 5753 took 179.0247 ms
+Hitch at walk -421,314 frame 5755 took 231.7681 ms
+Hitch at walk -421,314 frame 5756 took 335.4490 ms
+Hitch at look frame 5757 took 102.6983 ms
+Hitch at look frame 5758 took 394.7367 ms
+Hitch at X frame 5759 took 252.7421 ms
+
+Movement, cross-version save and M2 regression
+Verified 10 laps and 0 recorded frames
+[2026.12.29-15.48.40:844][954]LogAIAtlas: Display: ATLAS_EDGE_OK well low_eave missed_jump dodge recovery
+[2026.12.29-15.48.40:949][939]LogAIAtlas: Display: ATLAS_SPARK_OK swap focus cooldown repeat drops=1
+[2026.12.29-15.48.41:097][278]LogAIAtlas: Display: ATLAS_SHORTCUT_OK lap=2
+[2026.12.29-15.48.41:611][853]LogAIAtlas: Display: ATLAS_SHORTCUT_OK lap=5
+[2026.12.29-15.48.42:106][428]LogAIAtlas: Display: ATLAS_SHORTCUT_OK lap=8
+[2026.12.29-15.48.42:552][579]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=10 frames=0
+[2026.12.29-15.48.49:917][ 45]LogAIAtlas: Display: M3_STREET_OK mode=1 return=0 events=1 flags=3033 sequence=13
+[2026.12.29-15.49.09:265][571]LogAIAtlas: Display: M2_RESTORE_OK draft preset revision=1 count=4 backup=0
+[2026.12.29-15.50.59:354][673]LogAIAtlas: Display: M2_LITERAL_OK input=3,2,4 pulses=3,3,3 equip=0
+[2026.12.29-15.51.02:159][187]LogAIAtlas: Display: M2_VARIABLE_OK input=3,2,4 pulses=3,2,4 step cancel equip revision=1
+[2026.12.29-15.51.07:644][176]LogAIAtlas: Display: M2_FAILURES_OK invalid cancel stale stopped timeout=5.002 paused mana=100
+[2026.12.29-15.51.08:795][389]LogAIAtlas: Display: M2_ECHO_OK pulses=4 mana=80 cooldown draft_safe
+[2026.12.29-15.51.09:501][480]LogAIAtlas: Display: M2_SPELL_OK
+[2026.12.29-15.51.11:622][228]LogAIAtlas: Display: M2_RESTORE_OK draft preset revision=1 count=4 backup=0
+Web checks in the isolated export
+146 replays, 68856 drawings, 0 problems.
+Patrol spacing checks passed.
+Expedition checks passed for 10808 generated rooms and 28 full routes.
+Both routes through the five-subject final expedition passed.
+Campaign catalogue verified for 14 regions and 115 full lessons (61 story, 54 optional).
+✓ built in 1.18s
+25 checks, 0 failed.
+
+Real-time return recapture after the fixed-step third-person return contained only sky and HUD.
+Final first-person and third-person market views checked with FFmpeg. Manual review of patch and scorch frames.
+[2026.12.29-15.52.18:140][472]LogAIAtlas: Display: M3_STREET_OK mode=1 return=1 events=0 flags=3033 sequence=10
+[2026.12.29-15.52.27:307][471]LogAIAtlas: Display: M3_STREET_OK mode=2 return=1 events=0 flags=2277 sequence=7
+[2026.12.29-15.52.36:468][471]LogAIAtlas: Display: M3_STREET_OK mode=3 return=1 events=0 flags=2771 sequence=8

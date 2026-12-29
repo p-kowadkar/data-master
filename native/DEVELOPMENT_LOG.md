@@ -278,3 +278,56 @@ Ten M1 regression laps still passed on the M2 code. The 720p editor test confirm
 - To reproduce, build the editor and package with the M1 commands using L_Emberfall. Append `-AdditionalCookerOptions="-RenderOffscreen -nullrhi -nosound -nosplash"` to BuildCookRun. Run `bash native/Tools/verify_m2_mac.sh` at the repository root. The script verifies the signature and creates a fresh sandboxed profile. It launches hidden, offscreen processes with a file-only mixer or sound disabled. It validates the logs, waveform and restored save. It never requires a visible game window.
 - Windows should verify the [pinned M0 and M1 builds](WINDOWS_M0_M1_HANDOFF.md) first. To reproduce M2 in a separate current checkout, follow the M1 Win64 build with the same map. Use the Development EXE with `-RenderOffscreen -unattended -nosplash -NoAnalytics -d3d12 -windowed -ForceRes -ResX=1920 -ResY=1080 -AtlasSpellTest -AtlasScreens -DeterministicAudio -AtlasMix "-ini:Engine:[Audio]:AudioMixerModuleName=NonRealtimeAudioRenderer" -seconds=50` and an explicit fresh `-UserDir=<absolute path>`. Run verify_spells.py on the saved log with `--mix <Saved/M2-mix.f32>`. Preserve that log. Run a second offscreen process using the same profile and `-nosound -AtlasSpellTest -AtlasRestore` without the capture or mixer flags. Pass the new log to verify_spells.py with `--restore`. If the file renderer is unavailable, omit the mix and use `-nosound`, recording the audio gap.
 - M2 uses the documented prologue fallback. A full sandboxed Python runtime, Windows execution and unaided player testing remain unverified. No M3 content has been started.
+
+## M3 | Living street | 29 December 2026
+
+**Tested source** `fde4d0b8e32b3e14585bd48453dcd1dc3e1823f7` on `awakening-mac`. UE 5.8.4 Launcher, Xcode 27.3, arm64 Development, L_Emberfall. Gameplay and props are a runtime layer on the M1 level. No level resave. Windows remains on the separate [M0 and M1 pins](WINDOWS_M0_M1_HANDOFF.md).
+
+### Playable encounter
+
+- Arin runs up the stairs. The player can walk away from Sage's wick lesson, return for a short recap or skip him. The well, upper stair, drain and far east approach share one disappearance. A stall bell stops, the low bell strikes, two trails of footprints move and Nia holds one boot. Arin's name remains in the spellbook.
+- The tower bell lures the imp and releases the ladder. The sluice exposes a second wet trail around the guard. At the well, the first rune is `demon destructo`. Miss the spelling or spacing and the rune switches to `ember`. Read the new inscription before retrying. The word panel takes literal text inside displayed quotes. It executes no user code. A matching word disperses the guard. X at the well records arrival at the open seal after any one approach. The lift and Archive rooms are M4 work.
+- Repair the tea stall's awning with X or shoot its rockets with Spark. The vendor ducks before the flare. Subsequent visits remember the original choice. The secret `moonlight` calls, dismisses or recalls the wisp. It reacts near the side channel and supplies no mandatory answer.
+- The game-instance journal upgrades schema 1 in memory, preserving draft, count and equipped revision. Schema 2 adds validated story flags. Each change alternates the two slots and checks the write. A future schema locks writes. A failed write leaves session progress with a warning. No player text is logged. Reload starts at the square with the saved scene restored.
+
+### Build and verify
+
+Use the existing M0 Mac editor build and M1 L_Emberfall BuildCookRun commands above. Always add `-AdditionalCookerOptions="-RenderOffscreen -nullrhi -nosound -nosplash"` and skip any foreground launch commands from previous milestones. The signed Mac package is local in `native/Packages/Mac/AIAtlas.app`. The previous M2 bundle is preserved locally under `native/.local/M2`. A pull supplies the source and LFS content.
+
+```sh
+mkdir -p native/.local
+S=native/AIAtlas/Source/AIAtlas
+clang++ -std=c++20 -Wall -Wextra -Werror -I"$S" native/Tools/check_street.cpp -o native/.local/check-street
+native/.local/check-street
+bash native/Tools/verify_m3_mac.sh
+bash native/Tools/verify_m2_mac.sh
+```
+
+The M3 script requires FFmpeg for the market image check. It uses separate sandboxed profiles and silent, hidden Metal offscreen sessions. On each of the three paths the driver walks the actual pawn and uses the input bindings. It presses F, sets the Slate text field programmatically and invokes the same submit action as the panel. It checks the guard, encounter, decision, secret and saved return. It does not test a physical keyboard, IME, controller or human response. The timing pass uses another profile without screenshots or fixed time. Run `python3 -B native/Tools/verify_street.py <report-directory>` on the resulting logs.
+
+**Windows follow-up after the pinned work, only when assigned.** Use a separate checkout at the tested source, Git LFS pull and fsck, and the M1 Win64 build and cook instructions for L_Emberfall. For each N from 1 to 3 use a fresh absolute UserDir. Launch hidden twice with the following arguments, replacing `-UseFixedTimeStep -FPS=60` with `-AtlasReturn "-ExecCmds=t.MaxFPS 60"` only on the second run in that same directory. Copy Saved/Logs/AIAtlas.log immediately after each exit into a separate report directory as `1-first.log`, `1-return.log`, etc. Keep the screenshots for inspection.
+
+```text
+-RenderOffscreen -nosound -unattended -NoSplash -NoAnalytics -d3d12 -windowed -ForceRes -ResX=1920 -ResY=1080 -seconds=95 -AtlasRoute -AtlasStreet=N -UseFixedTimeStep -FPS=60 -AtlasScreens -UserDir="<fresh path for N>"
+```
+
+For timings run route 1 on AC with `-AtlasProfile` in a fourth profile. Omit `-UseFixedTimeStep -FPS=60 -AtlasScreens -AtlasReturn`. Preserve the log as `profile.log` and Saved/Route/*/frames.csv as `market.csv`. Run the same Python verifier. Confirm discrete GPU selection and observe VRAM separately. If offscreen rendering is unavailable, report the gap and do not open a foreground session.
+
+### Art budget and issues found
+
+- Original modular geometry in StreetKit.h, StreetActors.cpp and TeaStall.cpp uses Epic BasicShapes and the project's existing solid-colour materials. The bell effect comes from Tools/make_bell.py. No external art, recordings, music, plugins or services were added. Keep the existing Unreal asset terms with the project.
+- The featured tea stall occupies about 4.5 m of frontage. Its current budget is 541 instances in 41 mesh/material/parent groups, two local lights without shadows and three solid boxes, plus the fuse trace. The whole M3 layer reports 811 instances in 125 groups. Draw calls were not measured. Keep this as the reference corner before repeating it elsewhere. The wider district, mannequin and stylised residents remain prototype art.
+- Initial offscreen renders showed grey fallback checks. The 15 palette materials now carry the instancing usage flag. Run Tools/prepare_market.py via the M0 offscreen Python commandlet only after regenerating those materials. The package always cooks the palette. The old binary map remains unchanged.
+- Offscreen macOS could not activate a native text input context. Offscreen focus now stays on the Slate panel. Interactive play still focuses the text field. A lamp blocked Nia in shoulder view. The nearby post now hides along the camera segment, preserving its wick and gameplay state.
+
+### Mac results and limitations
+
+[Selected engine logs and every recorded hitch over 100 ms](Evidence/M3-Mac.log.txt) · [Final raw frame timings](Evidence/M3-Mac-frames.csv) · [Market before the choice](Evidence/M3-market.png) · [Repaired](Evidence/M3-patch.png) · [Scorched](Evidence/M3-soot.png) · [Imp](Evidence/M3-well.png) · [Nia](Evidence/M3-boot.png) · [Wisp](Evidence/M3-wisp.png)
+
+- Editor compiled and packaged Development passed strict local signature verification. BuildCookRun took 65.29 s and returned 0. Cook reported zero errors and warnings. UBT retained the known missing metal_irconverter_ext include-directory warning. Local bundle size was 817 MiB. The six evidence PNGs use 14,524,020 bytes of Git LFS. The palette update uploaded about 71 KB.
+- The standalone model exercised 240 orderings of the two decisions, three clues and wisp, plus invalid states and exact text. In the packaged game the well path interrupted Sage, returned for the recap, mended the awning and retried the changed rune. The drain path skipped Sage and scorched the awning after finding the trail. The roof path rang the decoy first and repaired the awning later. All reached the seal, called, dismissed and recalled the wisp. The well run also visited the hidden track and spoke to Nia.
+- Each first run observed one disappearance. Each new process saw zero repeats, its original decision and a following wisp. Save sequences stayed at 10, 7 and 8 respectively across returns. A fixed-step return caught the HUD before the market rendered. Repeating all returns at real time with a 60 fps cap produced visible scenes in both cameras. The FFmpeg brightness check rejects the original empty counter frame. The final verified reports are local under native/.local/M3Test-20261229-211921-92943 with recaptures in its realtime directory.
+- At 1920 × 1080 Medium on **battery**, the three warm two-second views of the same stall averaged 173.5 fps offscreen. Game thread median 0.99 ms, GPU median 5.68 ms, frame p95 6.10 ms, maximum 7.09 ms. The final trace had one 604.09 ms startup interval and no further intervals over 100 ms. Swap used 3264.69 MiB at both readings. An earlier diagnostic with overlapping jobs had severe travel hitches up to 683 ms. The cause is unresolved. These stationary samples do not establish sustained performance or meet the plan's AC comparison conditions. Repeat on both hosts on AC.
+- The M1 movement test passed all ten laps again. A copy of the M2 save completed a street route and a new process recovered the existing unfinished draft, equipped revision 1 and count 4. The final packaged M2 test passed the watchdog, cancellation, stale response and restore checks. Its non-realtime audio mix contained all 24 strikes with final gaps of 265, 255 and 255 ms.
+- An isolated export passed npm test, validation of all 115 lessons and the web production build, with Vite's existing chunk-size warning. The 25 legacy save checks passed using muted headless Chrome in place of Edge. The adjacent browser worktree, curriculum, planning documents and reference images stayed untouched.
+- Open checks include human play, physical keyboard and controller, audible playback and Windows. All automated gameplay ran silently offscreen. The M3 scene uses captioned dialogue and environmental bell effects. Full festival music and voice acting are absent. No M4 content was started.

@@ -3,6 +3,7 @@ import argparse
 import csv
 from pathlib import Path
 import re
+import subprocess
 
 from route_timings import describe
 
@@ -42,6 +43,14 @@ def check(path, mode, returning):
     return flags, sequence
 
 
+def check_capture(path):
+    # Sample the counter below the horizon but above dialogue. A HUD over an empty scene can still be a valid PNG.
+    gray = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(path), "-vf",
+                                    "crop=iw*0.6:ih*0.22:iw*0.2:ih*0.48,scale=80:30",
+                                    "-pix_fmt", "gray", "-frames:v", "1", "-f", "rawvideo", "-"])
+    require(len(gray) == 2400 and sum(v > 35 for v in gray) > 400, f"Empty market view in {path.name}")
+
+
 def profile(path):
     with path.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
@@ -69,6 +78,10 @@ if __name__ == "__main__":
         initial = check(root / f"{n}-first.log", n, False)
         restored = check(root / f"{n}-return.log", n, True)
         require(restored == initial, f"Scene replayed or progress lost on route {n}")
+        folder = root / f"{n}-return"
+        if folder.is_dir():
+            check_capture(folder / ("M3-soot.png" if n == 2 else "M3-patch.png"))
+            check_capture(folder / "M3-counter.png")
     if (root / "market.csv").exists():
         check(root / "profile.log", 1, False)
         profile(root / "market.csv")

@@ -15,10 +15,11 @@ for N in 1 2 3; do
     USERDIR="$BASE/$NAME-$N"
     test ! -e "$USERDIR"
     for RUN in first return; do
-        EXTRA=(-AtlasScreens)
-        if [[ "$RUN" == return ]]; then EXTRA=(-AtlasScreens -AtlasReturn); fi
+        EXTRA=(-UseFixedTimeStep -FPS=60)
+        # A fixed-step return can reach the seller before Metal has drawn the first scene.
+        if [[ "$RUN" == return ]]; then EXTRA=(-AtlasReturn "-ExecCmds=t.MaxFPS 60"); fi
         open -g -j -n -W "$APP" --args "${FLAGS[@]}" "-UserDir=$USERDIR" "-AtlasStreet=$N" \
-            -UseFixedTimeStep -FPS=60 "${EXTRA[@]}"
+            -AtlasScreens "${EXTRA[@]}"
         cp "$USERDIR/Saved/Logs/AIAtlas.log" "$OUT/$N-$RUN.log"
         grep -E 'ATLAS_FAIL|M3_STREET_OK' "$OUT/$N-$RUN.log"
         mkdir "$OUT/$N-$RUN"
