@@ -52,7 +52,8 @@ void UAqueduct::Build()
 	K.Group("Plants",{},"Bank");
 	K.Group("Spill",{},"Bank");
 	K.Group("Sluice",{},"Bank");
-	K.Group("Rain",{},"Bank");
+	K.Group("Combat",{},"Bank");
+	K.Group("Rain",{},"Combat");
 	FRandomStream D(779);
 	auto Block=[&](FVector P,FVector Size,const TCHAR* Dye)
 	{
@@ -274,13 +275,13 @@ void UAqueduct::Actors(FStreetKit& K)
 	for (int I=0; I<Flood::Imps; ++I)
 	{
 		const FName G=Bodies[I];
-		K.Group(G,{},"Bank");
+		K.Group(G,{},"Combat");
 		K.Group(Marks[I],{0,0,181},G);
 		K.Group(Runes[I],{0,0,181},G);
 		Rod(K,Marks[I],TEXT("sparkle"),{0,-14,0},{0,14,0},6);
 		Rod(K,Runes[I],TEXT("flame"),{0,0,-9},{0,0,12},7);
 		K.Part(Runes[I],TEXT("sun"),{0,0,-20},FVector(7),Orb);
-		K.Group(Warnings[I],{},"Bank");
+		K.Group(Warnings[I],{},"Combat");
 		Ring(K,Warnings[I],TEXT("flame"),{0,0,14},{128,0,0},{0,128,0},7);
 		Ring(K,Warnings[I],TEXT("sun"),{0,0,15},{112,0,0},{0,112,0},3);
 		K.Part(G,TEXT("coal"),{0,0,73},{56,63,84},Orb);
@@ -345,7 +346,7 @@ void UAqueduct::Actors(FStreetKit& K)
 	for (int I=0; I<3; ++I)
 	{
 		FName G=Links[I];
-		K.Group(G,{},"Bank");
+		K.Group(G,{},"Combat");
 		// Orient the whole polyline between moving endpoints. Preserve thickness along Y and Z.
 		auto Point=[](int J){ return FVector(J*50.,J==0 || J==10 ? 0 : (J%2 ? 9. : -10.),J==0 || J==10 ? 0 : (J%3-1)*15.); };
 		for (int J=0; J<10; ++J)

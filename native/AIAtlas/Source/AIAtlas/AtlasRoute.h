@@ -50,5 +50,6 @@ private:
 	void StreetRun(int32 Mode);
 	void ArchiveRun(int32 Mode);
 	void WaterRun(int32 Mode);
+	void VaultRun(int32 Mode);
 #endif
 };

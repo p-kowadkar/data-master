@@ -1,4 +1,5 @@
 #include "Aqueduct.h"
+#include "TrapVault.h"
 #include "AIAtlas.h"
 #include "AIAtlasCharacter.h"
 #include "BellWorkshop.h"
@@ -47,6 +48,7 @@ void UAqueduct::Strike(int Id,Flood::Spell Action)
 bool UAqueduct::Spark(const FHitResult& Hit)
 {
 	if (!Active()) return false;
+	if (Hero->VaultFight->Active() && Hero->VaultFight->Spark(Hit)) return true;
 	if (Hit.bBlockingHit)
 	{
 		const int Id=HitId(Hit);
@@ -72,6 +74,7 @@ void UAqueduct::Rain()
 	Water.Rain={At.X,At.Y};
 	Water.Left=Flood::RainTime;
 	RainCD=Flood::RainRecovery;
+	Hero->VaultFight->Magic();
 	Tell(TEXT("Rain   /   Wet for five seconds. Follow the second set of prints."));
 	Bell(At,1.5f);
 	UE_LOG(LogAIAtlas,Display,TEXT("M5_RAIN time=5 mana=%d"),Book()->Energy());
@@ -88,7 +91,7 @@ void UAqueduct::Arc()
 	for (int I=0; I<Flood::Nodes; ++I)
 	{
 		const auto A=AimAt(I);
-		Field[I]={{A.X,A.Y},I==Flood::Relay || Enemies[I].Body.Health>0};
+		Field[I]={{A.X,A.Y},I==Flood::Relay ? !Hero->VaultFight->Active() : Enemies[I].Body.Health>0};
 	}
 	if (Start<0 && At.Z<25)
 	{
@@ -105,6 +108,7 @@ void UAqueduct::Arc()
 	if (!Path.Count) { Tell(TEXT("Aim at an imp, its pool, or the wheel relay.")); return; }
 	if (!Book()->Spend(Flood::ArcCost)) { Tell(TEXT("Arc needs 15 mana.")); return; }
 	ArcCD=Flood::ArcRecovery;
+	Hero->VaultFight->Magic();
 	Chain=Path;
 	Tell(FString::Printf(TEXT("Arc    /    %d hit%s"),Chain.Count,Chain.Count==1 ? TEXT("") : TEXT("s")));
 	Alert(AimAt(Start),Start);
@@ -123,7 +127,7 @@ void UAqueduct::Echo()
 	const auto Hit=Hero->RodTrace(Hero->Target());
 	const int First=HitId(Hit);
 	const auto Eye=Hero->SparkOrigin()-Origin();
-	const bool Latch=Row.Count() && First<0 && Targetable(Hit) &&
+	const bool Latch=!Hero->VaultFight->Active() && Row.Count() && First<0 && Targetable(Hit) &&
 		FVector::Dist(Player(),FVector(3330,0,150))<1440;
 	TArray<int> Found;
 	if (Latch)
@@ -151,6 +155,7 @@ void UAqueduct::Echo()
 			FString::Printf(TEXT("Tab   /   Equip a loop for %d moving targets."),Found.Num()));
 		return;
 	}
+	Hero->VaultFight->Magic();
 	Locked=MoveTemp(Found);
 	CageCast=Latch;
 	Aborted=false;

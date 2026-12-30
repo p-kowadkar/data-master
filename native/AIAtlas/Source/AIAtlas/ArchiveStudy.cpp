@@ -1,4 +1,5 @@
 #include "TurningArchive.h"
+#include "TrapVault.h"
 #include "AIAtlasCharacter.h"
 #include "AIAtlas.h"
 #include "BellJournal.h"
@@ -50,8 +51,29 @@ FString UTurningArchive::PreviousText() const
 		S.MissIndex>=S.MissLimit ? TEXT("jump") : TEXT("walk"),S.MissJump ? TEXT("jump") : TEXT("walk"));
 }
 
+bool UTurningArchive::VaultDesk() const
+{
+	return Hero->VaultFight && Hero->VaultFight->Active() && State().Beat==Vault::Bench;
+}
+
 FString UTurningArchive::WardText() const
 {
+	if (VaultDesk())
+	{
+		const auto& S=State();
+		const auto G=AtlasTrial::Readings[S.Pair];
+		FString Text=FString::Printf(TEXT("FAULT    %d / 2       LEFT    %.2f         RIGHT    %.2f\n\nHidden units    %d     /     %s\n"),
+			S.Forecasts,G.Left,G.Right,S.Width,S.Width ? TEXT("tanh layer") : TEXT("linear ward"));
+		if (S.BadPair>=0)
+		{
+			const auto Last=AtlasTrial::Readings[S.BadPair];
+			Text+=FString::Printf(TEXT("Review    %.2f   /   %.2f    was %s.  Compare the new reading.\n"),
+				Last.Left,Last.Right,Last.Trap ? TEXT("a trap") : TEXT("safe"));
+		}
+		if (!Trained) return Text+TEXT("\nTrain a ward that reads all eight examples, then commit your forecast.");
+		return Text+FString::Printf(TEXT("\nTrap score    %.3f    /    Model says %s    /    %d of 8 correct"),
+			Model.Score[S.Pair],Model.Score[S.Pair]>=.5 ? TEXT("TRAP") : TEXT("SAFE"),Model.Correct);
+	}
 	const int N = State().Reading;
 	const auto G = AtlasTrial::Readings[N];
 	FString Text = FString::Printf(TEXT("ROW   %02d / 08          LEFT   %.2f          RIGHT   %.2f\n\nHidden units     %d     /     %s\n\n"),
@@ -206,6 +228,7 @@ void UTurningArchive::Decide(bool Trap)
 {
 	if (Desk!=AtlasTrial::Ward || Job) return;
 	if (!Trained) { Feedback=TEXT("Train the ward first."); return; }
+	if (VaultDesk()) { Hero->VaultFight->Forecast(Trap); return; }
 	auto& S = State();
 	const int N = S.Reading;
 	const bool Match = Trap==AtlasTrial::Readings[N].Trap;

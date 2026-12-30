@@ -30,6 +30,7 @@ public:
 	bool BeginEcho(int Count,class UAqueduct* Field);
 	void CancelFieldEcho();
 	bool FieldPractice() const;
+	bool SwarmPractice() const;
 	float EchoDelay() const;
 	bool AtRack() const;
 	FString Cue() const;

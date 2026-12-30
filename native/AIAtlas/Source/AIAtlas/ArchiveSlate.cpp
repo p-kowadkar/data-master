@@ -28,7 +28,7 @@ public:
 		const bool IsWard=Hall->Desk==Ward, IsRing=Hall->Desk==Ring, IsLoop=Hall->Desk==Loops;
 		const FLinearColor Sky(.41,.80,1), Cream(1,.91,.76), Gold(1,.64,.19), Muted(.62,.74,.9);
 		const FLinearColor Color = IsRing ? Gold : IsLoop ? FLinearColor(.19,1,.86) : FLinearColor(.84,.63,1);
-		const TCHAR* Title = IsWard ? TEXT("The ward bench") : IsLoop ? TEXT("The bell orbit") :
+		const TCHAR* Title = Hall->VaultDesk() ? TEXT("Traptrix    /    Forecast the fault") : IsWard ? TEXT("The ward bench") : IsLoop ? TEXT("The bell orbit") :
 			IsRing ? TEXT("The sentinel's trial") : TEXT("The split prism");
 		const TCHAR* Rule = IsWard ? TEXT("Two matching lights are safe. A single light above 0.5 means a trap.") :
 			IsRing ? TEXT("Print once per step. Walk below the limit. Jump at the limit and beyond.") :
@@ -53,7 +53,7 @@ public:
 		{
 			Add(TEXT("- unit"),Sky,[this]{ Change(-1); });
 			Add(TEXT("+ unit"),Sky,[this]{ Change(1); });
-			Add(TEXT("Next pair"),Sky,[this]{ NextExample(); });
+			if (!Hall->VaultDesk()) Add(TEXT("Next pair"),Sky,[this]{ NextExample(); });
 			Add(TEXT("Train   /   South"),Color,[this]{ Hall->Run(false); });
 			Add(TEXT("Safe   /   West"),Cream,[this]{ Hall->Decide(false); });
 			Add(TEXT("Trap   /   North"),Gold,[this]{ Hall->Decide(true); });
@@ -112,7 +112,7 @@ public:
 			.Text_Lambda([this]{return FText::FromString(Hall->Feedback);})
 			.ColorAndOpacity_Lambda([this,Cream]{return FSlateColor(Hall->Problem ? FLinearColor(1,.49,.32) : Cream);})
 			.Font(FCoreStyle::GetDefaultFontStyle("Bold",14))],13);
-		Line(Label(IsWard ? TEXT("D-pad   Width      RB   Next pair      B   Leave") :
+		Line(Label(Hall->VaultDesk() ? TEXT("D-pad    Width     /     South    Train     /     Choose Safe or Trap to submit") : IsWard ? TEXT("D-pad   Width      RB   Next pair      B   Leave") :
 			TEXT("D-pad   Edit      South   Submit      West   Preview      North   Sage      B   Leave"),12,Muted),2);
 		Line(SNew(SHorizontalBox)
 			+SHorizontalBox::Slot().AutoWidth()[Action(TEXT("Leave   /   Esc"),Cream,[this]{ Hall->Close(); })]
@@ -165,7 +165,7 @@ private:
 	}
 	void NextExample()
 	{
-		if (Hall->Desk==AtlasTrial::Ring) return;
+		if (Hall->Desk==AtlasTrial::Ring || Hall->VaultDesk()) return;
 		Hall->Cancel();
 		auto& S=Hall->State();
 		if (Hall->Desk==AtlasTrial::Ward) S.Reading=(S.Reading+1)%8;
@@ -197,7 +197,7 @@ void UTurningArchive::Open(int Room)
 	Playback=0;
 	Trained=false;
 	Cancel();
-	Feedback=Unsaved ? TEXT("Journal unavailable. Practice is still open.") : TEXT("Your draft stays in this room when you leave.");
+	Feedback=VaultDesk() ? TEXT("A wrong forecast returns you here. Training and changing width are free.") : Unsaved ? TEXT("Journal unavailable. Practice is still open.") : TEXT("Your draft stays in this room when you leave.");
 	Hero->SprintOff();
 	Hero->FocusOff();
 	Hero->StopJumping();

@@ -281,7 +281,7 @@ void UAtlasRoute::WaterRun(int32 Mode)
 		// Migration only. Run in a copy of a completed M4 profile that returned home.
 		Check(TEXT("upgraded home"),[=]{
 			return S->Here==Town && S->Clears==15 && !S->Wheel && !S->Released && !S->ReachedVault &&
-				P->Schema==4 && (P->StreetFlags & Street::Visited);
+				P->Schema==5 && (P->StreetFlags & Street::Visited);
 		});
 		Walk(-286,0,0);
 		Tap(EKeys::E); Wait(.8f);

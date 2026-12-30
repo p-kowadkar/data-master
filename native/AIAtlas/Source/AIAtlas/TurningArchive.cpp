@@ -1,5 +1,7 @@
 #include "TurningArchive.h"
 #include "Aqueduct.h"
+#include "TrapVault.h"
+#include "EmberStreet.h"
 #include "AIAtlasCharacter.h"
 #include "AIAtlas.h"
 #include "BellJournal.h"
@@ -14,12 +16,12 @@
 namespace AtlasTrial
 {
 constexpr const TCHAR* Names[] = {TEXT("Bell Well"),TEXT("The Turning Archive"),TEXT("Loop workshop"),
-	TEXT("Split prism"),TEXT("Sentinel ring"),TEXT("Ward bench"),TEXT("Aqueduct bank"),TEXT("Vault threshold")};
+	TEXT("Split prism"),TEXT("Sentinel ring"),TEXT("Ward bench"),TEXT("Aqueduct bank"),TEXT("Vault threshold"),TEXT("Traptrix")};
 }
 
 FVector UTurningArchive::Center(int Room)
 {
-	static const FVector Centers[] = {{-286,0,0},{20000,0,0},{21100,-1640,0},{21100,1640,0},{22200,0,0},{23900,0,0},{42000,0,0},{46600,0,0}};
+	static const FVector Centers[] = {{-286,0,0},{20000,0,0},{21100,-1640,0},{21100,1640,0},{22200,0,0},{23900,0,0},{42000,0,0},{46600,0,0},{64000,0,0}};
 	return Centers[Room];
 }
 
@@ -47,11 +49,12 @@ void UTurningArchive::Start(AAIAtlasCharacter* Player,USoundWave* Bell)
 	Journal->Load();
 	Ticker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this,&UTurningArchive::Poll));
 	auto& S = State();
-	if (S.Pending!=-1 || S.Here!=AtlasTrial::Town)
+	if (S.Pending!=-1 || S.Here!=AtlasTrial::Town || (S.Restored && S.From==AtlasTrial::Arena))
 	{
 		Destination = S.Pending!=-1 ? S.Pending : S.Here;
 		if (Destination) Build();
 		if (Destination>=AtlasTrial::Bank) Hero->Waterway->Prepare();
+		if (Destination==AtlasTrial::Arena) Hero->VaultFight->Prepare();
 		Arrive();
 	}
 }
@@ -90,6 +93,7 @@ bool UTurningArchive::Travel(int To,bool Rotate)
 	auto& S = State();
 	if (To && !Stage) Build();
 	if (To>=AtlasTrial::Bank) Hero->Waterway->Prepare();
+	if (To==AtlasTrial::Arena) Hero->VaultFight->Prepare();
 	Playback = 0;
 	S.From = S.Here;
 	S.Pending = To;
@@ -126,7 +130,8 @@ bool UTurningArchive::SafeMove(int To)
 	if (SimulateMissing && To>AtlasTrial::Landing) return false;
 #endif
 	FHitResult Ground;
-	const auto At = Center(To);
+	const bool Inn=To==AtlasTrial::Town && State().Restored && State().From==AtlasTrial::Arena;
+	const auto At = Inn ? FVector(-1050,249,0) : To==AtlasTrial::Arena ? Hero->VaultFight->Checkpoint() : Center(To);
 	FCollisionQueryParams Query(SCENE_QUERY_STAT(ArchiveFloor),false,Hero);
 	if (!GetWorld()->LineTraceSingleByChannel(Ground,At+FVector(0,0,65),At-FVector(0,0,60),ECC_Pawn,Query) ||
 		Ground.ImpactNormal.Z<.9) return false;
@@ -136,7 +141,7 @@ bool UTurningArchive::SafeMove(int To)
 	Hero->GetCharacterMovement()->StopMovementImmediately();
 	if (!Hero->SetActorLocationAndRotation(Spawn,FRotator::ZeroRotator,false,nullptr,ETeleportType::TeleportPhysics)) return false;
 	Hero->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
-	if (auto* PC = Cast<APlayerController>(Hero->GetController())) PC->SetControlRotation(FRotator(-10,0,0));
+	if (auto* PC = Cast<APlayerController>(Hero->GetController())) PC->SetControlRotation(FRotator(-10,Inn ? 90 : 0,0));
 	return true;
 }
 
@@ -167,9 +172,12 @@ void UTurningArchive::Arrive()
 		Node("Dial")->SetRelativeRotation(FRotator::ZeroRotator);
 	}
 	Hero->Waterway->Arrived(To);
+	Hero->VaultFight->Arrived(To);
+	if (To==Town && S.Restored) Hero->StreetScene->Homecoming();
 	if (To!=Destination) Tell(TEXT("Path blocked. The lift found safe ground."));
 	else if (To==Landing) Tell(TEXT("Left   Loops      /      Ahead   Trial      /      Right   Prism"),7);
 	else if (To==S.Remedy && To) Tell(PreviousText(),8);
+	else if (To==Town && S.Restored) Left=0;
 	else Tell(Names[To]);
 	if (S.Pending!=-1 || S.Here!=To)
 	{
@@ -184,7 +192,8 @@ void UTurningArchive::Arrive()
 
 void UTurningArchive::Lift()
 {
-	if (Hero->Waterway->Active()) Travel(AtlasTrial::Ring);
+	if (Hero->VaultFight->Active()) Travel(AtlasTrial::VaultGate);
+	else if (Hero->Waterway->Active()) Travel(AtlasTrial::Ring);
 	else if (Inside()) Travel(RoomAtPlayer()==AtlasTrial::Landing ? AtlasTrial::Town : AtlasTrial::Landing);
 	else if (Hero->AtWell() && (Journal->Page->StreetFlags & Street::Visited)) Travel(AtlasTrial::Landing);
 }
@@ -239,6 +248,8 @@ void UTurningArchive::Advance(float Dt)
 
 FString UTurningArchive::Caption() const
 {
+	if (Moving && Destination==AtlasTrial::Arena && State().BadPair>=0)
+		return TEXT("Forecast missed. Return to the ward bench and inspect the pair.");
 	if (Moving && Rotating) return PreviousText();
 	if (Moving) return FString::Printf(TEXT("To   /   %s"),AtlasTrial::Names[Destination]);
 	if (Hero->Waterway->Active()) return Hero->Waterway->Caption();

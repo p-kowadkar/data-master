@@ -6,7 +6,7 @@
 #include "ArchiveRules.h"
 #include "TurningArchive.generated.h"
 
-namespace AtlasTrial { inline constexpr float Voices[] = {.83f,.67f,1.48f,1.17f,.92f,1.7f,.73f,.58f}; }
+namespace AtlasTrial { inline constexpr float Voices[] = {.83f,.67f,1.48f,1.17f,.92f,1.7f,.73f,.58f,.45f}; }
 
 class AAIAtlasCharacter;
 class UBellJournal;
@@ -35,6 +35,8 @@ public:
 
 private:
 	friend class UAqueduct;
+	friend class UTrapVault;
+	bool VaultDesk() const;
 	friend class SArchiveSlate;
 	friend class UAtlasRoute;
 	UPROPERTY() TObjectPtr<AAIAtlasCharacter> Hero;

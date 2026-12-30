@@ -44,6 +44,7 @@ public:
 
 private:
 	friend class UAtlasRoute;
+	friend class UTrapVault;
 	friend class AFestivalHUD;
 	UPROPERTY() TObjectPtr<AAIAtlasCharacter> Hero;
 	UPROPERTY() TObjectPtr<UBellJournal> Journal;

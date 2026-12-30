@@ -1,5 +1,6 @@
 #include "EmberStreet.h"
-#include "StreetKit.h"
+#include "VaultArt.h"
+#include "BellJournal.h"
 #include "AIAtlas.h"
 #include "AIAtlasCharacter.h"
 #include "Camera/CameraComponent.h"
@@ -79,10 +80,38 @@ void UEmberStreet::BuildStreet()
 	FStreetKit K{Stage, Groups, {}};
 	K.Group("Square",FVector::ZeroVector);
 	Market(K);
+	Resident(K,"Postman",{-1320,602,0},-66,TEXT("teal"));
+	K.Part("Postman",TEXT("vellum"),{29,4,101},{15,47,32});
+	Resident(K,"Ringer",{-816,609,0},-115,TEXT("iris"));
+	K.Part("Ringer",TEXT("bronze"),{42,0,87},{43,43,27},TEXT("Cylinder"));
+	K.Part("Ringer",TEXT("linen"),{42,0,101},{41,41,4},TEXT("Cylinder"));
+	K.Group("Clapper",{38,-14,128},"Ringer");
+	K.Part("Clapper",TEXT("gold"),{4,0,0},{7,7,58},TEXT("Cylinder"));
+	K.Group("Return",{},"Square");
+	K.Group("InnBell",{-1060,719,377},"Return")->SetRelativeScale3D(FVector(.55));
+	VaultArt::Bell(K,"InnBell");
+	for (int D : {-1,1})
+	{
+		K.Part("Return",TEXT("cedar"),{-1060.+D*130,719,321},{23,23,293});
+		for (int I=0; I<7; ++I)
+			K.Part("Return",I%2 ? TEXT("iris") : TEXT("sun"),
+				{-1060.+D*(126+I*49),707,428.-FMath::Sin(I*PI/6)*87},{30,30,52},TEXT("Sphere"));
+	}
+	K.Part("Return",TEXT("bronze"),{-1060,719,466},{315,37,29});
+	K.Group("Visor",{-1030,776,164},"Return",90);
+	K.Part("Visor",TEXT("ink"),{0,0,0},{106,102,106},TEXT("Sphere"));
+	for (int D : {-1,1})
+	{
+		ChannelArt::Rod(K,"Visor",TEXT("lilac"),{-55,0,-1},{-42,D*43.,17},7);
+		K.Part("Visor",TEXT("gold"),{0,D*43.,57},{29,29,105},TEXT("Cone"),{0,0,32.*D});
+	}
+	K.Part("Visor",TEXT("sun"),{-54,0,23},{13,22,22},TEXT("Cube"),{0,0,45});
 	Resident(K,"Sage",{-735,282,0},-120,TEXT("teal"));
 	Resident(K,"Arin",{-355,610,0},0,TEXT("roof"),.84f);
 	Resident(K,"Nia",{-335,395,0},-120,TEXT("canal"),.92f);
 	K.Group("Boot",{25,32,92},"Nia");
+	K.Group("Toll",{0,0,-24},"Boot");
+	K.Part("Toll",TEXT("sun"),{9,0,0},{17,14,4},TEXT("Cube"),{0,45,0});
 	K.Part("Boot",TEXT("peach"),{-6,-2,-13},{21,18,17},TEXT("Sphere"));
 	K.Part("Boot",TEXT("umber"),{0,0,0},{22,20,34},TEXT("Cylinder"));
 	K.Part("Boot",TEXT("stone"),{7,0,-14},{34,22,16},TEXT("Sphere"));
@@ -156,6 +185,11 @@ void UEmberStreet::Animate(float Dt)
 {
 	using namespace Street;
 	const int32 S = Flags();
+	if (Journal->Page->Archive.Restored)
+	{
+		Group("InnBell")->SetRelativeRotation(FRotator(0,0,8*FMath::Sin(Time*2)));
+		Group("Clapper")->SetRelativeRotation(FRotator(49*FMath::Sin(Time*4),0,0));
+	}
 	if (!(S & Missing))
 	{
 		const double X = -310 + 1040*FMath::Min(1.f, Time/4.3f);

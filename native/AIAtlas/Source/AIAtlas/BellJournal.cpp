@@ -1,15 +1,18 @@
 #include "BellJournal.h"
 #include "BellScript.h"
 #include "StreetStory.h"
-#include "ArchiveRules.h"
+#include "VaultRules.h"
 #include "Kismet/GameplayStatics.h"
 
 bool FArchiveSave::Valid() const
 {
 	using namespace AtlasTrial;
-	const auto Room = [](int32 N){ return N>=Town && N<=VaultGate; };
+	const auto Room = [](int32 N){ return N>=Town && N<=Arena; };
 	const bool RequiresClear = Here>=Bank || Pending>=Bank || From>=Bank || Wheel || Released || ReachedVault;
-	return (!RequiresClear || (Clears & Bit(Ring))) && Released>=0 && Released<=2 && (!Released || Wheel) &&
+	const bool NeedsVault = Here==Arena || From==Arena || Pending==Arena || Beat || Restored;
+	return Vault::Valid(Beat,Anchors,Pair,BadPair,Forecasts,Restored,Rematch) &&
+		(!NeedsVault || ReachedVault) && (!Repaired || Restored) &&
+		(!RequiresClear || (Clears & Bit(Ring))) && Released>=0 && Released<=2 && (!Released || Wheel) &&
 		(Here!=VaultGate || ReachedVault) && Content==1 && Room(Here) && Room(From) && (Pending==-1 || Room(Pending)) &&
 		!(Clears & ~15) && Variant>=0 && Variant<6 && Practice>=0 && Practice<6 &&
 		Width>=0 && Width<=4 && Reading>=0 && Reading<8 &&
@@ -42,7 +45,8 @@ void UBellJournal::Load()
 			Saved->Archive.Released = 0;
 			Saved->Schema = 4;
 		}
-		if (Saved && (Saved->Schema != 4 || Saved->Archive.Content != 1)) { ReadOnly = true; continue; }
+		if (Saved && Saved->Schema==4) Saved->Schema=5;
+		if (Saved && (Saved->Schema != 5 || Saved->Archive.Content != 1)) { ReadOnly = true; continue; }
 		if (!Saved || !Saved->Archive.Valid() || !Street::Valid(Saved->StreetFlags) || Saved->Sequence <= 0 || Saved->Sequence % 2 != N ||
 			Saved->Revision < 0 || Saved->Count < 1 || Saved->Count > BellScript::MaxTargets ||
 			Saved->Draft.Len() > BellScript::MaxSource || Saved->Preset.Len() > BellScript::MaxSource)
@@ -64,7 +68,7 @@ bool UBellJournal::Write()
 	if (UGameplayStatics::SaveGameToSlot(Page, Name, 0))
 	{
 		const auto* Check = Cast<UBellPage>(UGameplayStatics::LoadGameFromSlot(Name, 0));
-		if (Check && Check->Schema == 4 &&
+		if (Check && Check->Schema == 5 &&
 			FArchiveSave::StaticStruct()->CompareScriptStruct(&Check->Archive,&Page->Archive,0) && Check->StreetFlags == Page->StreetFlags &&
 			Check->Sequence == Next && Check->Preset == Page->Preset &&
 			Check->Draft == Page->Draft && Check->Revision == Page->Revision && Check->Count == Page->Count)

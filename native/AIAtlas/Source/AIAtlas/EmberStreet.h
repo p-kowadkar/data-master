@@ -19,6 +19,7 @@ public:
 	void Start(AAIAtlasCharacter* Player, USoundWave* Bell);
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	void Advance(float Dt);
+	void Homecoming();
 	bool Interact();
 	void Spark(const FHitResult& Hit, bool BellHit);
 	bool Targetable(const FHitResult& Hit) const;

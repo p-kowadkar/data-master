@@ -2,6 +2,7 @@
 #include "EmberStreet.h"
 #include "TurningArchive.h"
 #include "Aqueduct.h"
+#include "TrapVault.h"
 #include "AIAtlas.h"
 #include "AtlasRoute.h"
 #include "BellWorkshop.h"
@@ -34,6 +35,9 @@ void AAIAtlasCharacter::BeginPlay()
 		Waterway->Start(this,Chime);
 		Hall = NewObject<UTurningArchive>(this);
 		Hall->RegisterComponent();
+		VaultFight = NewObject<UTrapVault>(this);
+		VaultFight->RegisterComponent();
+		VaultFight->Start(this);
 		Hall->Start(this,Chime);
 	}
 #if !UE_BUILD_SHIPPING
@@ -129,7 +133,8 @@ bool AAIAtlasCharacter::AtWell() const
 
 void AAIAtlasCharacter::SpeakAtWell()
 {
-	if (Waterway && Waterway->Active()) FieldEcho();
+	if (VaultFight && VaultFight->Active()) VaultFight->Resonate();
+	else if (Waterway && Waterway->Active()) FieldEcho();
 	else if (StreetScene && !Busy()) StreetScene->Listen();
 }
 

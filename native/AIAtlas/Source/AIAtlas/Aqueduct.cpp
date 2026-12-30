@@ -1,4 +1,5 @@
 #include "Aqueduct.h"
+#include "TrapVault.h"
 #include "AIAtlas.h"
 #include "AIAtlasCharacter.h"
 #include "BellWorkshop.h"
@@ -12,7 +13,7 @@
 
 FArchiveSave& UAqueduct::State() const { return Journal->Page->Archive; }
 UBellWorkshop* UAqueduct::Book() const { return Hero->GetController()->FindComponentByClass<UBellWorkshop>(); }
-FVector UAqueduct::Origin() const { return UTurningArchive::Center(AtlasTrial::Bank); }
+FVector UAqueduct::Origin() const { return UTurningArchive::Center(Hero->VaultFight->Active() ? AtlasTrial::Arena : AtlasTrial::Bank); }
 FVector UAqueduct::Player() const { return Hero->GetActorLocation()-Origin(); }
 bool UAqueduct::Active() const { return Stage && Player().X>-6000; }
 int UAqueduct::Cages() const { return Row.Count(); }
@@ -84,6 +85,7 @@ void UAqueduct::Arrived(int Room)
 	if (!Stage) return;
 	const bool Enter=Room>=AtlasTrial::Bank;
 	Stage->SetActorHiddenInGame(!Enter);
+	Node("Combat")->SetWorldLocation(Origin());
 	if (!Enter)
 	{
 		if (auto* W=Book()) W->CancelFieldEcho();
@@ -124,6 +126,7 @@ bool UAqueduct::Targetable(const FHitResult& Hit) const
 {
 	if (!Active()) return false;
 	if (HitId(Hit)>=0) return true;
+	if (Hero->VaultFight->Active()) return Hero->VaultFight->Targetable(Hit);
 	for (const auto& Box : Locks) if (Hit.GetComponent()==Box) return true;
 	return false;
 }
@@ -140,12 +143,16 @@ void UAqueduct::Power()
 
 void UAqueduct::Use()
 {
+	if (Hero->VaultFight->Active()) { Hero->VaultFight->Use(); return; }
 	const auto P=Player();
 	if (P.Size2D()<295) { Hero->Recall(); return; }
 	if (FVector::Dist(P,AimAt(Flood::Relay))<278 && !State().Wheel) { Power(); return; }
 	if (P.X>4100)
-		Tell(State().Courier() ? TEXT("Courier    I'll warn you when the bell swings.") :
-			TEXT("The vault is ahead. The cages are still moving behind you."));
+	{
+		if (P.X>4300 && FMath::Abs(P.Y)<420 && State().ReachedVault && Hero->GetCharacterMovement()->IsMovingOnGround())
+			Hero->VaultFight->Enter();
+		else Tell(TEXT("Step onto the seal beneath the violet arch."));
+	}
 	else if (State().Courier() && P.X>2840) Tell(TEXT("Courier    Listen for my whistle at the vault."));
 	else Tell(Cue());
 }
@@ -210,6 +217,12 @@ void UAqueduct::Advance(float Dt)
 	ArcCD=FMath::Max(0.f,ArcCD-Dt);
 	Water.Left=FMath::Max(0.f,Water.Left-Dt);
 	for (int I=0; I<Flood::Imps; ++I) Chase(I,Dt);
+	if (Hero->VaultFight->Active())
+	{
+		Hero->VaultFight->Advance(Dt);
+		Animate(Dt);
+		return;
+	}
 	const auto P=Player();
 	if ((P.Z<-185 || Health==0) && !Hero->Busy())
 	{
@@ -238,6 +251,7 @@ void UAqueduct::Advance(float Dt)
 
 FString UAqueduct::Caption() const
 {
+	if (Hero->VaultFight->Active()) return Hero->VaultFight->Caption();
 	if (Unsaved) return TEXT("Journal unavailable   /   Changes are temporary");
 	for (const auto& E : Enemies)
 		if (E.Body.Windup>0 && FVector::Dist2D(Player(),E.Target)<128)
@@ -253,9 +267,10 @@ FString UAqueduct::Caption() const
 
 FString UAqueduct::Cue() const
 {
+	if (Hero->VaultFight->Active()) return Hero->VaultFight->Cue();
 	if (Player().Size2D()<230) return TEXT("X    Return to ring       G    Recall from anywhere");
 	if (FVector::Dist(Player(),AimAt(Flood::Relay))<278 && !State().Wheel) return TEXT("X  /  West    Turn crank");
-	if (Player().X>4100) return TEXT("X    Inspect       G    Return to ring");
+	if (Player().X>4100) return State().Restored ? TEXT("X    Revisit Traptrix       G    Ring") : TEXT("X    Enter vault       G    Ring");
 	if (Player().X>1950 && State().Wheel && !State().Courier()) return TEXT("Tab    Edit loop       R    Echo the moving locks");
 	if (Player().X>2840 && State().Courier()) return TEXT("X    Speak to courier");
 	return {};

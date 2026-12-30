@@ -28,7 +28,8 @@ void UEmberStreet::Start(AAIAtlasCharacter* Player, USoundWave* Bell)
 	BuildStreet();
 	Refresh();
 	if (Flags() & Street::Roof) Hero->RestoreLadder();
-	if (Flags() & Street::Missing)
+	if (Journal->Page->Archive.Restored) Homecoming();
+	else if (Flags() & Street::Missing)
 		Say(TEXT("Nia    I still have the boot. Your book still says Arin."));
 	else Say(TEXT("Arin    Last one up the kitchen steps buys tea, Nia!"), 2.1f);
 }
@@ -40,6 +41,16 @@ void UEmberStreet::EndPlay(const EEndPlayReason::Type Reason)
 	if (IsValid(StreetBell)) StreetBell->Stop();
 	if (Stage) Stage->Destroy();
 	Super::EndPlay(Reason);
+}
+
+void UEmberStreet::Homecoming()
+{
+	Refresh();
+	Silence=Demo=0;
+	NextClink=Time+.65f;
+	Say(TEXT("Nia    The bell is back. I can hear the band again. Where's Arin's flute?"),6);
+	UE_LOG(LogAIAtlas,Display,TEXT("M6_INN courier=%d flags=%d repaired=%d"),
+		Journal->Page->Archive.Courier(),Flags(),Journal->Page->Archive.Repaired);
 }
 
 void UEmberStreet::Refresh()
@@ -55,8 +66,14 @@ void UEmberStreet::Refresh()
 	Show("Wet", S & Drain);
 	Show("Seal", S & Routes);
 	Show("Flame", S & Lamp);
-	Show("Patch", S & Mended);
-	Show("Soot", S & Scorched);
+	const auto& A=Journal->Page->Archive;
+	Show("Patch", (S & Mended) || A.Repaired);
+	Show("Soot", (S & Scorched) && !A.Repaired);
+	Show("Return",A.Restored);
+	Show("Ringer",A.Restored);
+	Show("Postman",A.Restored && A.Courier());
+	Show("Toll",A.Restored);
+	if (A.Restored) Group("Boot")->SetRelativeRotation(FRotator(157,0,0));
 	Show("Rockets", !(S & Street::Market));
 	Show("Loose", !(S & Street::Market));
 	// Disable the trace target when its fuse is gone.
@@ -129,6 +146,12 @@ void UEmberStreet::Advance(float Dt)
 	Flare = FMath::Max(0.f, Flare-Dt);
 	const auto P = Hero->GetActorLocation();
 	const bool Beside = Near("Sage", 385);
+	if (Journal->Page->Archive.Restored && P.X<4000 && Time>=NextClink && Chime)
+	{
+		StreetBell=UGameplayStatics::SpawnSoundAtLocation(this,Chime,Group("Ringer")->GetComponentLocation(),
+			FRotator::ZeroRotator,.095f,1.26f);
+		NextClink=Time+3.6f;
+	}
 	if (!(Flags() & Missing))
 	{
 		// A stall bell sounds at irregular intervals while the festival is still alive.
@@ -177,6 +200,14 @@ FString UEmberStreet::Cue() const
 {
 	using namespace Street;
 	const int32 S = Flags();
+	if (Journal->Page->Archive.Restored)
+	{
+		if (Near("Postman",154) && Journal->Page->Archive.Courier()) return TEXT("X   Courier");
+		if (Near("Nia",180)) return TEXT("X   Inspect the boot");
+		if (AtCart()) return (S & Scorched) && !Journal->Page->Archive.Repaired ?
+			TEXT("X   Repair the burnt awning") : TEXT("X   Inspect the visor");
+		if (Near("Ringer",166)) return TEXT("X   Street band");
+	}
 	if (AtCart()) return S & Street::Market ? TEXT("X   /   West     Tea seller") : TEXT("X   Mend awning       Spark   Light rockets");
 	if (Near("Sluice",225)) return S & Drain ? TEXT("X   Inspect wet tracks") : TEXT("X   /   West     Raise sluice");
 	if (Hero->AtWell()) return S & Routes ? TEXT("X   Archive seal       F   Speak") : TEXT("X   Inspect       F   /   North    Speak");
@@ -190,7 +221,19 @@ bool UEmberStreet::Interact()
 {
 	using namespace Street;
 	int32& S = Journal->Page->StreetFlags;
-	if (AtCart())
+	auto& A=Journal->Page->Archive;
+	if (A.Restored && Near("Postman",154) && A.Courier()) Say(TEXT("Courier    I owe you a crossing. Look for me at the Bellwood toll."));
+	else if (A.Restored && Near("Nia",180)) Say(TEXT("Nia    A Bellwood toll stamp on his sole! We take the road at dawn."),7);
+	else if (A.Restored && Near("Ringer",166)) Say(TEXT("Ringer    Hear that rest? The flute used to come in there."));
+	else if (A.Restored && AtCart() && (S & Scorched) && !A.Repaired)
+	{
+		A.Repaired=true;
+		Save();
+		Say(TEXT("Tea seller    That's the hole patched. And look at the mark inside that visor."));
+	}
+	else if (A.Restored && AtCart() && (S & Street::Market))
+		Say(TEXT("Inside Traptrix's visor, under the brass lining, is Sage's star."),6);
+	else if (AtCart())
 	{
 		if (Apply(S,Mended)==Result::Fixed) { Save(); Say(TEXT("Tea seller    You stitched my sun back together. Tea's on me.")); }
 		else Say(S & Mended ? TEXT("Tea seller    Our patch held! I kept your cup warm.") :

@@ -3,6 +3,8 @@
 #include "EmberStreet.h"
 #include "TurningArchive.h"
 #include "Aqueduct.h"
+#include "TrapVault.h"
+#include "BellJournal.h"
 #include "BellWorkshop.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -149,6 +151,37 @@ void AFestivalHUD::DrawWaterway(UAqueduct* Field,UBellWorkshop* Book,float S)
 		const FString Label=FString(Names[I])+(Cool[I]>0 ? FString::Printf(TEXT("  %.1f"),Cool[I]) :
 			I==2 && !Book->Revision() ? TEXT("  --") : TEXT(""));
 		DrawText(Label,Chalk,X-53*S,Y+11*S,GEngine->GetLargeFont(),S);
+	}
+	auto* Fight=Field->Hero->VaultFight.Get();
+	if (Fight->Active())
+	{
+		const auto& P=Fight->Page();
+		const bool First=P.Beat==Vault::Swing;
+		const bool Attack=First || P.Beat==Vault::LastSwing;
+		const auto* Phase=First ? TEXT("THE SWING") : P.Beat==Vault::Chains ? TEXT("TWIN CHAINS") :
+			P.Beat==Vault::Bench ? TEXT("WARD") : P.Beat==Vault::Crossing ? TEXT("THE FAULT") :
+			P.Beat==Vault::LastSwing ? TEXT("LAST SWEEP") : TEXT("BELL RESTORED");
+		auto Label=[&](FString Text,float X,float Top,FLinearColor Color,float Size)
+		{
+			float W,H;
+			auto* Font=GEngine->GetLargeFont();
+			GetTextSize(Text,W,H,Font,Size*S);
+			DrawText(Text,Color,X-W*.5f,Top*S,Font,Size*S);
+		};
+		const int Left=First ? 5-Fight->Blows : P.Beat==Vault::Chains ? (P.Anchors ? 2 : 3) : P.Restored && P.Beat==Vault::Victory ? 0 : 1;
+		DrawRect(Ink,Mid-231*S,17*S,462*S,64*S);
+		Label(FString(TEXT("TRAPTRIX    /    "))+Phase,Mid,24,Chalk,1.2f);
+		for (int I=0; I<5; ++I) Bar(Mid+(-220+88*I)*S,56*S,84*S,10*S,I<Left ? 1 : 0,Red);
+		const auto* Charge=Fight->Meter.Full() ? TEXT("F   READY") : Fight->Meter.Seen ? TEXT("F   1 / 2") : TEXT("F   0 / 2");
+		if (First) Label(Charge,Canvas->SizeX-112*S,45,Brass,1.22f);
+		if (Attack && Fight->Action!=UTrapVault::Move::Rest)
+		{
+			const bool Free=Fight->Action==UTrapVault::Move::Open;
+			Bar(Mid-135*S,86*S,270*S,6*S,FMath::Clamp(Fight->Timer/Fight->Duration,0.f,1.f),Free ? Blue : Brass);
+			if (Fight->Action==UTrapVault::Move::Sweep)
+				Label(TEXT("DODGE"),Mid,101,Brass,1.35f);
+		}
+		return;
 	}
 	const FVector2D Map(Canvas->SizeX-119*S,74*S);
 	auto Dot=[&](FVector P,FLinearColor Tint,float R)

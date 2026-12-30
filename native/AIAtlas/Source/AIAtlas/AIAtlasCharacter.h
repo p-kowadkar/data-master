@@ -103,6 +103,8 @@ public:
 	void ArchiveLift();
 	void FieldEcho();
 	void Recall();
+	bool Dodging() const { return Motion==EMotion::Dodge; }
+	UPROPERTY(Transient) TObjectPtr<class UTrapVault> VaultFight;
 	UPROPERTY(Transient) TObjectPtr<class UAqueduct> Waterway;
 	UPROPERTY(Transient) TObjectPtr<class UTurningArchive> Hall;
 	bool bInTransit = false;

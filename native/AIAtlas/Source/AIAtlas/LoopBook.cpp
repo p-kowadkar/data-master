@@ -111,7 +111,7 @@ public:
 		}
 		auto Header = SNew(SHorizontalBox)
 			+SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)
-			[Title(Model->FieldPractice() ? TEXT("Moving locks") : TEXT("Loop workshop"),28,Paper)]
+			[Title(Model->SwarmPractice() ? TEXT("Swarm stagger") : Model->FieldPractice() ? TEXT("Moving locks") : TEXT("Loop workshop"),28,Paper)]
 			+SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0,0,25,0)
 			[Title(Model->RemembersArin() ? TEXT("Arin   /   One muddy boot") : TEXT(""),12,BrassTone)]
 			+SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0,0,22,0)
@@ -146,7 +146,7 @@ public:
 					TEXT("Python subset    %d / 300     One loop, 4-space indents\nUse i, count, if / else, print and cast(\"chime\")."), W->Draft().Len())); })];
 
 		auto Right = SNew(SVerticalBox)
-			+SVerticalBox::Slot().AutoHeight()[Title(Model->FieldPractice() ? TEXT("02     CHECK THE CAGE COUNT") : TEXT("02     CHOOSE A BELL COUNT"),13,Mint)]
+			+SVerticalBox::Slot().AutoHeight()[Title(Model->SwarmPractice() ? TEXT("02     COUNT THE IMPS") : Model->FieldPractice() ? TEXT("02     CHECK THE CAGE COUNT") : TEXT("02     CHOOSE A BELL COUNT"),13,Mint)]
 			+SVerticalBox::Slot().AutoHeight().Padding(0,12,0,0)[Rows]
 			+SVerticalBox::Slot().AutoHeight()[SNew(SChimeRow,Model)]
 			+SVerticalBox::Slot().AutoHeight()

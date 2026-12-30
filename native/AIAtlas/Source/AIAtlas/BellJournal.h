@@ -31,6 +31,14 @@ struct FArchiveSave
 	UPROPERTY() bool Wheel = false;
 	UPROPERTY() int32 Released = 0;
 	UPROPERTY() bool ReachedVault = false;
+	UPROPERTY() int32 Beat = 0;
+	UPROPERTY() int32 Anchors = 0;
+	UPROPERTY() int32 Pair = 4;
+	UPROPERTY() int32 BadPair = -1;
+	UPROPERTY() int32 Forecasts = 0;
+	UPROPERTY() bool Restored = false;
+	UPROPERTY() bool Rematch = false;
+	UPROPERTY() bool Repaired = false;
 	bool Courier() const { return Released==2; }
 	bool Valid() const;
 };
@@ -40,7 +48,7 @@ class UBellPage : public USaveGame
 {
 	GENERATED_BODY()
 public:
-	UPROPERTY() int32 Schema = 4;
+	UPROPERTY() int32 Schema = 5;
 	UPROPERTY() FArchiveSave Archive;
 	UPROPERTY() int32 Sequence = 0;
 	UPROPERTY() FString Draft;
