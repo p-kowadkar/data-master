@@ -1,0 +1,244 @@
+AI Atlas -- The Awakening | M5 | 2026-12-30 | Mac Development arm64 | selected lines
+Tested source ca63705e3ed2bf20c837e4049c59d7bb0d245a96
+
+Build and cook. First staging process stopped while reading the Zen index.
+Result: Succeeded
+Total execution time: 26.90 seconds
+********** BUILD COMMAND COMPLETED **********
+LogInit: Display: Success - 0 error(s), 0 warning(s)
+********** COOK COMMAND COMPLETED **********
+Staging retry with -skipbuild -skipcook
+Parsed 595 package entries from oplog.
+BuildCookRun time: 39.50 s
+BUILD SUCCESSFUL
+AutomationTool exiting with ExitCode=0 (Success)
+LogInit: Build: ++UE5+Release-5.8-CL-58902052
+LogInit: OS: macOS 27.3.1 (26C91), CPU: Apple M5 Pro, GPU: Apple M5 Pro
+[2026.12.30-05.16.30:380][  0]LogCsvProfiler: Display: Metadata set : systemresolution.resx="1920"
+[2026.12.30-05.16.30:380][  0]LogCsvProfiler: Display: Metadata set : systemresolution.resy="1080"
+[2026.12.30-05.16.30:381][  0]LogConfig: Applying CVar settings from Section [ViewDistanceQuality@1] File [Scalability]
+[2026.12.30-05.16.30:381][  0]LogConfig: Applying CVar settings from Section [ShadowQuality@1] File [Scalability]
+[2026.12.30-05.16.30:381][  0]LogConfig: Applying CVar settings from Section [TextureQuality@1] File [Scalability]
+[2026.12.30-05.16.30:381][  0]LogConfig: Applying CVar settings from Section [EffectsQuality@1] File [Scalability]
+[2026.12.30-05.16.30:381][  0]LogConfig: Set CVar [[r.MaterialQualityLevel:2 ; Medium quality]]
+[2026.12.30-05.16.30:816][  0]LogInit: Display: Engine is initialized. Leaving FEngineLoop::Init()
+[2026.12.30-05.16.30:816][  0]LogLoad: (Engine Initialization) Total time: 0.61 seconds
+818M	native/Packages/Mac/AIAtlas.app
+[2026.12.30-05.15.37:167][  0]LogLoad: (Engine Initialization) Total time: 0.92 seconds
+Power source Battery 88 to 86 percent. Swap 2822.62 MiB before and after. System-wide memory free 63 to 64 percent.
+
+M5_CORE_OK wet, dry, rain edge, sluice, blocked links, shield, anti-stunlock, 2/5 cages, pulse validation
+M4_CORE_OK 6 duel, 6 heat, 4 loop, 40 ward scores, browser continuity, count-first diagnosis
+BELLS_CORE_OK first_us=0.709 repeat_us=0.0744 result_bytes=200
+BELLS_PARITY_OK trusted=66 rejected=19
+M3_MODEL_OK orders=240 exact words, both decisions, idempotence, invalid saves
+
+Mode 1
+[2026.12.30-05.15.40:133][524]LogAIAtlas: Display: M5_CHECK sealed before pass
+[2026.12.30-05.15.40:718][624]LogAIAtlas: Display: M5_KIT pieces=4109 batches=141
+[2026.12.30-05.15.40:805][641]LogAIAtlas: Display: M5_BANK room=6 sluice=0 wheel=0 released=0 vault=0
+[2026.12.30-05.15.41:042][680]LogAIAtlas: Display: M5_CHECK bank beyond seal
+[2026.12.30-05.15.41:927][790]LogAIAtlas: Display: M5_HIT id=0 spell=1 wet=1 impact=3 hp=1
+[2026.12.30-05.15.41:927][790]LogAIAtlas: Display: M5_HIT id=1 spell=1 wet=1 impact=3 hp=1
+[2026.12.30-05.15.41:927][790]LogAIAtlas: Display: M5_HIT id=2 spell=1 wet=1 impact=3 hp=1
+[2026.12.30-05.15.41:927][790]LogAIAtlas: Display: M5_ARC links=3 start=0 mana=85
+[2026.12.30-05.15.41:959][795]LogAIAtlas: Display: M5_CHECK wet triple in first person
+[2026.12.30-05.15.42:202][804]LogAIAtlas: Display: M5_CHECK arc recovery
+[2026.12.30-05.15.43:480][  9]LogAIAtlas: Display: M5_HIT id=0 spell=1 wet=1 impact=4 hp=0
+[2026.12.30-05.15.43:480][  9]LogAIAtlas: Display: M5_HIT id=1 spell=1 wet=1 impact=4 hp=0
+[2026.12.30-05.15.43:480][  9]LogAIAtlas: Display: M5_HIT id=2 spell=1 wet=1 impact=4 hp=0
+[2026.12.30-05.15.43:480][  9]LogAIAtlas: Display: M5_ARC links=3 start=0 mana=85
+[2026.12.30-05.15.44:683][204]LogAIAtlas: Display: M5_HIT id=3 spell=0 wet=0 impact=0 hp=5
+[2026.12.30-05.15.44:714][209]LogAIAtlas: Display: M5_CHECK shield blocks frontal spark
+[2026.12.30-05.15.45:187][288]LogAIAtlas: Display: M5_HIT id=3 spell=1 wet=0 impact=3 hp=3
+[2026.12.30-05.15.45:187][288]LogAIAtlas: Display: M5_ARC links=1 start=3 mana=85
+[2026.12.30-05.15.45:217][293]LogAIAtlas: Display: M5_CHECK dry single
+[2026.12.30-05.15.45:289][305]LogAIAtlas: Display: M5_RAIN time=5 mana=65
+[2026.12.30-05.15.45:356][316]LogAIAtlas: Display: M5_CHECK rain cost once
+[2026.12.30-05.15.46:750][514]LogAIAtlas: Display: M5_HIT id=3 spell=1 wet=1 impact=2 hp=1
+[2026.12.30-05.15.46:750][514]LogAIAtlas: Display: M5_RELAY wheel=1
+[2026.12.30-05.15.46:750][514]LogAIAtlas: Display: M5_ARC links=2 start=3 mana=69
+[2026.12.30-05.15.46:780][519]LogAIAtlas: Display: M5_CHECK rain to relay
+[2026.12.30-05.15.46:853][531]LogAIAtlas: Display: M5_HIT id=3 spell=0 wet=1 impact=4 hp=0
+[2026.12.30-05.15.47:976][713]LogAIAtlas: Display: M5_CHECK rain expired
+[2026.12.30-05.15.49:046][856]LogAIAtlas: Display: M5_CHECK three cannot open two
+[2026.12.30-05.15.49:774][971]LogAIAtlas: Display: M5_CHECK prepared once
+[2026.12.30-05.15.49:846][983]LogAIAtlas: Display: M5_ECHO cages=1 count=2 mana=85 revision=1
+[2026.12.30-05.15.49:852][983]LogAIAtlas: Display: M5_PULSE cages=1 id=0 world=29.4000 y=-68.3
+[2026.12.30-05.15.49:941][998]LogAIAtlas: Display: M5_PULSE cages=1 id=1 world=29.6500 y=80.9
+[2026.12.30-05.15.49:943][999]LogAIAtlas: Display: M5_RELEASE wave=1 courier=0 saved=1
+[2026.12.30-05.15.50:098][ 25]LogAIAtlas: Display: M5_CHECK two moving locks
+[2026.12.30-05.15.50:104][ 26]LogAIAtlas: Display: M5_CHECK durable checkpoint
+[2026.12.30-05.15.50:110][ 27]LogAIAtlas: Display: M5_WATER_OK mode=1 here=6 wheel=1 rows=1 courier=0 vault=0 retry=0 clears=4 echo=1
+[2026.12.30-05.15.50:116][ 28]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+Mode 2
+[2026.12.30-05.15.51:041][  0]LogAIAtlas: Display: M5_KIT pieces=4109 batches=141
+[2026.12.30-05.15.51:041][  0]LogAIAtlas: Display: M5_BANK room=6 sluice=0 wheel=1 released=1 vault=0
+[2026.12.30-05.15.51:224][ 47]LogAIAtlas: Display: M5_CHECK first row restored
+[2026.12.30-05.15.56:504][918]LogAIAtlas: Display: M5_THRESHOLD courier=0 saved=1
+[2026.12.30-05.15.57:838][112]LogAIAtlas: Display: M5_ECHO cages=1 count=5 mana=75 revision=1
+[2026.12.30-05.15.57:841][112]LogAIAtlas: Display: M5_PULSE cages=1 id=0 world=18.5500 y=-306.9
+[2026.12.30-05.15.57:938][128]LogAIAtlas: Display: M5_PULSE cages=1 id=1 world=18.8000 y=-157.3
+[2026.12.30-05.15.58:027][143]LogAIAtlas: Display: M5_PULSE cages=1 id=2 world=19.0500 y=-8.1
+[2026.12.30-05.15.58:117][158]LogAIAtlas: Display: M5_PULSE cages=1 id=3 world=19.3000 y=141.4
+[2026.12.30-05.15.58:207][172]LogAIAtlas: Display: M5_PULSE cages=1 id=4 world=19.5500 y=292.0
+[2026.12.30-05.15.58:208][172]LogAIAtlas: Display: M5_RELEASE wave=2 courier=1 saved=1
+[2026.12.30-05.15.58:291][187]LogAIAtlas: Display: M5_CHECK five moving locks same revision
+[2026.12.30-05.15.59:639][351]LogAIAtlas: Display: M5_CHECK durable checkpoint
+[2026.12.30-05.15.59:641][352]LogAIAtlas: Display: M5_WATER_OK mode=2 here=7 wheel=1 rows=2 courier=1 vault=1 retry=0 clears=4 echo=1
+[2026.12.30-05.15.59:643][353]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+Mode 3
+[2026.12.30-05.16.00:582][  0]LogAIAtlas: Display: M5_KIT pieces=4109 batches=141
+[2026.12.30-05.16.00:582][  0]LogAIAtlas: Display: M5_BANK room=7 sluice=0 wheel=1 released=2 vault=1
+[2026.12.30-05.16.00:762][ 47]LogAIAtlas: Display: M5_CHECK saved courier warning
+[2026.12.30-05.16.00:872][ 99]LogAIAtlas: Display: M5_CHECK return to ring
+[2026.12.30-05.16.01:069][194]LogAIAtlas: Display: M5_CHECK home with progress
+[2026.12.30-05.16.01:071][195]LogAIAtlas: Display: M5_CHECK durable checkpoint
+[2026.12.30-05.16.01:073][196]LogAIAtlas: Display: M5_WATER_OK mode=3 here=0 wheel=1 rows=2 courier=1 vault=1 retry=0 clears=4 echo=1
+[2026.12.30-05.16.01:075][197]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+Mode 4
+[2026.12.30-05.16.05:258][524]LogAIAtlas: Display: M5_CHECK sealed before pass
+[2026.12.30-05.16.05:840][624]LogAIAtlas: Display: M5_KIT pieces=4109 batches=141
+[2026.12.30-05.16.05:927][641]LogAIAtlas: Display: M5_BANK room=6 sluice=0 wheel=0 released=0 vault=0
+[2026.12.30-05.16.06:163][680]LogAIAtlas: Display: M5_CHECK bank beyond seal
+[2026.12.30-05.16.06:344][710]LogAIAtlas: Display: M5_CHECK empty bar no spend
+[2026.12.30-05.16.11:418][579]LogAIAtlas: Display: M5_THRESHOLD courier=0 saved=1
+[2026.12.30-05.16.11:914][666]LogAIAtlas: Display: M5_CHECK dry zero mana
+[2026.12.30-05.16.11:919][667]LogAIAtlas: Display: M5_CHECK durable checkpoint
+[2026.12.30-05.16.11:925][668]LogAIAtlas: Display: M5_WATER_OK mode=4 here=7 wheel=0 rows=0 courier=0 vault=1 retry=0 clears=4 echo=0
+[2026.12.30-05.16.11:930][669]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+Mode 5
+[2026.12.30-05.16.15:689][524]LogAIAtlas: Display: M5_CHECK sealed before pass
+[2026.12.30-05.16.16:268][624]LogAIAtlas: Display: M5_KIT pieces=4109 batches=141
+[2026.12.30-05.16.16:355][641]LogAIAtlas: Display: M5_BANK room=6 sluice=0 wheel=0 released=0 vault=0
+[2026.12.30-05.16.16:591][680]LogAIAtlas: Display: M5_CHECK bank beyond seal
+[2026.12.30-05.16.17:345][805]LogAIAtlas: Display: M5_ECHO cages=0 count=3 mana=85 revision=1
+[2026.12.30-05.16.17:351][805]LogAIAtlas: Display: M5_PULSE cages=0 id=0 world=11.9667 y=0.0
+[2026.12.30-05.16.17:351][805]LogAIAtlas: Display: M5_HIT id=0 spell=2 wet=1 impact=3 hp=3
+[2026.12.30-05.16.17:442][820]LogAIAtlas: Display: M5_PULSE cages=0 id=1 world=12.2167 y=-244.2
+[2026.12.30-05.16.17:442][820]LogAIAtlas: Display: M5_HIT id=1 spell=2 wet=1 impact=3 hp=3
+[2026.12.30-05.16.17:533][836]LogAIAtlas: Display: M5_PULSE cages=0 id=2 world=12.4667 y=192.1
+[2026.12.30-05.16.17:533][836]LogAIAtlas: Display: M5_HIT id=2 spell=2 wet=1 impact=3 hp=3
+[2026.12.30-05.16.17:606][848]LogAIAtlas: Display: M5_CHECK echo stagger
+[2026.12.30-05.16.22:495][616]LogAIAtlas: Display: M5_RECOVER hp=0 retries=1 released=0 clears=4
+[2026.12.30-05.16.22:604][634]LogAIAtlas: Display: M5_BANK room=6 sluice=0 wheel=0 released=0 vault=0
+[2026.12.30-05.16.22:611][635]LogAIAtlas: Display: M5_CHECK ordinary defeat keeps spell
+[2026.12.30-05.16.22:622][637]LogAIAtlas: Display: M5_RECOVER hp=100 retries=2 released=0 clears=4
+[2026.12.30-05.16.22:728][655]LogAIAtlas: Display: M5_BANK room=6 sluice=0 wheel=0 released=0 vault=0
+[2026.12.30-05.16.22:952][692]LogAIAtlas: Display: M5_CHECK fall to bank
+[2026.12.30-05.16.22:958][693]LogAIAtlas: Display: M5_CHECK durable checkpoint
+[2026.12.30-05.16.22:964][694]LogAIAtlas: Display: M5_WATER_OK mode=5 here=6 wheel=0 rows=0 courier=0 vault=0 retry=2 clears=4 echo=1
+[2026.12.30-05.16.22:971][695]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+Mode 6
+[2026.12.30-05.16.26:742][524]LogAIAtlas: Display: M5_CHECK sealed before pass
+[2026.12.30-05.16.27:325][624]LogAIAtlas: Display: M5_KIT pieces=4109 batches=141
+[2026.12.30-05.16.27:412][641]LogAIAtlas: Display: M5_BANK room=6 sluice=1 wheel=0 released=0 vault=0
+[2026.12.30-05.16.27:649][680]LogAIAtlas: Display: M5_CHECK bank beyond seal
+[2026.12.30-05.16.29:656][  3]LogAIAtlas: Display: M5_CHECK investigates sound
+[2026.12.30-05.16.29:730][ 15]LogAIAtlas: Display: M5_HIT id=3 spell=0 wet=1 impact=3 hp=4
+[2026.12.30-05.16.29:761][ 20]LogAIAtlas: Display: M5_CHECK unguarded back
+[2026.12.30-05.16.29:835][ 32]LogAIAtlas: Display: M5_HIT id=3 spell=1 wet=1 impact=2 hp=2
+[2026.12.30-05.16.29:835][ 32]LogAIAtlas: Display: M5_RELAY wheel=1
+[2026.12.30-05.16.29:835][ 32]LogAIAtlas: Display: M5_ARC links=2 start=3 mana=85
+[2026.12.30-05.16.29:867][ 37]LogAIAtlas: Display: M5_CHECK street sluice powers relay
+[2026.12.30-05.16.29:873][ 38]LogAIAtlas: Display: M5_CHECK durable checkpoint
+[2026.12.30-05.16.29:879][ 39]LogAIAtlas: Display: M5_WATER_OK mode=6 here=6 wheel=1 rows=0 courier=0 vault=0 retry=0 clears=4 echo=0
+[2026.12.30-05.16.29:885][ 40]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+Mode profile
+[2026.12.30-05.16.39:830][606]LogAIAtlas: Display: M5_CHECK sealed before pass
+[2026.12.30-05.16.41:462][891]LogAIAtlas: Display: M5_KIT pieces=4109 batches=141
+[2026.12.30-05.16.41:745][943]LogAIAtlas: Display: M5_BANK room=6 sluice=1 wheel=0 released=0 vault=0
+[2026.12.30-05.16.42:374][ 46]LogAIAtlas: Display: M5_CHECK bank beyond seal
+[2026.12.30-05.16.44:665][420]LogAIAtlas: Display: M5_HIT id=0 spell=1 wet=1 impact=3 hp=1
+[2026.12.30-05.16.44:665][420]LogAIAtlas: Display: M5_HIT id=1 spell=1 wet=1 impact=3 hp=1
+[2026.12.30-05.16.44:665][420]LogAIAtlas: Display: M5_HIT id=2 spell=1 wet=1 impact=3 hp=1
+[2026.12.30-05.16.44:665][420]LogAIAtlas: Display: M5_ARC links=3 start=0 mana=85
+[2026.12.30-05.16.47:998][967]LogAIAtlas: Display: M5_HIT id=0 spell=1 wet=1 impact=3 hp=1
+[2026.12.30-05.16.47:998][967]LogAIAtlas: Display: M5_HIT id=1 spell=1 wet=1 impact=3 hp=1
+[2026.12.30-05.16.47:998][967]LogAIAtlas: Display: M5_HIT id=2 spell=1 wet=1 impact=3 hp=1
+[2026.12.30-05.16.47:998][967]LogAIAtlas: Display: M5_ARC links=3 start=0 mana=85
+[2026.12.30-05.16.51:340][516]LogAIAtlas: Display: M5_HIT id=0 spell=1 wet=1 impact=3 hp=1
+[2026.12.30-05.16.51:340][516]LogAIAtlas: Display: M5_HIT id=1 spell=1 wet=1 impact=3 hp=1
+[2026.12.30-05.16.51:340][516]LogAIAtlas: Display: M5_HIT id=2 spell=1 wet=1 impact=3 hp=1
+[2026.12.30-05.16.51:340][516]LogAIAtlas: Display: M5_ARC links=3 start=0 mana=85
+[2026.12.30-05.16.58:738][721]LogAIAtlas: Display: M5_CHECK investigates sound
+[2026.12.30-05.16.58:911][749]LogAIAtlas: Display: M5_HIT id=3 spell=0 wet=1 impact=3 hp=4
+[2026.12.30-05.16.58:991][762]LogAIAtlas: Display: M5_CHECK unguarded back
+[2026.12.30-05.16.59:169][791]LogAIAtlas: Display: M5_HIT id=3 spell=1 wet=1 impact=2 hp=2
+[2026.12.30-05.16.59:169][791]LogAIAtlas: Display: M5_RELAY wheel=1
+[2026.12.30-05.16.59:169][791]LogAIAtlas: Display: M5_ARC links=2 start=3 mana=85
+[2026.12.30-05.16.59:250][804]LogAIAtlas: Display: M5_CHECK street sluice powers relay
+[2026.12.30-05.16.59:256][805]LogAIAtlas: Display: M5_CHECK durable checkpoint
+[2026.12.30-05.16.59:262][806]LogAIAtlas: Display: M5_WATER_OK mode=6 here=6 wheel=1 rows=0 courier=0 vault=0 retry=0 clears=4 echo=0
+[2026.12.30-05.16.59:270][807]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+Older test save | M4 home, dry crossing, hand crank, return and M2 restore
+[2026.12.30-05.17.08:832][249]LogAIAtlas: Display: M2_RESTORE_OK draft preset revision=1 count=4 backup=0
+[2026.12.30-05.17.01:030][ 47]LogAIAtlas: Display: M5_CHECK upgraded home
+[2026.12.30-05.17.02:596][607]LogAIAtlas: Display: M5_BANK room=6 sluice=0 wheel=0 released=0 vault=0
+[2026.12.30-05.17.02:749][646]LogAIAtlas: Display: M5_CHECK bank beyond seal
+[2026.12.30-05.17.05:454][515]LogAIAtlas: Display: M5_THRESHOLD courier=0 saved=1
+[2026.12.30-05.17.06:771][925]LogAIAtlas: Display: M5_CHECK hand crank no spell
+[2026.12.30-05.17.07:224][ 79]LogAIAtlas: Display: M5_CHECK upgraded return
+[2026.12.30-05.17.07:227][ 80]LogAIAtlas: Display: M5_CHECK durable checkpoint
+[2026.12.30-05.17.07:230][ 81]LogAIAtlas: Display: M5_WATER_OK mode=7 here=0 wheel=1 rows=0 courier=0 vault=1 retry=0 clears=15 echo=1
+[2026.12.30-05.17.07:233][ 82]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+1.log 1 6 1 1 0 0 0 4 1
+2.log 2 7 1 2 1 1 0 4 1
+3.log 3 0 1 2 1 1 0 4 1
+4.log 4 7 0 0 0 1 0 4 0
+5.log 5 6 0 0 0 0 2 4 1
+6.log 6 6 1 0 0 0 0 4 0
+7.log 7 0 1 0 0 1 0 15 1
+profile.log 6 6 1 0 0 0 0 4 0
+| View | Frames | Seconds | FPS | Game p50 ms | GPU p50 ms | Frame p95 ms | Max ms | >100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Swarm 1 | 328 | 2.00 | 163.9 | 1.13 | 5.98 | 6.35 | 12.29 | 0 |
+| Swarm 2 | 329 | 2.01 | 164.1 | 1.13 | 5.98 | 6.37 | 6.84 | 0 |
+| Swarm 3 | 329 | 2.00 | 164.1 | 1.13 | 5.98 | 6.35 | 6.68 | 0 |
+| Combined | 986 | 6.01 | 164.0 | 1.13 | 5.98 | 6.35 | 12.29 | 0 |
+Hitch at settle frame 228 took 579.5479 ms
+
+Earlier milestone regressions
+[2026.12.30-05.17.12:336][954]LogAIAtlas: Display: ATLAS_EDGE_OK well low_eave missed_jump dodge recovery
+[2026.12.30-05.17.15:067][939]LogAIAtlas: Display: ATLAS_SPARK_OK swap focus cooldown repeat drops=1
+[2026.12.30-05.17.55:589][579]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=10 frames=0
+[2026.12.30-05.18.12:757][210]LogAIAtlas: Display: M2_RESTORE_OK draft preset revision=1 count=4 backup=0
+[2026.12.30-05.18.09:959][364]LogAIAtlas: Display: M2_ECHO_OK pulses=4 mana=80 cooldown draft_safe
+[2026.12.30-05.18.10:668][456]LogAIAtlas: Display: M2_SPELL_OK
+SPELL_CHECKS_OK 20 practice pulses and 4 equipped pulses
+OFFLINE_AUDIO_OK 24 strikes, Echo intervals [0.25, 0.255, 0.255] seconds
+[2026.12.30-05.18.28:353][270]LogAIAtlas: Display: M3_STREET_OK mode=1 return=0 events=1 flags=3033 sequence=10
+[2026.12.30-05.18.37:548][470]LogAIAtlas: Display: M3_STREET_OK mode=1 return=1 events=0 flags=3033 sequence=10
+[2026.12.30-05.18.48:466][696]LogAIAtlas: Display: M3_STREET_OK mode=2 return=0 events=1 flags=2277 sequence=7
+[2026.12.30-05.18.57:716][471]LogAIAtlas: Display: M3_STREET_OK mode=2 return=1 events=0 flags=2277 sequence=7
+[2026.12.30-05.19.17:814][471]LogAIAtlas: Display: M3_STREET_OK mode=3 return=1 events=0 flags=2771 sequence=8
+[2026.12.30-05.19.08:561][679]LogAIAtlas: Display: M3_STREET_OK mode=3 return=0 events=1 flags=2771 sequence=8
+[2026.12.30-05.20.06:546][803]LogAIAtlas: Display: M4_ARCHIVE_OK mode=1 here=0 pending=-1 clears=4 retry=2 remedy=0 flags=2761 echo=0 count=3
+[2026.12.30-05.20.12:059][729]LogAIAtlas: Display: M4_ARCHIVE_OK mode=2 here=4 pending=2 clears=0 retry=2 remedy=2 flags=2761 echo=0 count=3
+[2026.12.30-05.20.22:491][539]LogAIAtlas: Display: M4_ARCHIVE_OK mode=3 here=3 pending=-1 clears=1 retry=3 remedy=3 flags=2761 echo=0 count=3
+[2026.12.30-05.20.50:196][564]LogAIAtlas: Display: M4_ARCHIVE_OK mode=4 here=4 pending=-1 clears=15 retry=4 remedy=0 flags=2761 echo=0 count=3
+[2026.12.30-05.20.51:467][146]LogAIAtlas: Display: M4_ARCHIVE_OK mode=5 here=0 pending=-1 clears=15 retry=4 remedy=0 flags=2761 echo=0 count=3
+[2026.12.30-05.20.57:623][858]LogAIAtlas: Display: M4_ARCHIVE_OK mode=6 here=0 pending=-1 clears=0 retry=2 remedy=2 flags=2761 echo=0 count=3
+[2026.12.30-05.21.09:708][975]LogAIAtlas: Display: M4_ARCHIVE_OK mode=7 here=0 pending=-1 clears=0 retry=0 remedy=0 flags=2761 echo=0 count=3
+
+Hitch at settle frame 222 took 549.5350 ms
+M3_RETURN_OK
+Hitch at settle frame 223 took 563.2079 ms
+M4_VERIFIED   direct, rotation, resume, equality, exit, fall, ward, fallback and free practice
+
+Isolated web export and muted headless Chrome
+Verified 115 Python scrolls and 385 independent fixture expectations.
+146 replays, 68856 drawings, 0 problems.
+Patrol spacing checks passed.
+Expedition checks passed for 10808 generated rooms and 28 full routes.
+Both routes through the five-subject final expedition passed.
+Campaign catalogue verified for 14 regions and 115 full lessons (61 story, 54 optional).
+✓ built in 1.19s
+25 checks, 0 failed.

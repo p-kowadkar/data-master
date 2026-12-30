@@ -410,3 +410,77 @@ For screenshots add `-AtlasScreens` for modes 1 through 4 and copy `Saved/M4-*.p
 - 1920 × 1080 Medium on **battery**, M5 Pro. The three warm views of the landing averaged 171.6 fps over 6.01 seconds. Game thread median 1.24 ms, GPU median 5.72 ms, frame p95 6.23 ms, maximum 12.16 ms. The full profile records a 559.05 ms hitch on frame 225 during initial settle before the lift. No other recorded interval crossed 100 ms. Swap was 3,088.69 MiB before packaged testing and 2,945.00 MiB after profiling. These short stationary windows do not establish sustained performance. Repeat on AC with the Windows comparison.
 - M1 passed all ten traversal laps. M2 passed its guardrails, save restoration and 24 offline bell strikes. M3 passed the three street approaches and their new-process returns. The standalone street model passed 240 orders. An isolated Git export passed npm test, all 115 lessons across 14 regions and the web production build. The first export lacked CAMPAIGN.md and Vite's test listener was sandboxed. Repeating with the complete plan input and a permitted local listener passed. Vite retained its large-chunk warning. No tracked file outside native changed.
 - Every automated game session ran offscreen. The tests use the pawn and key bindings, programmatic Slate edits and the station submission methods. A human keyboard, controller, audio playback, player comprehension and the five-person practice test remain open. This is a blockout with a prototype ward bench. Windows M4 verification is pending. No engine upgrade, paid asset or cloud resource was used.
+
+## 2026-12-30 | M5 -- The flooded Aqueduct on Mac
+
+Based on M4 `198c3c9` on `awakening-mac`. Rules `f299904`, playable crossing `5fa6d86`, tested source `ca63705`. [Route and controls](README.md) · [Build and test excerpts](Evidence/M5-Mac.log.txt) · [All profile frames](Evidence/M5-Mac-frames.csv).
+
+### What carries forward
+
+- The blue arch at the ring opens after the sentinel clear. The Aqueduct occupies another part of L_Emberfall, with the same pawn, cameras, mana pool and journal. The upper path is physical stairs and a span. The lower path has three swarm imps, a shield bearer, the relay and the cage. The water surface, rain footprint and moving targets use instanced geometry. No map or engine update.
+- Arc can branch from any hit, once per distinct target, up to three. Each jump needs shared water, line of sight and a gap of at most 575 cm. An earlier version continued only from the last hit, missing a flank in the three-imp formation. That case is in the standalone tests. Rain lasts five seconds. Opening the M3 sluice permanently wets the second channel. A crank remains available without mana.
+- The M2 spellbook reads the field count without changing the town rack count. The equipped revision still requires validated outputs for counts one through six. Echo locks IDs at cast time and samples each current position again at its pulse. Loss of range or clear sight interrupts a row. Combat Echo staggers. Both uses share town Echo's recovery and cost.
+- Schema 4 extends the alternating saves with the wheel, completed rows and threshold. The ring clear gates these fields. Bank and vault threshold are safe return positions. Restarting clears active weather, combat and incomplete rows. A fall or defeat keeps the prepared spell and practice history. A completed second row is the courier flag. M6 can read `FArchiveSave::Courier()` to add an early warning to the first sweep. Keep the regular cue for everyone. The boss, bell recovery and homecoming remain ahead.
+
+### Repeat on Mac
+
+From the repository root with LFS hydrated, UE 5.8.4 and Xcode 27.3, run the following. Use the default Medium settings. The Mac script checks the app signature, creates isolated profiles, launches hidden with Metal offscreen and sound disabled, and validates the logs, captures and frame history. The materials are already tracked.
+
+```bash
+set -e
+S=native/AIAtlas/Source/AIAtlas
+mkdir -p native/.local
+clang++ -std=c++20 -Wall -Wextra -Werror -O2 -I"$S" "$S/BellScript.cpp" native/Tools/check_aqueduct.cpp -o native/.local/check-aqueduct
+native/.local/check-aqueduct
+E="/Users/Shared/Epic Games/UE_5.8/Engine"
+P="$PWD/native/AIAtlas/AIAtlas.uproject"
+"$E/Build/BatchFiles/RunUAT.sh" BuildCookRun -project="$P" -nop4 -unattended -utf8output -platform=Mac -architecture=arm64 -clientconfig=Development -map=/Game/Atlas/Maps/L_Emberfall -build -cook -stage -pak -iostore -package -archive -archivedirectory="$PWD/native/Packages" -AdditionalCookerOptions="-RenderOffscreen -nullrhi -nosound -nosplash"
+bash native/Tools/verify_m5_mac.sh
+```
+
+| Mode | Isolated profile and check |
+| --- | --- |
+| 1 | Start in the square. Check the seal, pass the ring and hit three wet imps in first person. A frontal Spark bounces. A dry Arc hits once. Rain joins the guard and relay. The fixed three-chime solution fails on two, the general loop equips, then opens that row. |
+| 2 | Relaunch with the first row saved. Climb the dry path, aim back at the five locks, release them on the same revision and reach the vault. |
+| 3 | Relaunch at the threshold. Recall to the ring, then the landing and town. Check that the rescue persisted. |
+| 4 | Fresh profile. Force zero mana and suppress regeneration. Try the three spells and walk the entire upper route with full health, no attacks, no wheel and no Echo. |
+| 5 | Fresh profile. Stagger the swarm, take a telegraphed defeat, respawn and simulate a fall. Verify the bank, ring clear, health and spell with no practice detour. |
+| 6 | Fresh profile with the M3 drain flag set by the test. Distract the guard with a shot at the ground. Hit its unshielded back, then shock it through the second channel without Rain. |
+| profile | Fresh mode 6 at real time without screenshots. Trigger the three-hit swarm sequence three times with an encounter reset between intervals. |
+| 7 | Optional migration on a **copy** of the two older test slots from a completed M4 journey at home. Check all four clears, cross dry, operate the hand crank, recall and return to the well. Never point automation at a player's directory. |
+
+### Windows reproduction after the pinned tests
+
+Keep the M0 and M1 worktree pinned. In a separate worktree at the M5 evidence commit, run `git lfs pull` and `git lfs fsck`. Use the M1 Win64 Development instructions for L_Emberfall with `-AdditionalCookerOptions="-RenderOffscreen -nullrhi -nosound -nosplash"` for cooking. Use an AC connection and the same Medium preset. In PowerShell at the repo root, set `$Game` to the absolute packaged executable and run the following. Stop if D3D12 offscreen rendering is unavailable.
+
+```powershell
+$Root = Join-Path $env:TEMP ("AIAtlas-M5-" + [guid]::NewGuid())
+$Report = Join-Path $Root "report"
+New-Item -ItemType Directory -Path $Report -Force | Out-Null
+$Common = '-RenderOffscreen -nosound -NoSplash -NoAnalytics -unattended -windowed -ForceRes -ResX=1920 -ResY=1080 -d3d12 -seconds=150 -AtlasRoute'
+foreach ($N in ((1..6) + @("profile"))) {
+    $Id = if ($N -in (1..3)) { "journey" } else { "test-$N" }
+    $U = Join-Path $Root $Id
+    $Extra = if ("$N" -eq "profile") { "-AtlasWater=6 -AtlasProfile" } else { "-AtlasWater=$N -UseFixedTimeStep -FPS=60" }
+    $Options = "$Common $Extra -UserDir=`"$U`""
+    $Process = Start-Process -FilePath $Game -ArgumentList $Options -WindowStyle Hidden -PassThru -Wait
+    if ($Process.ExitCode -ne 0) { throw "Mode $N failed" }
+    Copy-Item (Join-Path $U 'Saved\Logs\AIAtlas.log') (Join-Path $Report "$N.log") -ErrorAction Stop
+}
+Copy-Item (Join-Path $U 'Saved\Route\*\frames.csv') (Join-Path $Report 'aqueduct.csv') -ErrorAction Stop
+python -B native/Tools/verify_aqueduct.py $Report
+```
+
+For captures, add `-AtlasScreens` to modes 1, 2 and 5 only and collect all `Saved/M5-*.png` in the report before validation. The optional image checks use FFmpeg. Keep raw timings, large hitches and the Windows VRAM sample separate from Mac. The save migration is a separate optional run. Add `--upgrade <mode-7-log>` to the verifier when testing it.
+
+### Mac evidence and open work
+
+- UE 5.8.4, Xcode 27.3, arm64 Development. Editor and game compiled. Cook reported zero errors and warnings. UBT still warns about the engine's missing `metal_irconverter_ext` directory. The first signed build passed gameplay but its log caught a fallback on M_slate. Switched those pieces to instancing-ready basalt. During repackaging the local Zen index read stalled after cook. Stopped that staging process, then repeated the command with `-skipbuild -skipcook` replacing `-build -cook`. It read all 595 entries and finished successfully in 39.50 seconds. Strict signature verification passed on the final 818 MiB `native/Packages/Mac/AIAtlas.app`. The older bundle is in `native/.local/M4`. No executables are tracked.
+- Modes 1 through 6 and the real-time profile passed in `native/.local/M5Test-20261230-104533-87439`. The final logs contain no missing material usage warning. All ten captures were present. Inspected both cameras, the mismatch and the rescue. Also checked the strike circle and dry path in greyscale. Five raw 1080p captures use 9,879,584 LFS bytes. No generated browser, curriculum, planning or reference changes.
+- The two-lock and five-lock traces both used revision 1. The first spent 10 mana and the second 25. Each target ID was hit once, 0.25 game seconds apart. The verifier removes the 168 cm spacing before measuring movement. In disposable copies of the first run it rejected static positions, a repeated ID, a simultaneous pulse, a missing completion and a failed save. The dry run finished without triggering an attack or spending mana.
+- The migration in `native/.local/M5Upgrade-20261230-104700-87434` used copies of the M4Upgrade-20261229-222810-15699 test slots, then a new process with `-AtlasSpellTest -AtlasRestore`. It retained four Archive clears and a previously equipped Echo at revision 1, count 4, separate from its unfinished draft. No personal profile was used.
+- **Battery power**, M5 Pro, 1920 × 1080 Medium. Engine initialization reported 0.92 s on the first launch of this test set and 0.61 s for the profile. Caches were not purged. Three two-second windows after a three-hit Arc averaged 164.0 fps combined. Median game time 1.13 ms, GPU 5.98 ms, wall p95 6.35 ms, maximum 12.29 ms. One 579.55 ms hitch occurred during initial settle at frame 228 before walking to the well. Cause unknown. System-wide free memory from `memory_pressure -Q` went from 63% to 64%, swap stayed at 2,822.62 MiB. Short warm samples with three swarm imps and one guard do not establish sustained AC performance.
+- Standalone C++ rules passed for M2 through M5. From a separate Git export, `npm test`, `npm run validate` and `npm run build` passed including 115 lessons in 14 regions. All 25 older and damaged browser save checks passed in muted headless Chrome. The channel change from Edge was confined to the export. Vite retained its large chunk warning.
+- Prior packaged checks used the same app with test profiles. M1 passed ten laps. M2 passed spell checks, distinct draft and preset recovery and 24 strikes through the non-realtime audio renderer. Its final three Echo intervals measured 0.250, 0.255 and 0.255 seconds.
+- M3 passed the three street approaches and each relaunch. M4 passed seven modes including the saved rotation, failed writes, return, ward and optional practice. Their profiles also showed one initial settle hitch each, 549.54 ms at frame 222 in the market run and 563.21 ms at frame 223 in the Archive run. No measured warm interval exceeded 100 ms.
+- All automation stayed offscreen. The game routes use actual movement and spell bindings, programmatic book edits and explicit test setup for specific states. The blockout still uses the prototype character and scenery. Physical controller feel, human understanding of the changed count, live audio, AC measurements and Windows M5 verification remain open. No M6 changes, engine upgrades, paid assets or cloud services.

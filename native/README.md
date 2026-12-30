@@ -3,8 +3,27 @@
 Use **UE 5.8.4** and Git LFS. The Mac owns development on `awakening-mac`. The browser game remains in web/. This project is a playable blockout.
 
 - [Windows Codex handoff for M0 and M1](WINDOWS_M0_M1_HANDOFF.md) pins both checkpoints, includes a safe pull workflow and separates testing from development.
-- [Build commands and results](DEVELOPMENT_LOG.md) cover Mac and Windows. Use L_Emberfall for M1 through M4. A pull supplies the project, game assets and evidence. Build binaries locally.
+- [Build commands and results](DEVELOPMENT_LOG.md) cover Mac and Windows. Use L_Emberfall for M1 through M5. A pull supplies the project, game assets and evidence. Build binaries locally.
 - [M1 route](Evidence/M1-Mac.mp4) is a silent, fixed-step traversal. [M2 workshop](Evidence/M2-loop.png) and the [offline game mix](Evidence/M2-bells.wav) show what the current loop does.
+
+## M5 | The flooded Aqueduct
+
+[Arc](Evidence/M5-arc.png) · [Dry crossing](Evidence/M5-high.png) · [Spare pulse](Evidence/M5-constant.png) · [Five moving locks](Evidence/M5-five.png) · [Courier](Evidence/M5-courier.png)
+
+Pass the sentinel trial in the Archive and press **X / West** at the blue arch on the right. The lantern stairs on the left lead over the swarm to the vault with no mana or combat required. To rescue the courier, turn the wheel by hand with **X / West** or power its relay with Arc. Opening the street sluice floods the second channel.
+
+| Aqueduct controls | What to try |
+| --- | --- |
+| Spark -- left mouse / RT | Shoot the stones behind the shield bearer. Attack its back when it turns. Spark stays free. |
+| Rain -- Q / LB | Wet the shield bearer and relay together for five seconds. Costs 20 mana, six-second recovery. |
+| Arc -- E / RB | Strike an imp or its pool. Water can carry the hit to two more targets. Wet shocks break guards. Costs 15 mana, three-second recovery. |
+| Spellbook -- Tab / View | Test the three-chime starter on two moving locks. Change the range and equip a loop that passes all six counts. A working Echo from town or the Archive is ready to use. |
+| Echo -- R / D-pad up or North | Aim at a lock with the whole row visible. Cast once on two, then again on five when ready. The same spell staggers nearby imps. Costs five mana per pulse with a shared five-second recovery. |
+| Recall -- G / D-pad down | Return to the ring from anywhere. Use E / RB at the ring and again at the landing to go home. |
+
+Completed rows survive a restart. Losing sight of a lock breaks an unfinished sequence. A fall or defeat returns you to the bank with your spell and clears intact. The vault threshold is the end of M5. The courier's warning is saved for the next encounter.
+
+Run the [Mac checks](Tools/verify_m5_mac.sh) on a packaged Development build. All sessions run offscreen in separate test profiles. The [development log](DEVELOPMENT_LOG.md) covers the three launches that share one rescue.
 
 ## M4 | The Turning Archive
 
@@ -19,7 +38,7 @@ Open the well seal with **X / West** after any of the three street routes below.
 | Right, violet fork | Walk across the first plate and jump over the next two. In the book, test the boundary at heat 5. Passing opens the second short bridge. A fall returns you to the nearest saved room. |
 | Beyond the sentinel, paired sockets | Train a ward with zero to four hidden units. Compare scores and actual plates, then choose safe or trap. Check the next pair. The ward is optional. |
 
-**Try again** by following a workshop bridge or the original path. Edit the ring draft using the previous miss and the new example together. Neither practice nor a demonstration awards a ring clear. The sentinel opens the aqueduct seal. The area beyond it is a later milestone.
+**Try again** by following a workshop bridge or the original path. Edit the ring draft using the previous miss and the new example together. Neither practice nor a demonstration awards a ring clear. The sentinel opens the Aqueduct seal.
 
 **Book controls** -- type directly, or use Range and Boundary to swap individual tokens in the starters. Ctrl+Enter submits. Watch replays a trace and Sage demonstrates an input. Switch motion settings to slow playback and replace turns with a fade. Escape closes the book and saves. Each room has its own draft.
 
