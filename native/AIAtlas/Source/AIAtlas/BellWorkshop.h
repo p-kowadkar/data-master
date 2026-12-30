@@ -26,6 +26,11 @@ public:
 	void Open();
 	void Close();
 	void QuickCast();
+	bool Spend(int Amount);
+	bool BeginEcho(int Count,class UAqueduct* Field);
+	void CancelFieldEcho();
+	bool FieldPractice() const;
+	float EchoDelay() const;
 	bool AtRack() const;
 	FString Cue() const;
 	bool Editing() const { return Book.IsValid(); }
@@ -80,6 +85,10 @@ private:
 	bool bProblem = false, bApproved = false, bPrepared = false;
 	bool bStep = false, bPreviewing = false, bHasTrace = false;
 	int32 Preview = 0, EchoIndex = 0, EchoTotal = 0;
+	friend class UAtlasRoute;
+	TWeakObjectPtr<class UAqueduct> EchoField;
+	int FieldCount = 0;
+	double RegenAt = 0;
 	float Mana = 100;
 	double LastWorldTime = 0;
 	double Deadline = 0, Next = 0, NextEcho = 0, ReadyAt = 0, CueUntil = 0, FlashUntil = 0;

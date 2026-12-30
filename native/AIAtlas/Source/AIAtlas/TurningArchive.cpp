@@ -1,4 +1,5 @@
 #include "TurningArchive.h"
+#include "Aqueduct.h"
 #include "AIAtlasCharacter.h"
 #include "AIAtlas.h"
 #include "BellJournal.h"
@@ -13,17 +14,23 @@
 namespace AtlasTrial
 {
 constexpr const TCHAR* Names[] = {TEXT("Bell Well"),TEXT("The Turning Archive"),TEXT("Loop workshop"),
-	TEXT("Split prism"),TEXT("Sentinel ring"),TEXT("Ward bench")};
+	TEXT("Split prism"),TEXT("Sentinel ring"),TEXT("Ward bench"),TEXT("Aqueduct bank"),TEXT("Vault threshold")};
 }
 
 FVector UTurningArchive::Center(int Room)
 {
-	static const FVector Centers[] = {{-286,0,0},{20000,0,0},{21100,-1640,0},{21100,1640,0},{22200,0,0},{23900,0,0}};
+	static const FVector Centers[] = {{-286,0,0},{20000,0,0},{21100,-1640,0},{21100,1640,0},{22200,0,0},{23900,0,0},{42000,0,0},{46600,0,0}};
 	return Centers[Room];
 }
 
 FArchiveSave& UTurningArchive::State() const { return Journal->Page->Archive; }
 bool UTurningArchive::Inside() const { return Hero->GetActorLocation().X>14000; }
+
+bool UTurningArchive::AtSeal() const
+{
+	return (State().Clears & AtlasTrial::Bit(AtlasTrial::Ring)) &&
+		FVector::Dist2D(Hero->GetActorLocation(),Center(AtlasTrial::Ring)+FVector(0,385,0))<175;
+}
 
 int UTurningArchive::RoomAtPlayer() const
 {
@@ -44,6 +51,7 @@ void UTurningArchive::Start(AAIAtlasCharacter* Player,USoundWave* Bell)
 	{
 		Destination = S.Pending!=-1 ? S.Pending : S.Here;
 		if (Destination) Build();
+		if (Destination>=AtlasTrial::Bank) Hero->Waterway->Prepare();
 		Arrive();
 	}
 }
@@ -81,7 +89,7 @@ bool UTurningArchive::Travel(int To,bool Rotate)
 	if (Moving || Editing()) return false;
 	auto& S = State();
 	if (To && !Stage) Build();
-	if (To && Stage) Stage->SetActorHiddenInGame(false);
+	if (To>=AtlasTrial::Bank) Hero->Waterway->Prepare();
 	Playback = 0;
 	S.From = S.Here;
 	S.Pending = To;
@@ -155,9 +163,10 @@ void UTurningArchive::Arrive()
 	Moving = Rotating = Hero->bInTransit = false;
 	if (Stage)
 	{
-		Stage->SetActorHiddenInGame(To==Town);
+		Stage->SetActorHiddenInGame(To==Town || To>=Bank);
 		Node("Dial")->SetRelativeRotation(FRotator::ZeroRotator);
 	}
+	Hero->Waterway->Arrived(To);
 	if (To!=Destination) Tell(TEXT("Path blocked. The lift found safe ground."));
 	else if (To==Landing) Tell(TEXT("Left   Loops      /      Ahead   Trial      /      Right   Prism"),7);
 	else if (To==S.Remedy && To) Tell(PreviousText(),8);
@@ -175,13 +184,16 @@ void UTurningArchive::Arrive()
 
 void UTurningArchive::Lift()
 {
-	if (Inside()) Travel(RoomAtPlayer()==AtlasTrial::Landing ? AtlasTrial::Town : AtlasTrial::Landing);
+	if (Hero->Waterway->Active()) Travel(AtlasTrial::Ring);
+	else if (Inside()) Travel(RoomAtPlayer()==AtlasTrial::Landing ? AtlasTrial::Town : AtlasTrial::Landing);
 	else if (Hero->AtWell() && (Journal->Page->StreetFlags & Street::Visited)) Travel(AtlasTrial::Landing);
 }
 
 bool UTurningArchive::Interact()
 {
 	if (!Inside()) return false;
+	if (Hero->Waterway->Active()) { Hero->Waterway->Use(); return true; }
+	if (AtSeal() && Hero->GetCharacterMovement()->IsMovingOnGround()) { Travel(AtlasTrial::Bank); return true; }
 	int At = RoomAtPlayer();
 	if (At==AtlasTrial::Landing) Lift();
 	else if (At>0 && Hero->GetCharacterMovement()->IsMovingOnGround()) Open(At);
@@ -212,6 +224,7 @@ void UTurningArchive::Advance(float Dt)
 		return;
 	}
 	if (!Inside()) return;
+	if (Hero->Waterway->Active()) { Hero->Waterway->Advance(Dt); return; }
 	if (Hero->GetActorLocation().Z < -160) { ReturnFromFall(); return; }
 	const int At = RoomAtPlayer();
 	if (At>0 && At!=State().Here && !Hero->Busy() && Hero->GetCharacterMovement()->IsMovingOnGround())
@@ -228,6 +241,7 @@ FString UTurningArchive::Caption() const
 {
 	if (Moving && Rotating) return PreviousText();
 	if (Moving) return FString::Printf(TEXT("To   /   %s"),AtlasTrial::Names[Destination]);
+	if (Hero->Waterway->Active()) return Hero->Waterway->Caption();
 	if (Left>0) return Message;
 	if (Unsaved) return TEXT("Journal unavailable   /   Changes are temporary");
 	if (Inside())
@@ -236,7 +250,9 @@ FString UTurningArchive::Caption() const
 		if (State().Remedy && At==State().Remedy) return PreviousText();
 		if (At==AtlasTrial::Loops) return TEXT("Spark each clapper    /    LMB or RT");
 		if (At==AtlasTrial::Prism) return TEXT("Cross the strip    /    Walk at 4, jump at 5 and 6");
-		if (At==AtlasTrial::Ring) return TEXT("Past the star    /    Ward bench");
+		if (At==AtlasTrial::Ring) return State().Clears & AtlasTrial::Bit(At) ?
+			TEXT("Right of the sentinel    /    Step onto the blue arch to enter the aqueduct") :
+			TEXT("Past the star    /    Ward bench");
 	}
 	return {};
 }
@@ -245,6 +261,8 @@ FString UTurningArchive::Cue() const
 {
 	using namespace AtlasTrial;
 	if (Moving || !Journal) return {};
+	if (Hero->Waterway->Active()) return Hero->Waterway->Cue();
+	if (AtSeal()) return TEXT("X  /  West    Enter the aqueduct");
 	if (!Inside())
 		return Hero->AtWell() && (Journal->Page->StreetFlags & Street::Visited) ?
 			TEXT("E  /  RB    Descend to the Archive         F    Speak") : FString();

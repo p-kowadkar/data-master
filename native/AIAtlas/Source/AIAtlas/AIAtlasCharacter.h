@@ -101,6 +101,9 @@ public:
 	void Interact();
 	void SpeakAtWell();
 	void ArchiveLift();
+	void FieldEcho();
+	void Recall();
+	UPROPERTY(Transient) TObjectPtr<class UAqueduct> Waterway;
 	UPROPERTY(Transient) TObjectPtr<class UTurningArchive> Hall;
 	bool bInTransit = false;
 	void DescribeWell() { Notify(TEXT("A star in the stone. The banner bears its twin.")); }

@@ -1,6 +1,8 @@
 #include "BellWorkshop.h"
 #include "AIAtlas.h"
 #include "AIAtlasCharacter.h"
+#include "Aqueduct.h"
+#include "AqueductRules.h"
 #include "Async/Async.h"
 #include "BellJournal.h"
 #include "StreetStory.h"
@@ -78,7 +80,8 @@ void UBellWorkshop::EndPlay(const EEndPlayReason::Type Reason)
 }
 
 bool UBellWorkshop::RemembersArin() const { return Journal && (Journal->Page->StreetFlags & Street::Missing); }
-int32 UBellWorkshop::BellCount() const { return Journal->Page->Count; }
+int32 UBellWorkshop::BellCount() const { return FieldCount ? FieldCount : Journal->Page->Count; }
+bool UBellWorkshop::FieldPractice() const { return FieldCount>0; }
 int32 UBellWorkshop::Revision() const { return Journal->Page->Revision; }
 const FString& UBellWorkshop::Draft() const { return Journal->Page->Draft; }
 bool UBellWorkshop::Running() const { return Pending.IsValid() || bPreviewing; }
@@ -101,12 +104,14 @@ void UBellWorkshop::Open()
 	Hero->FocusOff();
 	Hero->StopJumping();
 	OwnerPC()->FlushPressedKeys();
+	if (Hero->Waterway && Hero->Waterway->Active()) FieldCount=FMath::Max(1,Hero->Waterway->Cages());
 	Book = MakeBook();
 	View->AddViewportWidgetContent(Book.ToSharedRef(), 100);
 	OwnerPC()->SetInputMode(FInputModeUIOnly().SetWidgetToFocus(Book).SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock));
 	OwnerPC()->bShowMouseCursor = true;
 	Inform(Journal->ReadOnly ? TEXT("Save unavailable. Practice is still open.") :
 		Journal->Recovered ? TEXT("Recovered the previous page. Check your draft.") :
+		FieldCount ? TEXT("Send one chime to each moving lock. The next row changes.") :
 		TEXT("Ring once for each bell. Try another row after your first run."));
 }
 
@@ -126,6 +131,8 @@ void UBellWorkshop::Close()
 	OwnerPC()->FlushPressedKeys();
 	OwnerPC()->SetPause(false);
 	CueUntil = 0;
+	FieldCount = 0;
+	UpdateRack();
 	Store();
 }
 
@@ -164,8 +171,8 @@ void UBellWorkshop::Choose(int32 Count)
 {
 	if (!Book || Count < 1 || Count > BellScript::MaxTargets || Count == BellCount()) return;
 	Forget();
-	Journal->Page->Count = Count;
-	UpdateRack();
+	if (FieldCount) FieldCount=Count;
+	else { Journal->Page->Count = Count; UpdateRack(); }
 	Inform(FString::Printf(TEXT("The row now holds %d bells. Run the same spell."), Count));
 }
 
@@ -264,6 +271,11 @@ void UBellWorkshop::FinishPractice()
 	bPreviewing = false;
 	if (Preview != BellCount())
 	{
+		if (FieldCount)
+		{
+			Inform(FString::Printf(TEXT("%d moving locks, %d pulses. Change the range before equipping."),FieldCount,Preview),true);
+			return;
+		}
 		Inform(Preview < BellCount() ? FString::Printf(TEXT("Bell %d stayed silent. Check the range."), Preview+1) :
 			FString::Printf(TEXT("Spark %d has no bell. Check the range."), BellCount()+1), true);
 		return;
@@ -277,7 +289,8 @@ void UBellWorkshop::FinishPractice()
 		}
 	}
 	bApproved = true;
-	Inform(TEXT("Every row matches. Equip Echo to carry this spell into town."));
+	Inform(FieldCount ? TEXT("All rows match. Equip Echo and aim at the cages.") :
+		TEXT("Every row matches. Equip Echo to carry this spell into town."));
 }
 
 void UBellWorkshop::Equip()
@@ -292,7 +305,8 @@ void UBellWorkshop::Equip()
 	}
 	Equipped = Checked;
 	bPrepared = true;
-	Inform(TEXT("Echo equipped. Return to town and press Q near the rack."));
+	Inform(FieldCount ? TEXT("Equipped. Aim at the moving locks and press R.") :
+		TEXT("Echo equipped. Return to town and press Q near the rack."));
 	Store();
 }
 

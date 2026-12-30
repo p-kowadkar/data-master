@@ -49,5 +49,6 @@ private:
 	void Circuit();
 	void StreetRun(int32 Mode);
 	void ArchiveRun(int32 Mode);
+	void WaterRun(int32 Mode);
 #endif
 };

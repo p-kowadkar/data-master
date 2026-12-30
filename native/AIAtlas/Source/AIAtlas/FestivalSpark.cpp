@@ -1,6 +1,7 @@
 #include "AIAtlasCharacter.h"
 #include "EmberStreet.h"
 #include "TurningArchive.h"
+#include "Aqueduct.h"
 #include "AIAtlas.h"
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
@@ -79,7 +80,7 @@ void AAIAtlasCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
 	if (Hall && Hall->Inside())
 	{
 		OutResult.PostProcessSettings.bOverride_AutoExposureBias = true;
-		OutResult.PostProcessSettings.AutoExposureBias = -1.25f;
+		OutResult.PostProcessSettings.AutoExposureBias = Waterway->Active() ? -.55f : -1.25f;
 		OutResult.PostProcessBlendWeight = 1;
 	}
 	if (bFirstPerson || !Controller) return;
@@ -154,6 +155,7 @@ void AAIAtlasCharacter::CastSpark()
 	SparkDelay = .42f;
 	const FHitResult Hit = RodTrace(Target());
 	Impact = Hit.bBlockingHit ? Hit.ImpactPoint : Hit.TraceEnd;
+	if (Waterway && Waterway->Spark(Hit)) return;
 	if (Hall && Hall->Strike(Hit)) return;
 	if (StreetScene) StreetScene->Spark(Hit, BellHit(Hit));
 	if (!BellHit(Hit)) return;

@@ -28,6 +28,10 @@ struct FArchiveSave
 	UPROPERTY() FString Bells = TEXT("for i in range(3):\n    cast(\"chime\")");
 	UPROPERTY() FString Strip = TEXT("if heat > 5:\n    print(\"jump\")\nelse:\n    print(\"walk\")");
 	UPROPERTY() FString Steps = TEXT("for i in range(4):\n    if i > limit:\n        print(\"jump\")\n    else:\n        print(\"walk\")");
+	UPROPERTY() bool Wheel = false;
+	UPROPERTY() int32 Released = 0;
+	UPROPERTY() bool ReachedVault = false;
+	bool Courier() const { return Released==2; }
 	bool Valid() const;
 };
 
@@ -36,7 +40,7 @@ class UBellPage : public USaveGame
 {
 	GENERATED_BODY()
 public:
-	UPROPERTY() int32 Schema = 3;
+	UPROPERTY() int32 Schema = 4;
 	UPROPERTY() FArchiveSave Archive;
 	UPROPERTY() int32 Sequence = 0;
 	UPROPERTY() FString Draft;

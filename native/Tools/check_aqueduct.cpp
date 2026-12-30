@@ -13,6 +13,12 @@ int main()
 	assert(P.Count==3 && P.Id[0]==0 && P.Id[1]==1 && P.Id[2]==2);
 	assert(Discharge(W,Line,0,[](int,int){return false;}).Count==1);
 	assert(Discharge(W,Line,-1,Open).Count==0);
+	auto Fork=Line;
+	Fork[1].At={1150,-300};
+	Fork[2].At={1150,300};
+	Fork[3].Active=Fork[4].Active=false;
+	auto Branch=Discharge(W, Fork, 0, Open);
+	assert(Branch.Count==3 && Branch.Parent[1]==0 && Branch.Parent[2]==0);
 	Line[0].Active=false;
 	assert(Discharge(W,Line,0,Open).Count==0);
 	Line[3].At={2340,50}; Line[4].At={2460,410};

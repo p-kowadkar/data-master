@@ -1,6 +1,8 @@
 #include "BellWorkshop.h"
 #include "AIAtlas.h"
 #include "AIAtlasCharacter.h"
+#include "Aqueduct.h"
+#include "AqueductRules.h"
 #include "Components/StaticMeshComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
@@ -101,6 +103,12 @@ void UBellWorkshop::Pulse(bool Practice, int32 Index)
 void UBellWorkshop::QuickCast()
 {
 	if (!Journal || Book || UGameplayStatics::IsGamePaused(this)) return;
+	auto* Player = Cast<AAIAtlasCharacter>(OwnerPC()->GetPawn());
+	if (Player && Player->Waterway && Player->Waterway->Active())
+	{
+		if (!Player->Busy()) Player->Waterway->Rain();
+		return;
+	}
 	if (!bPrepared || Revision() < 1) { Inform(TEXT("Equip a working loop in the workshop first.")); return; }
 	const double Now = GetWorld()->GetTimeSeconds();
 	if (Now < ReadyAt || EchoIndex < EchoTotal) { Inform(TEXT("Echo is recovering.")); return; }
@@ -117,16 +125,41 @@ void UBellWorkshop::QuickCast()
 			return;
 		}
 	}
-	const auto& Trace = Equipped[BellCount()-1];
-	if (!Trace.ValidFor(BellCount())) { Inform(TEXT("Recheck Echo in the workshop.")); return; }
-	const int32 Cost = Trace.Pulses * 5;
-	if (Mana < Cost) { Inform(TEXT("Wait for mana to recover.")); return; }
-	Mana -= Cost;
-	EchoTotal = Trace.Pulses;
-	EchoIndex = 0;
-	NextEcho = Now;
-	ReadyAt = Now + 5;
-	Inform(FString::Printf(TEXT("Echo   /   %d bells    -%d mana"), EchoTotal, Cost));
+	if (BeginEcho(BellCount(),nullptr))
+		Inform(FString::Printf(TEXT("Echo   /   %d bells    -%d mana"),EchoTotal,EchoTotal*Flood::PulseCost));
+	else Inform(TEXT("Wait for mana or recheck Echo."));
+}
+
+bool UBellWorkshop::Spend(int Amount)
+{
+	if (Amount<=0 || Mana<Amount || Book || UGameplayStatics::IsGamePaused(this)) return false;
+	Mana-=Amount;
+	RegenAt=GetWorld()->GetTimeSeconds()+1.5;
+	return true;
+}
+
+float UBellWorkshop::EchoDelay() const
+{
+	return FMath::Max(0.,ReadyAt-GetWorld()->GetTimeSeconds());
+}
+
+bool UBellWorkshop::BeginEcho(int Count,UAqueduct* Field)
+{
+	if (!bPrepared || !Revision() || Count<1 || Count>BellScript::MaxTargets || EchoDelay()>0 || EchoIndex<EchoTotal)
+		return false;
+	const auto& Trace=Equipped[Count-1];
+	if (!Spend(Flood::Cost(Trace,Count))) return false;
+	EchoField=Field;
+	EchoTotal=Trace.Pulses;
+	EchoIndex=0;
+	NextEcho=GetWorld()->GetTimeSeconds();
+	ReadyAt=NextEcho+Flood::EchoRecovery;
+	return true;
+}
+
+void UBellWorkshop::CancelFieldEcho()
+{
+	if (EchoField.IsValid()) { EchoIndex=EchoTotal; EchoField.Reset(); }
 }
 
 bool UBellWorkshop::Advance(float)
@@ -148,12 +181,14 @@ bool UBellWorkshop::Advance(float)
 	const double WorldTime = GetWorld()->GetTimeSeconds();
 	if (!Book && !UGameplayStatics::IsGamePaused(this))
 	{
-		if (WorldTime > ReadyAt)
-			Mana = FMath::Min(100.f, Mana + 5.f * static_cast<float>(FMath::Max(0., WorldTime-LastWorldTime)));
+		if (WorldTime>RegenAt)
+			Mana=FMath::Min(100.f,Mana+10.f*static_cast<float>(WorldTime-FMath::Max(LastWorldTime,RegenAt)));
 		if (EchoIndex < EchoTotal && WorldTime >= NextEcho)
 		{
-			Pulse(false, EchoIndex++);
-			NextEcho = WorldTime + .25;
+			const int Index=EchoIndex++;
+			if (EchoField.IsValid()) EchoField->Pulse(Index);
+			else Pulse(false,Index);
+			NextEcho+=.25;
 		}
 		if (FlashUntil > 0 && WorldTime >= FlashUntil) { UpdateRack(); FlashUntil = 0; }
 	}

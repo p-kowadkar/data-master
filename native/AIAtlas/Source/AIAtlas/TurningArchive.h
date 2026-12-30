@@ -6,7 +6,7 @@
 #include "ArchiveRules.h"
 #include "TurningArchive.generated.h"
 
-namespace AtlasTrial { inline constexpr float Voices[] = {.83f,.67f,1.48f,1.17f,.92f,1.7f}; }
+namespace AtlasTrial { inline constexpr float Voices[] = {.83f,.67f,1.48f,1.17f,.92f,1.7f,.73f,.58f}; }
 
 class AAIAtlasCharacter;
 class UBellJournal;
@@ -34,6 +34,7 @@ public:
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 private:
+	friend class UAqueduct;
 	friend class SArchiveSlate;
 	friend class UAtlasRoute;
 	UPROPERTY() TObjectPtr<AAIAtlasCharacter> Hero;
@@ -52,6 +53,7 @@ private:
 	AtlasTrial::Report ShowTrace{}, LastRun{};
 	FArchiveSave& State() const;
 	int RoomAtPlayer() const;
+	bool AtSeal() const;
 	void Build();
 	void Animate(float Dt);
 	void Sound(float Pitch);

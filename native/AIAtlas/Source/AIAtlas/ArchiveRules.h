@@ -5,7 +5,7 @@
 
 namespace AtlasTrial
 {
-enum Station { Town, Landing, Loops, Prism, Ring, Ward };
+enum Station { Town, Landing, Loops, Prism, Ring, Ward, Bank, VaultGate };
 enum class Outcome { Invalid, Length, Boundary, Pass };
 constexpr int Bit(int Room) { return Room>=Loops && Room<=Ward ? 1 << (Room-Loops) : 0; }
 

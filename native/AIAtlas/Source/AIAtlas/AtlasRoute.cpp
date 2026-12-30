@@ -285,17 +285,19 @@ void UAtlasRoute::TickComponent(float Dt, ELevelTick Type, FActorComponentTickFu
 		PrepareEvidence();
 		Wait(FrameLimit > 0 ? 3.4f : 0.75f);
 		int32 Mode = 0;
-		const bool ArchiveTest = FParse::Value(FCommandLine::Get(),TEXT("AtlasArchive="),Mode);
-		if (ArchiveTest || FParse::Value(FCommandLine::Get(), TEXT("AtlasStreet="), Mode))
+		const bool FieldTest = FParse::Value(FCommandLine::Get(),TEXT("AtlasWater="),Mode);
+		const bool ArchiveTest = !FieldTest && FParse::Value(FCommandLine::Get(),TEXT("AtlasArchive="),Mode);
+		if (FieldTest || ArchiveTest || FParse::Value(FCommandLine::Get(), TEXT("AtlasStreet="), Mode))
 		{
 			FString Directory;
-			Require(Mode>=1 && Mode<=(ArchiveTest ? 7 : 3) && FParse::Param(FCommandLine::Get(), TEXT("RenderOffscreen")) &&
+			Require(Mode>=1 && Mode<=(FieldTest ? 6 : ArchiveTest ? 7 : 3) && FParse::Param(FCommandLine::Get(), TEXT("RenderOffscreen")) &&
 				FParse::Value(FCommandLine::Get(), TEXT("UserDir="), Directory) && !Directory.IsEmpty() &&
 				Hero->StreetScene != nullptr && Hero->Hall != nullptr, TEXT("offscreen test profile"));
 			if (bFailed) return;
 			Count = 0;
 			PrimaryComponentTick.bTickEvenWhenPaused = true;
-			if (ArchiveTest) ArchiveRun(Mode);
+			if (FieldTest) WaterRun(Mode);
+			else if (ArchiveTest) ArchiveRun(Mode);
 			else StreetRun(Mode);
 		}
 		else if (!FParse::Param(FCommandLine::Get(), TEXT("AtlasCleanRoute"))) Challenges();

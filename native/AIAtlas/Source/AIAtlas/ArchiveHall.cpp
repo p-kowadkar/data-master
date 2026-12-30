@@ -275,6 +275,10 @@ void UTurningArchive::Build()
 		K.Part("Eye",TEXT("vellum"),{0,S*(69.+I*23),I*14.},{28,18,74},TEXT("Cube"),FRotator(0,0,S*29));
 	Lamp(K,"Arena",{145,0,280},FLinearColor(1,.65,.26));
 	Lamp(K,"Dock",{200,0,390},FLinearColor(.39,.68,1));
+	K.Group("Flow",{0,446,0},"Arena");
+	Halo(K,"Flow",TEXT("sparkle"),{0,0,193},{154,0,0},{0,0,158},11,0,180);
+	for (int S : {-1,1}) K.Part("Flow",TEXT("sparkle"),{S*154.,0,99},{11,11,198});
+	K.Part("Flow",TEXT("ripple"),{0,-81,1},{220,161,4});
 	K.Group("Seal",{0,436,0},"Arena");
 	for (int S : {-1,1}) K.Part("Seal",TEXT("bronze"),{0,S*117.,153},{44,26,306});
 	K.Part("Seal",TEXT("midnight"),{0,0,147},{26,208,294});
@@ -311,6 +315,7 @@ void UTurningArchive::Animate(float Dt)
 		Stone->SetRelativeScale3D(FVector(.46+.64*(I ? G.Right : G.Left)));
 		Stone->SetRelativeRotation(FRotator(0,Bob*30,0));
 	}
+	Node("Flow")->SetVisibility(!!(S.Clears & Bit(Ring)),true);
 	Node("Seal")->SetRelativeLocation({0,436,(S.Clears & Bit(Ring)) ? -358. : 0.});
 	Node("Crystal")->SetRelativeRotation(FRotator(0,S.Reduced ? 0 : Clock*35,0));
 	Node("Orrery")->SetRelativeRotation(FRotator(0,Bob*17,Bob*11));

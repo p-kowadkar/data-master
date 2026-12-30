@@ -1,6 +1,7 @@
 #include "AIAtlasCharacter.h"
 #include "EmberStreet.h"
 #include "TurningArchive.h"
+#include "Aqueduct.h"
 #include "AIAtlas.h"
 #include "AtlasRoute.h"
 #include "BellWorkshop.h"
@@ -28,6 +29,9 @@ void AAIAtlasCharacter::BeginPlay()
 		StreetScene = NewObject<UEmberStreet>(this);
 		StreetScene->RegisterComponent();
 		StreetScene->Start(this, Chime);
+		Waterway = NewObject<UAqueduct>(this);
+		Waterway->RegisterComponent();
+		Waterway->Start(this,Chime);
 		Hall = NewObject<UTurningArchive>(this);
 		Hall->RegisterComponent();
 		Hall->Start(this,Chime);
@@ -66,6 +70,8 @@ void AAIAtlasCharacter::BindFestival(UEnhancedInputComponent* Input)
 	Bind(TEXT("Dodge"), EKeys::LeftControl, EKeys::Gamepad_FaceButton_Right, &AAIAtlasCharacter::Dodge);
 	Bind(TEXT("Interact"), EKeys::X, EKeys::Gamepad_FaceButton_Left, &AAIAtlasCharacter::Interact);
 	Bind(TEXT("ArchiveLift"), EKeys::E, EKeys::Gamepad_RightShoulder, &AAIAtlasCharacter::ArchiveLift);
+	Bind(TEXT("FieldEcho"), EKeys::R, EKeys::Gamepad_DPad_Up, &AAIAtlasCharacter::FieldEcho);
+	Bind(TEXT("Recall"), EKeys::G, EKeys::Gamepad_DPad_Down, &AAIAtlasCharacter::Recall);
 	Bind(TEXT("WellWord"), EKeys::F, EKeys::Gamepad_FaceButton_Top, &AAIAtlasCharacter::SpeakAtWell);
 	Bind(TEXT("View"), EKeys::V, EKeys::Gamepad_RightThumbstick, &AAIAtlasCharacter::ToggleView);
 	Bind(TEXT("Focus"), EKeys::RightMouseButton, EKeys::Gamepad_LeftTrigger, &AAIAtlasCharacter::FocusOn, &AAIAtlasCharacter::FocusOff);
@@ -123,12 +129,25 @@ bool AAIAtlasCharacter::AtWell() const
 
 void AAIAtlasCharacter::SpeakAtWell()
 {
-	if (StreetScene && !Busy()) StreetScene->Listen();
+	if (Waterway && Waterway->Active()) FieldEcho();
+	else if (StreetScene && !Busy()) StreetScene->Listen();
 }
 
 void AAIAtlasCharacter::ArchiveLift()
 {
-	if (Hall && !Busy()) Hall->Lift();
+	if (Busy()) return;
+	if (Waterway && Waterway->Active()) Waterway->Arc();
+	else if (Hall) Hall->Lift();
+}
+
+void AAIAtlasCharacter::FieldEcho()
+{
+	if (!Busy() && Waterway && Waterway->Active()) Waterway->Echo();
+}
+
+void AAIAtlasCharacter::Recall()
+{
+	if (!Busy() && Waterway && Waterway->Active()) Hall->Lift();
 }
 
 void AAIAtlasCharacter::Interact()

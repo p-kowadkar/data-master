@@ -43,7 +43,7 @@ struct Conductor
 
 struct Path
 {
-	std::array<int,MaxLinks> Id{};
+	std::array<int,MaxLinks> Id{}, Parent{};
 	int Count=0;
 };
 
@@ -56,18 +56,24 @@ Path Discharge(const Water& Wet,const std::array<Conductor,Nodes>& Field,int Sta
 	unsigned Seen=1u<<Start;
 	while (Result.Count<MaxLinks)
 	{
-		const int Last=Result.Id[Result.Count-1];
-		const auto A=Field[Last].At;
-		const auto Pool=Wet.Pools(A);
-		int Pick=-1;
+		// Branch from any energised node. Two flanks may each be close to the first
+		// target without being close to one another.
+		int Pick=-1, Parent=-1;
 		double Best=575.*575.;
-		for (int I=0; I<Nodes; ++I)
+		for (int J=0; J<Result.Count; ++J)
 		{
-			if ((Seen & (1u<<I)) || !Field[I].Active || !(Pool & Wet.Pools(Field[I].At))) continue;
-			const double Dist=A.Distance2(Field[I].At);
-			if (Dist<=Best && Visible(Last,I)) { Pick=I; Best=Dist; }
+			const int Last=Result.Id[J];
+			const auto A=Field[Last].At;
+			const auto Pool=Wet.Pools(A);
+			for (int I=0; I<Nodes; ++I)
+			{
+				if ((Seen & (1u<<I)) || !Field[I].Active || !(Pool & Wet.Pools(Field[I].At))) continue;
+				const double Dist=A.Distance2(Field[I].At);
+				if (Dist<=Best && Visible(Last,I)) { Pick=I; Parent=Last; Best=Dist; }
+			}
 		}
 		if (Pick<0) break;
+		Result.Parent[Result.Count]=Parent;
 		Result.Id[Result.Count++]=Pick;
 		Seen|=1u<<Pick;
 	}

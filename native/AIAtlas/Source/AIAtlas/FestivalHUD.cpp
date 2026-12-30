@@ -2,6 +2,7 @@
 #include "AIAtlasCharacter.h"
 #include "EmberStreet.h"
 #include "TurningArchive.h"
+#include "Aqueduct.h"
 #include "BellWorkshop.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -15,6 +16,8 @@ void AFestivalHUD::DrawHUD()
 	auto* Workshop = GetOwningPlayerController()->FindComponentByClass<UBellWorkshop>();
 	auto* Street = Hero->StreetScene.Get();
 	auto* Hall = Hero->Hall.Get();
+	auto* Field = Hero->Waterway.Get();
+	const bool InField = Field && Field->Active();
 	if ((Hall && Hall->Editing()) || (Workshop && Workshop->Editing()) || (Street && Street->Listening())) return;
 	const float Scale = Canvas->SizeY / 900.f;
 	const float CX = Canvas->SizeX * 0.5f;
@@ -23,7 +26,7 @@ void AFestivalHUD::DrawHUD()
 	const float CY = Canvas->SizeY * .5f;
 	const auto Aim = Hero->Target();
 	const bool bReady = (Hero->BellHit(Aim) && Hero->BellHit(Hero->RodTrace(Aim))) ||
-		(Street && Street->Targetable(Hero->RodTrace(Aim))) || (Hall && Hall->IsClapper(Hero->RodTrace(Aim)));
+		(Street && Street->Targetable(Hero->RodTrace(Aim))) || (Hall && Hall->IsClapper(Hero->RodTrace(Aim))) || (InField && Field->Targetable(Hero->RodTrace(Aim)));
 	const FLinearColor Spark(.16f, 1, .91f);
 	const float Radius = (Hero->Focusing() ? 7 : 10) * Scale;
 	for (int I = 0; I < 4; ++I)
@@ -63,8 +66,9 @@ void AFestivalHUD::DrawHUD()
 	if (Street && Hint.IsEmpty()) Hint = Street->Cue();
 	if (Workshop)
 	{
-		if (Hint.IsEmpty()) Hint = Workshop->Cue();
-		if (Workshop->Revision() > 0)
+		if (!InField && Hint.IsEmpty()) Hint = Workshop->Cue();
+		if (InField) DrawWaterway(Field,Workshop,Scale);
+		else if (Workshop->Revision() > 0)
 		{
 			DrawRect(Dark, 26*Scale, 25*Scale, 212*Scale, 43*Scale);
 			DrawText(FString::Printf(TEXT("Q   ECHO      %d / 100"), Workshop->Energy()), Gold, 40*Scale, 33*Scale,
@@ -103,4 +107,58 @@ void AFestivalHUD::DrawHUD()
 		DrawRect(Gold, CX-W/2-21*Scale, Y-10*Scale, 4*Scale, H+20*Scale);
 		DrawText(Hint, FLinearColor::White, CX-W/2, Y, Font, FontScale);
 	}
+}
+
+void AFestivalHUD::DrawWaterway(UAqueduct* Field,UBellWorkshop* Book,float S)
+{
+	const FLinearColor Ink(.008,.019,.038,.91), Brass(1,.63,.18), Blue(.11,.85,1), Red(1,.22,.15), Chalk(1,.96,.78);
+	const float Mid=Canvas->SizeX*.5f;
+	const float Y=Canvas->SizeY-61*S;
+	auto Bar=[&](float X,float Top,float Width,float H,float Value,FLinearColor Tint)
+	{
+		DrawRect(Ink,X-2*S,Top-2*S,Width+4*S,H+4*S);
+		DrawRect(Tint,X,Top,Width*Value,H);
+	};
+	Bar(44*S,34*S,238*S,14*S,Field->Health*.01f,Red);
+	Bar(44*S,54*S,238*S,10*S,Book->Energy()*.01f,Blue);
+	for (int I=0; I<4; ++I)
+	{
+		auto T=I*HALF_PI;
+		DrawLine(32*S,49*S,(32+FMath::Cos(T)*17)*S,(49+FMath::Sin(T)*17)*S,Brass,5*S);
+	}
+	if (Field->Hurt>0) DrawRect(FLinearColor(1,.08,.015,Field->Hurt*.18),0,0,Canvas->SizeX,Canvas->SizeY);
+	for (int I=0; I<Flood::Imps; ++I)
+	{
+		const auto& E=Field->Enemies[I];
+		const auto P=Field->AimAt(I);
+		FVector2D Tip;
+		if (!E.Body.Health || FVector::Dist2D(P,Field->Player())>1830 ||
+			!Field->Visible(Field->Player()+FVector(0,0,80),P) ||
+			!GetOwningPlayerController()->ProjectWorldLocationToScreen(Field->Origin()+P+FVector(0,0,120),Tip,true)) continue;
+		Bar(Tip.X-35*S,Tip.Y,70*S,5*S,E.Body.Health/(I==3 ? 5.f : 3.f),Red);
+		if (E.Body.Guard) Bar(Tip.X-35*S,Tip.Y+9*S,70*S,3*S,1,Brass);
+		if (E.Body.Windup>0) DrawText(TEXT("DODGE"),Chalk,Tip.X-30*S,Tip.Y-24*S,GEngine->GetLargeFont(),S);
+	}
+	const float Cool[]={Field->RainCD,Field->ArcCD,Book->EchoDelay()};
+	const TCHAR* Names[]={TEXT("Q   RAIN"),TEXT("E   ARC"),TEXT("R   ECHO")};
+	for (int I=0; I<3; ++I)
+	{
+		float X=Mid+(I-1)*148*S;
+		DrawRect(Ink,X-70*S,Y,140*S,43*S);
+		DrawRect(Cool[I]>0 ? Brass : Blue,X-70*S,Y,140*S,3*S);
+		const FString Label=FString(Names[I])+(Cool[I]>0 ? FString::Printf(TEXT("  %.1f"),Cool[I]) :
+			I==2 && !Book->Revision() ? TEXT("  --") : TEXT(""));
+		DrawText(Label,Chalk,X-53*S,Y+11*S,GEngine->GetLargeFont(),S);
+	}
+	const FVector2D Map(Canvas->SizeX-119*S,74*S);
+	auto Dot=[&](FVector P,FLinearColor Tint,float R)
+	{
+		DrawRect(Tint,Map.X+(P.X/28-R)*S-82*S,Map.Y+(P.Y/28-R)*S,2*R*S,2*R*S);
+	};
+	DrawRect(Ink,Map.X-102*S,Map.Y-55*S,204*S,87*S);
+	DrawRect(FLinearColor(.13,.28,.32),Map.X-83*S,Map.Y-11*S,166*S,23*S);
+	DrawLine(Map.X-82*S,Map.Y-33*S,Map.X+82*S,Map.Y-33*S,Brass,4*S);
+	for (auto& E: Field->Enemies) if (E.Body.Health) Dot(E.At,Red,3);
+	Dot({4600,0,0},FLinearColor(.79,.44,1),5);
+	Dot(Field->Player(),Chalk,5);
 }
