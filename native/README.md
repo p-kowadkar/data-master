@@ -3,8 +3,25 @@
 Use **UE 5.8.4** and Git LFS. The Mac owns development on `awakening-mac`. The browser game remains in web/. This project is a playable blockout.
 
 - [Windows Codex handoff for M0 and M1](WINDOWS_M0_M1_HANDOFF.md) pins both checkpoints, includes a safe pull workflow and separates testing from development.
-- [Build commands and results](DEVELOPMENT_LOG.md) cover Mac and Windows. Use L_Emberfall for M1 through M5. A pull supplies the project, game assets and evidence. Build binaries locally.
+- [Build commands and results](DEVELOPMENT_LOG.md) cover Mac and Windows. Use L_Emberfall for M1 through M6. A pull supplies the project, game assets and evidence. Build binaries locally.
 - [M1 route](Evidence/M1-Mac.mp4) is a silent, fixed-step traversal. [M2 workshop](Evidence/M2-loop.png) and the [offline game mix](Evidence/M2-bells.wav) show what the current loop does.
+
+## M6 | Traptrix and the stolen bell
+
+[The general](Evidence/M6-general.png) · [First person](Evidence/M6-helmet.png) · [Swarm](Evidence/M6-chains.png) · [The fault](Evidence/M6-fault.png) · [Forecast](Evidence/M6-forecast.png) · [Final sweep](Evidence/M6-sweep.png) · [Bell restored](Evidence/M6-bell.png) · [Homecoming](Evidence/M6-inn.png)
+
+At the far end of the Aqueduct, stand beneath the violet arch and press **X / West**. The courier gives an extra warning if rescued. Everyone gets the chain cue, orange arc and sweep marker. Press **G / D-pad down** to retreat to the threshold. Use it there to recall to the ring. Cleared phases persist.
+
+| Beat | What to try |
+| --- | --- |
+| Read the swing | Take cover behind a blue diamond column or move and dodge with **Ctrl / East** as the bar approaches the diamond. Use **Spark** on the dropped bell twice, once per opening. |
+| Interrupt | Combine two different actions such as taking cover and hitting the bell. Spend the single stored charge with **F / North** during the next opening wind-up. |
+| Break the chains | Pull each bright anchor up close with **X / West**. Alternatively stagger the swarm with **R / D-pad up** or shock the flooded patch with **E / RB**, then shoot the anchors before the imps recover. |
+| Forecast | Approach the blue lectern and press **X / West**. Adjust hidden units, train and commit Safe or Trap on two new readings. The ward needs to classify all eight examples. A miss shows the reading to review. Change motion speed in the book. |
+| Cross the fault | Walk across all three rows. Both gems dark or both lit means a solid safe rim. Exactly one lit means a split rim with spikes. Wrong footing or a fall keeps the forecast. |
+| Final swing | Dodge on the far platform, then Spark the dropped bell. **X / West** takes the lift home. Inspect the visor at the counter and speak to Nia. Re-entering the vault starts a mirrored rematch with a larger swarm. |
+
+[Mac verification](Tools/verify_m6_mac.sh) uses isolated offscreen profiles. See the [development log](DEVELOPMENT_LOG.md) for test setup, timings and Windows reproduction.
 
 ## M5 | The flooded Aqueduct
 
@@ -21,7 +38,7 @@ Pass the sentinel trial in the Archive and press **X / West** at the blue arch o
 | Echo -- R / D-pad up or North | Aim at a lock with the whole row visible. Cast once on two, then again on five when ready. The same spell staggers nearby imps. Costs five mana per pulse with a shared five-second recovery. |
 | Recall -- G / D-pad down | Return to the ring from anywhere. Use E / RB at the ring and again at the landing to go home. |
 
-Completed rows survive a restart. Losing sight of a lock breaks an unfinished sequence. A fall or defeat returns you to the bank with your spell and clears intact. The vault threshold is the end of M5. The courier's warning is saved for the next encounter.
+Completed rows survive a restart. Losing sight of a lock breaks an unfinished sequence. A fall or defeat returns you to the bank with your spell and clears intact. The violet arch leads to Traptrix. The courier's warning carries into the fight.
 
 Run the [Mac checks](Tools/verify_m5_mac.sh) on a packaged Development build. All sessions run offscreen in separate test profiles. The [development log](DEVELOPMENT_LOG.md) covers the three launches that share one rescue.
 

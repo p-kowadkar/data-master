@@ -484,3 +484,77 @@ For captures, add `-AtlasScreens` to modes 1, 2 and 5 only and collect all `Save
 - Prior packaged checks used the same app with test profiles. M1 passed ten laps. M2 passed spell checks, distinct draft and preset recovery and 24 strikes through the non-realtime audio renderer. Its final three Echo intervals measured 0.250, 0.255 and 0.255 seconds.
 - M3 passed the three street approaches and each relaunch. M4 passed seven modes including the saved rotation, failed writes, return, ward and optional practice. Their profiles also showed one initial settle hitch each, 549.54 ms at frame 222 in the market run and 563.21 ms at frame 223 in the Archive run. No measured warm interval exceeded 100 ms.
 - All automation stayed offscreen. The game routes use actual movement and spell bindings, programmatic book edits and explicit test setup for specific states. The blockout still uses the prototype character and scenery. Physical controller feel, human understanding of the changed count, live audio, AC measurements and Windows M5 verification remain open. No M6 changes, engine upgrades, paid assets or cloud services.
+
+## 2026-12-30 | M6 -- Traptrix on Mac
+
+M5 base `b79fbda`, standalone rules `56f6565`, encounter and inn `0efb71f`, final tested source `bfc9e78`. [Play and controls](README.md) · [Selected log lines](Evidence/M6-Mac.log.txt) · [Frame samples](Evidence/M6-Mac-frames.csv).
+
+### Encounter decisions
+
+- After reaching the far side of the Aqueduct, use X / West under the violet arch. The encounter is a separate physical room in L_Emberfall. The same pawn, input bindings, combat components, draft and Echo travel through the lift. G / D-pad down exits the fight to the Aqueduct. The ring and town remain accessible.
+- The general needs two openings before he raises the shield. A rescued courier adds 1.2 seconds and a high bell cue before the first wind-up. Everyone gets the projected arc, low ratcheting bell cues and moving bar. Take cover behind a blue column, dodge or spend Resonance during the opening wind-up. Two different actions fill one charge. Repeating one action cannot fill it. The last sweep requires a dodge followed by an aimed Spark.
+- The normal shield calls two imps. The rematch calls three and mirrors the safe route. Pull the two anchors by hand or disable the swarm to shoot them. The existing water, Rain, Arc, Echo, mana and recovery rules run in the vault. The encounter needs no minimum level, special purchase or network service.
+- The ward uses the same seeded trainer and eight original fixture pairs as the Archive. A matching pair is safe, including two dark gems. Exactly one lit means trap. The visible rims, spike markings and foot checks use one layout. The model cannot move traps. The Archive desk remains practice. The vault desk requires a model that matches all eight and two correct player forecasts. Training is untimed. A committed miss saves the first mismatch and returns to the bench with a fresh noisy pair. Earlier work survives. A wrong step or fall returns to the crossing with both forecasts intact.
+- Schema 5 adds phase, anchors, current and missed readings, correct forecasts, bell ownership, rematch and awning repair. Earlier journals migrate with the encounter unstarted. Checkpoints restore the current beat. Hits within the opening, temporary magic, partial row traversal and charge reset. The first victory sets one durable bell and visor entitlement. Re-entering after victory starts the rematch and keeps the homecoming. A repaired awning keeps the original scorched choice recorded.
+- The returned bell and visor appear at the inn counter with the ringer and, if rescued, the courier. The stall bell resumes. Nia notices that Arin’s flute is missing. Speak to Nia for the Bellwood toll stamp. The story stops at this clue.
+
+### Repeat on Mac
+
+Use the M5 BuildCookRun command above with the engine and project variables set from the repository root. Run the following with the resulting Development app. The screenshot checks use FFmpeg.
+
+```bash
+set -e
+S=native/AIAtlas/Source/AIAtlas
+mkdir -p native/.local
+clang++ -std=c++20 -Wall -Wextra -Werror -O2 -I"$S" "$S/BellScript.cpp" "$S/ArchiveRules.cpp" native/Tools/check_vault.cpp -o native/.local/check-vault
+native/.local/check-vault
+bash native/Tools/verify_m6_mac.sh
+```
+
+For migration coverage, pass an optional first argument to the script pointing to a directory containing both AtlasBells test slots from the M5 mode 1 through 3 journey at home. The script copies the slots to a fresh profile. The Mac run used `M5Test-20261230-104533-87439-journey`. All game tests are hidden, offscreen and silent. The harness checks the app signature, route logs, 1080p captures and uncapped frame sequence.
+
+| Mode | What the test exercised |
+| --- | --- |
+| 1 | Start at the threshold with a rescued courier, scorched awning and prepared Echo. Take cover, interrupt, stagger the swarm, shoot both anchors, train, forecast, walk the path and dodge in third person. Quit after winning. |
+| 2 | Load victory in a new process, ride the lift, confirm the courier, repair the burnt awning, inspect the visor and ask Nia about the stamp. |
+| 3 | Restart after the repair. Win a mirrored three-imp rematch in first person. Verify the one-time award stays spent. |
+| 4 | Fresh profile, patched awning, no courier. Take three hits, die, retry, dodge and interrupt in first person. Pull both anchors by hand. Commit a linear ward that misses a fixture. Quit with a pending move. |
+| 5 | Resume the ward return. Try a wrong player forecast, simulate a failed write and recover. Pass two new pairs. Walk onto a trap, inject a fall and pause at the crossing. Finish in first person and return to the inn. |
+| 6 | Reload home with the patch and no courier. Return to the well and check the Archive still opens. |
+| 7 | Optional copied M5 save. Check spell, rescue, threshold, entry and recall after the schema change. |
+| profile | Separate mode 1, uncapped without readbacks. Three two-second windows each follow a two-hit Arc against the normal swarm. Reset the encounter between windows. |
+
+### Windows reproduction after the pinned verification
+
+Use a separate worktree on the M6 evidence commit. Run `git lfs pull` and `git lfs fsck`, then use the M1 Win64 Development build and L_Emberfall cook commands with `-AdditionalCookerOptions="-RenderOffscreen -nullrhi -nosound -nosplash"`. On AC with Medium settings and the absolute packaged executable in `$Game`, run this from the repository root.
+
+```powershell
+$Root = Join-Path $env:TEMP ("AIAtlas-M6-" + [guid]::NewGuid())
+$Report = Join-Path $Root "report"
+New-Item -ItemType Directory -Path $Report -Force | Out-Null
+$Common = '-RenderOffscreen -nosound -NoSplash -NoAnalytics -unattended -windowed -ForceRes -ResX=1920 -ResY=1080 -d3d12 -seconds=165 -AtlasRoute'
+foreach ($N in ((1..6) + @("profile"))) {
+    $Id = if ($N -in (1..3)) { "rescued" } elseif ($N -in (4..6)) { "alone" } else { "profile" }
+    $U = Join-Path $Root $Id
+    $Extra = if ("$N" -eq "profile") { "-AtlasVault=1 -AtlasProfile" } else { "-AtlasVault=$N -UseFixedTimeStep -FPS=60" }
+    $Options = "$Common $Extra -UserDir=`"$U`""
+    $Process = Start-Process -FilePath $Game -ArgumentList $Options -WindowStyle Hidden -PassThru -Wait
+    if ($Process.ExitCode -ne 0) { throw "Mode $N failed" }
+    Copy-Item (Join-Path $U 'Saved\Logs\AIAtlas.log') (Join-Path $Report "$N.log") -ErrorAction Stop
+}
+Copy-Item (Join-Path $U 'Saved\Route\*\frames.csv') (Join-Path $Report 'vault.csv') -ErrorAction Stop
+python -B native/Tools/verify_vault.py $Report
+```
+
+Keep the sessions hidden. Report an unsupported offscreen renderer instead of opening a game window. Optional captures use `-AtlasScreens` on 1, 2, 4 and 5. For 1, 2 and 4 use `"-ExecCmds=t.MaxFPS 60"` in place of fixed time. Collect the first copy of each M6 PNG from Saved into the report and install FFmpeg for the frame checks. Keep Windows VRAM and timing measurements separate.
+
+### Results and limits
+
+- UE 5.8.4, Xcode 27.3, Apple M5 Pro. The editor and arm64 Development game built. The cook reported zero errors and warnings. BuildCookRun finished in 60.28 seconds. Strict signature verification passed on the 819 MiB `native/Packages/Mac/AIAtlas.app`. The previous app is in `native/.local/M5`. UBT still reports a missing MetalShaderConverter `metal_irconverter_ext` directory.
+- The initial homecoming link failure was resolved by adding the inn implementation. The first test caught a missing parent during scene creation. The boot is now built before attaching its toll stamp. All six offscreen editor checks passed after the fixes. The opening includes a position-dependent dodge marker, the bell drops into the counter window and the back of the arena is closed.
+- All seven packaged modes and the uncapped profile passed in `native/.local/M6Test-20261230-120021-11594`. The two fresh journeys set up the M5 gate, approach the arch and use the normal travel, input and combat paths. Tests set the opening story flags and draft, control aim, drive the bench directly and inject a fall and write failure. The copied M5 journal was a separate migration check. No player slots were used.
+- An early fixed-step run captured the sky before Metal drew the room. A second run showed that a visible HUD could satisfy the old brightness check. Modes 1, 2 and 4 now capture at a real-time 60 fps cap. All eight 1080p frames here are from the final run and use 19,008,260 bytes of Git LFS. The detail check rejects the three earlier blank captures. Inspected both cameras, the inn, forecast, anchors, floor and bell. Checked the fault in greyscale as well. The verifier rejected disposable log mutations for a repeated reward, wrong retry, missed row, camera change, missing warning, repeated pair and missed last dodge.
+- AC power at 100%, Medium, 1920 × 1080, uncapped offscreen Metal. Engine initialization reported 0.62 s on the first run and 0.60 s on the profile. Three warm swarm windows totalled 6.01 seconds and averaged 146.0 fps, median game time 1.39 ms, GPU 6.64 ms, wall p95 7.41 ms and max 8.30 ms. One 591.92 ms hitch at frame 230 during initial settle preceded the encounter. Cause unknown. Free memory from `memory_pressure -Q` went from 63% to 64%. Swap stayed at 2,758.62 MiB. Short warm samples measure the normal two-imp shield, without the rematch or a sustained performance run.
+- Standalone C++ checks for M2 through M6 passed, including comparison against the original browser ward scores, both fault layouts and malformed encounter states. In an isolated browser export, `npm test`, `npm run validate` and `npm run build` passed with 146 replays, 115 lessons in 14 regions and all 25 save checks in muted headless Chrome. Vite retained its large chunk warning.
+- On the same packaged app M1 passed ten laps, M2 passed the offline mix with 24 strikes and reloaded a distinct draft and preset, M3 passed three approaches and three returns, and M4 passed seven modes. The first M5 attempt with NullRHI hit the simulated time limit while the paused book used wall time. All six M5 routes then passed with offscreen Metal, including the moving locks, dry path and retry. See `native/.local/M6Reg-20261230-115845-10261`, `M2Test-20261230-115847-11033` and `M6Water-20261230-120251-12570` on this Mac.
+- All automated sessions stayed offscreen. M6 used silent rendering. The character and scene are still a blockout. The ratchet and inn reuse pitched bell samples and dialogue carries the missing flute clue. Physical input feel, live audio, player understanding of the safe path, actual power loss and Windows results remain unverified. The M0/M1 Windows pin is unchanged. M7 has not started.
