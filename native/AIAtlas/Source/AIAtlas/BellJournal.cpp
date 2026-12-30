@@ -46,7 +46,13 @@ void UBellJournal::Load()
 	{
 		if (!UGameplayStatics::DoesSaveGameExist(Slot(N), 0)) continue;
 		Any = true;
-		auto* Saved = Cast<UBellPage>(UGameplayStatics::LoadGameFromSlot(Slot(N), 0));
+		TArray<uint8> Data;
+		if (!UGameplayStatics::LoadDataFromSlot(Data,Slot(N),0) || Data.Num()<32)
+		{
+			Recovered=true;
+			continue;
+		}
+		auto* Saved = Cast<UBellPage>(UGameplayStatics::LoadGameFromMemory(Data));
 		if (Saved && Saved->Schema == 1) { Saved->StreetFlags = 0; Saved->Schema = 2; }
 		if (Saved && Saved->Schema == 2) { Saved->Archive = FArchiveSave(); Saved->Schema = 3; }
 		if (Saved && Saved->Schema == 3)

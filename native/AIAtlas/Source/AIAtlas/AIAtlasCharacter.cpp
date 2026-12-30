@@ -66,7 +66,7 @@ void AAIAtlasCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 
 		// Moving
 		EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AAIAtlasCharacter::Move);
-		EnhancedInputComponent->BindAction(MouseLookAction, ETriggerEvent::Triggered, this, &AAIAtlasCharacter::Look);
+		EnhancedInputComponent->BindAction(MouseLookAction, ETriggerEvent::Triggered, this, &AAIAtlasCharacter::MouseLook);
 
 		// Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AAIAtlasCharacter::Look);
@@ -93,7 +93,15 @@ void AAIAtlasCharacter::Look(const FInputActionValue& Value)
 
 	// route the input
 	const auto* F=UAtlasFolio::Find(this);
-	const float Sensitivity=F && F->Journal ? (Value.GetValueType()==EInputActionValueType::Axis2D && F->Pad ? F->Stick : F->Mouse)*.01f : 1.f;
+	const float Sensitivity=F && F->Journal ? F->Stick*.01f : 1.f;
+	DoLook(LookAxisVector.X*Sensitivity, LookAxisVector.Y*Sensitivity*(F && F->Invert ? -1 : 1));
+}
+
+void AAIAtlasCharacter::MouseLook(const FInputActionValue& Value)
+{
+	const FVector2D LookAxisVector=Value.Get<FVector2D>();
+	const auto* F=UAtlasFolio::Find(this);
+	const float Sensitivity=F && F->Journal ? F->Mouse*.01f : 1.f;
 	DoLook(LookAxisVector.X*Sensitivity, LookAxisVector.Y*Sensitivity*(F && F->Invert ? -1 : 1));
 }
 

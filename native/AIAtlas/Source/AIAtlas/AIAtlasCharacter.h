@@ -70,6 +70,7 @@ protected:
 
 	/** Called for looking input */
 	void Look(const FInputActionValue& Value);
+	void MouseLook(const FInputActionValue& Value);
 
 public:
 
@@ -163,6 +164,9 @@ private:
 	TArray<TObjectPtr<UStaticMeshComponent>> Arms;
 
 	void BuildArms();
+	void Dress();
+	void Tailor();
+	UPROPERTY(Transient) TMap<FName,TObjectPtr<USceneComponent>> Clothes;
 	void BeginFestival();
 	void UpdateFestival(float Dt);
 	FVector AimOrigin() const;

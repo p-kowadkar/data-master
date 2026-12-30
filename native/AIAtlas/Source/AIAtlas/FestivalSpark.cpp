@@ -108,6 +108,7 @@ void AAIAtlasCharacter::ToggleView()
 	CameraBoom->SocketOffset = bFirstPerson ? FVector::ZeroVector : FVector(0, 55, 18);
 	CameraBoom->TargetArmLength = bFirstPerson ? 0 : 350;
 	GetMesh()->SetOwnerNoSee(bFirstPerson);
+	if (Clothes.Num()) Clothes.FindChecked("Suit")->SetVisibility(!bFirstPerson,true);
 	for (UStaticMeshComponent* Piece : Arms) Piece->SetVisibility(bFirstPerson);
 }
 

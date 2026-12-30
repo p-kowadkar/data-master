@@ -55,9 +55,9 @@ public:
 		{
 			Text(F->Detail(),19,Cream,16);
 			Text(TEXT("In the field"),16,Gold,28,"Bold");
-			Text(F->Legend(TEXT("X interact     V camera     Tab book     F speak\nSpace jump or mantle     Shift sprint\nMove + Ctrl dodge     RMB focus     LMB Spark")),16,Cream,8);
+			Text(F->Legend(TEXT("X interact      V camera      Tab book\nSpace jump or mantle      Shift sprint\nMove + Ctrl dodge      RMB focus      LMB Spark")),16,Cream,8);
 			Text(TEXT("Beyond the well"),16,Gold,22,"Bold");
-			Text(F->Legend(TEXT("E lift in the Archive     G return from battle\nQ Rain     E Arc     R Echo     F Resonance")),16,Cream,8);
+			Text(F->Legend(TEXT("E lift     G recall     F speak at the well\nQ Rain     E Arc     R Echo     F Resonance")),16,Cream,8);
 			Text(TEXT("Echo uses a limited Python subset. Preview freely. Only a submitted test can turn the floor."),16,Ash,20);
 		}
 		if (End)

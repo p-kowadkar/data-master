@@ -62,8 +62,8 @@ void UAtlasRoute::PlayerRun(int32 Mode)
 			Tap(EKeys::Gamepad_FaceButton_Right);
 			Queue(TEXT("tune"),[Menu]{
 				Menu->Choose(2);
-				while (Menu->Music) Menu->Choose(0,-1);
-				while (Menu->FX) Menu->Choose(1,-1);
+				for (int I=0;I<5;++I) Menu->Choose(0,-1);
+				for (int I=0;I<9;++I) Menu->Choose(1,-1);
 				for (int I : {2,5,7,8,9}) Menu->Choose(I);
 				return true;
 			});
@@ -86,6 +86,7 @@ void UAtlasRoute::PlayerRun(int32 Mode)
 		{
 			Tap(EKeys::B);
 			Check(TEXT("remapped view"),[this]{return Hero->FirstPerson();});
+			Snap(TEXT("first"));
 			Tap(EKeys::Gamepad_FaceButton_Left);
 			Check(TEXT("remapped pad"),[this]{return !Hero->FirstPerson();});
 			Tap(EKeys::RightMouseButton);
@@ -121,15 +122,24 @@ void UAtlasRoute::PlayerRun(int32 Mode)
 			Snap(TEXT("ending"));
 			Tap(EKeys::Enter);
 		}
-		if (Mode==2)
+		if (Mode==2 || Mode==6)
 		{
+			if (Mode==6) Check(TEXT("torn save recovered"),[J]{return J->Recovered && !J->ReadOnly;});
 			Check(TEXT("completed journey restored"),[=,this]{return Page->SawStamp && A->Restored && A->Courier() &&
 				A->Here==0 && Hero->VaultFight->Awards==0 && Page->Revision==1;});
-			Walk(-286,0,0); Tap(EKeys::E); Wait(.82f); Tap(EKeys::E); Wait(.82f);
+			Walk(-286,0,0);
+			Queue(TEXT("hold through travel"),[this]{Key(EKeys::LeftShift,true);Key(EKeys::RightMouseButton,true);return true;});
+			Wait(.16f);
+			Check(TEXT("pressed before lift"),[this]{return Hero->Sprinting() && Hero->Focusing();});
+			Tap(EKeys::E); Wait(.82f);
+			Check(TEXT("room clears held inputs"),[this]{return !Hero->Sprinting() && !Hero->Focusing();});
+			Queue(TEXT("release"),[this]{Key(EKeys::LeftShift,false);Key(EKeys::RightMouseButton,false);return true;});
+			Tap(EKeys::E); Wait(.82f);
 			Check(TEXT("exploration stays open"),[=,this]{return Hero->AtWell() && A->Here==0 && Page->SawStamp && !Menu->Visible();});
 		}
 		if (Mode==5)
 		{
+			Wait(1.5f);
 			for (int I=1; I<=3; ++I)
 			{
 				int Begin=Steps.Num();

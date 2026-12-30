@@ -77,6 +77,7 @@ void UAtlasFolio::BeginPlay()
 	Title=!Journal->SkipTitle;
 	Journal->SkipTitle=false;
 	if (Title) Open(Cover);
+	else PC()->SetInputMode(FInputModeGameOnly().SetConsumeCaptureMouseDown(false));
 	Soundtrack();
 	UE_LOG(LogAIAtlas,Display,TEXT("M7_READY journey=%d art=%d score=%d reprise=%d"),Journal->ActiveProfile+1,
 		CoverArt!=nullptr,Festival!=nullptr,Return!=nullptr);
@@ -103,7 +104,7 @@ void UAtlasFolio::Soundtrack()
 		Band=Song ? UGameplayStatics::SpawnSound2D(this,Song,.001f) : nullptr;
 		UE_LOG(LogAIAtlas,Display,TEXT("M7_MUSIC cue=%d playing=%d"),Tune,IsValid(Band));
 	}
-	if (IsValid(Band)) Band->SetVolumeMultiplier(Music*.006f);
+	if (IsValid(Band) && Band->VolumeMultiplier!=Music*.006f) Band->SetVolumeMultiplier(Music*.006f);
 }
 
 void UAtlasFolio::TickComponent(float Dt,ELevelTick Type,FActorComponentTickFunction* Tick)

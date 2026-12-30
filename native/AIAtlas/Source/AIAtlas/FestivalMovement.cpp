@@ -30,6 +30,7 @@ void AAIAtlasCharacter::BeginPlay()
 		StreetScene = NewObject<UEmberStreet>(this);
 		StreetScene->RegisterComponent();
 		StreetScene->Start(this, Chime);
+		Dress();
 		Waterway = NewObject<UAqueduct>(this);
 		Waterway->RegisterComponent();
 		Waterway->Start(this,Chime);
@@ -291,6 +292,7 @@ void AAIAtlasCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	UpdateFestival(DeltaSeconds);
+	Tailor();
 	if (Hall) Hall->Advance(DeltaSeconds);
 	if (StreetScene) StreetScene->Advance(DeltaSeconds);
 	MessageTime = FMath::Max(0.f, MessageTime - DeltaSeconds);

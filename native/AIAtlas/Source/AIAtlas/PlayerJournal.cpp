@@ -15,14 +15,17 @@ static FString ButtonName(FKey Key)
 	if (Key==EKeys::Gamepad_RightTrigger) return TEXT("RT");
 	if (Key==EKeys::Gamepad_LeftShoulder) return TEXT("LB");
 	if (Key==EKeys::Gamepad_RightShoulder) return TEXT("RB");
-	if (Key==EKeys::Gamepad_LeftThumbstick) return TEXT("Left click");
-	if (Key==EKeys::Gamepad_RightThumbstick) return TEXT("Right click");
+	if (Key==EKeys::Gamepad_LeftThumbstick) return TEXT("L3");
+	if (Key==EKeys::Gamepad_RightThumbstick) return TEXT("R3");
 	if (Key==EKeys::Gamepad_FaceButton_Bottom) return TEXT("South");
 	if (Key==EKeys::Gamepad_FaceButton_Top) return TEXT("North");
 	if (Key==EKeys::Gamepad_FaceButton_Left) return TEXT("West");
 	if (Key==EKeys::Gamepad_FaceButton_Right) return TEXT("East");
 	if (Key==EKeys::Gamepad_Special_Left) return TEXT("View");
 	if (Key==EKeys::Gamepad_Special_Right) return TEXT("Menu");
+	if (Key==EKeys::Gamepad_DPad_Up) return TEXT("D-up");
+	if (Key==EKeys::Gamepad_DPad_Down) return TEXT("D-down");
+	if (Key==EKeys::Escape) return TEXT("Esc");
 	if (Key==EKeys::SpaceBar) return TEXT("Space");
 	if (Key==EKeys::LeftControl) return TEXT("Ctrl");
 	if (Key==EKeys::LeftShift) return TEXT("Shift");
@@ -32,6 +35,7 @@ static FString ButtonName(FKey Key)
 FString UAtlasFolio::Legend(FString Text) const
 {
 	if (!Journal) return Text;
+	Text.ReplaceInline(TEXT("LMB or RT"),TEXT("LMB"));
 	// Resolve complete action names before substituting any swapped keys.
 	const TCHAR* Tokens[]={TEXT("X"),TEXT("V"),TEXT("Space"),TEXT("Shift"),TEXT("Ctrl"),TEXT("LMB"),TEXT("RMB"),
 		TEXT("Tab"),TEXT("Q"),TEXT("E"),TEXT("R"),TEXT("F"),TEXT("G"),TEXT("Esc")};
@@ -170,6 +174,7 @@ void UAtlasFolio::Choose(int I,int Direction)
 {
 	if (!Visible() || I<0 || I>=Rows() || Capture) return;
 	Cursor=I;
+	First=FMath::Clamp(First,Cursor-8,Cursor);
 	if (Menu==Leave || Menu==Finale)
 	{
 		if (!I) { if (Menu==Leave) Open(Rest); else Resume(); return; }
@@ -188,6 +193,7 @@ void UAtlasFolio::Choose(int I,int Direction)
 	else if (Menu==Slots)
 	{
 		if (I==Journal->ActiveProfile) { Resume(); return; }
+		Resume();
 		Journal->Select(I);
 		Journal->SkipTitle=true;
 		UGameplayStatics::OpenLevel(this,TEXT("/Game/Atlas/Maps/L_Emberfall"));
