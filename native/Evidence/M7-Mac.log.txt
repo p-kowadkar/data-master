@@ -1,0 +1,338 @@
+AI Atlas -- The Awakening | M7 player copy | 2026-12-30 | Mac arm64 | selected lines
+Tested source ee7f1c9cab600c3d4861ba922fbf40ea3f28673b
+
+Result: Succeeded
+LogInit: Display: Success - 0 error(s), 0 warning(s)
+BuildCookRun time: 67.16 s
+BUILD SUCCESSFUL
+AutomationTool exiting with ExitCode=0 (Success)
+codesign --verify --deep --strict passed
+823M	native/Packages/Emberfall/AIAtlas.app
+[Dict]
+	[Key] com.apple.security.app-sandbox
+	[Value]
+		[Bool] true
+LogInit: Build: ++UE5+Release-5.8-CL-58902052
+LogInit: OS: macOS 27.3.1 (26C91), CPU: Apple M5 Pro, GPU: Apple M5 Pro
+LogInit: Build Configuration: Development
+[2026.12.30-07.21.56:395][  0]LogCsvProfiler: Display: Metadata set : systemresolution.resx="1920"
+[2026.12.30-07.21.56:395][  0]LogCsvProfiler: Display: Metadata set : systemresolution.resy="1080"
+[2026.12.30-07.21.56:395][  0]LogConfig: Applying CVar settings from Section [ViewDistanceQuality@1] File [Scalability]
+[2026.12.30-07.21.56:395][  0]LogConfig: Applying CVar settings from Section [ShadowQuality@1] File [Scalability]
+[2026.12.30-07.21.56:396][  0]LogConfig: Applying CVar settings from Section [TextureQuality@1] File [Scalability]
+[2026.12.30-07.21.56:396][  0]LogConfig: Applying CVar settings from Section [EffectsQuality@1] File [Scalability]
+[2026.12.30-07.21.56:396][  0]LogConfig: Set CVar [[r.MaterialQualityLevel:2 ; Medium quality]]
+[2026.12.30-07.21.56:830][  0]LogLoad: (Engine Initialization) Total time: 0.61 seconds
+[2026.12.30-07.21.04:522][  0]LogLoad: (Engine Initialization) Total time: 0.70 seconds
+
+Power before tests, before uncapped profile, after profile
+Now drawing from 'Battery Power'
+ -InternalBattery-0 96%; discharging; 8:13 remaining present: true
+vm.swapusage: total = 4096.00M  used = 2680.38M  free = 1415.62M  (encrypted)
+System-wide memory free percentage: 62%
+Now drawing from 'Battery Power'
+ -InternalBattery-0 95%; discharging; 8:03 remaining present: true
+vm.swapusage: total = 4096.00M  used = 2680.38M  free = 1415.62M  (encrypted)
+System-wide memory free percentage: 59%
+Now drawing from 'Battery Power'
+ -InternalBattery-0 92%; discharging; 7:23 remaining present: true
+vm.swapusage: total = 4096.00M  used = 2680.38M  free = 1415.62M  (encrypted)
+System-wide memory free percentage: 63%
+
+M6_CORE_OK reachable mirrored paths, fixed plates, eight ward pairs, invalid checkpoints, Resonance and sweep
+M4_CORE_OK 6 duel, 6 heat, 4 loop, 40 ward scores, browser continuity, count-first diagnosis
+M5_CORE_OK wet, dry, rain edge, sluice, blocked links, shield, anti-stunlock, 2/5 cages, pulse validation
+M3_MODEL_OK orders=240 exact words, both decisions, idempotence, invalid saves
+BELLS_CORE_OK first_us=0.75 repeat_us=0.0707292 result_bytes=200
+BELLS_PARITY_OK trusted=66 rejected=19
+
+Mode 1
+[2026.12.30-07.21.04:512][  0]LogAIAtlas: Display: M7_MUSIC cue=1 playing=1
+[2026.12.30-07.21.04:512][  0]LogAIAtlas: Display: M7_READY journey=1 art=1 score=1 reprise=1
+[2026.12.30-07.21.04:686][ 46]LogAIAtlas: Display: M7_CHECK cover paused
+[2026.12.30-07.21.05:273][100]LogAIAtlas: Display: M7_CHECK world running
+[2026.12.30-07.21.05:278][101]LogAIAtlas: Display: M7_CHECK unplayed slot
+[2026.12.30-07.21.06:384][252]LogAIAtlas: Display: M7_CHECK mended the awning
+[2026.12.30-07.21.07:011][356]LogAIAtlas: Display: M3_VANISH entrance=well
+[2026.12.30-07.21.07:011][356]LogAIAtlas: Display: M7_MUSIC cue=0 playing=0
+[2026.12.30-07.21.07:327][408]LogAIAtlas: Display: M4_DEPART from=0 pending=1 rotate=0 sequence=7
+[2026.12.30-07.21.07:424][425]LogAIAtlas: Display: M4_ARRIVE requested=1 here=1 pending=-1 clears=0 retry=0 sequence=8
+[2026.12.30-07.21.09:461][757]LogAIAtlas: Display: M5_CHECK sealed before pass
+[2026.12.30-07.21.09:482][759]LogAIAtlas: Display: M4_RESULT room=4 commit=1 result=3 count=4 limit=2 step=0 emitted=4
+[2026.12.30-07.21.10:065][857]LogAIAtlas: Display: M4_DEPART from=4 pending=6 rotate=0 sequence=13
+[2026.12.30-07.21.10:157][874]LogAIAtlas: Display: M4_ARRIVE requested=6 here=6 pending=-1 clears=4 retry=1 sequence=14
+[2026.12.30-07.21.10:404][913]LogAIAtlas: Display: M5_CHECK bank beyond seal
+[2026.12.30-07.21.11:299][ 23]LogAIAtlas: Display: M5_ARC links=3 start=0 mana=85
+[2026.12.30-07.21.11:331][ 28]LogAIAtlas: Display: M5_CHECK wet triple in first person
+[2026.12.30-07.21.11:589][ 37]LogAIAtlas: Display: M5_CHECK arc recovery
+[2026.12.30-07.21.12:884][242]LogAIAtlas: Display: M5_ARC links=3 start=0 mana=85
+[2026.12.30-07.21.14:142][442]LogAIAtlas: Display: M5_CHECK shield blocks frontal spark
+[2026.12.30-07.21.14:618][521]LogAIAtlas: Display: M5_ARC links=1 start=3 mana=85
+[2026.12.30-07.21.14:649][526]LogAIAtlas: Display: M5_CHECK dry single
+[2026.12.30-07.21.14:789][549]LogAIAtlas: Display: M5_CHECK rain cost once
+[2026.12.30-07.21.16:197][747]LogAIAtlas: Display: M5_ARC links=2 start=3 mana=69
+[2026.12.30-07.21.16:228][752]LogAIAtlas: Display: M5_CHECK rain to relay
+[2026.12.30-07.21.17:443][946]LogAIAtlas: Display: M5_CHECK rain expired
+[2026.12.30-07.21.18:518][ 89]LogAIAtlas: Display: M5_CHECK three cannot open two
+[2026.12.30-07.21.19:249][202]LogAIAtlas: Display: M5_CHECK prepared once
+[2026.12.30-07.21.19:422][230]LogAIAtlas: Display: M5_RELEASE wave=1 courier=0 saved=1
+[2026.12.30-07.21.19:583][256]LogAIAtlas: Display: M5_CHECK two moving locks
+[2026.12.30-07.21.19:589][257]LogAIAtlas: Display: M5_CHECK durable checkpoint
+[2026.12.30-07.21.19:595][258]LogAIAtlas: Display: M5_WATER_OK mode=1 here=6 wheel=1 rows=1 courier=0 vault=0 retry=0 clears=4 echo=1
+[2026.12.30-07.21.19:601][259]LogAIAtlas: Display: M5_CHECK first row restored
+[2026.12.30-07.21.23:265][832]LogAIAtlas: Display: M5_RELEASE wave=2 courier=1 saved=1
+[2026.12.30-07.21.23:348][847]LogAIAtlas: Display: M5_CHECK five moving locks same revision
+[2026.12.30-07.21.24:699][ 16]LogAIAtlas: Display: M5_CHECK durable checkpoint
+[2026.12.30-07.21.24:700][ 17]LogAIAtlas: Display: M5_WATER_OK mode=2 here=7 wheel=1 rows=2 courier=1 vault=1 retry=0 clears=4 echo=1
+[2026.12.30-07.21.24:702][ 18]LogAIAtlas: Display: M7_CHECK earned threshold
+[2026.12.30-07.21.25:013][ 72]LogAIAtlas: Display: M6_KIT pieces=3313 batches=107
+[2026.12.30-07.21.25:014][ 72]LogAIAtlas: Display: M4_DEPART from=7 pending=8 rotate=0 sequence=21
+[2026.12.30-07.21.25:110][ 89]LogAIAtlas: Display: M6_COURIER extra=1.2
+[2026.12.30-07.21.25:110][ 89]LogAIAtlas: Display: M6_LOAD beat=0 anchors=0 tests=0 won=0 mirror=0
+[2026.12.30-07.21.25:111][ 89]LogAIAtlas: Display: M4_ARRIVE requested=8 here=8 pending=-1 clears=4 retry=1 sequence=22
+[2026.12.30-07.21.25:326][121]LogAIAtlas: Display: M6_CHECK vault entry
+[2026.12.30-07.21.26:292][237]LogAIAtlas: Display: M6_RATCHET phase=0
+[2026.12.30-07.21.27:076][359]LogAIAtlas: Display: M6_SWEEP final=0 cover=1 dodge=0 hp=100
+[2026.12.30-07.21.28:443][565]LogAIAtlas: Display: M6_COUNTER beat=0 firstPerson=0
+[2026.12.30-07.21.28:479][570]LogAIAtlas: Display: M6_CHECK first opening
+[2026.12.30-07.21.28:898][630]LogAIAtlas: Display: M6_INTERRUPT
+[2026.12.30-07.21.29:168][668]LogAIAtlas: Display: M6_CHECK stored interruption
+[2026.12.30-07.21.29:225][676]LogAIAtlas: Display: M6_COUNTER beat=0 firstPerson=0
+[2026.12.30-07.21.29:225][676]LogAIAtlas: Display: M6_SWARM count=2
+[2026.12.30-07.21.29:226][676]LogAIAtlas: Display: M6_BEAT phase=1 saved=1
+[2026.12.30-07.21.29:261][681]LogAIAtlas: Display: M6_CHECK shield raised
+[2026.12.30-07.21.30:217][791]LogAIAtlas: Display: M6_CHECK echo breaks formation
+[2026.12.30-07.21.30:274][799]LogAIAtlas: Display: M6_BREAK anchors=1 pinned=1
+[2026.12.30-07.21.30:514][833]LogAIAtlas: Display: M6_BREAK anchors=3 pinned=1
+[2026.12.30-07.21.30:515][833]LogAIAtlas: Display: M6_BEAT phase=2 saved=1
+[2026.12.30-07.21.30:704][860]LogAIAtlas: Display: M6_CHECK both chains
+[2026.12.30-07.21.32:743][ 83]LogAIAtlas: Display: M6_FORECAST pair=4 score=0.032 choice=0 truth=0 miss=-1 passed=1
+[2026.12.30-07.21.32:744][ 84]LogAIAtlas: Display: M6_CHECK one forecast still sealed
+[2026.12.30-07.21.32:746][ 85]LogAIAtlas: Display: M6_FORECAST pair=5 score=0.989 choice=1 truth=1 miss=-1 passed=2
+[2026.12.30-07.21.32:938][112]LogAIAtlas: Display: M6_CHECK attuned
+[2026.12.30-07.21.33:314][164]LogAIAtlas: Display: M6_FOOT row=1 lane=0
+[2026.12.30-07.21.33:855][239]LogAIAtlas: Display: M6_FOOT row=2 lane=0
+[2026.12.30-07.21.34:939][388]LogAIAtlas: Display: M6_FOOT row=3 lane=1
+[2026.12.30-07.21.35:484][464]LogAIAtlas: Display: M6_BEAT phase=4 saved=1
+[2026.12.30-07.21.35:721][497]LogAIAtlas: Display: M6_RATCHET phase=4
+[2026.12.30-07.21.36:456][595]LogAIAtlas: Display: M6_CHECK physical crossing
+[2026.12.30-07.21.36:843][622]LogAIAtlas: Display: M6_SWEEP final=1 cover=0 dodge=1 hp=100
+[2026.12.30-07.21.37:345][691]LogAIAtlas: Display: M6_COUNTER beat=4 firstPerson=0
+[2026.12.30-07.21.37:346][691]LogAIAtlas: Display: M6_BEAT phase=5 saved=1
+[2026.12.30-07.21.37:346][691]LogAIAtlas: Display: M6_RESTORE new=1 saved=1
+[2026.12.30-07.21.37:382][696]LogAIAtlas: Display: M6_CHECK bell reclaimed once
+[2026.12.30-07.21.37:678][736]LogAIAtlas: Display: M6_CHECK repeat hit no loot
+[2026.12.30-07.21.38:056][762]LogAIAtlas: Display: M6_CHECK journal consistent
+[2026.12.30-07.21.38:057][763]LogAIAtlas: Display: M6_VAULT_OK mode=1 here=8 phase=5 anchors=3 tests=2 won=1 rewards=1 first=0 mirror=0 pending=-1
+[2026.12.30-07.21.38:066][765]LogAIAtlas: Display: M4_DEPART from=8 pending=0 rotate=0 sequence=30
+[2026.12.30-07.21.38:180][782]LogAIAtlas: Display: M6_INN courier=1 flags=2841 repaired=0
+[2026.12.30-07.21.38:180][782]LogAIAtlas: Display: M4_ARRIVE requested=0 here=0 pending=-1 clears=12 retry=1 sequence=31
+[2026.12.30-07.21.38:180][782]LogAIAtlas: Display: M7_MUSIC cue=2 playing=1
+[2026.12.30-07.21.38:985][916]LogAIAtlas: Display: M7_CHECK seal inside visor
+[2026.12.30-07.21.39:766][ 44]LogAIAtlas: Display: M7_CHECK stamp discovered
+[2026.12.30-07.21.42:221][465]LogAIAtlas: Display: M7_CHECK epilogue
+[2026.12.30-07.21.42:511][492]LogAIAtlas: Display: M7_PLAYER_OK mode=1 journey=1 restored=1 stamp=1 saves=32
+[2026.12.30-07.21.42:516][493]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+Mode 2
+[2026.12.30-07.21.43:679][  0]LogAIAtlas: Display: M6_INN courier=1 flags=2841 repaired=0
+[2026.12.30-07.21.43:679][  0]LogAIAtlas: Display: M6_INN courier=1 flags=2841 repaired=0
+[2026.12.30-07.21.43:679][  0]LogAIAtlas: Display: M4_ARRIVE requested=0 here=0 pending=-1 clears=12 retry=1 sequence=32
+[2026.12.30-07.21.43:680][  0]LogAIAtlas: Display: M7_MUSIC cue=1 playing=0
+[2026.12.30-07.21.43:680][  0]LogAIAtlas: Display: M7_READY journey=1 art=1 score=1 reprise=1
+[2026.12.30-07.21.43:841][ 46]LogAIAtlas: Display: M7_CHECK cover paused
+[2026.12.30-07.21.43:843][ 47]LogAIAtlas: Display: M7_MUSIC cue=2 playing=0
+[2026.12.30-07.21.43:913][ 80]LogAIAtlas: Display: M7_CHECK world running
+[2026.12.30-07.21.43:915][ 81]LogAIAtlas: Display: M7_CHECK completed journey restored
+[2026.12.30-07.21.44:803][220]LogAIAtlas: Display: M7_CHECK pressed before lift
+[2026.12.30-07.21.44:827][222]LogAIAtlas: Display: M4_DEPART from=0 pending=1 rotate=0 sequence=33
+[2026.12.30-07.21.44:827][222]LogAIAtlas: Display: M7_MUSIC cue=0 playing=0
+[2026.12.30-07.21.44:918][239]LogAIAtlas: Display: M4_ARRIVE requested=1 here=1 pending=-1 clears=12 retry=1 sequence=34
+[2026.12.30-07.21.45:142][277]LogAIAtlas: Display: M7_CHECK room clears held inputs
+[2026.12.30-07.21.45:160][280]LogAIAtlas: Display: M4_DEPART from=1 pending=0 rotate=0 sequence=35
+[2026.12.30-07.21.45:259][297]LogAIAtlas: Display: M6_INN courier=1 flags=2841 repaired=0
+[2026.12.30-07.21.45:260][297]LogAIAtlas: Display: M4_ARRIVE requested=0 here=0 pending=-1 clears=12 retry=1 sequence=36
+[2026.12.30-07.21.45:260][297]LogAIAtlas: Display: M7_MUSIC cue=2 playing=0
+[2026.12.30-07.21.45:479][335]LogAIAtlas: Display: M7_CHECK exploration stays open
+[2026.12.30-07.21.45:484][336]LogAIAtlas: Display: M7_PLAYER_OK mode=2 journey=1 restored=1 stamp=1 saves=36
+[2026.12.30-07.21.45:490][337]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+Mode 6
+[2026.12.30-07.21.46:419][  0]LogAIAtlas: Display: M6_INN courier=1 flags=2841 repaired=0
+[2026.12.30-07.21.46:420][  0]LogAIAtlas: Display: M6_INN courier=1 flags=2841 repaired=0
+[2026.12.30-07.21.46:420][  0]LogAIAtlas: Display: M4_ARRIVE requested=0 here=0 pending=-1 clears=12 retry=1 sequence=36
+[2026.12.30-07.21.46:421][  0]LogAIAtlas: Display: M7_MUSIC cue=1 playing=0
+[2026.12.30-07.21.46:421][  0]LogAIAtlas: Display: M7_READY journey=1 art=1 score=1 reprise=1
+[2026.12.30-07.21.46:592][ 46]LogAIAtlas: Display: M7_CHECK cover paused
+[2026.12.30-07.21.46:594][ 47]LogAIAtlas: Display: M7_MUSIC cue=2 playing=0
+[2026.12.30-07.21.46:664][ 80]LogAIAtlas: Display: M7_CHECK world running
+[2026.12.30-07.21.46:666][ 81]LogAIAtlas: Display: M7_CHECK torn save recovered
+[2026.12.30-07.21.46:668][ 82]LogAIAtlas: Display: M7_CHECK completed journey restored
+[2026.12.30-07.21.46:695][ 95]LogAIAtlas: Display: M7_CHECK pressed before lift
+[2026.12.30-07.21.46:706][ 97]LogAIAtlas: Display: M4_DEPART from=0 pending=1 rotate=0 sequence=37
+[2026.12.30-07.21.46:706][ 97]LogAIAtlas: Display: M7_MUSIC cue=0 playing=0
+[2026.12.30-07.21.46:740][114]LogAIAtlas: Display: M4_ARRIVE requested=1 here=1 pending=-1 clears=12 retry=1 sequence=38
+[2026.12.30-07.21.46:823][152]LogAIAtlas: Display: M7_CHECK room clears held inputs
+[2026.12.30-07.21.46:831][155]LogAIAtlas: Display: M4_DEPART from=1 pending=0 rotate=0 sequence=39
+[2026.12.30-07.21.46:867][172]LogAIAtlas: Display: M6_INN courier=1 flags=2841 repaired=0
+[2026.12.30-07.21.46:868][172]LogAIAtlas: Display: M4_ARRIVE requested=0 here=0 pending=-1 clears=12 retry=1 sequence=40
+[2026.12.30-07.21.46:868][172]LogAIAtlas: Display: M7_MUSIC cue=2 playing=0
+[2026.12.30-07.21.46:949][210]LogAIAtlas: Display: M7_CHECK exploration stays open
+[2026.12.30-07.21.46:951][211]LogAIAtlas: Display: M7_PLAYER_OK mode=6 journey=1 restored=1 stamp=1 saves=40
+[2026.12.30-07.21.46:953][212]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+Mode 3
+[2026.12.30-07.21.48:404][  0]LogAIAtlas: Display: M7_MUSIC cue=1 playing=0
+[2026.12.30-07.21.48:404][  0]LogAIAtlas: Display: M7_READY journey=1 art=1 score=1 reprise=1
+[2026.12.30-07.21.49:182][ 43]LogAIAtlas: Display: M7_CHECK cover paused
+[2026.12.30-07.21.49:827][ 76]LogAIAtlas: Display: M7_CHECK controller journal
+[2026.12.30-07.21.50:906][319]LogAIAtlas: Display: M7_CHECK old binding removed
+[2026.12.30-07.21.51:450][545]LogAIAtlas: Display: M7_CHECK pad swap
+[2026.12.30-07.21.52:076][831]LogAIAtlas: Display: M7_CHECK world running
+[2026.12.30-07.21.52:165][873]LogAIAtlas: Display: M7_CHECK remapped view
+[2026.12.30-07.21.52:640][ 58]LogAIAtlas: Display: M7_CHECK remapped pad
+[2026.12.30-07.21.52:729][ 97]LogAIAtlas: Display: M7_CHECK toggle aim
+[2026.12.30-07.21.53:744][544]LogAIAtlas: Display: M7_CHECK pause freezes movement
+[2026.12.30-07.21.54:639][919]LogAIAtlas: Display: M7_PLAYER_OK mode=3 journey=1 restored=0 stamp=0 saves=0
+[2026.12.30-07.21.54:639][920]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+Mode 4
+[2026.12.30-07.21.55:495][  0]LogAIAtlas: Display: M7_MUSIC cue=1 playing=0
+[2026.12.30-07.21.55:495][  0]LogAIAtlas: Display: M7_READY journey=1 art=1 score=1 reprise=1
+[2026.12.30-07.21.55:646][ 46]LogAIAtlas: Display: M7_CHECK cover paused
+[2026.12.30-07.21.55:648][ 47]LogAIAtlas: Display: M7_CHECK settings persisted
+[2026.12.30-07.21.55:679][ 49]LogAIAtlas: Display: M7_MUSIC cue=1 playing=0
+[2026.12.30-07.21.55:679][ 49]LogAIAtlas: Display: M7_READY journey=2 art=1 score=1 reprise=1
+[2026.12.30-07.21.55:843][ 95]LogAIAtlas: Display: M7_CHECK second journey clean
+[2026.12.30-07.21.55:857][103]LogAIAtlas: Display: M7_CHECK separate checkpoint
+[2026.12.30-07.21.55:860][104]LogAIAtlas: Display: M7_PLAYER_OK mode=4 journey=2 restored=0 stamp=0 saves=1
+[2026.12.30-07.21.55:861][105]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+Mode 5
+[2026.12.30-07.21.56:821][  0]LogAIAtlas: Display: M7_MUSIC cue=1 playing=0
+[2026.12.30-07.21.56:821][  0]LogAIAtlas: Display: M7_READY journey=1 art=1 score=1 reprise=1
+[2026.12.30-07.21.57:971][235]LogAIAtlas: Display: M7_CHECK cover paused
+[2026.12.30-07.21.58:517][334]LogAIAtlas: Display: M7_CHECK world running
+[2026.12.30-07.22.03:728][237]LogAIAtlas: Display: M3_VANISH entrance=roof
+[2026.12.30-07.22.03:729][237]LogAIAtlas: Display: M7_MUSIC cue=0 playing=0
+[2026.12.30-07.23.16:302][ 94]LogAIAtlas: Display: M4_DEPART from=0 pending=1 rotate=0 sequence=5
+[2026.12.30-07.23.16:588][146]LogAIAtlas: Display: M4_ARRIVE requested=1 here=1 pending=-1 clears=0 retry=0 sequence=6
+[2026.12.30-07.23.17:497][298]LogAIAtlas: Display: M7_CHECK chamber loaded
+[2026.12.30-07.23.17:510][300]LogAIAtlas: Display: M4_DEPART from=1 pending=0 rotate=0 sequence=7
+[2026.12.30-07.23.17:808][350]LogAIAtlas: Display: M4_ARRIVE requested=0 here=0 pending=-1 clears=0 retry=0 sequence=8
+[2026.12.30-07.23.18:714][513]LogAIAtlas: Display: M7_CHECK lift returned
+[2026.12.30-07.23.18:725][515]LogAIAtlas: Display: M4_DEPART from=0 pending=1 rotate=0 sequence=9
+[2026.12.30-07.23.19:025][569]LogAIAtlas: Display: M4_ARRIVE requested=1 here=1 pending=-1 clears=0 retry=0 sequence=10
+[2026.12.30-07.23.19:932][722]LogAIAtlas: Display: M7_CHECK chamber loaded
+[2026.12.30-07.23.19:944][724]LogAIAtlas: Display: M4_DEPART from=1 pending=0 rotate=0 sequence=11
+[2026.12.30-07.23.20:242][774]LogAIAtlas: Display: M4_ARRIVE requested=0 here=0 pending=-1 clears=0 retry=0 sequence=12
+[2026.12.30-07.23.21:150][936]LogAIAtlas: Display: M7_CHECK lift returned
+[2026.12.30-07.23.21:161][938]LogAIAtlas: Display: M4_DEPART from=0 pending=1 rotate=0 sequence=13
+[2026.12.30-07.23.21:461][992]LogAIAtlas: Display: M4_ARRIVE requested=1 here=1 pending=-1 clears=0 retry=0 sequence=14
+[2026.12.30-07.23.22:369][146]LogAIAtlas: Display: M7_CHECK chamber loaded
+[2026.12.30-07.23.22:381][148]LogAIAtlas: Display: M4_DEPART from=1 pending=0 rotate=0 sequence=15
+[2026.12.30-07.23.22:681][199]LogAIAtlas: Display: M4_ARRIVE requested=0 here=0 pending=-1 clears=0 retry=0 sequence=16
+[2026.12.30-07.23.23:584][359]LogAIAtlas: Display: M7_CHECK lift returned
+[2026.12.30-07.23.23:696][379]LogAIAtlas: Display: M4_DEPART from=0 pending=1 rotate=0 sequence=17
+[2026.12.30-07.23.23:992][432]LogAIAtlas: Display: M4_ARRIVE requested=1 here=1 pending=-1 clears=0 retry=0 sequence=18
+[2026.12.30-07.23.29:496][369]LogAIAtlas: Display: M5_CHECK sealed before pass
+[2026.12.30-07.23.29:518][371]LogAIAtlas: Display: M4_RESULT room=4 commit=1 result=3 count=4 limit=2 step=0 emitted=4
+[2026.12.30-07.23.31:130][649]LogAIAtlas: Display: M4_DEPART from=4 pending=6 rotate=0 sequence=23
+[2026.12.30-07.23.31:415][700]LogAIAtlas: Display: M4_ARRIVE requested=6 here=6 pending=-1 clears=4 retry=1 sequence=24
+[2026.12.30-07.23.32:038][800]LogAIAtlas: Display: M5_CHECK bank beyond seal
+[2026.12.30-07.23.34:330][161]LogAIAtlas: Display: M5_ARC links=3 start=0 mana=85
+[2026.12.30-07.23.37:673][700]LogAIAtlas: Display: M5_ARC links=3 start=0 mana=85
+[2026.12.30-07.23.41:014][240]LogAIAtlas: Display: M5_ARC links=3 start=0 mana=85
+[2026.12.30-07.23.48:410][426]LogAIAtlas: Display: M5_CHECK investigates sound
+[2026.12.30-07.23.48:666][467]LogAIAtlas: Display: M5_CHECK unguarded back
+[2026.12.30-07.23.48:843][495]LogAIAtlas: Display: M5_ARC links=2 start=3 mana=85
+[2026.12.30-07.23.48:924][508]LogAIAtlas: Display: M5_CHECK street sluice powers relay
+[2026.12.30-07.23.48:931][509]LogAIAtlas: Display: M5_CHECK durable checkpoint
+[2026.12.30-07.23.48:937][510]LogAIAtlas: Display: M5_WATER_OK mode=6 here=6 wheel=1 rows=0 courier=0 vault=0 retry=0 clears=4 echo=0
+[2026.12.30-07.23.48:944][511]LogAIAtlas: Display: M7_PLAYER_OK mode=5 journey=1 restored=0 stamp=0 saves=25
+[2026.12.30-07.23.48:953][512]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0
+
+1.log journey 1 restored 1 stamp 1 sequence 32
+2.log journey 1 restored 1 stamp 1 sequence 36
+3.log journey 1 restored 0 stamp 0 sequence 0
+4.log journey 2 restored 0 stamp 0 sequence 1
+5.log journey 1 restored 0 stamp 0 sequence 25
+6.log journey 1 restored 1 stamp 1 sequence 40
+| Route | Frames | Seconds | FPS | Game p50 ms | GPU p50 ms | Frame p95 ms | Max ms | >100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| roof 1 | 4359 | 24.71 | 176.4 | 1.29 | 5.52 | 6.22 | 8.60 | 0 |
+| roof 2 | 4389 | 24.73 | 177.5 | 1.45 | 5.48 | 6.34 | 10.04 | 0 |
+| roof 3 | 4377 | 24.73 | 177.0 | 1.47 | 5.49 | 6.38 | 11.62 | 0 |
+| roof total | 13125 | 74.17 | 177.0 | 1.41 | 5.50 | 6.32 | 11.62 | 0 |
+| transition 1 | 421 | 2.43 | 173.0 | 1.43 | 5.71 | 6.75 | 17.16 | 0 |
+| transition 2 | 423 | 2.44 | 173.6 | 1.52 | 5.72 | 6.65 | 7.25 | 0 |
+| transition 3 | 423 | 2.43 | 173.8 | 1.46 | 5.72 | 6.58 | 7.90 | 0 |
+| transition total | 1267 | 7.30 | 173.5 | 1.47 | 5.72 | 6.66 | 17.16 | 0 |
+| swarm 1 | 324 | 2.00 | 161.7 | 1.47 | 5.99 | 6.82 | 7.68 | 0 |
+| swarm 2 | 325 | 2.00 | 162.2 | 1.48 | 5.99 | 6.77 | 7.59 | 0 |
+| swarm 3 | 324 | 2.00 | 161.7 | 1.44 | 6.00 | 6.77 | 7.86 | 0 |
+| swarm total | 973 | 6.01 | 161.9 | 1.46 | 5.99 | 6.82 | 7.86 | 0 |
+Hitch at settle frame 234 took 598.2032 ms
+M7_VERIFIED fresh journey, ending, replay protection, recovery, controls, slots and profiles
+
+Prior packaged routes on the UAT archive
+Verified 10 laps and 0 recorded frames
+[2026.12.30-07.19.49:440][225]LogAIAtlas: Display: M2_RESTORE_OK draft preset revision=1 count=4 backup=0
+[2026.12.30-07.19.37:107][613]LogAIAtlas: Display: M2_LITERAL_OK input=3,2,4 pulses=3,3,3 equip=0
+[2026.12.30-07.19.39:940][ 74]LogAIAtlas: Display: M2_VARIABLE_OK input=3,2,4 pulses=3,2,4 step cancel equip revision=1
+[2026.12.30-07.19.45:432][979]LogAIAtlas: Display: M2_FAILURES_OK invalid cancel stale stopped timeout=5.002 paused mana=100
+[2026.12.30-07.19.46:575][170]LogAIAtlas: Display: M2_ECHO_OK pulses=4 mana=80 cooldown draft_safe
+[2026.12.30-07.19.47:277][260]LogAIAtlas: Display: M2_SPELL_OK
+SPELL_CHECKS_OK 20 practice pulses and 4 equipped pulses
+OFFLINE_AUDIO_OK 24 strikes, Echo intervals [0.245, 0.265, 0.23] seconds
+SAVE_RESTORE_OK
+1-first.log   well   events=1 flags=3033 save=10
+1-return.log   well   events=0 flags=3033 save=10
+2-first.log   drain   events=1 flags=2277 save=7
+2-return.log   drain   events=0 flags=2277 save=7
+3-first.log   roof   events=1 flags=2771 save=8
+3-return.log   roof   events=0 flags=2771 save=8
+M3_RETURN_OK
+1.log 1 0 -1 4 2 0 2761 0 3
+2.log 2 4 2 0 2 2 2761 0 3
+3.log 3 3 -1 1 3 3 2761 0 3
+4.log 4 4 -1 15 4 0 2761 0 3
+5.log 5 0 -1 15 4 0 2761 0 3
+6.log 6 0 -1 0 2 2 2761 0 3
+7.log 7 0 -1 0 0 0 2761 0 3
+M4_VERIFIED   direct, rotation, resume, equality, exit, fall, ward, fallback and free practice
+water
+1.log 1 6 1 1 0 0 0 4 1
+2.log 2 7 1 2 1 1 0 4 1
+3.log 3 0 1 2 1 1 0 4 1
+4.log 4 7 0 0 0 1 0 4 0
+5.log 5 6 0 0 0 0 2 4 1
+6.log 6 6 1 0 0 0 0 4 0
+vault
+1.log 1 8 5 3 2 1 1 0 0 -1
+2.log 2 0 5 3 2 1 0 0 0 -1
+3.log 3 0 5 3 2 1 0 1 1 -1
+4.log 4 8 2 3 0 0 0 1 0 8
+5.log 5 0 5 3 2 1 1 1 0 -1
+6.log 6 0 5 3 2 1 0 0 0 -1
+
+Browser regression export
+25 checks, 0 failed.
+✓ built in 1.29s
+Campaign catalogue verified for 14 regions and 115 full lessons (61 story, 54 optional).
+Verified 115 Python scrolls and 385 independent fixture expectations.
+Verified 14 return patrols and 42 changed cases.
+Verified all 7 apprentice integration scenarios.
+146 replays, 68856 drawings, 0 problems.
+Patrol spacing checks passed.
+Expedition checks passed for 10808 generated rooms and 28 full routes.
+Both routes through the five-subject final expedition passed.
+
+Copied M6 completion on the M7 player build
+[2026.12.30-07.24.04:843][  0]LogAIAtlas: Display: M6_INN courier=0 flags=2073 repaired=0
+[2026.12.30-07.24.04:850][ 47]LogAIAtlas: Display: M6_CHECK home survives restart
+[2026.12.30-07.24.04:869][218]LogAIAtlas: Display: M6_CHECK well remains open
+[2026.12.30-07.24.04:871][237]LogAIAtlas: Display: M6_INN courier=0 flags=2073 repaired=0
+[2026.12.30-07.24.04:874][274]LogAIAtlas: Display: M6_CHECK journal consistent
+[2026.12.30-07.24.04:874][275]LogAIAtlas: Display: M6_VAULT_OK mode=6 here=0 phase=5 anchors=3 tests=2 won=1 rewards=0 first=0 mirror=0 pending=-1
+[2026.12.30-07.24.04:874][276]LogAIAtlas: Display: ATLAS_ROUTE_OK laps=0 frames=0

@@ -3,8 +3,29 @@
 Use **UE 5.8.4** and Git LFS. The Mac owns development on `awakening-mac`. The browser game remains in web/. This project is a playable blockout.
 
 - [Windows Codex handoff for M0 and M1](WINDOWS_M0_M1_HANDOFF.md) pins both checkpoints, includes a safe pull workflow and separates testing from development.
-- [Build commands and results](DEVELOPMENT_LOG.md) cover Mac and Windows. Use L_Emberfall for M1 through M6. A pull supplies the project, game assets and evidence. Build binaries locally.
+- [Build commands and results](DEVELOPMENT_LOG.md) cover Mac and Windows. Use L_Emberfall for M1 through M7. A pull supplies the project, game assets and evidence. Build binaries locally.
 - [M1 route](Evidence/M1-Mac.mp4) is a silent, fixed-step traversal. [M2 workshop](Evidence/M2-loop.png) and the [offline game mix](Evidence/M2-bells.wav) show what the current loop does.
+
+## M7 | The first playable
+
+Open `Packages/Emberfall/AIAtlas.app` locally on the build Mac. The title screen should show **Begin journey** or **Continue**. Use **Journeys** for a fresh save. Journey 01 reads your original M6 checkpoint. The two other journeys use separate files. A copied source checkout needs a local build. [Build instructions and Windows handoff](DEVELOPMENT_LOG.md#2026-12-30--m7----player-build-on-mac) · [Playtest sheet](PLAYTEST.md)
+
+![Emberfall title screen](Evidence/M7-cover.png)
+
+Move as soon as you enter the square. Follow the objective above the journal prompt or take your own route. Inspect the well, visit the tea seller or try the rooftop. The field journal changes with the story. There is no timer.
+
+| In play | What it does |
+| --- | --- |
+| Escape / Menu | Pause, read the field journal, adjust settings or save at your last safe landing. Escape closes a book first. |
+| Arrows / D-pad | Move up and down, change a setting with left or right, or scroll with the mouse wheel. Enter / South selects. Escape / East goes back. |
+| Keyboard & mouse / Controller | Select a field action and press its new button. Occupied buttons exchange actions. Esc and Menu remain emergency pause keys. Stick axes and menu navigation stay fixed. |
+| Settings | Adjust music, effects, field of view, mouse and stick speed, aim mode, inverted look, motion, captions, graphics and the objective prompt. Settings apply across journeys. Dialogue is text. |
+| Save checkpoint | The two most recent pages alternate within each journey. Travel and discoveries save automatically. Restarts use a safe room. After a save warning, try again before quitting. |
+| After the vault | Ride the bell lift, inspect the counter and talk to Nia. Keep exploring after the closing page or save and quit. |
+
+[Opening](Evidence/M7-start.png) · [First person](Evidence/M7-first.png) · [Field journal](Evidence/M7-notes.png) · [Controls](Evidence/M7-controls.png) · [Settings](Evidence/M7-settings.png) · [Pause](Evidence/M7-pause.png) · [Ending spoiler](Evidence/M7-ending.png)
+
+The story uses the bounded Python subset below. No external interpreter or network account is required. The art is a mix of the original painting, a dressed template mannequin and modular prototype scenery. The local arm64 Development package is for playtesting. It is signed locally and has no network entitlements. This branch carries the project, checks and evidence. App binaries stay on the build machine.
 
 ## M6 | Traptrix and the stolen bell
 

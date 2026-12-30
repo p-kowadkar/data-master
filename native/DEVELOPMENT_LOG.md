@@ -558,3 +558,120 @@ Keep the sessions hidden. Report an unsupported offscreen renderer instead of op
 - Standalone C++ checks for M2 through M6 passed, including comparison against the original browser ward scores, both fault layouts and malformed encounter states. In an isolated browser export, `npm test`, `npm run validate` and `npm run build` passed with 146 replays, 115 lessons in 14 regions and all 25 save checks in muted headless Chrome. Vite retained its large chunk warning.
 - On the same packaged app M1 passed ten laps, M2 passed the offline mix with 24 strikes and reloaded a distinct draft and preset, M3 passed three approaches and three returns, and M4 passed seven modes. The first M5 attempt with NullRHI hit the simulated time limit while the paused book used wall time. All six M5 routes then passed with offscreen Metal, including the moving locks, dry path and retry. See `native/.local/M6Reg-20261230-115845-10261`, `M2Test-20261230-115847-11033` and `M6Water-20261230-120251-12570` on this Mac.
 - All automated sessions stayed offscreen. M6 used silent rendering. The character and scene are still a blockout. The ratchet and inn reuse pitched bell samples and dialogue carries the missing flute clue. Physical input feel, live audio, player understanding of the safe path, actual power loss and Windows results remain unverified. The M0/M1 Windows pin is unchanged. M7 has not started.
+
+## 2026-12-30 | M7 -- Player Build on Mac
+
+M6 base `c20301f`. End-to-end journey and menus `5c7d24e`. Tested gameplay and tools `ee7f1c9`. [Player controls](README.md) · [Selected evidence](Evidence/M7-Mac.log.txt) · [Raw timings](Evidence/M7-Mac-frames.csv) · [Playtest sheet](PLAYTEST.md)
+
+**Decision**  The Mac build is ready for individual playtests. The first-playable review remains open. No new players have been observed, so the 20–30 minute target, common obstacle and transfer after 24–72 hours are unknown. No production expansion decision follows from automated results.
+
+### What the player gets
+
+- One playable Emberfall district. The opening menu pauses the simulation. Begin at the festival, explore optional routes, descend to the Turning Archive, pass the ring, cross the Aqueduct, recover the bell and discover the toll stamp. The closing page offers continued exploration. No forced countdown, sign-in, external interpreter or server.
+- The pause menu has a context-sensitive field journal, save, quit and controls. Keyboard and controller field bindings can be changed individually. Conflicts exchange actions. Analog axes, emergency Esc / Menu and book navigation stay fixed. The single-button Resonance gesture avoids a shoulder chord. Mouse and stick sensitivity, inversion, hold/toggle focus, field of view, graphics, larger dialogue, objective display, music and effects are independent. There is no camera shake or voiced dialogue. Reduced motion includes the earlier workshop and combat changes.
+- Journey 01 retains the original alternating `AtlasBells` saves. Journeys 02 and 03 have independent `AtlasJourney2_` and `AtlasJourney3_` pairs. The profile picker is on the title screen. The app opens on Journey 01 each launch. The new optional `SawStamp` property defaults to false for older schema 5 saves. Failures and writes still use the journal. An incomplete short header now falls back before deserialization. Unknown schema stays read-only. A write error on quit gives a choice to stay or discard unsaved changes. Field settings live in the Atlas.Player section of GameUserSettings.ini. The slot picker never deletes a journey.
+- The adventure still uses the M2 bounded Python subset. Slate supports typing and token editing. Controllers can use the starter tokens. The run uses movement and spell inputs with controlled aim and programmatic book edits. It does not measure whether an unaided player knows what to type. Dialogue is captioned. The mannequin wears modular hair, teal split cloak, brass trim, bracers and a wand. First person hides those pieces and keeps the existing hands. This is still prototype scenery and rigging.
+
+### Assets and packaging
+
+| Path under native | Creator and source | Use and attribution |
+| --- | --- | --- |
+| `AIAtlas/Content/Atlas/Player/T_Emberfall.uasset` | Original generated title painting for this project using imagegen. An ivory belfry, festival and teal-cloaked student. | Title and ending. The six concept studies remained reference only. |
+| `AIAtlas/Content/Atlas/Player/S_Festival.uasset`, `S_Return.uasset` | Original instrumental festival cue created for this build with Sound. Edited from one 32 s, 48 kHz stereo take. Short fades. Return uses the plucked opening before the flute, with a brief rest. | Local game soundtrack. No external recording or paid asset. Original files remain local. |
+| `AIAtlas/Source/AIAtlas/FestivalCloak.cpp`, M7 menus | Custom work using the project palette, Unreal primitives, template skeleton and built-in Slate fonts. | Existing Unreal template notices and asset register still apply. |
+| `Evidence/M7-*.png` | Unedited frames from the network-disabled Mac copy. | Internal review via scoped Git LFS. |
+
+The three player assets occupy about 6.9 MB in LFS. Reuse the Unreal assets on checkout. The one-time editor import used `Tools/import_player.py` with local files under Saved/PlayersArt. No external attribution material was supplied for the new generated art and music. Recheck asset and distribution terms before commercial use.
+
+UE 5.8.4, Xcode 27.3, macOS 27.3.1, Apple M5 Pro. The editor build and signed arm64 Development package succeeded. Cook reported zero errors and warnings. UBT still reports the missing engine include directory `metal_irconverter_ext`. BuildCookRun took 67.16 seconds. The M6 package remains in `native/.local/M6`. The UAT build and player app are each 823 MiB. The player copy uses the engine's Sandbox.NoNet entitlements with just App Sandbox enabled. It completed the adventure locally with no client or server entitlement. This tests the app without network access while leaving the host online.
+
+Local ZIP `native/Packages/AIAtlas-M7-ee7f1c9-Mac-arm64.zip`, 374 MiB (392,370,583 bytes), SHA-256 `3a95efd824460452b5da9e581181291a5f8e567df13864d76edf7d83aac21d7e`. Extracted into a fresh folder, verified the signature recursively and compared the executable byte for byte. The app is locally signed for development. No notarization, external distribution or independent installation test on another Mac. Binaries stay out of Git.
+
+### Repeat on Mac
+
+From a clean worktree use `git lfs pull` and `git lfs fsck`. The preparation script refuses to replace an existing Emberfall directory. Preserve prior app copies outside the new destinations. From the repository root run the following.
+
+```bash
+set -e
+E="/Users/Shared/Epic Games/UE_5.8/Engine"
+P="$PWD/native/AIAtlas/AIAtlas.uproject"
+"$E/Build/BatchFiles/Mac/Build.sh" AIAtlasEditor Mac Development -Project="$P" -architecture=arm64 -WaitMutex -NoHotReloadFromIDE -MaxParallelActions=6
+"$E/Build/BatchFiles/RunUAT.sh" BuildCookRun -project="$P" -nop4 -unattended -utf8output -platform=Mac -architecture=arm64 -clientconfig=Development -map=/Game/Atlas/Maps/L_Emberfall -build -cook -stage -pak -iostore -package -archive -archivedirectory="$PWD/native/Packages" -AdditionalCookerOptions="-RenderOffscreen -nullrhi -nosound -nosplash"
+bash native/Tools/prepare_player_mac.sh
+bash native/Tools/verify_m7_mac.sh
+```
+
+Use FFmpeg and Python 3 for the checks. `--development` on the verification script selects the UAT archive. The default selects the player copy. Every launch is hidden and offscreen. The full journey uses the non-realtime audio renderer, other modes disable sound. Test profiles use a new M7Test prefix inside the app container. Reports are in `native/.local/`. Keep both separate from personal saves.
+
+| Mode | Expected and observed on Mac |
+| --- | --- |
+| 1 | A new slot, zero stage clears. Mend the awning, reach the well, speak the inscription, pass the sentinel, try a constant loop, equip Echo, rescue the courier across both moving rows, earn the threshold, fight all phases, walk three rows, collect the bell once, inspect the visor and speak to Nia. The closing page appears. The festival cue stops at the disappearance. The return cue starts at the inn. |
+| 2 | A new process loads the completed story, retains the courier and Echo, and pays no reward. Hold sprint and aim before the lift. Both release on arrival. Revisit town. |
+| 6 | Copy the two completed test pages. Truncate only the newest copy to four bytes. The older checkpoint restores the ending, remains writable and allows exploration. |
+| 3 | A fresh profile at 720p. Navigate the journal using controller events. Mute both audio buses, use Low, reduced motion, large captions, 95 degree field of view and toggle aim. Move camera swap to B and exchange two pad actions. Verify both views and pause while moving. |
+| 4 | Relaunch mode 3. Verify persisted settings. Select a new Journey 02. Reload the map and create the first independent checkpoint. |
+| 5 | Independent 1080p Medium profile. Three roof circuits, three well and chamber round trips, three flooded Arc windows against three imps with the shield bearer present. Includes a seeded sluice flag in the profiling route only. No screenshots or fixed step. |
+
+### Measurements and open checks
+
+The final player copy passed all six modes in one uninterrupted run (`M7Test-20261230-125100-29074`). The verifier checked continuous frame numbers and 15 PNG captures. Eight original frames are in LFS (14,000,229 bytes). Both camera views, menus and journal were inspected at 720p or 1080p. Low has flatter lighting and fewer contact shadows. The split rim and spikes remain visible in greyscale. The controls and settings screens were adjusted for the shorter viewport. Test profiles use new journeys or copies of test data.
+
+**Battery only**  Uncapped offscreen Metal, 1920 × 1080 Medium, silent, no presentation or screenshots during profiling. Each row combines three warm windows. The swarm is the Aqueduct group of three imps and one guard. Other encounters can have different GPU costs.
+
+| Route | Frames | Seconds | Average FPS | Game median ms | GPU median ms | Frame p95 ms | Max ms | Over 100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Roof | 13125 | 74.17 | 177.0 | 1.41 | 5.50 | 6.32 | 11.62 | 0 |
+| Chamber round trips | 1267 | 7.30 | 173.5 | 1.47 | 5.72 | 6.66 | 17.16 | 0 |
+| Flooded swarm | 973 | 6.01 | 161.9 | 1.46 | 5.99 | 6.82 | 7.86 | 0 |
+
+The one frame above 100 ms in the whole recording took **598.20 ms**, frame 234 while settling on the title screen before Enter. Cause unresolved. UE reported 0.70 s for engine initialization on the first run in this set, 0.61 s on the profile. Caches were left intact. Before the suite, before profiling and afterwards, battery was 96%, 95%, 92%. System-wide free memory was 62%, 59%, 63% by `memory_pressure -Q`. Swap stayed at 2,680.38 MiB. Short warm runs meet the numerical targets. A cold boot, plugged-in Mac repeat, sustained on-screen performance and comparable Windows measurements remain open.
+
+The UAT archive (`M7Test-20261230-124627-27314`) on battery averaged 176.9, 165.1 and 153.3 FPS respectively, with p95 frame times 6.33, 7.02 and 7.19 ms. Settle frame 222 took 575.45 ms. Engine initialization took 0.97 and 0.63 s. Editing the test wrapper during this first run caused a shell error after the game modes. The recovered reports passed the Python verifier. The player copy above used the finished wrapper from beginning to end.
+
+### Regression and limits
+
+- Altered copies of the reports were rejected for a second reward, a skipped trial, wrong path, absent festival playback, uncleared held input, missing pause, lost settings or missing recovery. The player copy also loaded a copy of an M6 completion without the courier. The well stayed open and rewards stayed at zero.
+- On the UAT archive, `M7Reg-20261230-124930-28369` and `M2Test-20261230-124932-28412` passed ten traversal laps, all 24 spell strikes in offline audio, draft restore, three entrances with restart, seven Archive modes including interrupted travel, missing destination and failed write, six Aqueduct modes and six vault modes including reload and rematch. The standalone checks passed 66 accepted and 19 rejected spell cases, 240 street orders, Archive continuity and 40 ward scores, water and vault rules.
+- Separate Git export under `native/.local/m7-web`. Browser `npm test` passed including 146 replays. `npm run validate` confirmed 115 lessons across 14 regions. `npm run build` passed with Vite's large chunk warning. All 25 opening and save checks passed using silent headless Chrome in place of Edge in the export only. The tracked browser files, curriculum, references and plans are unchanged.
+- The remaining player checks need people. Verify the controller and mouse in hand, speakers, camera feel, readability and the first session using [the observation sheet](PLAYTEST.md). Actual power loss was not simulated. Use a new player to reproduce and retest the most common observed obstacle before considering more districts.
+
+### Windows reproduction after M0 and M1
+
+Leave the pinned checkout alone. In a separate clean worktree of `origin/awakening-mac` at or after the M7 evidence commit, use `git lfs pull` and `git lfs fsck`. Build Win64 Development for `L_Emberfall` with the M1 commands and `-AdditionalCookerOptions="-RenderOffscreen -nullrhi -nosound -nosplash"`. No asset imports are required. Keep the engine patch fixed. Run on AC. Stop and report if offscreen D3D12 is unavailable. Do not switch to foreground automation.
+
+Set `$Game` to the full path of the packaged game executable. From the repository root, run the following PowerShell. These are new local profiles. The folder with the truncated file must be a fresh test copy.
+
+```powershell
+$ErrorActionPreference = "Stop"
+$Root = Join-Path $env:TEMP ("AIAtlas-M7-" + [guid]::NewGuid())
+$Report = Join-Path $Root "report"
+New-Item -ItemType Directory -Path $Report -Force | Out-Null
+$Common = '-RenderOffscreen -nosound -unattended -NoCrashDialog -NoSplash -NoAnalytics -windowed -ForceRes -d3d12 -seconds=320 -AtlasRoute -AtlasPlayer'
+foreach ($N in (1,2,6,3,4,5)) {
+    $Id = switch ($N) { 1 {"story"} 2 {"story"} 6 {"recovery"} 3 {"controls"} 4 {"controls"} 5 {"profile"} }
+    $U = Join-Path $Root $Id
+    if ($N -eq 6) {
+        $Copy = Join-Path $U 'Saved\SaveGames'
+        New-Item -ItemType Directory -Path $Copy | Out-Null
+        Copy-Item (Join-Path $Root 'story\Saved\SaveGames\AtlasBells?.sav') $Copy
+        $Result = Get-Content -Raw (Join-Path $Report '2.log')
+        if ($Result -notmatch 'M7_PLAYER_OK mode=2 .*saves=(\d+)') { throw "No checkpoint" }
+        $Torn = Join-Path $Copy ("AtlasBells" + ([int]$Matches[1] % 2) + ".sav")
+        if (!(Test-Path $Torn)) { throw "Missing copied slot" }
+        [IO.File]::WriteAllBytes($Torn, [byte[]](71,86,65,83))
+    }
+    $Size = if ($N -eq 3) { '-ResX=1280 -ResY=720' } else { '-ResX=1920 -ResY=1080' }
+    $Timing = if ($N -eq 5) { '-AtlasProfile' } elseif ($N -eq 3) { '"-ExecCmds=t.MaxFPS 60"' } else { '-UseFixedTimeStep -FPS=60' }
+    $Options = "$Common $Size $Timing -Journey=$N -UserDir=`"$U`""
+    $Process = Start-Process -FilePath $Game -ArgumentList $Options -WindowStyle Hidden -PassThru -Wait
+    if ($Process.ExitCode -ne 0) { throw "Mode $N failed" }
+    $Log = Join-Path $Report "$N.log"
+    Copy-Item (Join-Path $U 'Saved\Logs\AIAtlas.log') $Log
+    if (!(Select-String -Path $Log -Pattern "M7_PLAYER_OK mode=$N " -Quiet)) { throw "Incomplete mode $N" }
+}
+Copy-Item (Join-Path $U 'Saved\Route\*\frames.csv') (Join-Path $Report 'player.csv')
+python -B native/Tools/verify_player.py $Report
+if ($LASTEXITCODE -ne 0) { throw "Player acceptance failed" }
+```
+
+Return the Git revision, Windows build, GPU driver, engine version, compiler, screen settings, AC status, timings including every hitch, memory and dedicated VRAM. Keep the logged test cases separate from player observations. The Windows script disables audio and omits screenshots. It does not validate the Mac audio driver, Mac signing or first launch on another machine. No merge into main.
