@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "AIAtlasCharacter.h"
+#include "AtlasFolio.h"
 #include "Engine/LocalPlayer.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -91,7 +92,9 @@ void AAIAtlasCharacter::Look(const FInputActionValue& Value)
 	FVector2D LookAxisVector = Value.Get<FVector2D>();
 
 	// route the input
-	DoLook(LookAxisVector.X, LookAxisVector.Y);
+	const auto* F=UAtlasFolio::Find(this);
+	const float Sensitivity=F && F->Journal ? (Value.GetValueType()==EInputActionValueType::Axis2D && F->Pad ? F->Stick : F->Mouse)*.01f : 1.f;
+	DoLook(LookAxisVector.X*Sensitivity, LookAxisVector.Y*Sensitivity*(F && F->Invert ? -1 : 1));
 }
 
 void AAIAtlasCharacter::DoMove(float Right, float Forward)

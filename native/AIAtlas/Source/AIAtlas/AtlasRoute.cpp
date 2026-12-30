@@ -14,6 +14,7 @@ UAtlasRoute::UAtlasRoute()
 {
 	PrimaryComponentTick.bCanEverTick = true;
 	PrimaryComponentTick.TickGroup = TG_PostPhysics;
+	PrimaryComponentTick.bTickEvenWhenPaused=FParse::Param(FCommandLine::Get(),TEXT("AtlasPlayer"));
 }
 
 #if !UE_BUILD_SHIPPING
@@ -288,16 +289,18 @@ void UAtlasRoute::TickComponent(float Dt, ELevelTick Type, FActorComponentTickFu
 		const bool VaultTest = FParse::Value(FCommandLine::Get(),TEXT("AtlasVault="),Mode);
 		const bool FieldTest = !VaultTest && FParse::Value(FCommandLine::Get(),TEXT("AtlasWater="),Mode);
 		const bool ArchiveTest = !VaultTest && !FieldTest && FParse::Value(FCommandLine::Get(),TEXT("AtlasArchive="),Mode);
-		if (VaultTest || FieldTest || ArchiveTest || FParse::Value(FCommandLine::Get(), TEXT("AtlasStreet="), Mode))
+		const bool PlayerTest=FParse::Param(FCommandLine::Get(),TEXT("AtlasPlayer")) && FParse::Value(FCommandLine::Get(),TEXT("Journey="),Mode);
+		if (PlayerTest || VaultTest || FieldTest || ArchiveTest || FParse::Value(FCommandLine::Get(), TEXT("AtlasStreet="), Mode))
 		{
 			FString Directory;
-			Require(Mode>=1 && Mode<=(VaultTest ? 7 : FieldTest ? 7 : ArchiveTest ? 7 : 3) && FParse::Param(FCommandLine::Get(), TEXT("RenderOffscreen")) &&
+			Require(Mode>=1 && Mode<=(PlayerTest ? 6 : VaultTest ? 7 : FieldTest ? 7 : ArchiveTest ? 7 : 3) && FParse::Param(FCommandLine::Get(), TEXT("RenderOffscreen")) &&
 				FParse::Value(FCommandLine::Get(), TEXT("UserDir="), Directory) && !Directory.IsEmpty() &&
 				Hero->StreetScene != nullptr && Hero->Hall != nullptr, TEXT("offscreen test profile"));
 			if (bFailed) return;
 			Count = 0;
 			PrimaryComponentTick.bTickEvenWhenPaused = true;
-			if (VaultTest) VaultRun(Mode);
+			if (PlayerTest) PlayerRun(Mode);
+			else if (VaultTest) VaultRun(Mode);
 			else if (FieldTest) WaterRun(Mode);
 			else if (ArchiveTest) ArchiveRun(Mode);
 			else StreetRun(Mode);

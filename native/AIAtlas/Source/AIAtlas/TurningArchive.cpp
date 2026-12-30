@@ -1,4 +1,5 @@
 #include "TurningArchive.h"
+#include "AtlasFolio.h"
 #include "Aqueduct.h"
 #include "TrapVault.h"
 #include "EmberStreet.h"
@@ -69,7 +70,7 @@ void UTurningArchive::EndPlay(const EEndPlayReason::Type Reason)
 
 void UTurningArchive::Sound(float Pitch)
 {
-	if (Chime) UGameplayStatics::PlaySound2D(this,Chime,.26f,Pitch);
+	if (Chime) UGameplayStatics::PlaySound2D(this,Chime,.26f*UAtlasFolio::Effects(this),Pitch);
 }
 
 void UTurningArchive::Tell(FString Line,float Duration)

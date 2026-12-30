@@ -23,6 +23,8 @@ public:
 	AAIAtlasPlayerController();
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Spells")
 	TObjectPtr<UBellWorkshop> Workshop;
+	UPROPERTY() TObjectPtr<class UAtlasFolio> Folio;
+	virtual bool InputKey(const FInputKeyEventArgs& Params) override;
 
 protected:
 

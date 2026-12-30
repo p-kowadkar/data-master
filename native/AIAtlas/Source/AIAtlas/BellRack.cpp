@@ -1,4 +1,5 @@
 #include "BellWorkshop.h"
+#include "AtlasFolio.h"
 #include "AIAtlas.h"
 #include "AIAtlasCharacter.h"
 #include "Aqueduct.h"
@@ -82,13 +83,13 @@ void UBellWorkshop::Pulse(bool Practice, int32 Index)
 	const float Pitch = 0.82f + 0.075f * Index;
 	if (Practice)
 	{
-		UGameplayStatics::PlaySound2D(this, Chime, .5f, Pitch, 0, nullptr, nullptr, true);
+		UGameplayStatics::PlaySound2D(this, Chime, .5f*UAtlasFolio::Effects(this), Pitch, 0, nullptr, nullptr, true);
 	}
 	else
 	{
 		Bells[Index]->SetMaterial(0, Glow);
 		FlashUntil = GetWorld()->GetTimeSeconds() + .48;
-		UGameplayStatics::PlaySoundAtLocation(this, Chime, Bells[Index]->GetComponentLocation(), .68f, Pitch);
+		UGameplayStatics::PlaySoundAtLocation(this, Chime, Bells[Index]->GetComponentLocation(), .68f*UAtlasFolio::Effects(this), Pitch);
 	}
 #if !UE_BUILD_SHIPPING
 	if (bVerify)

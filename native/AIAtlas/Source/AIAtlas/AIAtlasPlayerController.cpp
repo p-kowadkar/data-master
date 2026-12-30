@@ -3,6 +3,8 @@
 
 #include "AIAtlasPlayerController.h"
 #include "BellWorkshop.h"
+#include "AtlasFolio.h"
+#include "InputKeyEventArgs.h"
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
 #include "InputMappingContext.h"
@@ -12,7 +14,22 @@
 
 AAIAtlasPlayerController::AAIAtlasPlayerController()
 {
+	Folio = CreateDefaultSubobject<UAtlasFolio>(TEXT("PlayerFolio"));
 	Workshop = CreateDefaultSubobject<UBellWorkshop>(TEXT("Workshop"));
+}
+
+bool AAIAtlasPlayerController::InputKey(const FInputKeyEventArgs& Params)
+{
+	if (Folio && Folio->Journal)
+	{
+		if (Params.Event==IE_Axis && FMath::Abs(Params.AmountDepressed)>.12f)
+			Folio->Pad=Params.Key.IsGamepadKey();
+		if (Folio->Handle(Params.Key, Params.Event)) return true;
+		FInputKeyEventArgs Mapped=Params;
+		Mapped.Key=Folio->Translate(Params.Key);
+		return !Mapped.Key.IsValid() || Super::InputKey(Mapped);
+	}
+	return Super::InputKey(Params);
 }
 
 void AAIAtlasPlayerController::BeginPlay()

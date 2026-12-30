@@ -197,7 +197,8 @@ void UAtlasRoute::WaterRun(int32 Mode)
 	if (Mode==2)
 	{
 		Check(TEXT("first row restored"),[=]{return A->Active() && S->Here==Bank && S->Wheel && A->Cages()==5 && W->Revision()==1;});
-		HighPath();
+		if (FParse::Param(FCommandLine::Get(),TEXT("AtlasPlayer"))) Wait(5.2f);
+		else HighPath();
 		Go(3940);
 		Target(2,true);
 		Snap(TEXT("five"));

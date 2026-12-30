@@ -51,5 +51,6 @@ private:
 	void ArchiveRun(int32 Mode);
 	void WaterRun(int32 Mode);
 	void VaultRun(int32 Mode);
+	void PlayerRun(int32 Mode);
 #endif
 };

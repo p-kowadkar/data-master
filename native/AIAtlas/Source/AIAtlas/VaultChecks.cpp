@@ -117,7 +117,7 @@ void UAtlasRoute::VaultRun(int32 Mode)
 	if (First) Tap(EKeys::V);
 	if (Mode==1 || Mode==4 || Replay || Mode==7)
 	{
-		Queue(TEXT("gate setup"),[=,this]
+		if (!FParse::Param(FCommandLine::Get(),TEXT("AtlasPlayer"))) Queue(TEXT("gate setup"),[=,this]
 		{
 			if (Mode==7)
 				Require(P->Schema==5 && S->Here==Town && S->ReachedVault && S->Courier() && !S->Restored && W->Revision()==1,

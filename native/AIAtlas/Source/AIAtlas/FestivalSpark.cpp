@@ -1,4 +1,5 @@
 #include "AIAtlasCharacter.h"
+#include "AtlasFolio.h"
 #include "EmberStreet.h"
 #include "TurningArchive.h"
 #include "Aqueduct.h"
@@ -110,7 +111,16 @@ void AAIAtlasCharacter::ToggleView()
 	for (UStaticMeshComponent* Piece : Arms) Piece->SetVisibility(bFirstPerson);
 }
 
-void AAIAtlasCharacter::FocusOn() { bFocus = true; }
+void AAIAtlasCharacter::FocusOn()
+{
+	const auto* F=UAtlasFolio::Find(this);
+	bFocus=F && F->ToggleAim ? !bFocus : true;
+}
+void AAIAtlasCharacter::ReleaseFocus()
+{
+	const auto* F=UAtlasFolio::Find(this);
+	if (!F || !F->ToggleAim) FocusOff();
+}
 void AAIAtlasCharacter::FocusOff() { bFocus = false; }
 
 FVector AAIAtlasCharacter::AimOrigin() const
@@ -159,7 +169,7 @@ void AAIAtlasCharacter::CastSpark()
 	if (Hall && Hall->Strike(Hit)) return;
 	if (StreetScene) StreetScene->Spark(Hit, BellHit(Hit));
 	if (!BellHit(Hit)) return;
-	if (Chime) UGameplayStatics::PlaySoundAtLocation(this, Chime, Impact, 0.8f, 1.f);
+	if (Chime) UGameplayStatics::PlaySoundAtLocation(this, Chime, Impact, 0.8f*UAtlasFolio::Effects(this), 1.f);
 	if (!Drops && !Ladder.IsEmpty())
 	{
 		++Drops;
@@ -187,7 +197,10 @@ bool AAIAtlasCharacter::NearLadder() const
 void AAIAtlasCharacter::UpdateFestival(float Dt)
 {
 	SparkDelay = FMath::Max(0.f, SparkDelay - Dt);
-	FollowCamera->SetFieldOfView(FMath::FInterpTo(FollowCamera->FieldOfView, bFocus ? 70.f : (Hall && Hall->Inside() && !bFirstPerson ? 100.f : 90.f), Dt, 14.f));
+	const auto* F=UAtlasFolio::Find(this);
+	const float Base=F ? float(F->Fov) : 90.f;
+	const float Desired=bFocus ? Base-20 : (Hall && Hall->Inside() && !bFirstPerson ? Base+10 : Base);
+	FollowCamera->SetFieldOfView(F && F->Reduced ? Desired : FMath::FInterpTo(FollowCamera->FieldOfView,Desired,Dt,14.f));
 	if (!Drops || LadderReady()) return;
 	const float Next = FMath::Min(1.f, DropProgress + Dt / 0.65f);
 	const float Fall = (Next*Next - DropProgress*DropProgress) * 450.f;

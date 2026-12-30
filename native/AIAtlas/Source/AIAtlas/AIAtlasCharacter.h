@@ -117,6 +117,7 @@ public:
 	FVector SparkOrigin() const;
 	void ToggleView();
 	void FocusOn();
+	void ReleaseFocus();
 	void FocusOff();
 	void CastSpark();
 	bool FirstPerson() const { return bFirstPerson; }

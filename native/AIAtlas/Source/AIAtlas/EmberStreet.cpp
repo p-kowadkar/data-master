@@ -1,4 +1,5 @@
 #include "EmberStreet.h"
+#include "AtlasFolio.h"
 #include "AIAtlas.h"
 #include "AIAtlasCharacter.h"
 #include "BellJournal.h"
@@ -130,7 +131,7 @@ void UEmberStreet::Vanish(const TCHAR* Entrance)
 	Silence = 7;
 	if (IsValid(StreetBell)) StreetBell->Stop();
 	Save();
-	if (Chime) UGameplayStatics::PlaySound2D(this, Chime, .74f, .65f);
+	if (Chime) UGameplayStatics::PlaySound2D(this, Chime, .74f*UAtlasFolio::Effects(this), .65f);
 	Say(TEXT("[ One bell. The street falls silent. ]    Nia    Arin?"), 3);
 #if !UE_BUILD_SHIPPING
 	++BellsHeard;
@@ -149,7 +150,7 @@ void UEmberStreet::Advance(float Dt)
 	if (Journal->Page->Archive.Restored && P.X<4000 && Time>=NextClink && Chime)
 	{
 		StreetBell=UGameplayStatics::SpawnSoundAtLocation(this,Chime,Group("Ringer")->GetComponentLocation(),
-			FRotator::ZeroRotator,.095f,1.26f);
+			FRotator::ZeroRotator,.095f*UAtlasFolio::Effects(this),1.26f);
 		NextClink=Time+3.6f;
 	}
 	if (!(Flags() & Missing))
@@ -158,7 +159,7 @@ void UEmberStreet::Advance(float Dt)
 		if (Time>=NextClink && Chime)
 		{
 			StreetBell = UGameplayStatics::SpawnSoundAtLocation(this,Chime,Group("Tea")->GetComponentLocation(),
-				FRotator::ZeroRotator,.075f,1.26f);
+				FRotator::ZeroRotator,.075f*UAtlasFolio::Effects(this),1.26f);
 			NextClink = Time + 3.6f + .7f*FMath::Sin(Time);
 		}
 		if (P.Z >= 440 && P.X >= 700 && P.Y > 460 && P.Y < 1480) Vanish(TEXT("roof"));
@@ -223,7 +224,11 @@ bool UEmberStreet::Interact()
 	int32& S = Journal->Page->StreetFlags;
 	auto& A=Journal->Page->Archive;
 	if (A.Restored && Near("Postman",154) && A.Courier()) Say(TEXT("Courier    I owe you a crossing. Look for me at the Bellwood toll."));
-	else if (A.Restored && Near("Nia",180)) Say(TEXT("Nia    A Bellwood toll stamp on his sole! We take the road at dawn."),7);
+	else if (A.Restored && Near("Nia",180))
+	{
+		Say(TEXT("Nia    A Bellwood toll stamp on his sole! We take the road at dawn."),7);
+		if (!Journal->Page->SawStamp) { Journal->Page->SawStamp=true; Save(); }
+	}
 	else if (A.Restored && Near("Ringer",166)) Say(TEXT("Ringer    Hear that rest? The flute used to come in there."));
 	else if (A.Restored && AtCart() && (S & Scorched) && !A.Repaired)
 	{

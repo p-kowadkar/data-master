@@ -1,4 +1,5 @@
 #include "Aqueduct.h"
+#include "AtlasFolio.h"
 #include "TrapVault.h"
 #include "AIAtlas.h"
 #include "AIAtlasCharacter.h"
@@ -41,7 +42,7 @@ void UAqueduct::Tell(FString Line,float Time)
 
 void UAqueduct::Bell(FVector At,float Pitch)
 {
-	if (Chime) UGameplayStatics::PlaySoundAtLocation(this,Chime,Origin()+At,.42f,Pitch);
+	if (Chime) UGameplayStatics::PlaySoundAtLocation(this,Chime,Origin()+At,.42f*UAtlasFolio::Effects(this),Pitch);
 }
 
 void UAqueduct::Save()

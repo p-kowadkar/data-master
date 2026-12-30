@@ -78,7 +78,7 @@ void AAIAtlasCharacter::BindFestival(UEnhancedInputComponent* Input)
 	Bind(TEXT("Recall"), EKeys::G, EKeys::Gamepad_DPad_Down, &AAIAtlasCharacter::Recall);
 	Bind(TEXT("WellWord"), EKeys::F, EKeys::Gamepad_FaceButton_Top, &AAIAtlasCharacter::SpeakAtWell);
 	Bind(TEXT("View"), EKeys::V, EKeys::Gamepad_RightThumbstick, &AAIAtlasCharacter::ToggleView);
-	Bind(TEXT("Focus"), EKeys::RightMouseButton, EKeys::Gamepad_LeftTrigger, &AAIAtlasCharacter::FocusOn, &AAIAtlasCharacter::FocusOff);
+	Bind(TEXT("Focus"), EKeys::RightMouseButton, EKeys::Gamepad_LeftTrigger, &AAIAtlasCharacter::FocusOn, &AAIAtlasCharacter::ReleaseFocus);
 	Bind(TEXT("Spark"), EKeys::LeftMouseButton, EKeys::Gamepad_RightTrigger, &AAIAtlasCharacter::CastSpark);
 	if (auto* Workshop = PC->FindComponentByClass<UBellWorkshop>())
 	{

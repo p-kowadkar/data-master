@@ -23,7 +23,17 @@ bool FArchiveSave::Valid() const
 
 FString UBellJournal::Slot(int32 N) const
 {
-	return FString::Printf(TEXT("AtlasBells%d"), N % 2);
+	return ActiveProfile ? FString::Printf(TEXT("AtlasJourney%d_%d"),ActiveProfile+1,N%2)
+		: FString::Printf(TEXT("AtlasBells%d"), N % 2);
+}
+
+void UBellJournal::Select(int Profile)
+{
+	if (Profile<0 || Profile>2 || Profile==ActiveProfile) return;
+	Page=nullptr;
+	ReadOnly=Recovered=LastWriteFailed=false;
+	ActiveProfile=Profile;
+	Load();
 }
 
 void UBellJournal::Load()
@@ -61,6 +71,12 @@ void UBellJournal::Load()
 
 bool UBellJournal::Write()
 {
+	LastWriteFailed=!SavePage();
+	return !LastWriteFailed;
+}
+
+bool UBellJournal::SavePage()
+{
 	if (!Page || ReadOnly || !Page->Archive.Valid() || !Street::Valid(Page->StreetFlags) || Page->Sequence == MAX_int32) return false;
 	const int32 Next = Page->Sequence + 1;
 	Page->Sequence = Next;
@@ -71,7 +87,7 @@ bool UBellJournal::Write()
 		if (Check && Check->Schema == 5 &&
 			FArchiveSave::StaticStruct()->CompareScriptStruct(&Check->Archive,&Page->Archive,0) && Check->StreetFlags == Page->StreetFlags &&
 			Check->Sequence == Next && Check->Preset == Page->Preset &&
-			Check->Draft == Page->Draft && Check->Revision == Page->Revision && Check->Count == Page->Count)
+			Check->Draft == Page->Draft && Check->Revision == Page->Revision && Check->Count == Page->Count && Check->SawStamp == Page->SawStamp)
 			return true;
 	}
 	--Page->Sequence;

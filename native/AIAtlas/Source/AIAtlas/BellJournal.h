@@ -56,6 +56,7 @@ public:
 	UPROPERTY() int32 Revision = 0;
 	UPROPERTY() int32 Count = 3;
 	UPROPERTY() int32 StreetFlags = 0;
+	UPROPERTY() bool SawStamp = false;
 };
 
 UCLASS()
@@ -64,10 +65,15 @@ class UBellJournal : public UGameInstanceSubsystem
 	GENERATED_BODY()
 public:
 	void Load();
+	void Select(int Profile);
+	int ActiveProfile = 0;
+	bool SkipTitle = false;
+	bool LastWriteFailed = false;
 	bool Write();
 	UPROPERTY() TObjectPtr<UBellPage> Page;
 	bool ReadOnly = false;
 	bool Recovered = false;
 private:
+	bool SavePage();
 	FString Slot(int32 N) const;
 };

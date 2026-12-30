@@ -1,4 +1,5 @@
 #include "FestivalHUD.h"
+#include "AtlasFolio.h"
 #include "AIAtlasCharacter.h"
 #include "EmberStreet.h"
 #include "TurningArchive.h"
@@ -15,6 +16,8 @@ void AFestivalHUD::DrawHUD()
 	Super::DrawHUD();
 	auto* Hero = Cast<AAIAtlasCharacter>(GetOwningPawn());
 	if (!Canvas || !Hero) return;
+	auto* F=UAtlasFolio::Find(this);
+	if (F && F->Visible()) return;
 	auto* Workshop = GetOwningPlayerController()->FindComponentByClass<UBellWorkshop>();
 	auto* Street = Hero->StreetScene.Get();
 	auto* Hall = Hero->Hall.Get();
@@ -26,6 +29,20 @@ void AFestivalHUD::DrawHUD()
 	const FLinearColor Gold(1, 0.64f, 0.19f);
 	const FLinearColor Dark(0.009f, 0.022f, 0.038f, 0.88f);
 	const float CY = Canvas->SizeY * .5f;
+	if (F && F->Journal && F->Guide && !InField)
+	{
+		FString Goal=F->Objective();
+		if (F->Journal->LastWriteFailed || F->Journal->ReadOnly) Goal=TEXT("Saving unavailable");
+		float W,H;
+		const float Size=FMath::Max(1.f,Scale*1.17f);
+		auto* Font=GEngine->GetLargeFont();
+		GetTextSize(Goal,W,H,Font,Size);
+		const float X=Canvas->SizeX-W-52*Scale;
+		DrawRect(Dark,X-18*Scale,24*Scale,W+36*Scale,H+49*Scale);
+		DrawRect(Gold,X-18*Scale,24*Scale,3*Scale,H+49*Scale);
+		DrawText(Goal,FLinearColor::White,X,34*Scale,Font,Size);
+		DrawText(F->Legend(TEXT("Esc   /   Journal")),Gold,X,42*Scale+H,Font,FMath::Max(1.f,Scale));
+	}
 	const auto Aim = Hero->Target();
 	const bool bReady = (Hero->BellHit(Aim) && Hero->BellHit(Hero->RodTrace(Aim))) ||
 		(Street && Street->Targetable(Hero->RodTrace(Aim))) || (Hall && Hall->IsClapper(Hero->RodTrace(Aim))) || (InField && Field->Targetable(Hero->RodTrace(Aim)));
@@ -73,19 +90,20 @@ void AFestivalHUD::DrawHUD()
 		else if (Workshop->Revision() > 0)
 		{
 			DrawRect(Dark, 26*Scale, 25*Scale, 212*Scale, 43*Scale);
-			DrawText(FString::Printf(TEXT("Q   ECHO      %d / 100"), Workshop->Energy()), Gold, 40*Scale, 33*Scale,
+			DrawText(F ? F->Legend(FString::Printf(TEXT("Q   ECHO      %d / 100"),Workshop->Energy())) : FString(), Gold, 40*Scale, 33*Scale,
 				GEngine->GetLargeFont(), Scale);
 		}
 	}
 	if (Street)
 	{
-		const FString Caption = Hall && (Hall->Inside() || !Hall->Caption().IsEmpty()) ? Hall->Caption() : Street->Caption();
+		FString Caption = Hall && (Hall->Inside() || !Hall->Caption().IsEmpty()) ? Hall->Caption() : Street->Caption();
+		if (F && F->Journal && !Caption.Contains(TEXT("print("))) Caption=F->Legend(Caption);
 		if (!Caption.IsEmpty())
 		{
 			auto* Font = GEngine->GetLargeFont();
 			float W, H;
 			GetTextSize(Caption, W, H, Font, 1);
-			const float Size = FMath::Min(Scale*1.32f, Canvas->SizeX*.89f / FMath::Max(W,1.f));
+			const float Size = FMath::Min(Scale*(F && F->Large ? 1.67f : 1.32f), Canvas->SizeX*.89f / FMath::Max(W,1.f));
 			const float Y = Canvas->SizeY*.741f;
 			DrawRect(Dark,CX-W*Size/2-24*Scale,Y-11*Scale,W*Size+48*Scale,H*Size+22*Scale);
 			DrawRect(Gold,CX-25*Scale,Y-12*Scale,50*Scale,3*Scale);
@@ -98,11 +116,13 @@ void AFestivalHUD::DrawHUD()
 	if (Hint.IsEmpty() && Hero->CanMantle())
 		Hint = TEXT("Space  /  South     Mantle");
 	if (Hint.IsEmpty() && Hero->AtWell()) Hint = TEXT("X  /  West     Inspect the well");
+	if (F) Hint=F->Legend(Hint);
 	if (!Hint.IsEmpty())
 	{
 		float W, H;
 		auto* Font = GEngine->GetLargeFont();
-		const float FontScale = FMath::Max(1.f, Scale*1.24f);
+		GetTextSize(Hint,W,H,Font,1);
+		const float FontScale = FMath::Min(Canvas->SizeX*.92f/FMath::Max(1.f,W), FMath::Max(1.f, Scale*1.24f));
 		GetTextSize(Hint, W, H, Font, FontScale);
 		const float Y = Canvas->SizeY * 0.84f;
 		DrawRect(Dark, CX-W/2-21*Scale, Y-10*Scale, W+42*Scale, H+20*Scale);
@@ -114,6 +134,7 @@ void AFestivalHUD::DrawHUD()
 void AFestivalHUD::DrawWaterway(UAqueduct* Field,UBellWorkshop* Book,float S)
 {
 	const FLinearColor Ink(.008,.019,.038,.91), Brass(1,.63,.18), Blue(.11,.85,1), Red(1,.22,.15), Chalk(1,.96,.78);
+	auto* F=UAtlasFolio::Find(this);
 	const float Mid=Canvas->SizeX*.5f;
 	const float Y=Canvas->SizeY-61*S;
 	auto Bar=[&](float X,float Top,float Width,float H,float Value,FLinearColor Tint)
@@ -150,7 +171,11 @@ void AFestivalHUD::DrawWaterway(UAqueduct* Field,UBellWorkshop* Book,float S)
 		DrawRect(Cool[I]>0 ? Brass : Blue,X-70*S,Y,140*S,3*S);
 		const FString Label=FString(Names[I])+(Cool[I]>0 ? FString::Printf(TEXT("  %.1f"),Cool[I]) :
 			I==2 && !Book->Revision() ? TEXT("  --") : TEXT(""));
-		DrawText(Label,Chalk,X-53*S,Y+11*S,GEngine->GetLargeFont(),S);
+		const FString KeyLabel=F ? F->Legend(Label) : Label;
+		float W,H;
+		GetTextSize(KeyLabel,W,H,GEngine->GetLargeFont(),1);
+		const float Factor=FMath::Min(S,130*S/FMath::Max(1.f,W));
+		DrawText(KeyLabel,Chalk,X-W*Factor/2,Y+11*S,GEngine->GetLargeFont(),Factor);
 	}
 	auto* Fight=Field->Hero->VaultFight.Get();
 	if (Fight->Active())
@@ -176,7 +201,7 @@ void AFestivalHUD::DrawWaterway(UAqueduct* Field,UBellWorkshop* Book,float S)
 		if (First)
 		{
 			DrawRect(Ink,Canvas->SizeX-188*S,33*S,153*S,47*S);
-			Label(Charge,Canvas->SizeX-112*S,45,Brass,1.22f);
+			Label(F ? F->Legend(Charge) : FString(Charge),Canvas->SizeX-112*S,45,Brass,1.05f);
 		}
 		if (Attack && Fight->Action!=UTrapVault::Move::Rest)
 		{
