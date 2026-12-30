@@ -107,9 +107,10 @@ void UTrapVault::Layout()
 	using namespace VaultArt;
 	const auto& S=Page();
 	const bool Closed=S.Beat<Vault::Crossing;
+	Barrier->SetRelativeLocation({Closed ? 1723. : 2700.,0,370});
 	Barrier->SetCollisionResponseToAllChannels(ECR_Ignore);
 	Barrier->SetCollisionResponseToChannel(ECC_Pawn,ECR_Block);
-	Barrier->SetCollisionEnabled(Closed ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
+	Barrier->SetCollisionEnabled(S.Beat!=Vault::Crossing ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
 	Node("Seal")->SetVisibility(Closed,true);
 	Node("Desk")->SetVisibility(S.Beat==Vault::Bench,true);
 	Node("Bridge")->SetVisibility(S.Beat<=Vault::Bench,true);

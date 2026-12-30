@@ -68,7 +68,7 @@ def check(path, mode, profile=False):
     print(path.name, *record)
 
 
-def timings(path):
+def timings(path, step="swarm"):
     with path.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
     require(rows and all(float(r["wall_ms"]) > 0 for r in rows), "Invalid timings")
@@ -77,7 +77,7 @@ def timings(path):
     print("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
     combined = []
     for n in range(1, 4):
-        window = [r for r in rows if r["step"] == f"swarm {n}"]
+        window = [r for r in rows if r["step"] == f"{step} {n}"]
         require(sum(float(r["wall_ms"]) for r in window) >= 1900, "Missing swarm interval")
         describe(f"Swarm {n}", window)
         combined.extend(window)

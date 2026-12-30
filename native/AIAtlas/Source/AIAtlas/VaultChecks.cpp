@@ -165,7 +165,7 @@ void UAtlasRoute::VaultRun(int32 Mode)
 		Counter(false);
 		Check(TEXT("first opening"),[=]{return V->Blows==1 && A->Health==100;});
 		Queue(TEXT("second wind"),[=]{return V->Action==Move::Wind;});
-		Tap(EKeys::F);
+		Tap(EKeys::F); Wait(.55f);
 		Check(TEXT("stored interruption"),[=]{return !V->Meter.Full() && V->Action==Move::Open;});
 		Counter(false);
 		Check(TEXT("shield raised"),[=]{return S->Beat==Vault::Chains && A->Enemies[1].Body.Health && !!A->Enemies[2].Body.Health==Replay;});
@@ -264,6 +264,8 @@ void UAtlasRoute::VaultRun(int32 Mode)
 		Go(3070,Y);
 		Go(3110);
 		Check(TEXT("physical crossing"),[=]{return S->Beat==Vault::LastSwing;});
+		Queue(TEXT("projected arc"),[V]{return V->Action==Move::Sweep && V->Timer>.26f;});
+		Shot(TEXT("sweep"));
 		Dodge();
 		Counter(true);
 		Check(TEXT("bell reclaimed once"),[=,this]{return S->Beat==Vault::Victory && S->Restored &&

@@ -75,7 +75,7 @@ public:
 		{
 			Page->AddSlot().AutoHeight().Padding(0,Top,0,0)[Child];
 		};
-		Line(Label(IsRing ? TEXT("TURNING ARCHIVE       /       FORMAL TRIAL") :
+		Line(Label(Hall->VaultDesk() ? TEXT("THE VAULT       /       FORMAL FORECAST") : IsRing ? TEXT("TURNING ARCHIVE       /       FORMAL TRIAL") :
 			TEXT("TURNING ARCHIVE       /       FREE PRACTICE"),11,Gold),0);
 		Line(Label(Title,25,Color),4);
 		Line(Label(Rule,15,Cream),5);

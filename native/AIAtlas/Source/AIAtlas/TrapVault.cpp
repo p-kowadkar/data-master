@@ -214,6 +214,7 @@ void UTrapVault::Forecast(bool Trap)
 	if (Wrong>=0)
 	{
 		H->Close(false);
+		H->ShowTrace={};
 		H->Travel(AtlasTrial::Arena,true);
 	}
 	else if (PassedBoth)
@@ -242,7 +243,9 @@ FString UTrapVault::Caption() const
 	if (Field->Left>0) return Field->Message;
 	if (S.Beat==Chains) return Pinned() ? TEXT("Swarm disrupted! Shoot the glowing chain anchors.") :
 		TEXT("Two chains hold the shield. Reach their anchors or stagger the swarm.");
+	if (Action==Move::Drop) return TEXT("The bell is falling. Ready your Spark.");
 	if (Action==Move::Open) return TEXT("Now! Hit the fallen bell with Spark.");
+	if (Action==Move::Sweep && !Contact) return TEXT("Watch the sweep marker. Dodge when it reaches the diamond.");
 	if (Action==Move::Rest) return TEXT("The bell is coming back. Watch the floor.");
 	return S.Beat==LastSwing ? TEXT("Final sweep    Dodge as the orange line reaches you.") :
 		TEXT("Chain winding    Get behind a column, dodge or interrupt.");

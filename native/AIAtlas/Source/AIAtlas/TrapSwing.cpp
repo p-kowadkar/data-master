@@ -100,10 +100,11 @@ void UTrapVault::Resonate()
 
 void UTrapVault::Counter()
 {
+	DropStart=BellAt();
 	Timer=0;
 	Notice=0;
-	Action=Move::Open;
-	Duration=3.35f;
+	Action=Move::Drop;
+	Duration=.39f;
 }
 
 FVector UTrapVault::BellAt() const
@@ -112,10 +113,21 @@ FVector UTrapVault::BellAt() const
 	if (Page().Beat==Vault::Victory) return {3400,0,154};
 	if (Page().Beat==Vault::Chains) return {X-210,0,470};
 	if (Page().Beat==Vault::Bench || Page().Beat==Vault::Crossing) return {X-300,-445,592};
-	if (Action==Move::Open) return {X-355,0,158};
+	const FVector Fallen(X-355,0,158);
+	if (Action==Move::Open) return Fallen;
+	if (Action==Move::Drop)
+	{
+		const double T=FMath::SmoothStep(0.,1.,double(Timer/Duration));
+		return FMath::Lerp(DropStart,Fallen,T)+FVector(0,0,FMath::Sin(PI*T)*216);
+	}
 	const bool Final=Page().Beat==Vault::LastSwing;
 	const double Radius=Final ? 952. : 2010.;
-	if (Action==Move::Wind) return {X-535,-535,480+165.*Timer/Duration};
+	if (Action==Move::Wind)
+	{
+		const auto Lift=FVector(X-535,-535,480+165.*Timer/Duration);
+		const auto Start=FVector(X-Radius*FMath::Cos(1.4),-Radius*FMath::Sin(1.4),172);
+		return FMath::Lerp(Lift,Start,FMath::SmoothStep(Duration-.65f,Duration,Timer));
+	}
 	if (Action==Move::Rest) return {X-485,510,393};
 	const double Angle=(Timer/Duration-.5)*2.8;
 	return {X-Radius*FMath::Cos(Angle),Radius*FMath::Sin(Angle),112+43*FMath::Abs(Angle)};
@@ -168,6 +180,17 @@ void UTrapVault::Swing(float Dt)
 		if (Timer<Duration) return;
 		if (Evaded) Counter();
 		else { Action=Move::Rest; Timer=0; }
+		return;
+	}
+	if (Action==Move::Drop)
+	{
+		if (Timer>=Duration)
+		{
+			Timer=0;
+			Action=Move::Open;
+			Duration=3.35f;
+			Field->Bell(BellAt(),.68f);
+		}
 		return;
 	}
 	if (Action==Move::Open && Timer<Duration) return;

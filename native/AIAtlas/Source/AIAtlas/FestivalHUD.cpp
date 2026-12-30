@@ -173,13 +173,28 @@ void AFestivalHUD::DrawWaterway(UAqueduct* Field,UBellWorkshop* Book,float S)
 		Label(FString(TEXT("TRAPTRIX    /    "))+Phase,Mid,24,Chalk,1.2f);
 		for (int I=0; I<5; ++I) Bar(Mid+(-220+88*I)*S,56*S,84*S,10*S,I<Left ? 1 : 0,Red);
 		const auto* Charge=Fight->Meter.Full() ? TEXT("F   READY") : Fight->Meter.Seen ? TEXT("F   1 / 2") : TEXT("F   0 / 2");
-		if (First) Label(Charge,Canvas->SizeX-112*S,45,Brass,1.22f);
+		if (First)
+		{
+			DrawRect(Ink,Canvas->SizeX-188*S,33*S,153*S,47*S);
+			Label(Charge,Canvas->SizeX-112*S,45,Brass,1.22f);
+		}
 		if (Attack && Fight->Action!=UTrapVault::Move::Rest)
 		{
 			const bool Free=Fight->Action==UTrapVault::Move::Open;
 			Bar(Mid-135*S,86*S,270*S,6*S,FMath::Clamp(Fight->Timer/Fight->Duration,0.f,1.f),Free ? Blue : Brass);
-			if (Fight->Action==UTrapVault::Move::Sweep)
-				Label(TEXT("DODGE"),Mid,101,Brass,1.35f);
+			if (Fight->Action==UTrapVault::Move::Sweep && !Fight->Contact)
+			{
+				const auto At=Field->Player();
+				const double T=Vault::Fraction(At.X,At.Y,Fight->Pivot());
+				const float X=Mid+(T-.5)*270*S;
+				for (int D : {-1,1})
+				{
+					DrawLine(X-8*S,89*S,X,(89+D*10)*S,Chalk,3*S);
+					DrawLine(X+8*S,89*S,X,(89+D*10)*S,Chalk,3*S);
+				}
+				if ((T-.036)*Fight->Duration-Fight->Timer<(Fight->Page().Reduced ? .17f : .25f))
+					Label(TEXT("DODGE NOW"),Mid,111,Brass,1.35f);
+			}
 		}
 		return;
 	}

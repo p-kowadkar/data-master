@@ -59,6 +59,7 @@ private:
 	void Forecast(bool Trap);
 	void Swing(float Dt);
 	void Counter();
+	FVector DropStart{};
 	void Say(const FString& Line,float Duration=2.8f);
 	void Save();
 	bool Pinned() const;
@@ -66,7 +67,7 @@ private:
 	FVector Anchor(int Side) const;
 	FVector BellAt() const;
 	Vault::Charge Meter;
-	enum class Move { Wind, Sweep, Open, Rest };
+	enum class Move { Wind, Sweep, Drop, Open, Rest };
 	Move Action=Move::Wind;
 	float Time=0, Timer=0, Duration=0, Notice=0, Shock=0;
 	int Passed=0, Blows=0, Falls=0, Hits=0, Warnings=0, Awards=0, LastRatchet=-1;
