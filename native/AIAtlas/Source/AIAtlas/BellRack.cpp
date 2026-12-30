@@ -188,7 +188,7 @@ bool UBellWorkshop::Advance(float)
 			const int Index=EchoIndex++;
 			if (EchoField.IsValid()) EchoField->Pulse(Index);
 			else Pulse(false,Index);
-			NextEcho+=.25;
+			NextEcho=WorldTime+.25;
 		}
 		if (FlashUntil > 0 && WorldTime >= FlashUntil) { UpdateRack(); FlashUntil = 0; }
 	}

@@ -290,7 +290,7 @@ void UAtlasRoute::TickComponent(float Dt, ELevelTick Type, FActorComponentTickFu
 		if (FieldTest || ArchiveTest || FParse::Value(FCommandLine::Get(), TEXT("AtlasStreet="), Mode))
 		{
 			FString Directory;
-			Require(Mode>=1 && Mode<=(FieldTest ? 6 : ArchiveTest ? 7 : 3) && FParse::Param(FCommandLine::Get(), TEXT("RenderOffscreen")) &&
+			Require(Mode>=1 && Mode<=(FieldTest ? 7 : ArchiveTest ? 7 : 3) && FParse::Param(FCommandLine::Get(), TEXT("RenderOffscreen")) &&
 				FParse::Value(FCommandLine::Get(), TEXT("UserDir="), Directory) && !Directory.IsEmpty() &&
 				Hero->StreetScene != nullptr && Hero->Hall != nullptr, TEXT("offscreen test profile"));
 			if (bFailed) return;

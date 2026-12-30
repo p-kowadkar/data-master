@@ -262,8 +262,40 @@ void UAtlasRoute::WaterRun(int32 Mode)
 			}
 		}
 		Go(1450);
+		Queue(TEXT("aim at stones behind the keeper"),[=,this]
+		{
+			PC->SetControlRotation((A->Origin()+FVector(2720,-199,0)-Hero->GetActorLocation()-FVector(0,0,80)).Rotation());
+			return true;
+		});
+		Wait(.2f);
+		Tap(EKeys::LeftMouseButton);
+		Wait(.91f);
+		Check(TEXT("investigates sound"),[=]{return A->Enemies[3].Body.Alert && A->Enemies[3].At.X>2380;});
+		Target(3); Tap(EKeys::LeftMouseButton);
+		Check(TEXT("unguarded back"),[=]{return A->Enemies[3].Body.Guard && A->Enemies[3].Body.Health==4;});
 		Target(3); Tap(EKeys::E);
 		Check(TEXT("street sluice powers relay"),[=]{return A->Water.Sluice && A->Water.Left==0 && S->Wheel && !A->Enemies[3].Body.Guard;});
+	}
+	if (Mode==7)
+	{
+		// Migration only. Run in a copy of a completed M4 profile that returned home.
+		Check(TEXT("upgraded home"),[=]{
+			return S->Here==Town && S->Clears==15 && !S->Wheel && !S->Released && !S->ReachedVault &&
+				P->Schema==4 && (P->StreetFlags & Street::Visited);
+		});
+		Walk(-286,0,0);
+		Tap(EKeys::E); Wait(.8f);
+		Walk(22200,0,0);
+		Enter();
+		HighPath();
+		Go(3980,-350);
+		Go(2570,240);
+		Tap(EKeys::X);
+		Check(TEXT("hand crank no spell"),[=]{return S->Wheel && !A->Chain.Count && S->Clears==15;});
+		Tap(EKeys::G); Wait(.74f);
+		Tap(EKeys::E); Wait(.74f);
+		Tap(EKeys::E); Wait(.74f);
+		Check(TEXT("upgraded return"),[=,this]{return Hero->AtWell() && S->Here==Town && S->ReachedVault && S->Clears==15;});
 	}
 	Check(TEXT("durable checkpoint"),[=]{return !H->Unsaved && !A->Unsaved && S->Valid() && S->Pending==-1;});
 	Queue(TEXT("finish"),[=]

@@ -64,7 +64,7 @@ void UAqueduct::Build()
 		for (int J=-5; J<=5; ++J)
 		{
 			const double X=I*100.+50,Y=J*100.;
-			K.Part("Stone",D.RandRange(0,3) ? TEXT("granite") : TEXT("slate"),{X,Y,-3},{97,97,10});
+			K.Part("Stone",D.RandRange(0,3) ? TEXT("granite") : TEXT("basalt"),{X,Y,-3},{97,97,10});
 			if (D.FRand()<.14) K.Part("Plants",TEXT("jade"),{X,Y,2},{64,89,4},Orb);
 		}
 	// Uniform tread heights let the existing walker, dodge and cameras use either bank.
@@ -75,7 +75,7 @@ void UAqueduct::Build()
 		for (int I=0; I<12; ++I)
 		{
 			double Rise=(I+1)*30., Step=End ? 4140-I*63. : 360+I*63.;
-			Block({Step,-935,Rise-200},{63,404,400},TEXT("slate"));
+			Block({Step,-935,Rise-200},{63,404,400},TEXT("basalt"));
 			K.Part("Stone",TEXT("vellum"),{Step,-935,Rise+1},{7,390,2});
 			K.Part("Plants",TEXT("moss"),{Step,-1121,Rise+4},{63,55,9});
 		}
@@ -150,7 +150,7 @@ void UAqueduct::Ruins(FStreetKit& K)
 			{
 				if (I==3 && Side>0 && J>3 && J<10) continue;
 				double A=(J+.5)*PI/13;
-				K.Part("Stone",J%2 ? TEXT("slate") : TEXT("granite"),
+				K.Part("Stone",J%2 ? TEXT("basalt") : TEXT("granite"),
 					{X+493+483*FMath::Cos(A),Y,Top+483*FMath::Sin(A)},{122,337,220},
 					TEXT("Cube"),FRotator(-A*180/PI+90,0,0));
 			}
@@ -210,7 +210,7 @@ void UAqueduct::Ruins(FStreetKit& K)
 		{
 			double A=(I+.5)*PI/19;
 			FVector At(X,665*FMath::Cos(A),291+665*FMath::Sin(A));
-			K.Part("Stone",I%4==0 ? TEXT("slate") : TEXT("granite"),At,{184,133,182},
+			K.Part("Stone",I%4==0 ? TEXT("basalt") : TEXT("granite"),At,{184,133,182},
 				TEXT("Cube"),FRotator(0,0,90-A*180/PI));
 			if (I%3) K.Part("Plants",I%2 ? TEXT("jade") : TEXT("moss"),
 				At+FVector(-97,0,-66),{32,83,D.FRandRange(102,318)},Orb);
@@ -218,7 +218,7 @@ void UAqueduct::Ruins(FStreetKit& K)
 		for (int S : {-1,1})
 		{
 			for (int I=-5; I<3; ++I)
-				K.Part("Stone",I%2 ? TEXT("granite") : TEXT("slate"),{X,S*667.,I*111.+26},{196,198,109});
+				K.Part("Stone",I%2 ? TEXT("granite") : TEXT("basalt"),{X,S*667.,I*111.+26},{196,198,109});
 			K.Part("Stone",TEXT("basalt"),{X,S*667.,308},{245,238,66});
 			K.Part("Plants",TEXT("moss"),{X,S*667.,347},{253,246,21});
 			for (int J=0; J<20; ++J)

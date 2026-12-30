@@ -239,6 +239,9 @@ void UAqueduct::Advance(float Dt)
 FString UAqueduct::Caption() const
 {
 	if (Unsaved) return TEXT("Journal unavailable   /   Changes are temporary");
+	for (const auto& E : Enemies)
+		if (E.Body.Windup>0 && FVector::Dist2D(Player(),E.Target)<128)
+			return TEXT("Incoming strike    /    Jump or dodge out of the circle");
 	if (Left>0) return Message;
 	if (Player().X>4210) return TEXT("The vault   /   End of the aqueduct");
 	if (Player().Y<-620) return TEXT("The high path   /   Follow the lanterns to the vault");
